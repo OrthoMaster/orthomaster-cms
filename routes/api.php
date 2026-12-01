@@ -5,6 +5,7 @@ use App\Http\Controllers\API\ApplicationTrackingController;
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\CartController;
 use App\Http\Controllers\API\ChatbotController;
+use App\Http\Controllers\API\FeatureController;
 use App\Http\Controllers\API\Scat6Controller;
 use App\Http\Controllers\API\Scat6RtsController;
 use App\Http\Controllers\API\CompanyController;
@@ -67,8 +68,11 @@ Route::prefix('auth')->group(function () {
     Route::post('/ads/interest', [AuthController::class, 'sendAdsInterest'])->middleware('auth:sanctum');
 });
 
-// SCAT6 (Outils, médecins = comptes actifs non étudiants)
-Route::prefix('scat')->middleware(['auth:sanctum', 'doctor', 'throttle:120,1'])->group(function () {
+// Modules activés (Voyager › Paramètres › System : booking, scat6) : affichage dans l'application
+Route::get('/features', [FeatureController::class, 'index'])->middleware('auth:sanctum');
+
+// SCAT6 (Outils, médecins = comptes actifs non étudiants ; module system.scat6 activé)
+Route::prefix('scat')->middleware(['auth:sanctum', 'feature:scat6', 'doctor', 'throttle:120,1'])->group(function () {
     Route::get('/patients', [Scat6Controller::class, 'patients']);
     Route::post('/patients', [Scat6Controller::class, 'storePatient']);
     Route::get('/patients/{id}', [Scat6Controller::class, 'patient'])->whereNumber('id');

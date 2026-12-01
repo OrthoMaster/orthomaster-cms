@@ -588,6 +588,9 @@ class AuthController extends Controller
                 // Subscription
                 'has_subscription' => $user->hasSubscription(),
 
+                // Modules activés dans Voyager (system.booking, system.scat6) ; relus aussi via GET /features
+                'features' => \App\Support\Features::all(),
+
                 // Settings
                 'settings' => [
                     'notifications' => $user->notification_flg,

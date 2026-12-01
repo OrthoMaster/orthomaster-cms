@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'cmsAdmin' => \App\Http\Middleware\CmsAdminMiddleware::class,
             'doctor' => \App\Http\Middleware\EnsureDoctor::class,
+            // Module activé dans Voyager (system.booking, system.scat6) : 'feature:scat6'
+            'feature' => \App\Http\Middleware\EnsureFeature::class,
         ]);
 
         // Sous-domaine des pages partenaires : uniquement ces pages (404 pour le reste).
