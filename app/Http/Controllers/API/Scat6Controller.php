@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ScatAssessment;
 use App\Models\ScatPatient;
 use App\Models\ScatRts;
+use App\Models\ScatSelfBaseline;
 use App\Support\Scat6\Scat6Content;
 use App\Support\Scat6\Scat6PatientStatus;
 use App\Support\Scat6\Scat6PdfFooter;
@@ -96,6 +97,12 @@ class Scat6Controller extends Controller
                     ->get()
                     ->map(fn ($r) => Scat6RtsController::row($r, $patient))
                     ->values(),
+                // Baselines envoyées par le patient (indicatives), la plus récente en tête.
+                'self_baselines' => ScatSelfBaseline::where('scat_patient_id', $patient->id)
+                    ->orderByDesc('completed_at')
+                    ->get()
+                    ->map(fn ($b) => Scat6SelfBaselineController::row($b))
+                    ->values(),
             ],
         ]);
     }
@@ -129,6 +136,7 @@ class Scat6Controller extends Controller
         DB::transaction(function () use ($patient) {
             $patient->assessments()->delete();
             ScatRts::where('scat_patient_id', $patient->id)->delete();
+            ScatSelfBaseline::where('scat_patient_id', $patient->id)->delete();
             $patient->delete();
         });
 

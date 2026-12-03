@@ -8,6 +8,7 @@ use App\Http\Controllers\API\ChatbotController;
 use App\Http\Controllers\API\FeatureController;
 use App\Http\Controllers\API\Scat6Controller;
 use App\Http\Controllers\API\Scat6RtsController;
+use App\Http\Controllers\API\Scat6SelfBaselineController;
 use App\Http\Controllers\API\CompanyController;
 use App\Http\Controllers\API\CongressController;
 use App\Http\Controllers\API\ContractController;
@@ -78,6 +79,9 @@ Route::prefix('scat')->middleware(['auth:sanctum', 'feature:scat6', 'doctor', 't
     Route::get('/patients/{id}', [Scat6Controller::class, 'patient'])->whereNumber('id');
     Route::put('/patients/{id}', [Scat6Controller::class, 'updatePatient'])->whereNumber('id');
     Route::delete('/patients/{id}', [Scat6Controller::class, 'destroyPatient'])->whereNumber('id');
+    // Baselines envoyées par le patient (QR « SCAT6:2: » scanné ou PDF importé), indicatives.
+    Route::post('/patients/{id}/self-baselines', [Scat6SelfBaselineController::class, 'store'])->whereNumber('id');
+    Route::delete('/self-baselines/{id}', [Scat6SelfBaselineController::class, 'destroy'])->whereNumber('id');
 
     Route::get('/assessments', [Scat6Controller::class, 'assessments']);
     Route::get('/assessments/{uuid}', [Scat6Controller::class, 'assessment']);
