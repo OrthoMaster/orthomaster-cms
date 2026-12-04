@@ -85,7 +85,7 @@
             position: relative; flex: 0 0 46%; display: flex; flex-direction: column;
             padding: var(--edge) calc(var(--edge) + .5rem);
             color: #fff; overflow: hidden;
-            background: linear-gradient(160deg, var(--blue-light) 0%, var(--blue) 55%, #1D4BB8 100%);
+            background: var(--blue);
         }
         /* Grand logo en filigrane : donne du relief sans charger l'écran. */
         .lock-brand::after {
@@ -126,7 +126,7 @@
         /* ===================== ACCUEIL ===================== */
         #view-home {
             flex-direction: column; padding: calc(var(--edge) - .75rem) 0 0;
-            background: radial-gradient(ellipse 70% 60% at 50% 42%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%), var(--bg);
+            background: var(--bg);
         }
         .topbar { display: flex; align-items: center; gap: 2rem; flex: none; padding: 0 var(--edge); }
         .kiosk-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
@@ -166,33 +166,20 @@
         .slide.active .art-media { transform: scale(1.06); }
         .art-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        /* Visuel provisoire (en attendant les photos du CMS) : dégradé, halos, logo Pharma dans un disque dépoli. */
-        .art-ph { position: absolute; inset: 0; background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%); }
-        .art-ph::before, .art-ph::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .16); }
-        .art-ph::before { width: 34rem; height: 34rem; right: -10rem; top: -14rem; }
-        .art-ph::after { width: 22rem; height: 22rem; left: -7rem; bottom: -9rem; background: rgba(255, 255, 255, .1); }
-        .ph-disc {
-            position: absolute; left: 50%; top: 50%; width: 12rem; height: 12rem; margin: -6rem 0 0 -6rem; z-index: 1;
-            border-radius: 50%; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .45);
-            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            display: flex; align-items: center; justify-content: center; color: #fff;
-        }
-        .ph-disc img { width: 5.5rem; height: 5.5rem; filter: brightness(0) invert(1); opacity: .95; }
-        .ph-ring { position: absolute; inset: -1px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); opacity: 0; }
-        .slide.active .ph-ring { animation: ripple 3.6s cubic-bezier(.2, .6, .3, 1) infinite; }
-        .slide.active .ph-ring + .ph-ring { animation-delay: 1.8s; }
-        @keyframes ripple { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+        /* Visuel provisoire en attendant les photos du CMS : aplat de couleur, grande marque Pharma rognée en bas à droite. */
+        .art-ph { position: absolute; inset: 0; background: var(--c1); overflow: hidden; }
+        .art-ph img { position: absolute; right: -4rem; bottom: -5rem; width: 24rem; height: 24rem; filter: brightness(0) invert(1); opacity: .22; }
 
         /* --- Légende : n'apparaît que sous la diapositive active, en fondu montant --- */
         .caption { flex: none; text-align: center; padding: 0 var(--edge); min-height: 5.2rem; }
-        .caption h2, .caption p {
+        .caption h1, .caption p {
             margin: 0; opacity: 0; transform: translateY(.75rem); filter: blur(6px);
             transition: opacity .25s ease, transform .25s ease, filter .25s ease;
         }
-        .caption h2 { font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: var(--navy); letter-spacing: .01em; }
+        .caption h1 { font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: var(--navy); letter-spacing: .01em; }
         .caption p { margin-top: .35rem; font-size: 1rem; color: var(--muted); }
-        .caption.show h2, .caption.show p { opacity: 1; transform: none; filter: none; }
-        .caption.show h2 { transition: opacity .9s ease .15s, transform .9s cubic-bezier(.22, .8, .24, 1) .15s, filter .9s ease .15s; }
+        .caption.show h1, .caption.show p { opacity: 1; transform: none; filter: none; }
+        .caption.show h1 { transition: opacity .9s ease .15s, transform .9s cubic-bezier(.22, .8, .24, 1) .15s, filter .9s ease .15s; }
         .caption.show p { transition: opacity .9s ease .35s, transform .9s cubic-bezier(.22, .8, .24, 1) .35s, filter .9s ease .35s; }
 
         .dots { flex: none; display: flex; justify-content: center; gap: .1rem; padding: .35rem 0 .2rem; }
@@ -207,10 +194,9 @@
         #staff-target { padding: .75rem 0 .75rem 1.5rem; }
 
         @media (prefers-reduced-motion: reduce) {
-            .slide, .art::after, .caption h2, .caption p { transition-duration: .01s !important; transition-delay: 0s !important; }
+            .slide, .art::after, .caption h1, .caption p { transition-duration: .01s !important; transition-delay: 0s !important; }
             .art-media { transition: none; }
             .slide.active .art-media { transform: none; }
-            .slide.active .ph-ring { animation: none; }
         }
 
         /* ===================== SUPERPOSITIONS ===================== */
@@ -251,11 +237,10 @@
         .pv-top {
             flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
             padding: 1.1rem var(--edge); color: #fff;
-            background: linear-gradient(120deg, var(--navy) 0%, #1D3470 60%, #24408A 100%);
+            background: var(--navy);
         }
         .pv-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
         .pv-badge { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
-        .pv-badge i { width: .5rem; height: .5rem; border-radius: 50%; background: #5EE0A1; box-shadow: 0 0 0 .25rem rgba(94, 224, 161, .25); }
         .pv-name { font-size: 1.25rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pv-quit { min-height: 3rem; padding: 0 1.25rem; border-radius: .9rem; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08); color: #fff; font-size: .95rem; font-weight: 600; }
         .pv-quit:active { background: rgba(255, 255, 255, .2); }
@@ -265,7 +250,7 @@
         .pv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
         .pv-card { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 1.25rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 .5rem 1.5rem rgba(20, 34, 74, .07); transition: transform .15s ease; }
         .pv-card:active { transform: scale(.98); }
-        .pv-thumb { height: 7.5rem; background: linear-gradient(135deg, var(--c1), var(--c2)); background-size: cover; background-position: center; }
+        .pv-thumb { height: 7.5rem; background: var(--c1); background-size: cover; background-position: center; }
         .pv-card .t { padding: .85rem 1rem 0; font-size: 1.05rem; font-weight: 700; color: var(--navy); }
         .pv-card .d { padding: .2rem 1rem 1rem; font-size: .85rem; color: var(--muted); line-height: 1.35; }
 
@@ -291,8 +276,7 @@
         #screensaver video { width: 100%; height: 100%; object-fit: cover; }
         #screensaver .ss-hint {
             position: absolute; left: 50%; bottom: 2.5rem; transform: translateX(-50%);
-            padding: .7rem 1.4rem; border-radius: 999px; background: rgba(255, 255, 255, .18);
-            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: .7rem 1.4rem; border-radius: 999px; background: rgba(0, 0, 0, .6);
             color: #fff; font-size: 1rem; font-weight: 500; animation: breathe 3s ease-in-out infinite;
         }
         @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
@@ -359,7 +343,7 @@
     <main class="home-main">
         <div class="carousel" id="carousel"></div>
         <div class="caption" id="caption">
-            <h2 id="cap-title"></h2>
+            <h1 id="cap-title"></h1>
             <p id="cap-sub"></p>
         </div>
         <div class="dots" id="dots"></div>
@@ -382,14 +366,14 @@
 <section class="view" id="view-private">
     <header class="pv-top">
         <div class="pv-id">
-            <span class="pv-badge"><i></i> Mode pharmacien</span>
+            <span class="pv-badge">Mode pharmacien</span>
             <span class="pv-name" id="pv-kiosk-name"></span>
         </div>
         <button type="button" class="pv-quit" id="pv-quit">Revenir à l'écran client</button>
     </header>
     <main class="pv-main">
         <h1>Accompagner votre patient</h1>
-        <p>Choisissez le symptôme pour afficher les conseils et les produits adaptés.</p>
+        <p>Touchez un symptôme pour ouvrir sa fiche.</p>
         <div class="pv-grid" id="pv-grid"></div>
     </main>
 </section>
@@ -499,16 +483,16 @@
     const PIN_LENGTH = 6;
 
     /* Diapositives de l'accueil, une par symptôme. Contenu provisoire : photos et fiches conseils viendront du CMS
-       (img : URL de la photo ; sans photo, visuel dégradé c1 → c2 avec le logo Pharma). */
+       (img : URL de la photo ; sans photo, aplat de couleur c1 avec la marque Pharma). */
     const SYMPTOMS = [
-        { title: 'Douleur au genou', sub: 'Genouillères et gestes pour soulager le genou', c1: '#6E9BF5', c2: '#2D5BD0' },
-        { title: 'Entorse de la cheville', sub: 'Chevillères, repos et reprise en douceur', c1: '#4CCDB0', c2: '#138A74' },
-        { title: 'Mal de dos', sub: 'Ceintures lombaires et bonnes postures', c1: '#F7B56B', c2: '#E0731B' },
-        { title: 'Douleur à l\'épaule', sub: 'Soutenir et soulager l\'épaule', c1: '#B39AF0', c2: '#6E4FC9' },
-        { title: 'Poignet douloureux', sub: 'Attelles de poignet et de pouce', c1: '#F49AB0', c2: '#CF4A6C' },
-        { title: 'Torticolis et nuque', sub: 'Colliers cervicaux et gestes simples', c1: '#7FBDEB', c2: '#2F7EC2' },
-        { title: 'Jambes lourdes', sub: 'Bas et chaussettes de contention', c1: '#9BD27F', c2: '#4C9A35' },
-        { title: 'Tendinite', sub: 'Repos, froid et maintien adapté', c1: '#F4CB62', c2: '#D99413' },
+        { title: 'Douleur au genou', sub: 'Genouillères et exercices pour le genou', c1: '#3F6FD8' },
+        { title: 'Entorse de la cheville', sub: 'Chevillères et reprise progressive de la marche', c1: '#1E9A82' },
+        { title: 'Mal de dos', sub: 'Ceintures lombaires et bonnes postures', c1: '#D9782A' },
+        { title: 'Douleur à l\'épaule', sub: 'Écharpes de soutien pour l\'épaule', c1: '#7B5CC7' },
+        { title: 'Poignet douloureux', sub: 'Attelles de poignet et de pouce', c1: '#C9506F' },
+        { title: 'Torticolis et nuque', sub: 'Colliers cervicaux et gestes simples', c1: '#3483C4' },
+        { title: 'Jambes lourdes', sub: 'Bas et chaussettes de contention', c1: '#4F9A3C' },
+        { title: 'Tendinite', sub: 'Froid et attelle pour mettre le tendon au repos', c1: '#C99418' },
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -731,9 +715,7 @@
                 const ph = document.createElement('div');
                 ph.className = 'art-ph';
                 ph.style.setProperty('--c1', sym.c1);
-                ph.style.setProperty('--c2', sym.c2);
-                ph.innerHTML = '<div class="ph-disc"><span class="ph-ring"></span><span class="ph-ring"></span>'
-                    + '<img src="' + APP_LOGO + '" alt="" draggable="false"></div>';
+                                ph.innerHTML = '<img src="' + APP_LOGO + '" alt="" draggable="false">';
                 media.appendChild(ph);
             }
 
@@ -1040,8 +1022,7 @@
             const thumb = document.createElement('div');
             thumb.className = 'pv-thumb';
             thumb.style.setProperty('--c1', sym.c1);
-            thumb.style.setProperty('--c2', sym.c2);
-            if (sym.img) thumb.style.backgroundImage = 'url("' + sym.img + '")';
+                        if (sym.img) thumb.style.backgroundImage = 'url("' + sym.img + '")';
             const t = document.createElement('div');
             t.className = 't';
             t.textContent = sym.title;
