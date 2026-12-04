@@ -143,19 +143,18 @@
         .qc-memo-clip { position: absolute; top: -1.2rem; right: 1.2rem; width: 2.4rem; height: 2.4rem; color: #8A9099; pointer-events: none; transform: rotate(18deg); animation: clip-drop .5s .42s cubic-bezier(.34, 1.56, .64, 1) both; }
         @keyframes clip-drop { from { opacity: 0; transform: translateY(-1.25rem) scale(1.25) rotate(18deg); } to { opacity: 1; transform: rotate(18deg); } }
 
-        /* Fiche mémo ouverte (PathologySummaryModal) : même papier, texte balayé de gauche à droite ; image à côté, croix rouge pour fermer. */
+        /* Fiche mémo ouverte (PathologySummaryModal) : même papier, texte balayé de gauche à droite ; image à côté, croix rouge dans la feuille pour fermer. */
         .memo-backdrop { background: rgba(40, 34, 10, .8); padding: 1.5rem; }
         .memo-sheet { position: relative; display: flex; align-items: center; justify-content: center; gap: 2rem; width: 100%; max-width: 78rem; max-height: 100%; padding-top: 1rem; pointer-events: none; }
         .memo-sheet > * { pointer-events: auto; }
         .memo-paper { position: relative; flex: 1 1 44rem; max-width: 44rem; min-width: 0; }
-        /* Fermer : pastille rouge à cheval sur le coin haut droit de la feuille. */
+        /* Fermer : croix rouge dans le coin haut droit de la feuille, sans pastille. */
         .memo-x {
-            position: absolute; top: -1rem; right: -1rem; z-index: 2; display: flex; align-items: center; justify-content: center;
-            width: 3.2rem; height: 3.2rem; padding: 0; border: 3px solid #FAE679; border-radius: 50%; background: var(--danger); color: #fff;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, .3);
+            position: absolute; top: .35rem; right: .35rem; z-index: 2; display: flex; align-items: center; justify-content: center;
+            width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--danger);
         }
-        .memo-x svg { width: 1.3rem; height: 1.3rem; }
-        .memo-x:active { background: #B82B2B; transform: scale(.95); }
+        .memo-x svg { width: 1.6rem; height: 1.6rem; }
+        .memo-x:active { background: rgba(217, 54, 54, .12); }
         /* Image de la fiche, posée à côté de la feuille (hors du papier). */
         .memo-photo { flex: 0 1 auto; max-width: 36%; padding: .6rem; border-radius: 4px; background: #fff; box-shadow: 3px 8px 18px rgba(0, 0, 0, .45); transform: rotate(1.2deg); animation: memo-photo-in .45s .25s cubic-bezier(.22, .8, .24, 1) both; }
         .memo-photo img { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 2px; }
