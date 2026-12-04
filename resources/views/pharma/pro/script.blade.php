@@ -569,10 +569,6 @@
             });
             scroll.appendChild(sec);
         });
-        // Espace final : la dernière étape peut remonter en haut quand on la choisit dans le rail.
-        const tail = document.createElement('div');
-        tail.style.height = Math.max(0, scroll.clientHeight - 200) + 'px';
-        scroll.appendChild(tail);
         scroll.scrollTop = fresh ? 0 : keepTop;
 
         $('qc-reset').disabled = totalSelected() === 0;
@@ -1263,16 +1259,14 @@
         if (panel.classList.contains('pd-full')) {
             const side = document.createElement('div');
             side.className = 'pd-side';
-            title.querySelector('.mf').remove();
-            title.querySelector('.nm').remove();
-            if (product.sub) side.appendChild(title);
+            // Ni sous-titre ni catégorie au-dessus des onglets : le bandeau porte déjà fabricant et nom.
             side.append(tabBar, body);
             panel.append(imgArea, side);
             if (product.name) $('pp-title').textContent = product.name;
         } else panel.append(imgArea, title, tabBar, body);
         if (loading && !tabs.length) {
             // Fiche complète en route : onglets et texte en squelette plutôt qu'un voile.
-            tabBar.innerHTML = '<span class="sk" style="height:1.1rem;width:5rem;margin:.9rem .9rem"></span><span class="sk" style="height:1.1rem;width:6.5rem;margin:.9rem .9rem"></span>';
+            tabBar.innerHTML = '<span class="sk" style="height:2.75rem;width:6.5rem;border-radius:999px"></span><span class="sk" style="height:2.75rem;width:8rem;border-radius:999px"></span>';
             body.innerHTML = [92, 100, 84, 96, 70, 0, 88, 76].map((w) => (w ? skLine(w) : '<span style="display:block;height:1rem"></span>')).join('');
         } else if (tabs.length) showTab(0);
         else if (!loading) body.innerHTML = '<div class="pd-empty">' + ICON.doc + '<b>Aucun détail disponible</b><span>Ce produit n\'a pas encore de description.</span></div>';

@@ -89,8 +89,9 @@
         .qc-rail-item .badge { flex: none; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: var(--strong); color: #fff; font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 
         .qc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .qc-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: .3rem .4rem 1rem 0; -webkit-overflow-scrolling: touch; }
+        .qc-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: .3rem .4rem .2rem 0; -webkit-overflow-scrolling: touch; }
         .qc-section { margin-bottom: 1.6rem; }
+        .qc-section:last-child { margin-bottom: 0; }
         .qc-step-head { display: flex; align-items: center; gap: .7rem; margin: .4rem 0 .9rem; }
         .qc-step-head i { width: .35rem; height: 1.6rem; border-radius: 999px; background: var(--strong); }
         .qc-step-head b { font-size: 1.3rem; font-weight: 700; color: var(--qc-text); }
@@ -275,9 +276,11 @@
         .pd-title .mf { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--qc-muted); }
         .pd-title .nm { margin: .1rem 0 0; font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--qc-text); }
         .pd-title .sb { margin-top: .2rem; font-size: .85rem; color: var(--qc-text2); }
-        .pd-tabs { flex: none; display: flex; gap: .3rem; padding: 0 1rem; border-bottom: 1px solid var(--qc-border); overflow-x: auto; }
-        .pd-tabs button { flex: none; min-height: 2.9rem; padding: 0 .9rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--qc-text2); font-size: .9rem; font-weight: 500; }
-        .pd-tabs button.on { border-bottom-color: var(--qc-fab); color: var(--qc-text); font-weight: 700; }
+        .pd-tabs { flex: none; display: flex; gap: .5rem; padding: 1rem 1.2rem .9rem; border-bottom: 1px solid var(--qc-border); overflow-x: auto; }
+        /* Onglets en pastilles : plein foncé pour l'onglet ouvert, fond clair pour les autres. */
+        .pd-tabs button { flex: none; min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 999px; background: #F1EEE7; color: var(--qc-text2); font-size: .92rem; font-weight: 500; transition: background-color .15s, color .15s; }
+        .pd-tabs button:active { background: #E6E1D7; }
+        .pd-tabs button.on { background: var(--qc-fab); color: #fff; font-weight: 600; }
         .pd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.2rem 1.4rem; }
 
         /* Tailles : colonne « Taille » + mesures, lignes compatibles avec les mesures choisies surlignées. */
@@ -322,7 +325,12 @@
         .fp-search input:focus { border-color: var(--qc-fab); }
         .fp-search input::-webkit-search-cancel-button { display: none; }
         .fp-search .clear { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: var(--qc-bg); color: var(--qc-text2); font-size: 1.3rem; }
-        #view-find .pro-top { position: relative; z-index: 1; box-shadow: 0 6px 14px -10px rgba(45, 49, 66, .35); }
+        /* Critères, dispositifs et catalogue : bandeau ombré, pas de pied de page (l'écran entier sert au contenu). */
+        #view-qc .pro-top, #view-qc-products .pro-top, #view-find .pro-top { position: relative; z-index: 1; box-shadow: 0 6px 14px -10px rgba(45, 49, 66, .35); }
+        body[data-view="qc"] #app-foot, body[data-view="qc-products"] #app-foot, body[data-view="find"] #app-foot { display: none; }
+        #view-qc.pro-page, #view-qc-products.pro-page, #view-find.pro-page { padding-bottom: 0; }
+        #view-qc .qc-body { padding-top: 1rem; padding-bottom: .9rem; }
+        #view-qc-products .pl-full { padding-top: 1.2rem; }
         .fp-body { flex: 1; min-height: 0; display: flex; padding-left: var(--edge); }
         .fp-body .pl-full { flex: 1; min-width: 0; padding-top: 1.2rem; padding-left: 1.25rem; }
         .fp-side { flex: none; width: 16rem; overflow-y: auto; padding: 1.2rem .6rem 1.2rem 0; border-right: 1px solid var(--qc-border); }
