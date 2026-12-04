@@ -227,6 +227,29 @@ class DashboardPharmaController extends Controller
     /* ===================== ÉCRANS ===================== */
 
     /**
+     * Rattache l'écran qui affiche ce code (même règle que depuis l'application, sans contrôle des droits : admin).
+     * POST /admin/dashboard/pharma/{kiosk}/devices
+     */
+    public function attachDevice(Request $request, PharmaKiosk $kiosk)
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:40'],
+            'name' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        try {
+            $device = $this->service->attachByCode($data['code'], $kiosk, $data['name'] ?? null, $request->user()->id);
+        } catch (\RuntimeException $e) {
+            return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
+                ->withInput()
+                ->with(['message' => $e->getMessage(), 'alert-type' => 'error']);
+        }
+
+        return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
+            ->with(['message' => 'Écran « ' . $device->name . ' » rattaché.', 'alert-type' => 'success']);
+    }
+
+    /**
      * PUT /admin/dashboard/pharma/{kiosk}/devices/{device}
      */
     public function renameDevice(Request $request, PharmaKiosk $kiosk, PharmaKioskDevice $device)

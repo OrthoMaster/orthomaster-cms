@@ -224,6 +224,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::delete('/{kiosk}', 'destroy')->name('.destroy');
             Route::post('/{kiosk}/pin', 'regeneratePin')->name('.pin');
             Route::post('/{kiosk}/access', 'saveAccess')->name('.access');
+            Route::post('/{kiosk}/devices', 'attachDevice')->name('.devices.attach');
             Route::put('/{kiosk}/devices/{device}', 'renameDevice')->name('.devices.rename');
             Route::delete('/{kiosk}/devices/{device}', 'detachDevice')->name('.devices.detach');
         });

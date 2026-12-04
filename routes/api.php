@@ -11,6 +11,7 @@ use App\Http\Controllers\API\Scat6RtsController;
 use App\Http\Controllers\API\Scat6SelfBaselineController;
 use App\Http\Controllers\API\CompanyController;
 use App\Http\Controllers\API\CongressController;
+use App\Http\Controllers\API\PharmaAppController;
 use App\Http\Controllers\API\PharmaDeviceController;
 use App\Http\Controllers\API\ContractController;
 use App\Http\Controllers\API\DailyActionController;
@@ -419,9 +420,15 @@ Route::prefix('congres')->controller(CongressController::class)->group(function 
 });
 
 // Écrans Pharma au comptoir (pharma.orthomaster.fr) : sans session, l'écran s'identifie par X-Device-Token.
+// Personne ne se connecte sur l'écran : vierge, il affiche un code que l'application OrthoMaster scanne.
 Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(function () {
-    Route::post('/unlock/login', 'login')->middleware('throttle:pharma-login');
-    Route::post('/unlock/pair', 'pair')->middleware('throttle:pharma-login');
+    Route::post('/claim', 'claim')->middleware('throttle:pharma-claim');
+    Route::get('/claim/{code}', 'claimStatus');
     Route::get('/device', 'show');
     Route::post('/device/pin', 'checkPin')->middleware('throttle:pharma-pin');
+});
+// Côté application OrthoMaster : rattacher un écran à un kiosque.
+Route::prefix('pharma')->middleware('auth:sanctum')->controller(PharmaAppController::class)->group(function () {
+    Route::get('/kiosks', 'kiosks');
+    Route::post('/attach', 'attach')->middleware('throttle:pharma-attach');
 });

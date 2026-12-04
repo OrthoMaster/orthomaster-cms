@@ -5,120 +5,49 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\PharmaKiosk;
 use App\Models\PharmaKioskDevice;
-use App\Models\User;
 use App\Support\Pharma\PharmaKioskService;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
  * Écrans Pharma au comptoir. Sans CSRF ni session : la page reste ouverte des jours entiers,
  * un jeton de session aurait expiré. L'écran s'identifie par son jeton (en-tête X-Device-Token).
+ * Personne ne se connecte sur l'écran : il est rattaché depuis l'application OrthoMaster (PharmaAppController).
  */
 class PharmaDeviceController extends Controller
 {
-    /** Le ticket évite de renvoyer le mot de passe entre l'identification et le choix du kiosque. */
-    private const TICKET_MINUTES = 10;
-
     public function __construct(private PharmaKioskService $service)
     {
     }
 
-    /* ===================== DÉVERROUILLAGE ===================== */
+    /* ===================== ÉCRAN VIERGE ===================== */
 
     /**
-     * Identification d'un membre habilité, sur l'écran encore vierge.
-     * POST /api/pharma/unlock/login
+     * Code (et QR) à afficher ; l'écran garde le secret pour récupérer son jeton.
+     * POST /api/pharma/claim
      */
-    public function login(Request $request): JsonResponse
+    public function claim(Request $request): JsonResponse
     {
-        $data = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required', 'string'],
-        ]);
+        $claim = $this->service->newClaim($request->userAgent());
 
-        $user = User::where('email', $data['email'])->first();
-
-        if (!$user || !Hash::check($data['password'], $user->password)) {
-            return response()->json(['error' => 'Adresse e-mail ou mot de passe incorrect.'], 422);
-        }
-
-        $kiosks = $this->service->unlockableKiosks($user->id);
-
-        if ($kiosks->isEmpty()) {
-            return response()->json(['error' => 'Votre compte n\'a le droit de déverrouiller aucun écran Pharma.'], 403);
-        }
-
-        return response()->json([
-            'ticket' => Crypt::encryptString(json_encode([
-                'u'   => $user->id,
-                'exp' => now()->addMinutes(self::TICKET_MINUTES)->timestamp,
-            ])),
-            'user'   => ['name' => $user->name],
-            'kiosks' => $kiosks->map(fn (PharmaKiosk $k) => [
-                'id'            => $k->id,
-                'name'          => $k->name,
-                'company'       => $k->company->name ?? null,
-                'logo_url'      => $k->logoUrl(),
-                'devices_count' => $k->devices()->count(),
-            ])->values(),
-        ]);
+        return response()->json($claim + ['qr' => PharmaKioskService::QR_PREFIX . $claim['code']]);
     }
 
     /**
-     * Rattache cet écran au kiosque choisi ; le jeton n'est remis qu'une fois.
-     * POST /api/pharma/unlock/pair
+     * Interrogé toutes les 3 s par l'écran vierge : waiting | expired | paired (avec le jeton, une seule fois).
+     * GET /api/pharma/claim/{code}   (en-tête X-Claim-Secret)
      */
-    public function pair(Request $request): JsonResponse
+    public function claimStatus(Request $request, string $code): JsonResponse
     {
-        $data = $request->validate([
-            'ticket'   => ['required', 'string'],
-            'kiosk_id' => ['required', 'integer'],
-            'name'     => ['required', 'string', 'max:60'],
-        ]);
+        $result = $this->service->claimStatus(strtoupper($code), (string) $request->header('X-Claim-Secret'));
 
-        $userId = $this->ticketUser($data['ticket']);
-        if (!$userId) {
-            return response()->json(['error' => 'Session expirée, identifiez-vous de nouveau.'], 401);
+        if ($result['status'] !== 'paired') {
+            return response()->json(['status' => $result['status']]);
         }
 
-        // Droits relus : ils ont pu être retirés depuis l'identification.
-        $kiosk = $this->service->unlockableKiosks($userId)->firstWhere('id', (int) $data['kiosk_id']);
-        if (!$kiosk) {
-            return response()->json(['error' => 'Vous n\'avez pas le droit de déverrouiller ce kiosque.'], 403);
-        }
-
-        [$token, $hash] = $this->service->newDeviceToken();
-
-        $device = PharmaKioskDevice::create([
-            'pharma_kiosk_id' => $kiosk->id,
-            'name'            => trim($data['name']),
-            'token_hash'      => $hash,
-            'paired_by'       => $userId,
-            'paired_at'       => now(),
-            'last_seen_at'    => now(),
-            'user_agent'      => Str::limit((string) $request->userAgent(), 250, ''),
-        ]);
-
-        return response()->json(['token' => $token] + $this->state($device, $kiosk));
-    }
-
-    private function ticketUser(string $ticket): ?int
-    {
-        try {
-            $payload = json_decode(Crypt::decryptString($ticket), true);
-        } catch (DecryptException) {
-            return null;
-        }
-
-        if (!is_array($payload) || ($payload['exp'] ?? 0) < now()->timestamp) {
-            return null;
-        }
-
-        return (int) $payload['u'];
+        return response()->json(['status' => 'paired', 'token' => $result['token']]
+            + $this->state($result['device'], $result['device']->kiosk));
     }
 
     /* ===================== ÉCRAN RATTACHÉ ===================== */

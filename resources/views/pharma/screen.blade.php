@@ -68,9 +68,7 @@
         .btn-ghost { background: #fff; color: var(--navy); border: 2px solid var(--line); }
         .btn-block { width: 100%; }
 
-        /* --- Champs --- */
-        .field { display: block; margin-bottom: 1rem; }
-        .field span { display: block; margin-bottom: .4rem; font-size: .9rem; font-weight: 500; color: var(--muted); }
+        /* --- Champs (seule saisie : la recherche) --- */
         .input {
             width: 100%; height: 3.5rem; padding: 0 1.1rem; border-radius: .9rem;
             border: 2px solid var(--line); background: #fff; color: var(--ink);
@@ -111,40 +109,27 @@
         .lock-foot .powered b { color: #fff; }
         .lock-foot .powered span.om { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: .6rem; background: #fff; }
 
-        .lock-panel { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: var(--edge); overflow: auto; }
+        .lock-panel { flex: 1; display: flex; justify-content: center; align-items: center; padding: var(--edge); }
         .card {
-            width: 100%; max-width: 32rem; margin-top: 1.5rem; padding: 2rem 2.25rem;
+            width: 100%; max-width: 30rem; padding: 2.25rem; text-align: center;
             background: #fff; border-radius: 1.5rem; border: 1px solid var(--line);
             box-shadow: 0 12px 32px rgba(20, 34, 74, .08);
         }
-        .steps { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
-        .steps i { flex: 1; height: .35rem; border-radius: 999px; background: var(--line); }
-        .steps i.done { background: var(--blue); }
-        .card h2 { margin: 0 0 .4rem; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+        .card h2 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
         .card .lead { margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
-        .card .row { display: flex; gap: .75rem; }
-        .card .row .btn { flex: 1; }
-        .lock-icon {
-            width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; margin-bottom: 1.25rem;
-            display: flex; align-items: center; justify-content: center; background: var(--blue-soft); color: var(--blue);
-        }
-        .lock-icon svg { width: 2.2rem; height: 2.2rem; }
-
-        .kiosk-list { display: flex; flex-direction: column; gap: .75rem; max-height: 22rem; overflow: auto; margin-bottom: 1rem; }
-        .kiosk-item {
-            display: flex; align-items: center; gap: 1rem; width: 100%; padding: .9rem 1rem; min-height: 4.75rem;
-            border: 2px solid var(--line); border-radius: 1rem; background: #fff; text-align: left; color: var(--ink);
-        }
-        .kiosk-item:active, .kiosk-item.on { border-color: var(--blue); background: var(--blue-soft); }
-        .kiosk-item .name { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
-        .kiosk-item .meta { font-size: .85rem; color: var(--muted); }
+        .card .lead b { color: var(--navy); font-weight: 600; }
+        .claim-qr { width: 15rem; height: 15rem; margin: 0 auto; border-radius: 1rem; background: #fff; border: 2px solid var(--line); padding: .5rem; display: flex; align-items: center; justify-content: center; }
+        .claim-qr svg { display: block; width: 100%; height: 100%; }
+        .claim-qr .wait { color: var(--muted); font-size: .95rem; }
+        .claim-code { margin: 1.25rem 0 .25rem; font-size: 2.6rem; line-height: 1.1; font-weight: 700; letter-spacing: .35em; padding-left: .35em; color: var(--navy); }
+        .claim-meta { color: var(--muted); font-size: .9rem; }
+        .claim-bar { height: .3rem; margin-top: 1rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .claim-bar i { display: block; height: 100%; width: 100%; background: var(--blue); transform-origin: left; transition: transform 1s linear; }
         .kiosk-logo {
             flex: none; width: 3rem; height: 3rem; border-radius: .75rem; object-fit: contain;
             background: var(--bg); display: flex; align-items: center; justify-content: center;
             color: var(--blue); font-weight: 700; font-size: 1.2rem;
         }
-        .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.25rem 0 1.25rem; }
-        .chip { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--navy); font-size: .95rem; font-weight: 500; }
 
         /* ===================== ACCUEIL ===================== */
         #view-home { flex-direction: column; padding: calc(var(--edge) - .75rem) var(--edge) 0; }
@@ -251,7 +236,7 @@
         </div>
         <div class="lock-copy">
             <h1>Cet écran n'est pas encore configuré</h1>
-            <p>Il doit être rattaché à votre pharmacie par un membre de l'équipe disposant du droit de déverrouillage.</p>
+            <p>Un membre de l'équipe disposant du droit de déverrouillage le rattache à votre pharmacie depuis l'application OrthoMaster.</p>
         </div>
         <div class="lock-foot">
             <div class="powered">
@@ -262,56 +247,15 @@
         </div>
     </div>
 
+    {{-- Aucune saisie sur l'écran : le code est scanné ou saisi depuis l'application OrthoMaster. --}}
     <div class="lock-panel">
         <div class="card">
-            <div class="steps" id="steps"><i></i><i></i><i></i></div>
-
-            {{-- Étape 0 : rien à saisir tant que le personnel ne l'a pas décidé --}}
-            <div class="pane" data-pane="intro">
-                <div class="lock-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                </div>
-                <h2>Configuration de l'écran</h2>
-                <p class="lead">Réservé au personnel de la pharmacie. Identifiez-vous avec votre compte OrthoMaster pour rattacher cet écran à votre point de vente.</p>
-                <button type="button" class="btn btn-primary btn-block" data-go="login">Commencer</button>
-            </div>
-
-            <form class="pane" data-pane="login" id="form-login" autocomplete="off" hidden>
-                <h2>Identification</h2>
-                <p class="lead">Votre compte doit avoir le droit « Déverrouiller » sur ce point de vente.</p>
-                <label class="field"><span>Adresse e-mail</span>
-                    <input class="input" type="email" name="om-email" id="login-email" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" required>
-                </label>
-                <label class="field"><span>Mot de passe</span>
-                    <input class="input" type="password" name="om-secret" id="login-password" autocomplete="new-password" required>
-                </label>
-                <p class="error" id="login-error"></p>
-                <div class="row">
-                    <button type="button" class="btn btn-ghost" data-go="intro">Retour</button>
-                    <button type="submit" class="btn btn-primary" id="login-submit">Continuer</button>
-                </div>
-            </form>
-
-            <div class="pane" data-pane="kiosk" hidden>
-                <h2 id="kiosk-hello">Bonjour</h2>
-                <p class="lead">Choisissez le point de vente de cet écran.</p>
-                <div class="kiosk-list" id="kiosk-list"></div>
-                <button type="button" class="btn btn-ghost btn-block" data-go="login">Changer de compte</button>
-            </div>
-
-            <form class="pane" data-pane="name" id="form-name" autocomplete="off" hidden>
-                <h2>Nom de l'écran</h2>
-                <p class="lead" id="name-lead">Pour le retrouver dans la liste des écrans.</p>
-                <label class="field"><span>Nom</span>
-                    <input class="input" type="text" id="device-name" maxlength="60" autocomplete="off" required>
-                </label>
-                <div class="chips" id="name-chips"></div>
-                <p class="error" id="pair-error"></p>
-                <div class="row">
-                    <button type="button" class="btn btn-ghost" data-go="kiosk">Retour</button>
-                    <button type="submit" class="btn btn-primary" id="pair-submit">Rattacher l'écran</button>
-                </div>
-            </form>
+            <h2>Rattacher cet écran</h2>
+            <p class="lead">Dans l'application OrthoMaster, ouvrez <b>Pharma › Rattacher un écran</b>, puis scannez ce QR ou saisissez le code.</p>
+            <div class="claim-qr" id="claim-qr"><span class="wait">Chargement…</span></div>
+            <div class="claim-code" id="claim-code">······</div>
+            <div class="claim-meta">Nouveau code toutes les 10 minutes</div>
+            <div class="claim-bar"><i id="claim-bar"></i></div>
         </div>
     </div>
 </section>
@@ -409,6 +353,8 @@
     Tournez l'écran
 </div>
 
+{{-- Générateur de QR déjà utilisé par les écrans congrès. --}}
+<script src="{{ asset('js/congres/qrcode.js') }}"></script>
 <script>
 (function () {
     'use strict';
@@ -434,7 +380,7 @@
     ];
 
     const $ = (id) => document.getElementById(id);
-    const state = { token: null, device: null, kiosk: null, ticket: null, kiosks: [], kioskId: null, online: navigator.onLine, lastSeen: null };
+    const state = { token: null, device: null, kiosk: null, online: navigator.onLine, lastSeen: null };
 
     /* ===================== OUTILS ===================== */
 
@@ -516,131 +462,69 @@
         openDialog('dlg-info');
     }
 
-    /* ===================== ÉCRAN VIERGE ===================== */
+    /* ===================== ÉCRAN VIERGE : code + QR, en attente du rattachement ===================== */
 
-    const STEP_OF = { intro: 0, login: 1, kiosk: 2, name: 3 };
+    const CLAIM_POLL_MS = 3000;
+    let claim = null;
+    let claimTimer = null;
+    let claimBusy = false;
 
-    function goPane(name) {
-        document.querySelectorAll('#view-lock .pane').forEach((p) => { p.hidden = p.dataset.pane !== name; });
-        document.querySelectorAll('#steps i').forEach((s, i) => s.classList.toggle('done', i < STEP_OF[name]));
-
-        if (name === 'login') {
-            $('login-error').textContent = '';
-            $('login-password').value = '';
-            setTimeout(() => $('login-email').focus(), 50);
+    function drawQr(text) {
+        const qr = qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        const size = qr.getModuleCount();
+        let path = '';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
+            }
         }
-        if (name === 'intro') {
-            // Rien ne reste à l'écran une fois le personnel parti.
-            $('login-email').value = '';
-            $('login-password').value = '';
-            state.ticket = null;
-            state.kiosks = [];
-        }
-        if (document.activeElement && name !== 'login' && name !== 'name') document.activeElement.blur();
+        $('claim-qr').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + (size + 4) + ' ' + (size + 4) + '" shape-rendering="crispEdges"><path fill="#14224A" d="' + path + '"/></svg>';
     }
 
-    document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goPane(b.dataset.go)));
-
-    $('form-login').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const btn = $('login-submit');
-        btn.disabled = true;
-        $('login-error').textContent = '';
-
-        api('POST', '/unlock/login', { email: $('login-email').value.trim(), password: $('login-password').value })
-            .then(({ status, data }) => {
-                if (status !== 200) {
-                    $('login-error').textContent = firstError(data, 'Identification impossible.');
-                    return;
-                }
-                $('login-password').value = '';
-                state.ticket = data.ticket;
-                state.kiosks = data.kiosks || [];
-                $('kiosk-hello').textContent = 'Bonjour ' + (data.user && data.user.name ? data.user.name : '');
-                renderKiosks();
-                goPane('kiosk');
-            })
-            .catch(() => { $('login-error').textContent = 'Connexion impossible. Vérifiez le réseau.'; })
-            .finally(() => { btn.disabled = false; });
-    });
-
-    function renderKiosks() {
-        const list = $('kiosk-list');
-        list.textContent = '';
-        state.kiosks.forEach((k) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'kiosk-item';
-
-            const logo = document.createElement('div');
-            logo.className = 'kiosk-logo';
-            fillLogo(logo, k);
-
-            const text = document.createElement('div');
-            const name = document.createElement('div');
-            name.className = 'name';
-            name.textContent = k.name;
-            const meta = document.createElement('div');
-            meta.className = 'meta';
-            meta.textContent = [k.company, k.devices_count ? k.devices_count + ' écran' + (k.devices_count > 1 ? 's' : '') + ' déjà rattaché' + (k.devices_count > 1 ? 's' : '') : 'Aucun écran rattaché']
-                .filter(Boolean).join(' · ');
-            text.append(name, meta);
-
-            btn.append(logo, text);
-            btn.addEventListener('click', () => chooseKiosk(k));
-            list.appendChild(btn);
+    function newClaim() {
+        claim = null;
+        return api('POST', '/claim').then(({ status, data }) => {
+            if (status !== 200) throw new Error('claim');
+            setOnline(true);
+            claim = { code: data.code, secret: data.secret, ttl: data.expires_in * 1000, until: Date.now() + data.expires_in * 1000 };
+            $('claim-code').textContent = data.code;
+            drawQr(data.qr);
         });
     }
 
-    function chooseKiosk(k) {
-        state.kioskId = k.id;
-        $('name-lead').textContent = 'Pour le retrouver parmi les écrans de ' + k.name + '.';
-        const next = (k.devices_count || 0) + 1;
-        $('device-name').value = 'Comptoir ' + next;
-        $('pair-error').textContent = '';
-
-        const chips = $('name-chips');
-        chips.textContent = '';
-        ['Comptoir ' + next, 'Vitrine', 'Entrée', 'Espace orthopédie'].forEach((label) => {
-            const c = document.createElement('button');
-            c.type = 'button';
-            c.className = 'chip';
-            c.textContent = label;
-            c.addEventListener('click', () => { $('device-name').value = label; });
-            chips.appendChild(c);
-        });
-
-        goPane('name');
+    function renderClaimBar() {
+        if (!claim) return;
+        $('claim-bar').style.transform = 'scaleX(' + Math.max(0, claim.until - Date.now()) / claim.ttl + ')';
     }
 
-    $('form-name').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const btn = $('pair-submit');
-        btn.disabled = true;
-        $('pair-error').textContent = '';
+    function pollClaim() {
+        if (state.token || claimBusy) return;
+        claimBusy = true;
 
-        api('POST', '/unlock/pair', { ticket: state.ticket, kiosk_id: state.kioskId, name: $('device-name').value.trim() })
-            .then(({ status, data }) => {
-                if (status === 401) {
-                    goPane('login');
-                    $('login-error').textContent = firstError(data, 'Session expirée.');
-                    return;
-                }
-                if (status !== 200) {
-                    $('pair-error').textContent = firstError(data, 'Rattachement impossible.');
-                    return;
-                }
-                state.token = data.token;
-                state.device = data.device;
-                state.kiosk = data.kiosk;
-                state.lastSeen = new Date();
-                save();
-                goPane('intro');
-                enterHome();
+        // Code renouvelé un peu avant l'échéance : jamais de code mort à l'écran.
+        const step = !claim || claim.until - Date.now() < 5000
+            ? newClaim()
+            : fetch(API + '/claim/' + encodeURIComponent(claim.code), {
+                headers: { 'Accept': 'application/json', 'X-Claim-Secret': claim.secret }, cache: 'no-store',
             })
-            .catch(() => { $('pair-error').textContent = 'Connexion impossible. Vérifiez le réseau.'; })
-            .finally(() => { btn.disabled = false; });
-    });
+                .then((res) => res.json())
+                .then((data) => {
+                    setOnline(true);
+                    if (data.status === 'expired') return newClaim();
+                    if (data.status === 'paired') {
+                        state.token = data.token;
+                        state.device = data.device;
+                        state.kiosk = data.kiosk;
+                        state.lastSeen = new Date();
+                        save();
+                        enterHome();
+                    }
+                });
+
+        step.catch(() => setOnline(false)).finally(() => { claimBusy = false; renderClaimBar(); });
+    }
 
     function enterLock() {
         state.token = null;
@@ -648,8 +532,10 @@
         state.kiosk = null;
         save();
         closeDialogs();
-        goPane('intro');
         show('lock');
+        clearInterval(claimTimer);
+        claimTimer = setInterval(pollClaim, CLAIM_POLL_MS);
+        pollClaim();
     }
 
     /* ===================== ACCUEIL ===================== */
@@ -707,6 +593,8 @@
     }
 
     function enterHome() {
+        clearInterval(claimTimer);
+        claim = null;
         renderHome();
         resetHome();
         show('home');
@@ -750,12 +638,7 @@
     function armIdle() {
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
-            if (state.token) {
-                resetHome();
-            } else {
-                // Un membre a laissé l'identification en plan : on efface ce qu'il a saisi.
-                goPane('intro');
-            }
+            if (state.token) resetHome();
         }, IDLE_MS);
     }
     ['pointerdown', 'keydown', 'input'].forEach((ev) => document.addEventListener(ev, armIdle, true));

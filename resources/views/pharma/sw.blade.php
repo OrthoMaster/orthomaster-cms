@@ -51,8 +51,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Images et polices (y compris logo de la pharmacie sur S3) : cache d'abord, mis à jour en arrière-plan.
-    if (request.destination === 'image' || request.destination === 'font' || request.destination === 'style') {
+    // Images, polices et scripts (y compris logo de la pharmacie sur S3) : cache d'abord, mis à jour en arrière-plan.
+    if (['image', 'font', 'style', 'script'].includes(request.destination)) {
         event.respondWith(
             caches.open(CACHE).then((cache) =>
                 cache.match(request).then((cached) => {

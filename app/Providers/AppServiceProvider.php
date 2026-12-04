@@ -41,8 +41,9 @@ class AppServiceProvider extends ServiceProvider
             'congres-question|' . sha1((string) ($request->header('X-Participant-Token') ?: $request->ip()))
         ));
 
-        // Écrans Pharma : freine qui devinerait un mot de passe ou le code du menu depuis le comptoir.
-        RateLimiter::for('pharma-login', fn (Request $request) => Limit::perMinute(10)->by('pharma-login|' . $request->ip()));
+        // Écrans Pharma : un écran vierge renouvelle son code toutes les 10 min ; on freine qui devinerait un code ou le code du menu.
+        RateLimiter::for('pharma-claim', fn (Request $request) => Limit::perMinute(30)->by('pharma-claim|' . $request->ip()));
+        RateLimiter::for('pharma-attach', fn (Request $request) => Limit::perMinute(10)->by('pharma-attach|' . ($request->user()?->id ?: $request->ip())));
         RateLimiter::for('pharma-pin', fn (Request $request) => Limit::perMinute(5)->by(
             'pharma-pin|' . sha1((string) ($request->header('X-Device-Token') ?: $request->ip()))
         ));

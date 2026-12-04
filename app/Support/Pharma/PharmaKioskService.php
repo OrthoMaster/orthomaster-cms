@@ -8,6 +8,8 @@ use App\Models\PharmaKioskUser;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +24,14 @@ class PharmaKioskService
     /** Logo des écrans Pharma (logo OrthoMaster recoloré en bleu), servi depuis public/. */
     public const APP_LOGO = 'pharma-app/logo-pharma.png';
     public const ORTHOMASTER_LOGO_URL = 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/logo-v2/bimi/logo_orange_mail_bimi.svg';
+
+    /** Préfixe du QR affiché par un écran vierge, lu par l'application OrthoMaster. */
+    public const QR_PREFIX = 'OMPHARMA:';
+    /** Durée de vie d'un code de rattachement ; l'écran en demande un nouveau à l'expiration. */
+    public const CLAIM_SECONDS = 600;
+    /** Pas d'I, O, 0 ni 1 : le code peut aussi être saisi à la main. */
+    private const CLAIM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    private const CLAIM_LENGTH = 6;
 
     private const LOGO_FOLDER = 'pharma-kiosks';
     /** Le logo s'affiche au plus à ~120 px sur l'écran : inutile de garder plus. */
@@ -65,6 +75,132 @@ class PharmaKioskService
         return PharmaKioskDevice::where('token_hash', hash('sha256', $token))
             ->with('kiosk')
             ->first();
+    }
+
+    /* ===================== RATTACHEMENT PAR CODE ===================== */
+
+    /*
+     * Un écran vierge n'a ni compte ni clavier : il affiche un code (et son QR), un membre habilité
+     * le saisit ou le scanne depuis l'application OrthoMaster (ou un admin depuis le CMS).
+     * Le code vit en cache ; seul l'écran qui l'a demandé (il garde le secret) peut récupérer le jeton.
+     */
+
+    /**
+     * @return array{code:string, secret:string, expires_in:int}
+     */
+    public function newClaim(?string $userAgent): array
+    {
+        do {
+            $code = '';
+            for ($i = 0; $i < self::CLAIM_LENGTH; $i++) {
+                $code .= self::CLAIM_ALPHABET[random_int(0, strlen(self::CLAIM_ALPHABET) - 1)];
+            }
+        } while (Cache::has($this->claimKey($code)));
+
+        $secret = Str::random(40);
+
+        Cache::put($this->claimKey($code), [
+            'secret_hash' => hash('sha256', $secret),
+            'expires_at'  => now()->addSeconds(self::CLAIM_SECONDS)->timestamp,
+            'user_agent'  => Str::limit((string) $userAgent, 250, ''),
+            'token'       => null,
+            'device_id'   => null,
+        ], self::CLAIM_SECONDS);
+
+        return ['code' => $code, 'secret' => $secret, 'expires_in' => self::CLAIM_SECONDS];
+    }
+
+    /**
+     * Interrogé en boucle par l'écran. Le jeton n'est remis qu'une fois, puis le code est effacé.
+     *
+     * @return array{status:string, token?:string, device?:PharmaKioskDevice}
+     */
+    public function claimStatus(string $code, string $secret): array
+    {
+        $key   = $this->claimKey($code);
+        $claim = Cache::get($key);
+
+        // Code inconnu et mauvais secret donnent la même réponse : rien à apprendre en essayant.
+        if (!$claim || !hash_equals($claim['secret_hash'], hash('sha256', $secret))) {
+            return ['status' => 'expired'];
+        }
+
+        if (!$claim['token']) {
+            return ['status' => 'waiting'];
+        }
+
+        Cache::forget($key);
+        $device = PharmaKioskDevice::with('kiosk')->find($claim['device_id']);
+
+        if (!$device || !$device->kiosk) {
+            return ['status' => 'expired'];
+        }
+
+        return ['status' => 'paired', 'token' => Crypt::decryptString($claim['token']), 'device' => $device];
+    }
+
+    /**
+     * Rattache l'écran qui affiche ce code. Les droits sont vérifiés par l'appelant.
+     *
+     * @throws \RuntimeException message affichable
+     */
+    public function attachByCode(string $code, PharmaKiosk $kiosk, ?string $name, ?int $pairedBy): PharmaKioskDevice
+    {
+        $code  = $this->normalizeCode($code);
+        $key   = $this->claimKey($code);
+        $claim = Cache::get($key);
+
+        if (!$claim) {
+            throw new \RuntimeException('Code inconnu ou expiré. Vérifiez le code affiché sur l\'écran.');
+        }
+        if ($claim['token']) {
+            throw new \RuntimeException('Cet écran vient déjà d\'être rattaché.');
+        }
+        if (!$kiosk->active_flg) {
+            throw new \RuntimeException('Ce kiosque est désactivé.');
+        }
+
+        [$token, $hash] = $this->newDeviceToken();
+
+        $device = PharmaKioskDevice::create([
+            'pharma_kiosk_id' => $kiosk->id,
+            'name'            => trim((string) $name) ?: $this->defaultDeviceName($kiosk),
+            'token_hash'      => $hash,
+            'paired_by'       => $pairedBy,
+            'paired_at'       => now(),
+            'last_seen_at'    => now(),
+            'user_agent'      => $claim['user_agent'] ?: null,
+        ]);
+
+        // Même échéance que le code : l'écran a jusque-là pour venir chercher son jeton.
+        $claim['token']     = Crypt::encryptString($token);
+        $claim['device_id'] = $device->id;
+        Cache::put($key, $claim, max(30, $claim['expires_at'] - now()->timestamp));
+
+        return $device;
+    }
+
+    /**
+     * Accepte le code saisi à la main comme le contenu brut du QR.
+     */
+    public function normalizeCode(string $code): string
+    {
+        $code = strtoupper(trim($code));
+        if (str_starts_with($code, self::QR_PREFIX)) {
+            $code = substr($code, strlen(self::QR_PREFIX));
+        }
+
+        return preg_replace('/[^A-Z0-9]/', '', $code);
+    }
+
+    public function defaultDeviceName(PharmaKiosk $kiosk): string
+    {
+        return 'Comptoir ' . ($kiosk->devices()->count() + 1);
+    }
+
+    private function claimKey(string $code): string
+    {
+        return 'pharma-claim:' . $code;
     }
 
     /* ===================== DROITS ===================== */

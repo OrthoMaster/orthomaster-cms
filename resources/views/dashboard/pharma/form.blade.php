@@ -38,6 +38,8 @@
         .ph-dot.on { background: #2E7D32; }
         .ph-dot.off { background: #CFD4DE; }
         .ph-rename { display: flex; gap: 6px; max-width: 320px; }
+        .ph-attach { display: flex; gap: 8px; max-width: 640px; margin-bottom: 20px; }
+        .ph-attach .ph-code { flex: 0 0 180px; text-transform: uppercase; letter-spacing: 3px; font-family: monospace; font-weight: 700; }
         .ph-ua { color: #5B6270; font-size: 11px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     </style>
 @stop
@@ -206,9 +208,19 @@
                 <div class="panel panel-bordered">
                     <div class="panel-body">
                         <p class="text-muted">
-                            Un écran se rattache depuis l'écran lui-même ({{ rtrim('https://' . config('pharma.domain'), '/') }}),
-                            par un membre qui a le droit « Déverrouiller ». Détaché, il revient à l'écran d'accueil en moins d'une minute.
+                            Un écran vierge ({{ 'https://' . config('pharma.domain') }}) affiche un code et son QR.
+                            Un membre qui a le droit « Déverrouiller » le scanne depuis l'application OrthoMaster, ou vous le saisissez ici.
+                            Détaché, l'écran revient à l'écran vierge en moins d'une minute.
                         </p>
+
+                        <form method="POST" action="{{ route('dashboard.pharma.devices.attach', $kiosk) }}" class="ph-attach">
+                            @csrf
+                            <input type="text" name="code" class="form-control ph-code" maxlength="40" required
+                                placeholder="Code de l'écran" value="{{ old('code') }}" autocomplete="off">
+                            <input type="text" name="name" class="form-control" maxlength="60"
+                                placeholder="Comptoir {{ $kiosk->devices->count() + 1 }}" value="{{ old('name') }}">
+                            <button type="submit" class="btn btn-primary" style="margin: 0">Rattacher</button>
+                        </form>
                         @if ($kiosk->devices->isEmpty())
                             <p>Aucun écran rattaché.</p>
                         @else
