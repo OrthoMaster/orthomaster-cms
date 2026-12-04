@@ -473,9 +473,9 @@
         scroll.scrollTop = fresh ? 0 : keepTop;
 
         $('qc-reset').disabled = totalSelected() === 0;
-        // « Mode d'action » seulement quand une pathologie choisie a un protocole connu.
+        // « Mode d'action » toujours affiché, actif seulement quand une pathologie choisie a un protocole connu.
         const protocolId = resolveProtocolId(qc.selections, pro.rules);
-        $('qc-mode').hidden = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
+        $('qc-mode').disabled = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
         refreshCount();
     }
 

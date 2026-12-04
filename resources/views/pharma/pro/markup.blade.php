@@ -40,11 +40,8 @@
         <nav class="qc-rail">
             <div id="qc-rail"></div>
             <hr class="qc-rail-sep">
-            {{-- Mode d'action : protocole de la pathologie choisie, visible même sans dispositif correspondant. --}}
-            <button type="button" class="qc-mode" id="qc-mode" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="16" rx="1.5"/><rect x="17" y="4" width="4" height="16" rx="1.5"/></svg>
-                Mode d'action
-            </button>
+            {{-- Mode d'action : protocole de la pathologie choisie, ouvrable même sans dispositif correspondant ; grisé sans protocole. --}}
+            <button type="button" class="qc-mode" id="qc-mode" disabled>Mode d'action</button>
             <button type="button" class="qc-cta" id="qc-cta" disabled>Chargement…</button>
         </nav>
         <div class="qc-col">

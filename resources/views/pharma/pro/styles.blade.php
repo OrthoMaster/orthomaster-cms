@@ -3,8 +3,6 @@
         :root {
             --qc-bg: #FAF7F2; --qc-card: #FFFFFF; --qc-text: #2D3142; --qc-text2: #6B7280; --qc-muted: #9CA3AF;
             --qc-border: #EDE9E1; --qc-shadow: rgba(45, 49, 66, .08); --qc-fab: #2D3142;
-            /* Primaire de Que choisir : le bleu-ardoise de la palette des étapes (texte de l'accent bleu), pas le bleu vif du site. */
-            --qc-primary: #2C5687; --qc-primary-press: #234670; --qc-primary-soft: #DCE9F8;
         }
         .view.pro-page { flex-direction: column; background: var(--qc-bg); color: var(--qc-text); }
         .view.pro-page.enter { animation: view-in .45s ease both; }
@@ -182,19 +180,20 @@
 
         .qc-mode {
             flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.6rem;
-            margin-bottom: .7rem; padding: .6rem 1rem; border: 2px solid var(--qc-primary); border-radius: 1.1rem; background: #fff; color: var(--qc-primary);
-            font-size: 1rem; font-weight: 600; animation: view-in .35s ease both;
+            margin-bottom: .7rem; padding: .6rem 1rem; border: 2px solid var(--qc-fab); border-radius: 1.1rem; background: #fff; color: var(--qc-fab);
+            font-size: 1rem; font-weight: 600; transition: background-color .2s, border-color .2s, color .2s;
         }
-        .qc-mode svg { flex: none; width: 1.3rem; height: 1.3rem; }
-        .qc-mode:active { background: var(--qc-primary-soft); transform: scale(.99); }
+        .qc-mode:not(:disabled):active { background: var(--qc-bg); transform: scale(.99); }
+        /* Sans protocole pour la pathologie choisie : même gris que « Aucun dispositif ne correspond ». */
+        .qc-mode:disabled { border-color: #ECE8E0; background: #ECE8E0; color: #6B7280; }
         .qc-cta {
             flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 4.4rem;
-            padding: .7rem 1rem; border: 0; border-radius: 1.1rem; background: var(--qc-primary); color: #fff;
+            padding: .7rem 1rem; border: 0; border-radius: 1.1rem; background: var(--qc-fab); color: #fff;
             font-size: 1rem; line-height: 1.25; font-weight: 600; text-align: center; transition: background-color .2s;
         }
         .qc-cta svg { width: 1.3rem; height: 1.3rem; }
         .qc-cta:disabled { background: #ECE8E0; color: #6B7280; }
-        .qc-cta:not(:disabled):active { transform: scale(.99); background: var(--qc-primary-press); }
+        .qc-cta:not(:disabled):active { transform: scale(.99); background: #1E2130; }
 
         /* ===================== PROTOCOLE ===================== */
         .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem var(--edge) 1rem; }
