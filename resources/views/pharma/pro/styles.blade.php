@@ -99,7 +99,7 @@
         .qc-pills { display: flex; flex-wrap: wrap; gap: .55rem; }
         .qc-pill {
             min-height: 3rem; padding: .55rem 1.1rem; border: 1px solid transparent; border-radius: 999px;
-            background: var(--soft); color: var(--txt); font-size: .95rem; font-weight: 500; text-align: left;
+            background: var(--soft); color: var(--txt); font-size: .95rem; font-weight: 500; text-align: left; white-space: pre-line;
             transition: background-color .16s, border-color .16s, transform .12s;
         }
         .qc-pill:active { transform: scale(.96); }
@@ -190,10 +190,10 @@
         /* ===================== PROTOCOLE ===================== */
         .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem var(--edge) 1rem; }
         .qp-grid { display: flex; align-items: flex-start; gap: 1rem; height: 100%; }
-        .qp-phase { flex: 0 0 auto; min-width: 15rem; max-width: 30rem; max-height: 100%; display: flex; flex-direction: column; border-radius: 1.1rem; overflow: hidden; background: #fff; border: 1px solid var(--qc-border); box-shadow: 0 2px 8px var(--qc-shadow); }
+        .qp-phase { flex: 1 1 0; min-width: 16rem; max-width: 30rem; max-height: 100%; display: flex; flex-direction: column; border-radius: 1.1rem; overflow: hidden; background: #fff; border: 1px solid var(--qc-border); box-shadow: 0 2px 8px var(--qc-shadow); }
         .qp-phase-head { padding: .9rem 1rem; color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.25; }
-        .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1rem .6rem; padding: 1rem; }
-        .qp-group { width: 7.2rem; display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: 0; border: 0; background: none; text-align: center; }
+        .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 1rem .5rem; padding: 1rem .7rem; }
+        .qp-group { width: 7rem; display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: 0; border: 0; background: none; text-align: center; }
         .qp-circle { position: relative; width: 5.5rem; height: 5.5rem; border-radius: 50%; border: 2px solid #DBEAFE; background: #EFF6FF; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #3B82F6; }
         .qp-circle img { width: 100%; height: 100%; object-fit: cover; }
         .qp-circle svg { width: 2.2rem; height: 2.2rem; }

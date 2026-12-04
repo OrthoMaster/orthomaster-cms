@@ -875,8 +875,6 @@
             col.querySelector('.qp-phase-head').style.background = PHASE_COLORS[idx % PHASE_COLORS.length];
             col.querySelector('.qp-phase-head').textContent = phase.title;
             const groups = col.querySelector('.qp-groups');
-            // Largeur de colonne à la mesure de ses groupes (3 par ligne au plus).
-            col.style.width = Math.min(3, Math.max(2, phase.groups.length)) * 7.8 + 2 + 'rem';
 
             phase.groups.forEach((g) => {
                 const b = document.createElement('button');
@@ -889,6 +887,8 @@
                     img.src = g.image;
                     img.alt = '';
                     img.draggable = false;
+                    // Image injoignable : l'icône du type de groupe, pas une image cassée.
+                    img.addEventListener('error', () => { circle.innerHTML = g.type === 'filter' ? ICON.cube : ICON.doc; });
                     circle.appendChild(img);
                 } else circle.innerHTML = g.type === 'filter' ? ICON.cube : ICON.doc;
                 b.querySelector('.qp-label').textContent = g.label;
