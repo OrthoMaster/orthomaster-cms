@@ -176,6 +176,7 @@
 <div class="backdrop memo-backdrop" id="dlg-memo" hidden>
     <div class="memo-sheet">
         <div class="memo-paper">
+            <button type="button" class="memo-x" data-close aria-label="Fermer la fiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <div class="memo-kicker">Fiche mémo</div>
             <div class="memo-id">
                 <span class="memo-bulb"></span>
@@ -187,5 +188,6 @@
             <div class="memo-rule"></div>
             <div class="memo-scroll"><div class="md" id="memo-body"></div></div>
         </div>
+        <div class="memo-photo" id="memo-photo" hidden></div>
     </div>
 </div>

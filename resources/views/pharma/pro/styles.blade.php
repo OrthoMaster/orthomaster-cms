@@ -143,9 +143,23 @@
         .qc-memo-clip { position: absolute; top: -1.2rem; right: 1.2rem; width: 2.4rem; height: 2.4rem; color: #8A9099; pointer-events: none; transform: rotate(18deg); animation: clip-drop .5s .42s cubic-bezier(.34, 1.56, .64, 1) both; }
         @keyframes clip-drop { from { opacity: 0; transform: translateY(-1.25rem) scale(1.25) rotate(18deg); } to { opacity: 1; transform: rotate(18deg); } }
 
-        /* Fiche mémo ouverte (PathologySummaryModal) : même papier, texte balayé de gauche à droite, puis « Fermer ». */
+        /* Fiche mémo ouverte (PathologySummaryModal) : même papier, texte balayé de gauche à droite ; image à côté, croix rouge pour fermer. */
         .memo-backdrop { background: rgba(40, 34, 10, .8); padding: 1.5rem; }
-        .memo-sheet { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 44rem; max-height: 100%; padding-top: 1rem; }
+        .memo-sheet { position: relative; display: flex; align-items: center; justify-content: center; gap: 2rem; width: 100%; max-width: 78rem; max-height: 100%; padding-top: 1rem; pointer-events: none; }
+        .memo-sheet > * { pointer-events: auto; }
+        .memo-paper { position: relative; flex: 1 1 44rem; max-width: 44rem; min-width: 0; }
+        /* Fermer : pastille rouge à cheval sur le coin haut droit de la feuille. */
+        .memo-x {
+            position: absolute; top: -1rem; right: -1rem; z-index: 2; display: flex; align-items: center; justify-content: center;
+            width: 3.2rem; height: 3.2rem; padding: 0; border: 3px solid #FAE679; border-radius: 50%; background: var(--danger); color: #fff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .3);
+        }
+        .memo-x svg { width: 1.3rem; height: 1.3rem; }
+        .memo-x:active { background: #B82B2B; transform: scale(.95); }
+        /* Image de la fiche, posée à côté de la feuille (hors du papier). */
+        .memo-photo { flex: 0 1 auto; max-width: 36%; padding: .6rem; border-radius: 4px; background: #fff; box-shadow: 3px 8px 18px rgba(0, 0, 0, .45); transform: rotate(1.2deg); animation: memo-photo-in .45s .25s cubic-bezier(.22, .8, .24, 1) both; }
+        .memo-photo img { display: block; max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 2px; }
+        @keyframes memo-photo-in { from { opacity: 0; transform: translateX(1.5rem) rotate(4deg); } to { opacity: 1; transform: rotate(1.2deg); } }
         .memo-paper {
             display: flex; flex-direction: column; width: 100%; min-height: 0; max-height: 84vh; border-radius: 3px; background: #FAE679;
             box-shadow: 3px 8px 18px rgba(74, 61, 12, .55); animation: memo-lift .35s ease both;
@@ -162,7 +176,6 @@
         .memo-scroll .md { color: #3A341B; transform-origin: left center; animation: memo-sweep .46s .12s cubic-bezier(.22, .8, .24, 1) both; }
         @keyframes memo-sweep { from { opacity: 0; transform: scaleX(.03); } to { opacity: 1; transform: none; } }
         .memo-scroll .md th { background: #F3D63F; }
-        .memo-scroll .md .memo-pic { display: block; max-width: 100%; max-height: 22rem; margin: 0 auto 1rem; border-radius: 4px; box-shadow: 0 2px 8px rgba(74, 61, 12, .25); }
         .memo-scroll .md th, .memo-scroll .md td { border-color: #E4C93A; }
         .memo-scroll::-webkit-scrollbar-thumb { background-color: rgba(122, 100, 24, .35); }
 
@@ -330,7 +343,7 @@
         .dlg-actions .btn { flex: 1; }
         
         @media (prefers-reduced-motion: reduce) {
-            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .qc-memo-pic, .memo-paper, .memo-scroll .md, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .qc-memo-pic, .memo-paper, .memo-photo, .memo-scroll .md, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
             .view.pro-page.enter { animation: none; }
         }
 

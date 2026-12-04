@@ -575,15 +575,18 @@
         document.querySelector('#dlg-memo .memo-bulb').innerHTML = ICON.bulb;
         const body = $('memo-body');
         body.textContent = '';
+        // Image à côté de la feuille, pas dedans.
+        const photo = $('memo-photo');
+        photo.textContent = '';
         const img = memoImage(memo);
+        photo.hidden = !img;
         if (img) {
             const im = document.createElement('img');
-            im.className = 'memo-pic';
             im.alt = '';
             im.draggable = false;
-            im.addEventListener('error', () => im.remove());
+            im.addEventListener('error', () => { photo.hidden = true; });
             im.src = img;
-            body.appendChild(im);
+            photo.appendChild(im);
         }
         body.appendChild(renderMarkdown(memo.content || ''));
         body.parentNode.scrollTop = 0;
