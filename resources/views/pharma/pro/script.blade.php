@@ -530,18 +530,10 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'qc-memo';
-        const img = memoImage(memo);
-        b.innerHTML = '<span class="head">' + ICON.bulb + 'Fiche mémo</span>'
-            + (img ? '<span class="pic"><img alt="" draggable="false"></span>' : '') + '<span class="bd">'
+        b.innerHTML = '<span class="head">' + ICON.bulb + 'Fiche mémo</span><span class="bd">'
             + (memo.segment ? '<span class="seg"></span>' : '') + '<span class="ttl"></span><span class="intro"></span>'
             + '<span class="more">Voir fiche complète' + ICON.arrow + '</span></span>';
         if (memo.segment) b.querySelector('.seg').textContent = memo.segment;
-        if (img) {
-            b.classList.add('has-pic');
-            const im = b.querySelector('.pic img');
-            im.addEventListener('error', () => { b.querySelector('.pic').remove(); b.classList.remove('has-pic'); });
-            im.src = img;
-        }
         b.querySelector('.ttl').textContent = heading;
         const intro = extractIntro(memo.content);
         if (intro) b.querySelector('.intro').textContent = intro; else b.querySelector('.intro').remove();
@@ -552,8 +544,26 @@
         const note = document.createElement('div');
         note.className = 'qc-memo-note';
         note.append(b, clip);
-        wrap.appendChild(note);
-        if (memosShown.has(memo.id)) { b.style.animation = 'none'; clip.style.animation = 'none'; }
+        const row = document.createElement('div');
+        row.className = 'qc-memo-row';
+        row.appendChild(note);
+        // Image de la fiche à côté du post-it ; elle ouvre aussi la fiche complète.
+        const img = memoImage(memo);
+        if (img) {
+            const pic = document.createElement('button');
+            pic.type = 'button';
+            pic.className = 'qc-memo-pic';
+            const im = document.createElement('img');
+            im.alt = '';
+            im.draggable = false;
+            im.addEventListener('error', () => pic.remove());
+            im.src = img;
+            pic.appendChild(im);
+            pic.addEventListener('click', () => showMemo(memo, heading));
+            row.appendChild(pic);
+        }
+        wrap.appendChild(row);
+        if (memosShown.has(memo.id)) wrap.querySelectorAll('.qc-memo, .qc-memo-clip, .qc-memo-pic').forEach((el) => { el.style.animation = 'none'; });
         memosShown.add(memo.id);
         return wrap;
     }

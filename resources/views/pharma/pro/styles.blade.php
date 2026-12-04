@@ -85,7 +85,7 @@
         .qc-rail-item .badge { flex: none; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: var(--strong); color: #fff; font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 
         .qc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .qc-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: .3rem .4rem 1rem 0; -webkit-overflow-scrolling: touch; }
+        .qc-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: .3rem .4rem 1rem 0; -webkit-overflow-scrolling: touch; }
         .qc-section { margin-bottom: 1.6rem; }
         .qc-step-head { display: flex; align-items: center; gap: .7rem; margin: .4rem 0 .9rem; }
         .qc-step-head i { width: .35rem; height: 1.6rem; border-radius: 999px; background: var(--strong); }
@@ -115,7 +115,12 @@
            La feuille se déroule de gauche à droite, puis le trombone vient se poser dessus. */
         .qc-memo-wrap { margin-top: 1rem; padding-top: 1.4rem; border-top: 1px solid var(--qc-border); }
         /* Post-it carré, comme un vrai bloc-notes posé sous les choix. */
-        .qc-memo-note { position: relative; width: 19rem; padding-top: .2rem; }
+        .qc-memo-row { display: flex; align-items: flex-start; gap: 1.5rem; }
+        .qc-memo-note { position: relative; flex: none; width: 19rem; padding-top: .2rem; }
+        /* Image de la fiche : posée à côté du post-it, à la même hauteur. */
+        .qc-memo-pic { flex: 0 1 auto; height: 19rem; border: 0; max-width: calc(100% - 20.5rem); margin-top: .2rem; padding: .45rem; border-radius: 4px; background: #fff; box-shadow: 0 2px 10px var(--qc-shadow); transform: rotate(.6deg); animation: memo-pic-in .45s .3s ease both; }
+        .qc-memo-pic img { display: block; height: 100%; max-width: 100%; object-fit: contain; border-radius: 2px; }
+        @keyframes memo-pic-in { from { opacity: 0; transform: translateY(.6rem) rotate(2deg); } to { opacity: 1; transform: rotate(.6deg); } }
         .qc-memo {
             display: flex; flex-direction: column; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 2px; background: #FCE45C; overflow: hidden; text-align: left;
             box-shadow: 2px 4px 10px rgba(107, 90, 26, .3); transform-origin: left center; transform: rotate(-.7deg);
@@ -129,10 +134,6 @@
         .qc-memo:active { transform: rotate(-.7deg) scale(.99); }
         .qc-memo .head { position: relative; display: block; padding: 1rem .9rem .55rem; text-align: center; font-size: .82rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #7A6418; }
         .qc-memo .head svg { position: absolute; left: .75rem; top: .6rem; width: 1.9rem; height: 1.9rem; }
-        /* Image de la fiche : bandeau sous l'en-tête ; l'extrait passe alors à deux lignes. */
-        .qc-memo .pic { flex: none; display: block; height: 7.5rem; margin: 0 .9rem; border-radius: 2px; overflow: hidden; background: rgba(122, 100, 24, .12); }
-        .qc-memo .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .qc-memo.has-pic .intro { -webkit-line-clamp: 2; }
         .qc-memo .bd { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .5rem 1rem 1rem; }
         .qc-memo .seg { display: block; font-size: .68rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: #8A7226; }
         .qc-memo .ttl { display: block; font-size: 1rem; font-weight: 600; color: #332D14; }
@@ -329,7 +330,7 @@
         .dlg-actions .btn { flex: 1; }
         
         @media (prefers-reduced-motion: reduce) {
-            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .memo-paper, .memo-scroll .md, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .qc-memo-pic, .memo-paper, .memo-scroll .md, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
             .view.pro-page.enter { animation: none; }
         }
 
