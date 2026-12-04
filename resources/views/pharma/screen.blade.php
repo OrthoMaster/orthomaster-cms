@@ -262,14 +262,37 @@
             display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
             border: 0; border-radius: 1.6rem; background: #fff; text-align: left; color: var(--navy);
             box-shadow: 0 .75rem 2rem rgba(20, 34, 74, .1);
-            opacity: 0; transform: translateY(1.25rem) scale(.97);
-            transition: opacity .5s ease, transform .6s cubic-bezier(.22, .8, .24, 1);
         }
-        .sy-cat:active { transform: scale(.97) !important; }
-        #view-symptom.open .sy-cat { opacity: 1; transform: none; }
-        #view-symptom.open .sy-cat:nth-child(2) { transition-delay: .07s; }
-        #view-symptom.open .sy-cat:nth-child(3) { transition-delay: .14s; }
-        #view-symptom.open .sy-cat:nth-child(4) { transition-delay: .21s; }
+
+        /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
+           Délais : retour (0 s) → titre (.12 s) → sous-titre (.22 s) → rubriques (.35 s, puis +.12 s chacune) ;
+           dans une rubrique, l'illustration puis le texte suivent la carte. */
+        .sy-back, .sy-head h1, .sy-head p, .sy-cat, .sy-illo > *, .sy-txt {
+            opacity: 0;
+            transition: opacity .55s ease, transform .75s cubic-bezier(.22, .8, .24, 1);
+        }
+        .sy-back { transform: translateX(-1.5rem); }
+        .sy-head h1, .sy-head p { transform: translateY(.6rem); }
+        .sy-cat { transform: translateY(2.25rem) scale(.95); }
+        .sy-illo > * { transform: scale(.88); transform-origin: 50% 100%; }
+        .sy-txt { transform: translateX(-.6rem); }
+
+        #view-symptom.open .sy-back, #view-symptom.open .sy-head h1, #view-symptom.open .sy-head p,
+        #view-symptom.open .sy-cat, #view-symptom.open .sy-illo > *, #view-symptom.open .sy-txt { opacity: 1; transform: none; }
+        #view-symptom.open .sy-head h1 { transition-delay: .12s; }
+        #view-symptom.open .sy-head p { transition-delay: .22s; }
+        #view-symptom.open .sy-cat { --d: .35s; transition-delay: var(--d); }
+        #view-symptom.open .sy-cat:nth-child(2) { --d: .47s; }
+        #view-symptom.open .sy-cat:nth-child(3) { --d: .59s; }
+        #view-symptom.open .sy-cat:nth-child(4) { --d: .71s; }
+        #view-symptom.open .sy-illo > * { transition-delay: calc(var(--d) + .18s); }
+        #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .28s); }
+        #view-symptom.open .sy-cat:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
+
+        /* Sortie : la fiche s'efface vite, sans cascade, avant que l'accueil revienne. */
+        #view-symptom.leaving { opacity: 0; transition: opacity .28s ease; }
+        .view.enter { animation: view-in .45s ease both; }
+        @keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
 
         /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
         #sy-zoom {
@@ -298,7 +321,10 @@
         .sy-illo svg [class^="s-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
         @media (prefers-reduced-motion: reduce) {
-            #sy-zoom, #sy-zoom .art-media, .sy-cat { transition-duration: .01s !important; transition-delay: 0s !important; }
+            #sy-zoom, #sy-zoom .art-media, .sy-cat, .sy-back, .sy-head h1, .sy-head p, .sy-illo > *, .sy-txt, #view-symptom.leaving {
+                transition-duration: .01s !important; transition-delay: 0s !important;
+            }
+            .view.enter { animation: none; }
         }
 
         /* ===================== MODE PHARMACIEN ===================== */
@@ -943,10 +969,11 @@
             btn.querySelector('span').textContent = cat.sub;
         });
 
-        view.classList.remove('open');
+        view.classList.remove('open', 'leaving');
         const reveal = () => {
             show('symptom');
-            requestAnimationFrame(() => view.classList.add('open'));
+            // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
+            requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
         };
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
@@ -983,12 +1010,27 @@
     function closeDetail(instant) {
         if (!detail) return;
         const back = detail.from;
+        const target = back === 'private' && state.mode === 'private' ? 'private' : 'home';
+        const view = $('view-symptom');
         detail = null;
-        $('view-symptom').classList.remove('open');
-        show(back === 'private' && state.mode === 'private' ? 'private' : 'home');
         const zoom = $('sy-zoom');
         if (zoom) zoom.remove();
-        if (!instant && currentView === 'home') layout();
+
+        const finish = () => {
+            view.classList.remove('open', 'leaving');
+            show(target);
+            if (target === 'home') layout();
+            if (!instant) {
+                const next = $('view-' + target);
+                next.classList.remove('enter');
+                void next.offsetWidth;
+                next.classList.add('enter');
+            }
+        };
+
+        if (instant || reducedMotion()) { finish(); return; }
+        view.classList.add('leaving');
+        setTimeout(finish, 280);
     }
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
