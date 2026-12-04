@@ -42,6 +42,9 @@
         doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
         bulb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-3 18h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/></svg>',
         paperclip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+        left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+        right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     };
 
@@ -55,7 +58,7 @@
         qc: null,           // état de l'étape 1 (sélections…)
         products: null,     // grille des dispositifs : { selections, groupId, groupLabel, items, openId }
         catalog: null,      // tout le catalogue pour « Trouver un produit »
-        find: { q: '', mfg: null },
+        find: { q: '', mfgs: new Set(), cats: new Set() },
         mfgPriority: [],
     };
 
@@ -102,7 +105,7 @@
         pro.stack = [];
         pro.qc = null;
         pro.products = null;
-        pro.find = { q: '', mfg: null };
+        pro.find = { q: '', mfgs: new Set(), cats: new Set() };
         try { pro.mfgPriority = JSON.parse(localStorage.getItem(MFG_PRIORITY_KEY) || '[]').filter((m) => ALL_MANUFACTURERS.includes(m)); }
         catch (e) { pro.mfgPriority = []; }
         const k = $('pro-kiosk-logo');
@@ -140,6 +143,45 @@
     }
 
     document.querySelectorAll('[data-pro-back]').forEach((b) => b.addEventListener('click', proBack));
+
+    /*
+     * Défilement horizontal en glissant (onglets, vignettes, colonnes du protocole…) : on peut appuyer
+     * sur un élément de la bande et faire glisser. Au doigt, le navigateur le fait déjà ; ceci couvre
+     * la souris et le stylet. Un glissé de plus de 6 px n'est pas un toucher : le clic qui suit est annulé.
+     */
+    (function dragScroll() {
+        let drag = null;
+        const scrollerOf = (el) => {
+            for (let n = el; n && n !== document.body; n = n.parentElement) {
+                if (n.scrollWidth > n.clientWidth + 1) {
+                    const ox = getComputedStyle(n).overflowX;
+                    if (ox === 'auto' || ox === 'scroll') return n;
+                }
+            }
+            return null;
+        };
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch' || e.button !== 0) return;
+            const sc = scrollerOf(e.target);
+            if (sc) drag = { sc, x: e.clientX, left: sc.scrollLeft, moved: false };
+        });
+        document.addEventListener('pointermove', (e) => {
+            if (!drag) return;
+            const dx = e.clientX - drag.x;
+            if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
+            if (drag.moved) drag.sc.scrollLeft = drag.left - dx;
+        });
+        const end = () => {
+            if (drag && drag.moved) {
+                const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+                document.addEventListener('click', swallow, { capture: true, once: true });
+                setTimeout(() => document.removeEventListener('click', swallow, true), 0);
+            }
+            drag = null;
+        };
+        document.addEventListener('pointerup', end);
+        document.addEventListener('pointercancel', end);
+    })();
 
     /* =====================================================================
      * ACCUEIL PRO
@@ -995,20 +1037,63 @@
             () => pro.openId === item.id && currentView === 'qc-product');
     }
 
+    const imagesOf = (item) => (Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : []));
+
+    /**
+     * Grille de dispositifs. Chaque carte montre la photo en entier (sans marge) ; s'il y en a plusieurs,
+     * des chevrons et des points permettent de les faire défiler sans ouvrir la fiche.
+     * Squelette animé sur la zone photo tant que l'image n'est pas chargée.
+     */
     function productGrid(items, onPick) {
         const grid = document.createElement('div');
         grid.className = 'pl-tiles';
         items.forEach((item) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'pl-tile';
-            b.innerHTML = '<span class="img"></span><span class="info"><span class="mf"></span><span class="nm"></span><span class="ct"></span></span>';
-            if (item.image) b.querySelector('.img').style.backgroundImage = 'url("' + String(item.image).replace(/"/g, '%22') + '")';
-            b.querySelector('.mf').textContent = item.manufacturer || '';
-            b.querySelector('.nm').textContent = item.name;
-            b.querySelector('.ct').textContent = item.category || '';
-            b.addEventListener('click', () => onPick(item));
-            grid.appendChild(b);
+            const images = imagesOf(item);
+            // Carte = div : elle contient des boutons (chevrons), un bouton ne peut pas en contenir.
+            const card = document.createElement('div');
+            card.className = 'pl-tile';
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+            card.innerHTML = '<span class="img"></span><span class="info"><span class="mf"></span><span class="nm"></span><span class="ct"></span></span>';
+            card.querySelector('.mf').textContent = item.manufacturer || '';
+            card.querySelector('.nm').textContent = item.name;
+            card.querySelector('.ct').textContent = item.category || '';
+            const frame = card.querySelector('.img');
+
+            let cur = 0;
+            const show = (i) => {
+                cur = (i + images.length) % images.length;
+                frame.classList.add('sk');
+                const img = document.createElement('img');
+                img.alt = '';
+                img.draggable = false;
+                img.addEventListener('load', () => frame.classList.remove('sk'));
+                img.addEventListener('error', () => { frame.classList.remove('sk'); img.remove(); });
+                img.src = images[cur];
+                frame.querySelectorAll('img').forEach((o) => o.remove());
+                frame.prepend(img);
+                frame.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === cur));
+            };
+            if (images.length) show(0);
+            else frame.classList.add('empty');
+
+            if (images.length > 1) {
+                const nav = (dir, html, label) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'tc-nav ' + (dir < 0 ? 'prev' : 'next');
+                    b.setAttribute('aria-label', label);
+                    b.innerHTML = html;
+                    b.addEventListener('click', (e) => { e.stopPropagation(); show(cur + dir); });
+                    return b;
+                };
+                const dots = document.createElement('span');
+                dots.className = 'dots';
+                dots.innerHTML = images.map((_, k) => '<i' + (k === 0 ? ' class="on"' : '') + '></i>').join('');
+                frame.append(nav(-1, ICON.left, 'Photo précédente'), nav(1, ICON.right, 'Photo suivante'), dots);
+            }
+            card.addEventListener('click', () => onPick(item));
+            grid.appendChild(card);
         });
         return grid;
     }
@@ -1017,13 +1102,19 @@
 
     function openProductDetail(panel, item, userFilters, stillWanted) {
         // Fiche courte tout de suite (liste), complétée par /products/{id}.
-        renderDetail(panel, { id: item.id, name: item.name, sub: item.sub, manufacturer: item.manufacturer, category: item.category, images: item.image ? [item.image] : [], description_tabs: [], sizes: null }, userFilters, true);
+        renderDetail(panel, { id: item.id, name: item.name, sub: item.sub, manufacturer: item.manufacturer, category: item.category, images: imagesOf(item), description_tabs: [], sizes: null }, userFilters, true);
         Promise.all([proGet('/products/' + encodeURIComponent(item.id)), loadRules()])
             .then(([d]) => { if (stillWanted() && d && d.data) renderDetail(panel, d.data, userFilters, false); })
             .catch(() => { if (stillWanted()) renderDetail(panel, null); });
     }
 
+    /** Photos de la fiche : défilement automatique toutes les 5 s (repart de zéro après un geste). */
+    const DETAIL_AUTOPLAY_MS = 5000;
+    let detailTimer = null;
+
     function renderDetail(panel, product, userFilters, loading) {
+        clearInterval(detailTimer);
+        detailTimer = null;
         panel.textContent = '';
         if (!product) {
             panel.innerHTML = '<div class="pd-empty">' + ICON.cube + '<span>' + (panel.classList.contains('pd-full')
@@ -1038,16 +1129,39 @@
         imgArea.className = 'pd-img';
         imgArea.innerHTML = '<div class="pd-main"></div>';
         const main = imgArea.firstChild;
+        let cur = 0;
         const showImg = (i) => {
-            main.textContent = '';
-            if (!images[i]) return;
+            if (!images.length) return;
+            cur = (i + images.length) % images.length;
+            main.querySelectorAll('img').forEach((o) => o.remove());
             const img = document.createElement('img');
-            img.src = images[i];
+            img.src = images[cur];
             img.alt = '';
             img.draggable = false;
-            main.appendChild(img);
-            imgArea.querySelectorAll('.pd-thumbs button').forEach((t, k) => t.classList.toggle('on', k === i));
+            main.prepend(img);
+            imgArea.querySelectorAll('.pd-thumbs button').forEach((t, k) => t.classList.toggle('on', k === cur));
         };
+        const restartAutoplay = () => {
+            clearInterval(detailTimer);
+            if (images.length < 2) return;
+            detailTimer = setInterval(() => {
+                // Fiche quittée (retour, mode client…) : on s'arrête.
+                if (!panel.isConnected || !panel.closest('.view.on')) { clearInterval(detailTimer); detailTimer = null; return; }
+                showImg(cur + 1);
+            }, DETAIL_AUTOPLAY_MS);
+        };
+        const go = (i) => { showImg(i); restartAutoplay(); };
+        if (images.length > 1) {
+            [[-1, ICON.left, 'Photo précédente'], [1, ICON.right, 'Photo suivante']].forEach(([dir, html, label]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'tc-nav big ' + (dir < 0 ? 'prev' : 'next');
+                b.setAttribute('aria-label', label);
+                b.innerHTML = html;
+                b.addEventListener('click', () => go(cur + dir));
+                main.appendChild(b);
+            });
+        }
         if (images.length > 1) {
             const thumbs = document.createElement('div');
             thumbs.className = 'pd-thumbs';
@@ -1056,12 +1170,13 @@
                 t.type = 'button';
                 t.innerHTML = '<img alt="" draggable="false">';
                 t.firstChild.src = src;
-                t.addEventListener('click', () => showImg(i));
+                t.addEventListener('click', () => go(i));
                 thumbs.appendChild(t);
             });
             imgArea.appendChild(thumbs);
         }
         showImg(0);
+        restartAutoplay();
 
         const title = document.createElement('div');
         title.className = 'pd-title';
@@ -1193,11 +1308,11 @@
     /* ---------- Labos prioritaires ---------- */
 
     let labDraft = [];
-    ['pl-labos', 'fp-labos'].forEach((id) => $(id).addEventListener('click', () => {
+    $('pl-labos').addEventListener('click', () => {
         labDraft = pro.mfgPriority.slice();
         renderLabs();
         openDialog('dlg-labos');
-    }));
+    });
 
     function renderLabs() {
         const list = $('lab-list');
@@ -1223,7 +1338,7 @@
         pro.mfgPriority = labDraft.slice();
         try { localStorage.setItem(MFG_PRIORITY_KEY, JSON.stringify(pro.mfgPriority)); } catch (e) { /* préférence perdue au rechargement */ }
         closeDialogs();
-        ['pl-labos', 'fp-labos'].forEach((id) => $(id).classList.toggle('on', pro.mfgPriority.length > 0));
+        $('pl-labos').classList.toggle('on', pro.mfgPriority.length > 0);
         if (pro.products && pro.products.items) renderProductList();
         if (currentView === 'find') renderFind();
     });
@@ -1246,49 +1361,96 @@
     function openFind() {
         proOpen('find');
         $('fp-input').value = pro.find.q;
-        $('fp-labos').classList.toggle('on', pro.mfgPriority.length > 0);
         if (pro.catalog) { renderFind(); return; }
+        findSideSkeleton();
         gridSkeleton($('fp-scroll'));
         proGet('/products')
             .then((d) => { pro.catalog = (d && d.data) || []; renderFind(); })
             .catch((e) => {
                 if (e.message === 'pro-auth') return;
+                $('fp-side').textContent = '';
                 $('fp-scroll').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
             });
     }
 
+    function findSideSkeleton() {
+        const group = (n) => '<div class="fp-group"><span class="sk" style="height:.9rem;width:55%;margin-bottom:.9rem"></span>'
+            + Array.from({ length: n }, (_, i) => '<div class="sk-rail" style="min-height:2.6rem;padding:.3rem 0"><span class="sk" style="width:1.3rem;height:1.3rem;border-radius:.35rem"></span><span class="sk" style="height:.85rem;width:' + (45 + (i * 13) % 35) + '%"></span></div>').join('') + '</div>';
+        $('fp-side').innerHTML = group(6) + group(4);
+    }
+
     const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+    /** Produits qui passent la recherche et les filtres, sauf la facette « skip » (pour compter ses options). */
+    function findMatches(skip) {
+        const f = pro.find;
+        const words = norm(f.q).split(/\s+/).filter(Boolean);
+        return pro.catalog.filter((p) => {
+            if (skip !== 'mfg' && f.mfgs.size && !f.mfgs.has(p.manufacturer)) return false;
+            if (skip !== 'cat' && f.cats.size && !f.cats.has(p.category)) return false;
+            const hay = norm([p.name, p.sub, p.manufacturer, p.category].join(' '));
+            return words.every((w) => hay.includes(w));
+        });
+    }
+
+    /**
+     * Colonne de filtres (comme une boutique en ligne) : Laboratoires et Catégories, cases à cocher
+     * avec le nombre de produits. Chaque nombre tient compte de la recherche et de l'autre filtre.
+     */
+    function renderFindSide() {
+        const f = pro.find;
+        const side = $('fp-side');
+        const keepTop = side.scrollTop;
+        side.textContent = '';
+        if (f.mfgs.size || f.cats.size) {
+            const reset = document.createElement('button');
+            reset.type = 'button';
+            reset.className = 'fp-reset';
+            reset.textContent = 'Effacer les filtres';
+            reset.addEventListener('click', () => { f.mfgs.clear(); f.cats.clear(); renderFind(); });
+            side.appendChild(reset);
+        }
+        const facet = (title, key, set, field) => {
+            const counts = new Map();
+            findMatches(key).forEach((p) => { if (p[field]) counts.set(p[field], (counts.get(p[field]) || 0) + 1); });
+            const values = Array.from(new Set(pro.catalog.map((p) => p[field]).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr'));
+            if (!values.length) return;
+            const g = document.createElement('div');
+            g.className = 'fp-group';
+            g.innerHTML = '<h3></h3>';
+            g.querySelector('h3').textContent = title;
+            values.forEach((v) => {
+                const n = counts.get(v) || 0;
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'fp-check' + (set.has(v) ? ' on' : '');
+                row.disabled = n === 0 && !set.has(v);
+                row.innerHTML = '<i>' + ICON.check + '</i><span class="lbl"></span><span class="n"></span>';
+                row.querySelector('.lbl').textContent = v;
+                row.querySelector('.n').textContent = n;
+                row.addEventListener('click', () => { if (set.has(v)) set.delete(v); else set.add(v); renderFind(); });
+                g.appendChild(row);
+            });
+            side.appendChild(g);
+        };
+        facet('Laboratoires', 'mfg', f.mfgs, 'manufacturer');
+        facet('Catégories', 'cat', f.cats, 'category');
+        side.scrollTop = keepTop;
+    }
 
     function renderFind() {
         if (!pro.catalog) return;
         const f = pro.find;
         $('fp-clear').hidden = f.q === '';
+        renderFindSide();
 
-        // Laboratoires présents dans le catalogue, en puces.
-        const chips = $('fp-chips');
-        chips.textContent = '';
-        const mfgs = Array.from(new Set(pro.catalog.map((p) => p.manufacturer).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr'));
-        [null].concat(mfgs).forEach((m) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'fp-chip' + (f.mfg === m ? ' on' : '');
-            b.textContent = m || 'Tous les laboratoires';
-            b.addEventListener('click', () => { f.mfg = m; renderFind(); });
-            chips.appendChild(b);
-        });
-
-        const words = norm(f.q).split(/\s+/).filter(Boolean);
-        const hits = sortByPriority(pro.catalog.filter((p) => {
-            if (f.mfg && p.manufacturer !== f.mfg) return false;
-            const hay = norm([p.name, p.sub, p.manufacturer, p.category].join(' '));
-            return words.every((w) => hay.includes(w));
-        }));
-
+        const hits = sortByPriority(findMatches(null));
         $('fp-eyebrow').textContent = 'Dispositifs médicaux · ' + hits.length + ' produit' + (hits.length > 1 ? 's' : '');
         const box = $('fp-scroll');
         box.textContent = '';
+        box.scrollTop = 0;
         if (!hits.length) {
-            box.innerHTML = '<div class="pl-empty">' + ICON.search + '<b>Aucun produit trouvé.</b>Essayez un autre nom ou un autre laboratoire.</div>';
+            box.innerHTML = '<div class="pl-empty">' + ICON.search + '<b>Aucun produit trouvé.</b>Essayez un autre mot ou retirez un filtre.</div>';
             return;
         }
         // Même grille et même fiche (écran à part) que l'étape dispositifs de Que choisir.

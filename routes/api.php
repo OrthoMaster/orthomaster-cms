@@ -435,7 +435,8 @@ Route::prefix('pharma/pro')->middleware(\App\Http\Middleware\EnsurePharmaPro::cl
     Route::get('/rules/products', [ProductController::class, 'getRules']);
     Route::get('/rules/pathology-summary/{id}', [ProductController::class, 'getPathologySummary']);
     Route::prefix('products')->group(function () {
-        Route::get('/', [ProductController::class, 'index']);
+        // Même liste que l'application, avec toutes les photos de chaque produit (cartes à photos défilantes).
+        Route::get('/', [\App\Http\Controllers\API\PharmaProController::class, 'products']);
         Route::get('/count', [ProductController::class, 'count']);
         Route::get('/counts-by-group', [ProductController::class, 'countsByGroup']);
         Route::get('/{product}', [ProductController::class, 'show']);

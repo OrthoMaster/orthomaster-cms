@@ -98,7 +98,7 @@
     <div class="pd pd-full" id="pp-detail"></div>
 </section>
 
-{{-- Dispositifs médicaux : tout le catalogue (/products sans filtre) en grille, comme l'étape dispositifs ; recherche sur l'écran. --}}
+{{-- Dispositifs médicaux : tout le catalogue (/products sans filtre). Filtres à gauche, recherche en haut à droite, grille comme l'étape dispositifs. --}}
 <section class="view pro-page" id="view-find">
     <header class="pro-top">
         <button type="button" class="pro-back" data-pro-back aria-label="Retour">
@@ -108,22 +108,16 @@
             <div class="pro-eyebrow" id="fp-eyebrow">Dispositifs médicaux</div>
             <h1 class="pro-title">Catalogue</h1>
         </div>
-        <div class="pro-actions">
-            <button type="button" class="pro-act" id="fp-labos">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
-                Labos
-            </button>
-        </div>
-    </header>
-    <div class="fp-bar">
         <div class="fp-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" id="fp-input" placeholder="Nom, laboratoire, catégorie…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-            <button type="button" class="clear" id="fp-clear" aria-label="Effacer" hidden>×</button>
+            <button type="button" class="clear" id="fp-clear" aria-label="Effacer la recherche" hidden>×</button>
         </div>
-        <div class="fp-chips" id="fp-chips"></div>
+    </header>
+    <div class="fp-body">
+        <aside class="fp-side" id="fp-side"></aside>
+        <div class="pl-full" id="fp-scroll"></div>
     </div>
-    <div class="pl-full" id="fp-scroll"></div>
 </section>
 
 {{-- Fenêtres du mode Pro. --}}

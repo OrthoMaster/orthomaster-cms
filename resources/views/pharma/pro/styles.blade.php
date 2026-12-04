@@ -219,9 +219,26 @@
         .pl-full { flex: 1; min-height: 0; overflow-y: auto; padding: .2rem var(--edge) 1.2rem; }
         .pl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
         @media (min-width: 1500px) { .pl-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-        .pl-tile { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--qc-border); border-radius: 1.1rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 2px 8px var(--qc-shadow); transition: transform .12s; }
+        .pl-tile { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--qc-border); border-radius: 1.1rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 2px 8px var(--qc-shadow); transition: transform .12s; cursor: pointer; }
         .pl-tile:active { transform: scale(.98); }
-        .pl-tile .img { flex: none; height: 11rem; background: #F7F5F0 center / contain no-repeat; background-origin: content-box; padding: .8rem; }
+        /* Photo pleine largeur ou pleine hauteur, sans marge ; chevrons si plusieurs photos. */
+        .pl-tile .img { position: relative; flex: none; height: 12rem; background: #fff; }
+        .pl-tile .img > img { display: block; width: 100%; height: 100%; object-fit: contain; animation: fade-in .25s ease both; }
+        .pl-tile .img.empty { background: #F7F5F0; }
+        .dots { position: absolute; left: 0; right: 0; bottom: .5rem; display: flex; justify-content: center; gap: .3rem; pointer-events: none; }
+        .dots i { width: .45rem; height: .45rem; border-radius: 50%; background: rgba(45, 49, 66, .22); }
+        .dots i.on { background: var(--qc-fab); }
+        .tc-nav {
+            position: absolute; top: 50%; z-index: 1; display: flex; align-items: center; justify-content: center;
+            width: 2.6rem; height: 2.6rem; padding: 0; border: 1px solid var(--qc-border); border-radius: 50%;
+            background: rgba(255, 255, 255, .92); color: var(--qc-text); box-shadow: 0 2px 6px var(--qc-shadow); transform: translateY(-50%);
+        }
+        .tc-nav svg { width: 1.3rem; height: 1.3rem; }
+        .tc-nav.prev { left: .45rem; } .tc-nav.next { right: .45rem; }
+        .tc-nav:active { background: var(--qc-bg); }
+        .tc-nav.big { width: 3.4rem; height: 3.4rem; }
+        .tc-nav.big svg { width: 1.6rem; height: 1.6rem; }
+        .tc-nav.big.prev { left: 1rem; } .tc-nav.big.next { right: 1rem; }
         .pl-tile .info { flex: 1; display: flex; flex-direction: column; gap: .25rem; padding: .8rem 1rem 1rem; border-top: 1px solid var(--qc-border); }
         .pl-tile .mf { font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--qc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pl-tile .nm { font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--qc-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -234,7 +251,9 @@
         .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; border-radius: 1.3rem; background: #fff; border: 1px solid var(--qc-border); box-shadow: 0 4px 16px var(--qc-shadow); overflow: hidden; margin-bottom: .4rem; }
         .pd.pd-full { flex-direction: row; margin: 0 var(--edge) 1rem; }
         .pd-full .pd-img { width: 42%; height: auto; border-right: 1px solid var(--qc-border); }
-        .pd-full .pd-main { padding: 1.5rem; }
+        .pd-full .pd-img { background: #fff; }
+        .pd-full .pd-main { position: relative; padding: 0; }
+        .pd-full .pd-main > img { width: 100%; height: 100%; animation: fade-in .35s ease both; }
         .pd-full .pd-thumbs { justify-content: center; padding-bottom: 1rem; }
         .pd-full .pd-thumbs button { width: 3.6rem; height: 3.6rem; }
         .pd-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -289,18 +308,33 @@
         .md .yt span { font-size: .85rem; color: var(--qc-text2); }
 
         /* ===================== DISPOSITIFS MÉDICAUX (catalogue) ===================== */
-        .fp-bar { flex: none; padding: 0 var(--edge) .3rem; }
-        .fp-search { position: relative; margin-bottom: .7rem; }
+        /* Recherche en haut à droite, filtres à gauche, grille à droite. */
+        .pro-top .fp-search { flex: 0 1 26rem; position: relative; }
         .fp-search svg { position: absolute; left: 1rem; top: 50%; width: 1.3rem; height: 1.3rem; transform: translateY(-50%); color: var(--qc-muted); pointer-events: none; }
         .fp-search input {
-            width: 100%; height: 3.5rem; padding: 0 3.3rem 0 3rem; border: 1px solid var(--qc-border); border-radius: 999px;
+            width: 100%; height: 3.25rem; padding: 0 3.3rem 0 3rem; border: 1px solid var(--qc-border); border-radius: 999px;
             background: #fff; color: var(--qc-text); font-size: 1.05rem; outline: none;
         }
         .fp-search input:focus { border-color: var(--qc-fab); }
-        .fp-search .clear { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--qc-bg); color: var(--qc-text2); font-size: 1.3rem; }
-        .fp-chips { display: flex; gap: .45rem; overflow-x: auto; padding-bottom: .6rem; margin-bottom: .2rem; }
-        .fp-chip { flex: none; min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--qc-border); border-radius: 999px; background: #fff; color: var(--qc-text2); font-size: .85rem; font-weight: 500; }
-        .fp-chip.on { background: var(--qc-fab); border-color: var(--qc-fab); color: #fff; }
+        .fp-search input::-webkit-search-cancel-button { display: none; }
+        .fp-search .clear { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: var(--qc-bg); color: var(--qc-text2); font-size: 1.3rem; }
+        .fp-body { flex: 1; min-height: 0; display: flex; padding-left: var(--edge); }
+        .fp-body .pl-full { flex: 1; min-width: 0; padding-left: 1.25rem; }
+        .fp-side { flex: none; width: 16rem; overflow-y: auto; padding: .2rem .6rem 1.2rem 0; border-right: 1px solid var(--qc-border); }
+        .fp-group { margin-bottom: 1.4rem; }
+        .fp-group h3 { margin: 0 0 .4rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--qc-text2); }
+        .fp-check { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.8rem; padding: .3rem .4rem; border: 0; border-radius: .6rem; background: none; text-align: left; color: var(--qc-text); font-size: .95rem; }
+        .fp-check:active { background: #F1EEE7; }
+        .fp-check i { flex: none; width: 1.35rem; height: 1.35rem; border: 2px solid #C9C3B8; border-radius: .35rem; display: flex; align-items: center; justify-content: center; color: #fff; background: #fff; }
+        .fp-check i svg { width: .95rem; height: .95rem; opacity: 0; }
+        .fp-check.on i { border-color: var(--qc-fab); background: var(--qc-fab); }
+        .fp-check.on i svg { opacity: 1; }
+        .fp-check .lbl { flex: 1; min-width: 0; line-height: 1.25; }
+        .fp-check.on .lbl { font-weight: 600; }
+        .fp-check .n { flex: none; font-size: .8rem; color: var(--qc-muted); }
+        .fp-check:disabled { color: var(--qc-muted); }
+        .fp-check:disabled i { border-color: #E2DED6; }
+        .fp-reset { margin: 0 0 1rem; padding: .5rem .2rem; border: 0; background: none; color: var(--danger); font-size: .9rem; font-weight: 600; }
 
         /* ===================== FENÊTRES PRO ===================== */
         .dialog.wide { max-width: 44rem; max-height: 82vh; display: flex; flex-direction: column; text-align: left; }
@@ -344,7 +378,7 @@
         .sk-pills { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
         .sk-pill { height: 3rem; border-radius: 999px; }
         .pl-tile.sk-tile { pointer-events: none; box-shadow: none; }
-        .sk-tile .img.sk { border-radius: 0; padding: 0; background: linear-gradient(90deg, #ECE8E0 25%, #F5F2EC 45%, #ECE8E0 65%); background-size: 300% 100%; }
+        .pl-tile .img.sk { border-radius: 0; padding: 0; background: linear-gradient(90deg, #ECE8E0 25%, #F5F2EC 45%, #ECE8E0 65%); background-size: 300% 100%; }
         .pd-body .sk-line:first-child { margin-top: 0; }
 
         @media (prefers-reduced-motion: reduce) {
