@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class PharmaScreenController extends Controller
 {
     /** À changer quand la page change : l'écran remplace alors sa copie hors ligne. */
-    public const VERSION = '2026-12-04.3';
+    public const VERSION = '2026-12-04.4';
 
     /**
      * GET /  (sous-domaine) · GET /pharma (ailleurs)
@@ -23,7 +23,6 @@ class PharmaScreenController extends Controller
             ->view('pharma.screen', [
                 'base'       => PharmaKioskService::basePath($request),
                 'appLogo'    => asset(PharmaKioskService::APP_LOGO),
-                'omLogo'     => PharmaKioskService::ORTHOMASTER_LOGO_URL,
                 'version'    => self::VERSION,
             ])
             // Toujours relue quand le réseau répond ; la copie hors ligne est celle du service worker.
@@ -69,7 +68,8 @@ class PharmaScreenController extends Controller
                 'version' => self::VERSION,
                 'assets'  => [
                     asset(PharmaKioskService::APP_LOGO),
-                    asset('pharma-app/icon-192.png'),
+                    asset('pharma-app/favicon-32.png'),
+                    asset('pharma-app/favicon-64.png'),
                 ],
             ])
             ->header('Content-Type', 'application/javascript; charset=utf-8')

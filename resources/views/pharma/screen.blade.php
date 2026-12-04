@@ -12,7 +12,9 @@
     <meta name="apple-mobile-web-app-title" content="Pharma">
     <title>OrthoMaster Pharma</title>
     <link rel="manifest" href="{{ $base }}/manifest.webmanifest">
-    <link rel="icon" type="image/png" href="{{ asset('pharma-app/icon-192.png') }}">
+    {{-- Onglet : logo bleu sans fond. L'icône d'écran d'accueil (apple-touch-icon) garde son fond, iOS l'exige opaque. --}}
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('pharma-app/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('pharma-app/favicon-64.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('pharma-app/apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,19 +70,14 @@
         .btn-ghost { background: #fff; color: var(--navy); border: 2px solid var(--line); }
         .btn-block { width: 100%; }
 
-        /* --- Champs (seule saisie : la recherche) --- */
-        .input {
-            width: 100%; height: 3.5rem; padding: 0 1.1rem; border-radius: .9rem;
-            border: 2px solid var(--line); background: #fff; color: var(--ink);
-            font-size: 1.1rem; outline: none;
-        }
-        .input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(37, 99, 217, .15); }
         .error { min-height: 1.4rem; margin: 0 0 .75rem; color: var(--danger); font-size: .95rem; font-weight: 500; }
 
         /* --- Marques --- */
-        .powered { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .75rem; }
-        .powered img { width: 1.25rem; height: 1.25rem; }
-        .powered b { color: var(--orange); font-weight: 600; font-size: .85rem; }
+        /* « Proposé par [logo] OrthoMaster Pharma » : seule marque OrthoMaster, en pied de page. */
+        .powered { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .75rem; }
+        .powered img { width: 1.4rem; height: 1.4rem; }
+        .powered b { color: var(--navy); font-weight: 600; font-size: .85rem; }
+        .powered b em { font-style: normal; color: var(--blue); }
 
         /* ===================== ÉCRAN VIERGE ===================== */
         #view-lock { flex-direction: row; }
@@ -96,18 +93,13 @@
             background: url('{{ $appLogo }}') center / contain no-repeat;
             filter: brightness(0) invert(1); opacity: .08; pointer-events: none;
         }
-        .app-mark { display: flex; align-items: center; gap: .9rem; }
-        .app-mark img { width: 3.25rem; height: 3.25rem; }
-        .app-mark .white { filter: brightness(0) invert(1); }
-        .app-mark small { display: block; font-size: .85rem; font-weight: 500; opacity: .85; line-height: 1.1; }
-        .app-mark strong { display: block; font-size: 1.6rem; font-weight: 700; line-height: 1.1; letter-spacing: .02em; }
         .lock-copy { margin: auto 0; max-width: 30rem; position: relative; z-index: 1; }
         .lock-copy h1 { margin: 0 0 1rem; font-size: 2.6rem; line-height: 1.15; font-weight: 700; }
         .lock-copy p { margin: 0; font-size: 1.15rem; line-height: 1.55; opacity: .92; }
         .lock-foot { position: relative; z-index: 1; }
         .lock-foot .powered { color: rgba(255, 255, 255, .85); }
-        .lock-foot .powered b { color: #fff; }
-        .lock-foot .powered span.om { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background: #fff; }
+        .lock-foot .powered b, .lock-foot .powered b em { color: #fff; }
+        .lock-foot .powered img { filter: brightness(0) invert(1); }
 
         .lock-panel { flex: 1; display: flex; justify-content: center; align-items: center; padding: var(--edge); }
         .card {
@@ -132,8 +124,11 @@
         }
 
         /* ===================== ACCUEIL ===================== */
-        #view-home { flex-direction: column; padding: calc(var(--edge) - .75rem) var(--edge) 0; }
-        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex: none; }
+        #view-home {
+            flex-direction: column; padding: calc(var(--edge) - .75rem) 0 0;
+            background: radial-gradient(ellipse 70% 60% at 50% 42%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%), var(--bg);
+        }
+        .topbar { display: flex; align-items: center; gap: 2rem; flex: none; padding: 0 var(--edge); }
         .kiosk-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
         .kiosk-id .kiosk-logo { width: 4rem; height: 4rem; border-radius: 1rem; background: #fff; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); font-size: 1.5rem; }
         /* Avec un logo : le cadre épouse l'image, qui remplit la hauteur (ou la largeur si elle est très large) ; l'arrondi est sur l'image elle-même. */
@@ -141,45 +136,82 @@
         .kiosk-logo.has-img img { display: block; border-radius: 1rem; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); }
         .kiosk-id .name { font-size: 1.45rem; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .kiosk-id .sub { font-size: .9rem; color: var(--muted); }
-        /* Cible de l'appui long du personnel : assez grande pour être trouvée, rien n'indique qu'elle réagit. */
-        #staff-target { position: relative; padding: .5rem .25rem .5rem 1rem; color: var(--navy); }
-        #staff-target small { color: var(--muted); }
-        #staff-target strong { color: var(--blue); font-size: 1.35rem; }
-        #staff-target img { width: 2.9rem; height: 2.9rem; }
 
-        .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.4rem; }
-        .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 1.2rem; }
-        .hero .eyebrow { font-size: .9rem; font-weight: 500; color: var(--blue); margin-bottom: .1rem; }
-        .hero h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 700; color: var(--navy); }
-        .hero p { margin: .3rem 0 0; font-size: .95rem; color: var(--muted); max-width: 36rem; }
+        .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.25rem; }
 
-        .search { position: relative; flex: 0 0 26rem; }
-        .search svg { position: absolute; left: 1.2rem; top: 50%; width: 1.5rem; height: 1.5rem; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-        .search .input { height: 4rem; padding-left: 3.4rem; padding-right: 3.6rem; border-radius: 999px; font-size: 1.15rem; box-shadow: 0 6px 18px rgba(20, 34, 74, .06); }
-        .search .clear {
-            position: absolute; right: .5rem; top: 50%; transform: translateY(-50%);
-            width: 3rem; height: 3rem; border-radius: 50%; border: 0; background: var(--bg); color: var(--muted); font-size: 1.4rem; line-height: 1;
+        /* --- Carrousel : la diapositive active au centre, un bord des voisines de chaque côté --- */
+        /* Pas de rognage : l'ombre de la diapositive déborde librement ; l'écran lui-même coupe les voisines. */
+        .carousel { position: relative; flex: 1; min-height: 0; overflow: visible; touch-action: none; }
+        .slide {
+            position: absolute; top: .5rem; bottom: 1.75rem; left: 50%;
+            width: min(52rem, 64vw); margin-left: calc(min(52rem, 64vw) / -2);
+            padding: 0; border: 0; background: none; border-radius: 2rem;
+            transform: translateX(0) scale(1); transform-origin: center center;
+            transition: transform .8s cubic-bezier(.22, .8, .24, 1), opacity .8s ease, box-shadow .8s ease;
+            box-shadow: 0 1.25rem 2.5rem rgba(20, 34, 74, .06);
+            will-change: transform, opacity;
         }
-
-        .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(9.5rem, 1fr); gap: 1.1rem; overflow: auto; padding-bottom: 1rem; align-content: start; }
-        .tile {
-            position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: .3rem;
-            padding: 1.25rem 1.4rem; min-height: 9.5rem; text-align: left;
-            border: 0; border-radius: 1.4rem; background: #fff; color: var(--navy);
-            box-shadow: 0 5px 0 var(--edge-color, #D6DEEE), 0 10px 24px rgba(20, 34, 74, .06);
-            transition: transform .08s, box-shadow .08s;
+        .slide.active { box-shadow: 0 1.75rem 3.5rem rgba(20, 34, 74, .18); }
+        .carousel.dragging .slide { transition: none; }
+        /* clip-path en plus d'overflow : Chrome laisse parfois dépasser une image zoomée pendant une transformation. */
+        .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; isolation: isolate; clip-path: inset(0 round 2rem); }
+        /* Voisines voilées et désaturées : l'œil va au centre. */
+        .art::after {
+            content: ''; position: absolute; inset: 0; z-index: 3; background: var(--bg);
+            opacity: .4; transition: opacity .8s ease; pointer-events: none;
         }
-        .tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge-color, #D6DEEE), 0 4px 10px rgba(20, 34, 74, .06); }
-        .tile .disc { position: absolute; top: 1.1rem; left: 1.4rem; width: 3rem; height: 3rem; border-radius: 1rem; background: var(--tint); opacity: .18; }
-        .tile .disc + .dot { position: absolute; top: 1.95rem; left: 2.25rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--tint); }
-        .tile .go { position: absolute; top: 1.1rem; right: 1.1rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--bg); color: var(--navy); display: flex; align-items: center; justify-content: center; }
-        .tile .go svg { width: 1.2rem; height: 1.2rem; }
-        .tile .t { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
-        .tile .d { font-size: .95rem; color: var(--muted); line-height: 1.35; }
-        .empty { grid-column: 1 / -1; align-self: start; padding: 2.5rem; border-radius: 1.4rem; background: #fff; text-align: center; color: var(--muted); font-size: 1.1rem; }
-        .empty b { color: var(--navy); }
+        .slide.active .art::after { opacity: 0; }
+        .art-media { position: absolute; inset: 0; transition: transform 8s ease-out; }
+        /* Léger zoom lent sur la diapositive active. */
+        .slide.active .art-media { transform: scale(1.06); }
+        .art-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-        .home-foot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: .6rem 0 calc(var(--edge) - 1.25rem); color: var(--muted); font-size: .75rem; }
+        /* Visuel provisoire (en attendant les photos du CMS) : dégradé, halos, logo Pharma dans un disque dépoli. */
+        .art-ph { position: absolute; inset: 0; background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%); }
+        .art-ph::before, .art-ph::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+        .art-ph::before { width: 34rem; height: 34rem; right: -10rem; top: -14rem; }
+        .art-ph::after { width: 22rem; height: 22rem; left: -7rem; bottom: -9rem; background: rgba(255, 255, 255, .1); }
+        .ph-disc {
+            position: absolute; left: 50%; top: 50%; width: 12rem; height: 12rem; margin: -6rem 0 0 -6rem; z-index: 1;
+            border-radius: 50%; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center; color: #fff;
+        }
+        .ph-disc img { width: 5.5rem; height: 5.5rem; filter: brightness(0) invert(1); opacity: .95; }
+        .ph-ring { position: absolute; inset: -1px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); opacity: 0; }
+        .slide.active .ph-ring { animation: ripple 3.6s cubic-bezier(.2, .6, .3, 1) infinite; }
+        .slide.active .ph-ring + .ph-ring { animation-delay: 1.8s; }
+        @keyframes ripple { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+
+        /* --- Légende : n'apparaît que sous la diapositive active, en fondu montant --- */
+        .caption { flex: none; text-align: center; padding: 0 var(--edge); min-height: 5.2rem; }
+        .caption h2, .caption p {
+            margin: 0; opacity: 0; transform: translateY(.75rem); filter: blur(6px);
+            transition: opacity .25s ease, transform .25s ease, filter .25s ease;
+        }
+        .caption h2 { font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: var(--navy); letter-spacing: .01em; }
+        .caption p { margin-top: .35rem; font-size: 1rem; color: var(--muted); }
+        .caption.show h2, .caption.show p { opacity: 1; transform: none; filter: none; }
+        .caption.show h2 { transition: opacity .9s ease .15s, transform .9s cubic-bezier(.22, .8, .24, 1) .15s, filter .9s ease .15s; }
+        .caption.show p { transition: opacity .9s ease .35s, transform .9s cubic-bezier(.22, .8, .24, 1) .35s, filter .9s ease .35s; }
+
+        .dots { flex: none; display: flex; justify-content: center; gap: .1rem; padding: .35rem 0 .2rem; }
+        .dots button { padding: .9rem .35rem; border: 0; background: none; }
+        .dots i { display: block; width: .55rem; height: .55rem; border-radius: 999px; background: #C9D3E6; transition: width .6s cubic-bezier(.22, .8, .24, 1), background .6s ease; }
+        .dots button.on i { width: 2rem; background: var(--blue); }
+
+        .home-foot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: .2rem var(--edge) calc(var(--edge) - 1.6rem); color: var(--muted); font-size: .75rem; }
+        .swipe-hint { display: inline-flex; align-items: center; gap: .45rem; }
+        .swipe-hint svg { width: 1.1rem; height: 1.1rem; }
+        /* Cible de l'appui long du personnel : zone large autour de la marque, rien n'indique qu'elle réagit. */
+        #staff-target { padding: .75rem 0 .75rem 1.5rem; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .slide, .art::after, .caption h2, .caption p { transition-duration: .01s !important; transition-delay: 0s !important; }
+            .art-media { transition: none; }
+            .slide.active .art-media { transform: none; }
+            .slide.active .ph-ring { animation: none; }
+        }
 
         /* ===================== SUPERPOSITIONS ===================== */
         #offline {
@@ -233,10 +265,6 @@
 {{-- ===================== ÉCRAN VIERGE : à rattacher par un membre habilité ===================== --}}
 <section class="view" id="view-lock">
     <div class="lock-brand">
-        <div class="app-mark">
-            <img class="white" src="{{ $appLogo }}" alt="" draggable="false">
-            <div><small>OrthoMaster</small><strong>Pharma</strong></div>
-        </div>
         <div class="lock-copy">
             <h1>Cet écran n'est pas encore configuré</h1>
             <p>Un membre de l'équipe disposant du droit de déverrouillage le rattache à votre pharmacie depuis l'application OrthoMaster.</p>
@@ -244,8 +272,8 @@
         <div class="lock-foot">
             <div class="powered">
                 Proposé par
-                <span class="om"><img src="{{ $omLogo }}" alt="" draggable="false"></span>
-                <b>OrthoMaster</b>
+                <img src="{{ $appLogo }}" alt="" draggable="false">
+                <b>OrthoMaster <em>Pharma</em></b>
             </div>
         </div>
     </div>
@@ -273,35 +301,26 @@
                 <div class="sub">Espace conseils orthopédie</div>
             </div>
         </div>
-        <div class="app-mark" id="staff-target">
-            <img src="{{ $appLogo }}" alt="" draggable="false">
-            <div><small>OrthoMaster</small><strong>Pharma</strong></div>
-        </div>
     </header>
 
     <main class="home-main">
-        <div class="hero">
-            <div>
-                <div class="eyebrow">Bienvenue</div>
-                <h1>Comment pouvons-nous vous aider ?</h1>
-                <p>Des conseils d'experts pour bien choisir et bien utiliser vos produits d'orthopédie.</p>
-            </div>
-            <div class="search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input class="input" type="search" id="search" placeholder="Genou, cheville, attelle…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-                <button type="button" class="clear" id="search-clear" aria-label="Effacer" hidden>×</button>
-            </div>
+        <div class="carousel" id="carousel"></div>
+        <div class="caption" id="caption">
+            <h2 id="cap-title"></h2>
+            <p id="cap-sub"></p>
         </div>
-
-        <div class="grid" id="grid"></div>
+        <div class="dots" id="dots"></div>
     </main>
 
     <footer class="home-foot">
-        <span>Touchez une rubrique pour découvrir nos conseils</span>
-        <div class="powered">
+        <span class="swipe-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="M4 12h16"/></svg>
+            Faites glisser, puis touchez l'image pour nos conseils
+        </span>
+        <div class="powered" id="staff-target">
             Proposé par
-            <img src="{{ $omLogo }}" alt="" draggable="false">
-            <b>OrthoMaster</b>
+            <img src="{{ $appLogo }}" alt="" draggable="false">
+            <b>OrthoMaster <em>Pharma</em></b>
         </div>
     </footer>
 </section>
@@ -364,22 +383,24 @@
 
     const API = '/api/pharma';
     const BASE = @json($base);
+    const APP_LOGO = @json($appLogo);
     const STORE_KEY = 'pharma.device';
     const HEARTBEAT_MS = 60 * 1000;
     const IDLE_MS = 3 * 60 * 1000;
     const STAFF_PRESS_MS = 5000;
     const PIN_LENGTH = 6;
 
-    /* Rubriques de l'accueil. Contenu provisoire : les fiches conseils viendront du CMS. */
-    const TOPICS = [
-        { t: 'Genou', d: 'Genouillères, attelles ligamentaires', k: 'genouillere attelle menisque ligament rotule', c: '#2563D9', e: '#1A4BAD' },
-        { t: 'Cheville & pied', d: 'Chevillères, semelles, entorse', k: 'chevillere entorse pied semelle talon', c: '#0E9F8A', e: '#0A7A6A' },
-        { t: 'Dos', d: 'Ceintures lombaires, posture', k: 'lombaire ceinture lombalgie posture colonne', c: '#EB7B0F', e: '#C2620A' },
-        { t: 'Épaule', d: 'Écharpes, immobilisation', k: 'epaule echarpe immobilisation clavicule', c: '#7C5CC4', e: '#6247A3' },
-        { t: 'Poignet & main', d: 'Attelles de poignet et de pouce', k: 'poignet main pouce attelle canal carpien', c: '#D94A6A', e: '#B23453' },
-        { t: 'Cou', d: 'Colliers cervicaux', k: 'cou cervical collier nuque torticolis', c: '#3A86C8', e: '#2C6CA6' },
-        { t: 'Jambes lourdes', d: 'Bas et chaussettes de contention', k: 'contention bas chaussettes varices circulation', c: '#4B9B3A', e: '#3A7C2C' },
-        { t: 'Après une blessure', d: 'Bons réflexes, reprise du sport', k: 'blessure sport reprise glace repos entorse', c: '#14224A', e: '#0A1430' },
+    /* Diapositives de l'accueil, une par symptôme. Contenu provisoire : photos et fiches conseils viendront du CMS
+       (img : URL de la photo ; sans photo, visuel dégradé c1 → c2 avec le logo Pharma). */
+    const SYMPTOMS = [
+        { title: 'Douleur au genou', sub: 'Genouillères et gestes pour soulager le genou', c1: '#6E9BF5', c2: '#2D5BD0' },
+        { title: 'Entorse de la cheville', sub: 'Chevillères, repos et reprise en douceur', c1: '#4CCDB0', c2: '#138A74' },
+        { title: 'Mal de dos', sub: 'Ceintures lombaires et bonnes postures', c1: '#F7B56B', c2: '#E0731B' },
+        { title: 'Douleur à l\'épaule', sub: 'Soutenir et soulager l\'épaule', c1: '#B39AF0', c2: '#6E4FC9' },
+        { title: 'Poignet douloureux', sub: 'Attelles de poignet et de pouce', c1: '#F49AB0', c2: '#CF4A6C' },
+        { title: 'Torticolis et nuque', sub: 'Colliers cervicaux et gestes simples', c1: '#7FBDEB', c2: '#2F7EC2' },
+        { title: 'Jambes lourdes', sub: 'Bas et chaussettes de contention', c1: '#9BD27F', c2: '#4C9A35' },
+        { title: 'Tendinite', sub: 'Repos, froid et maintien adapté', c1: '#F4CB62', c2: '#D99413' },
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -447,10 +468,6 @@
             el.classList.remove('has-img');
             el.textContent = initials(kiosk && kiosk.name);
         }
-    }
-
-    function normalize(s) {
-        return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     }
 
     function show(view) {
@@ -539,6 +556,7 @@
     }
 
     function enterLock() {
+        clearInterval(autoTimer);
         state.token = null;
         state.device = null;
         state.kiosk = null;
@@ -557,59 +575,193 @@
         $('home-kiosk-name').textContent = state.kiosk ? state.kiosk.name : '';
     }
 
-    function renderTopics() {
-        const q = normalize($('search').value.trim());
-        const grid = $('grid');
-        grid.textContent = '';
-        $('search-clear').hidden = q === '';
+    /* ---------- Carrousel ---------- */
 
-        const items = TOPICS.filter((t) => !q || normalize(t.t + ' ' + t.d + ' ' + t.k).includes(q));
+    const SIDE_SCALE = .8;        // taille des voisines
+    const SIDE_GAP_REM = 1.75;    // espace entre la diapositive active et ses voisines
+    const AUTO_START_MS = 15000;  // défilement seul après ce délai sans contact…
+    const AUTO_EVERY_MS = 7000;   // …puis toutes les 7 s
+    const N = SYMPTOMS.length;
 
-        if (!items.length) {
-            const empty = document.createElement('div');
-            empty.className = 'empty';
-            empty.append('Aucune rubrique pour « ');
-            const b = document.createElement('b');
-            b.textContent = $('search').value.trim();
-            empty.append(b, ' ». Votre pharmacien peut vous conseiller.');
-            grid.appendChild(empty);
-            return;
-        }
+    const carousel = $('carousel');
+    const slides = [];
+    const dots = [];
+    let active = 0;
+    let drag = 0;
+    let captionTimer = null;
+    let autoTimer = null;
+    let lastTouch = Date.now();
 
-        items.forEach((t) => {
-            const tile = document.createElement('button');
-            tile.type = 'button';
-            tile.className = 'tile';
-            tile.style.setProperty('--tint', t.c);
-            tile.style.setProperty('--edge-color', t.e + '33');
-            tile.innerHTML = '<span class="disc"></span><span class="dot"></span>'
-                + '<span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>'
-                + '<span class="t"></span><span class="d"></span>';
-            tile.querySelector('.t').textContent = t.t;
-            tile.querySelector('.d').textContent = t.d;
-            tile.addEventListener('click', () => info(t.t, 'Les fiches conseils de cette rubrique arrivent bientôt sur cet écran. En attendant, votre pharmacien peut vous conseiller.'));
-            grid.appendChild(tile);
+    function buildCarousel() {
+        SYMPTOMS.forEach((sym, i) => {
+            const slide = document.createElement('button');
+            slide.type = 'button';
+            slide.className = 'slide';
+            slide.dataset.i = i;
+
+            const art = document.createElement('div');
+            art.className = 'art';
+            const media = document.createElement('div');
+            media.className = 'art-media';
+
+            if (sym.img) {
+                const img = document.createElement('img');
+                img.src = sym.img;
+                img.alt = '';
+                img.draggable = false;
+                media.appendChild(img);
+            } else {
+                const ph = document.createElement('div');
+                ph.className = 'art-ph';
+                ph.style.setProperty('--c1', sym.c1);
+                ph.style.setProperty('--c2', sym.c2);
+                ph.innerHTML = '<div class="ph-disc"><span class="ph-ring"></span><span class="ph-ring"></span>'
+                    + '<img src="' + APP_LOGO + '" alt="" draggable="false"></div>';
+                media.appendChild(ph);
+            }
+
+            art.appendChild(media);
+            slide.appendChild(art);
+            carousel.appendChild(slide);
+            slides.push(slide);
+
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', sym.title);
+            dot.innerHTML = '<i></i>';
+            dot.addEventListener('click', () => { touched(); goTo(i); });
+            $('dots').appendChild(dot);
+            dots.push(dot);
         });
     }
 
-    $('search').addEventListener('input', renderTopics);
-    $('search').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
-    $('search-clear').addEventListener('click', () => { $('search').value = ''; renderTopics(); });
+    /** Écart circulaire le plus court entre une diapositive et l'active (le carrousel boucle). */
+    function offsetOf(i) {
+        let o = i - active;
+        if (o > N / 2) o -= N;
+        if (o < -N / 2) o += N;
+        return o;
+    }
+
+    function layout() {
+        if (!slides.length) return;
+        const w = slides[0].offsetWidth;
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const step = w / 2 + SIDE_GAP_REM * rem + (w * SIDE_SCALE) / 2;
+
+        slides.forEach((slide, i) => {
+            // Position continue : suit le doigt pendant le glisser.
+            const p = offsetOf(i) + drag / step;
+            const d = Math.abs(p);
+            const scale = 1 - (1 - SIDE_SCALE) * Math.min(1, d);
+            const opacity = d <= 1 ? 1 : Math.max(0, 2 - d);
+            slide.style.transform = 'translateX(' + (p * step) + 'px) scale(' + scale + ')';
+            slide.style.opacity = opacity;
+            slide.style.zIndex = String(10 - Math.round(d));
+            slide.style.visibility = d > 2.2 ? 'hidden' : 'visible';
+            slide.classList.toggle('active', i === active);
+        });
+    }
+
+    function showCaption() {
+        const cap = $('caption');
+        cap.classList.remove('show');
+        clearTimeout(captionTimer);
+        // Le titre sortant s'efface d'abord, le nouveau monte une fois la diapositive presque en place.
+        captionTimer = setTimeout(() => {
+            $('cap-title').textContent = SYMPTOMS[active].title;
+            $('cap-sub').textContent = SYMPTOMS[active].sub;
+            void cap.offsetWidth;
+            cap.classList.add('show');
+        }, 320);
+    }
+
+    function goTo(i) {
+        const next = ((i % N) + N) % N;
+        const changed = next !== active;
+        active = next;
+        drag = 0;
+        carousel.classList.remove('dragging');
+        layout();
+        dots.forEach((d, k) => d.classList.toggle('on', k === active));
+        if (changed || !$('caption').classList.contains('show')) showCaption();
+    }
+
+    function openSymptom(i) {
+        info(SYMPTOMS[i].title, 'Les fiches conseils pour ce symptôme arrivent bientôt sur cet écran. En attendant, votre pharmacien peut vous conseiller.');
+    }
+
+    /* Glisser au doigt : la diapositive suit, puis se cale sur la voisine si le geste est assez ample ou rapide. */
+    let gesture = null;
+    carousel.addEventListener('pointerdown', (e) => {
+        touched();
+        gesture = { id: e.pointerId, x: e.clientX, t: performance.now(), moved: false };
+        carousel.setPointerCapture(e.pointerId);
+    });
+    carousel.addEventListener('pointermove', (e) => {
+        if (!gesture || e.pointerId !== gesture.id) return;
+        const dx = e.clientX - gesture.x;
+        if (!gesture.moved && Math.abs(dx) < 10) return;
+        gesture.moved = true;
+        carousel.classList.add('dragging');
+        drag = dx;
+        layout();
+    });
+    function endGesture(e) {
+        if (!gesture || e.pointerId !== gesture.id) return;
+        const g = gesture;
+        gesture = null;
+
+        if (!g.moved) {
+            // Simple toucher : l'image active ouvre ses conseils, une voisine devient active.
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            const slide = target && target.closest('.slide');
+            if (slide) {
+                const i = Number(slide.dataset.i);
+                if (i === active) openSymptom(i); else goTo(i);
+            }
+            return;
+        }
+
+        const dx = e.clientX - g.x;
+        const speed = Math.abs(dx) / Math.max(1, performance.now() - g.t);
+        const far = Math.abs(dx) > slides[0].offsetWidth * .18 || speed > .5;
+        goTo(far ? active + (dx < 0 ? 1 : -1) : active);
+    }
+    carousel.addEventListener('pointerup', endGesture);
+    carousel.addEventListener('pointercancel', endGesture);
+    window.addEventListener('resize', layout);
+    document.addEventListener('keydown', (e) => {
+        if (!state.token) return;
+        if (e.key === 'ArrowRight') { touched(); goTo(active + 1); }
+        if (e.key === 'ArrowLeft') { touched(); goTo(active - 1); }
+    });
+
+    /* Défilement seul quand personne ne touche l'écran : il attire le regard des clients. */
+    function touched() { lastTouch = Date.now(); }
+    function startAuto() {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(() => {
+            const dialogOpen = Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden);
+            if (!state.token || document.hidden || dialogOpen || gesture) return;
+            if (Date.now() - lastTouch >= AUTO_START_MS) goTo(active + 1);
+        }, AUTO_EVERY_MS);
+    }
 
     function resetHome() {
         closeDialogs();
-        $('search').value = '';
         if (document.activeElement) document.activeElement.blur();
-        renderTopics();
-        $('grid').scrollTop = 0;
+        goTo(0);
     }
 
     function enterHome() {
         clearInterval(claimTimer);
         claim = null;
         renderHome();
-        resetHome();
         show('home');
+        // Mise en place après affichage : les largeurs ne se mesurent que sur une vue visible.
+        resetHome();
+        startAuto();
     }
 
     /* ===================== SIGNE DE VIE ===================== */
@@ -765,7 +917,7 @@
 
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('dragstart', (e) => e.preventDefault());
-    document.addEventListener('selectstart', (e) => { if (!e.target.closest || !e.target.closest('input')) e.preventDefault(); });
+    document.addEventListener('selectstart', (e) => e.preventDefault());
     // iOS ignore user-scalable=no : on bloque aussi le pincement.
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
@@ -791,6 +943,7 @@
 
     /* ===================== DÉMARRAGE ===================== */
 
+    buildCarousel();
     load();
     setOnline(navigator.onLine);
     if (state.token) {
