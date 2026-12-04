@@ -11,6 +11,7 @@ use App\Http\Controllers\API\Scat6RtsController;
 use App\Http\Controllers\API\Scat6SelfBaselineController;
 use App\Http\Controllers\API\CompanyController;
 use App\Http\Controllers\API\CongressController;
+use App\Http\Controllers\API\PharmaDeviceController;
 use App\Http\Controllers\API\ContractController;
 use App\Http\Controllers\API\DailyActionController;
 use App\Http\Controllers\API\DocumentController;
@@ -415,4 +416,12 @@ Route::prefix('congres')->controller(CongressController::class)->group(function 
     Route::get('/{code}/status', 'status');
     Route::post('/{code}/join', 'join')->middleware('throttle:congres-join');
     Route::post('/{code}/questions', 'ask')->middleware('throttle:congres-question');
+});
+
+// Écrans Pharma au comptoir (pharma.orthomaster.fr) : sans session, l'écran s'identifie par X-Device-Token.
+Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(function () {
+    Route::post('/unlock/login', 'login')->middleware('throttle:pharma-login');
+    Route::post('/unlock/pair', 'pair')->middleware('throttle:pharma-login');
+    Route::get('/device', 'show');
+    Route::post('/device/pin', 'checkPin')->middleware('throttle:pharma-pin');
 });

@@ -41,6 +41,12 @@ class AppServiceProvider extends ServiceProvider
             'congres-question|' . sha1((string) ($request->header('X-Participant-Token') ?: $request->ip()))
         ));
 
+        // Écrans Pharma : freine qui devinerait un mot de passe ou le code du menu depuis le comptoir.
+        RateLimiter::for('pharma-login', fn (Request $request) => Limit::perMinute(10)->by('pharma-login|' . $request->ip()));
+        RateLimiter::for('pharma-pin', fn (Request $request) => Limit::perMinute(5)->by(
+            'pharma-pin|' . sha1((string) ($request->header('X-Device-Token') ?: $request->ip()))
+        ));
+
         \App\Models\OldContent::observe(\App\Observers\OldContentAiSearchObserver::class);
         \App\Models\Video::observe(\App\Observers\VideoAiSearchObserver::class);
         \App\Models\BookingEvent::observe(\App\Observers\BookingEventChatObserver::class);

@@ -24,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sous-domaine des pages partenaires : uniquement ces pages (404 pour le reste).
         $middleware->web(append: [\App\Http\Middleware\RestrictExpertDomain::class]);
         $middleware->api(append: [\App\Http\Middleware\RestrictExpertDomain::class]);
+        // Sous-domaine des écrans Pharma : idem.
+        $middleware->web(append: [\App\Http\Middleware\RestrictPharmaDomain::class]);
+        $middleware->api(append: [\App\Http\Middleware\RestrictPharmaDomain::class]);
 
         // Except csrf with Stripe webhook
         $middleware->validateCsrfTokens(except: [

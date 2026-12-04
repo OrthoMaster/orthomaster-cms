@@ -1,0 +1,256 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\PharmaKiosk;
+use App\Models\PharmaKioskDevice;
+use App\Support\Pharma\PharmaKioskService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Kiosques Pharma : points de vente des entreprises, droits des membres, écrans rattachés.
+ */
+class DashboardPharmaController extends Controller
+{
+    public function __construct(private PharmaKioskService $service)
+    {
+    }
+
+    /* ===================== KIOSQUES ===================== */
+
+    /**
+     * GET /admin/dashboard/pharma?company_id=
+     */
+    public function index(Request $request)
+    {
+        $onlineSince = now()->subMinutes(PharmaKioskDevice::ONLINE_MINUTES);
+        $companyId   = $request->integer('company_id') ?: null;
+
+        $kiosks = DB::table('pharma_kiosks as k')
+            ->leftJoin('companies as c', 'c.id', '=', 'k.company_id')
+            ->when($companyId, fn ($q) => $q->where('k.company_id', $companyId))
+            ->select('k.id', 'k.name', 'k.logo', 'k.active_flg', 'k.company_id', 'c.name as company_name')
+            ->selectSub(
+                DB::table('pharma_kiosk_users as a')->whereColumn('a.pharma_kiosk_id', 'k.id')->selectRaw('COUNT(*)'),
+                'users_count'
+            )
+            ->selectSub(
+                DB::table('pharma_kiosk_devices as d')->whereColumn('d.pharma_kiosk_id', 'k.id')->selectRaw('COUNT(*)'),
+                'devices_count'
+            )
+            ->selectSub(
+                DB::table('pharma_kiosk_devices as d')->whereColumn('d.pharma_kiosk_id', 'k.id')
+                    ->where('d.last_seen_at', '>=', $onlineSince)->selectRaw('COUNT(*)'),
+                'online_count'
+            )
+            ->orderBy('c.name')
+            ->orderBy('k.name')
+            ->get()
+            ->map(function ($k) {
+                $k->logo_url = (new PharmaKiosk(['logo' => $k->logo]))->logoUrl();
+
+                return $k;
+            });
+
+        return view('dashboard.pharma.index', [
+            'kiosks'  => $kiosks,
+            'company' => $companyId ? DB::table('companies')->select('id', 'name')->find($companyId) : null,
+        ]);
+    }
+
+    /**
+     * GET /admin/dashboard/pharma/create
+     */
+    public function create(Request $request)
+    {
+        $kiosk = new PharmaKiosk(['active_flg' => true]);
+
+        // Depuis la fiche d'une entreprise : entreprise déjà choisie.
+        if ($request->filled('company_id')) {
+            $kiosk->company_id = (int) $request->query('company_id');
+        }
+
+        return view('dashboard.pharma.form', ['kiosk' => $kiosk]);
+    }
+
+    /**
+     * POST /admin/dashboard/pharma
+     */
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+
+        $kiosk = PharmaKiosk::create([
+            'company_id' => $data['company_id'],
+            'name'       => $data['name'],
+            'active_flg' => $request->boolean('active_flg'),
+            'staff_pin'  => $this->service->newPin(),
+            'logo'       => $request->hasFile('logo') ? $this->service->storeLogo($request->file('logo')) : null,
+        ]);
+
+        return redirect()->route('dashboard.pharma.edit', $kiosk)
+            ->with(['message' => 'Kiosque créé. Donnez maintenant les accès aux membres.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * GET /admin/dashboard/pharma/{kiosk}/edit
+     */
+    public function edit(PharmaKiosk $kiosk)
+    {
+        $kiosk->load('company:id,name', 'devices.pairedBy:id,name,email');
+
+        $accesses = $kiosk->accesses()->get()->keyBy('user_id');
+
+        $members = DB::table('company_user as cu')
+            ->join('users as u', 'u.id', '=', 'cu.user_id')
+            ->where('cu.company_id', $kiosk->company_id)
+            ->select('u.id', 'u.name', 'u.email', 'cu.manager_flg')
+            ->orderByDesc('cu.manager_flg')
+            ->orderBy('u.name')
+            ->get();
+
+        return view('dashboard.pharma.form', [
+            'kiosk'    => $kiosk,
+            'members'  => $members,
+            'accesses' => $accesses,
+        ]);
+    }
+
+    /**
+     * PUT /admin/dashboard/pharma/{kiosk}
+     */
+    public function update(Request $request, PharmaKiosk $kiosk)
+    {
+        $data = $this->validated($request);
+        $oldLogo = $kiosk->logo;
+
+        $kiosk->fill([
+            'company_id' => $data['company_id'],
+            'name'       => $data['name'],
+            'active_flg' => $request->boolean('active_flg'),
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $kiosk->logo = $this->service->storeLogo($request->file('logo'));
+        } elseif ($request->boolean('remove_logo')) {
+            $kiosk->logo = null;
+        }
+
+        $companyChanged = $kiosk->isDirty('company_id');
+        $kiosk->save();
+
+        if ($oldLogo !== $kiosk->logo) {
+            $this->service->deleteLogo($oldLogo);
+        }
+        if ($companyChanged) {
+            $this->service->pruneAccess($kiosk);
+        }
+
+        return redirect()->route('dashboard.pharma.edit', $kiosk)
+            ->with(['message' => 'Kiosque enregistré.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * Les écrans rattachés reviennent à l'écran d'accueil à leur prochain appel.
+     * DELETE /admin/dashboard/pharma/{kiosk}
+     */
+    public function destroy(PharmaKiosk $kiosk)
+    {
+        DB::transaction(function () use ($kiosk) {
+            $kiosk->devices()->delete();
+            $kiosk->accesses()->delete();
+            $kiosk->delete();
+        });
+
+        $this->service->deleteLogo($kiosk->logo);
+
+        return redirect()->route('dashboard.pharma')
+            ->with(['message' => 'Kiosque supprimé.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * Les écrans déjà ouverts redemandent le nouveau code à la prochaine ouverture du menu.
+     * POST /admin/dashboard/pharma/{kiosk}/pin
+     */
+    public function regeneratePin(PharmaKiosk $kiosk)
+    {
+        $kiosk->update(['staff_pin' => $this->service->newPin()]);
+
+        return redirect()->route('dashboard.pharma.edit', $kiosk)
+            ->with(['message' => 'Nouveau code du menu : ' . $kiosk->staff_pin, 'alert-type' => 'success']);
+    }
+
+    /**
+     * Autocomplete des entreprises (table companies : celles dont les membres sont dans company_user).
+     * GET /admin/dashboard/pharma/search-companies?q=
+     */
+    public function searchCompanies(Request $request)
+    {
+        $term = trim((string) $request->query('q', ''));
+
+        $results = DB::table('companies')
+            ->select('id', 'name as text')
+            ->when($term !== '', fn ($q) => $q->where('name', 'like', '%' . $term . '%'))
+            ->orderBy('name')
+            ->limit(20)
+            ->get();
+
+        return response()->json($results);
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'company_id' => ['required', 'integer', 'exists:companies,id'],
+            'name'       => ['required', 'string', 'max:150'],
+            'logo'       => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+        ], [
+            'company_id.required' => 'Choisissez l\'entreprise.',
+            'logo.image'          => 'Le logo doit être une image (PNG, JPG ou WebP).',
+        ]);
+    }
+
+    /* ===================== ACCÈS ===================== */
+
+    /**
+     * POST /admin/dashboard/pharma/{kiosk}/access
+     */
+    public function saveAccess(Request $request, PharmaKiosk $kiosk)
+    {
+        $this->service->syncAccess($kiosk, (array) $request->input('access', []));
+
+        return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#access')
+            ->with(['message' => 'Accès enregistrés.', 'alert-type' => 'success']);
+    }
+
+    /* ===================== ÉCRANS ===================== */
+
+    /**
+     * PUT /admin/dashboard/pharma/{kiosk}/devices/{device}
+     */
+    public function renameDevice(Request $request, PharmaKiosk $kiosk, PharmaKioskDevice $device)
+    {
+        abort_unless((int) $device->pharma_kiosk_id === (int) $kiosk->id, 404);
+
+        $data = $request->validate(['name' => ['required', 'string', 'max:60']]);
+        $device->update(['name' => $data['name']]);
+
+        return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
+            ->with(['message' => 'Écran renommé.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * L'écran revient à l'écran d'accueil à son prochain appel (au plus une minute).
+     * DELETE /admin/dashboard/pharma/{kiosk}/devices/{device}
+     */
+    public function detachDevice(PharmaKiosk $kiosk, PharmaKioskDevice $device)
+    {
+        abort_unless((int) $device->pharma_kiosk_id === (int) $kiosk->id, 404);
+
+        $device->delete();
+
+        return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
+            ->with(['message' => 'Écran détaché.', 'alert-type' => 'success']);
+    }
+}

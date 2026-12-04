@@ -22,6 +22,8 @@ use App\Http\Controllers\DashboardCongressController;
 use App\Http\Controllers\DashboardEventController;
 use App\Http\Controllers\DashboardLessonController;
 use App\Http\Controllers\DashboardLessonFollowUpController;
+use App\Http\Controllers\DashboardPharmaController;
+use App\Http\Controllers\PharmaScreenController;
 use App\Http\Controllers\SatisfactionPublicController;
 use App\Http\Controllers\DashboardReportController;
 use App\Http\Controllers\DashboardUserController;
@@ -61,6 +63,18 @@ Route::group(['prefix' => 'admin'], function () {
 
 // Sous-domaine des pages partenaires : racine → page de démonstration (avant la route générique).
 Route::domain(config('brochures.domain'))->get('/', fn () => redirect('/demo'))->name('brochures.home');
+
+/*
+ * Écrans Pharma (PWA au comptoir) : à la racine du sous-domaine (avant la route générique « / »),
+ * sous /pharma ailleurs (local, cms.). Les données passent par /api/pharma/*.
+ */
+$pharmaScreen = function () {
+    Route::get('/', [PharmaScreenController::class, 'show'])->name('home');
+    Route::get('/manifest.webmanifest', [PharmaScreenController::class, 'manifest'])->name('manifest');
+    Route::get('/sw.js', [PharmaScreenController::class, 'serviceWorker'])->name('sw');
+};
+Route::domain(config('pharma.domain'))->name('pharma.')->group($pharmaScreen);
+Route::prefix('pharma')->name('pharma.local.')->group($pharmaScreen);
 
 Route::get('/', function () {
     $domain = request()->getHost();
@@ -194,6 +208,24 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::post('/{board}/operator-code', 'regenerateOperatorCode')->name('.operator-code');
             Route::post('/{board}/arrange', 'arrange')->name('.arrange');
             Route::delete('/{board}/questions/{question}', 'deleteQuestion')->name('.questions.destroy');
+        });
+
+    // Kiosques Pharma : points de vente, accès des membres, écrans rattachés
+    Route::prefix('dashboard/pharma')
+        ->name('dashboard.pharma')
+        ->controller(DashboardPharmaController::class)
+        ->group(function () {
+            Route::get('/', 'index');
+            Route::get('/create', 'create')->name('.create');
+            Route::get('/search-companies', 'searchCompanies')->name('.search-companies');
+            Route::post('/', 'store')->name('.store');
+            Route::get('/{kiosk}/edit', 'edit')->name('.edit');
+            Route::put('/{kiosk}', 'update')->name('.update');
+            Route::delete('/{kiosk}', 'destroy')->name('.destroy');
+            Route::post('/{kiosk}/pin', 'regeneratePin')->name('.pin');
+            Route::post('/{kiosk}/access', 'saveAccess')->name('.access');
+            Route::put('/{kiosk}/devices/{device}', 'renameDevice')->name('.devices.rename');
+            Route::delete('/{kiosk}/devices/{device}', 'detachDevice')->name('.devices.detach');
         });
 
     // Events
