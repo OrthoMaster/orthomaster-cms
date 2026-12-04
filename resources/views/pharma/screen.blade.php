@@ -274,9 +274,9 @@
         /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
         #sy-zoom {
             position: fixed; z-index: 20; border-radius: 2rem; overflow: hidden; transform-origin: center center;
-            transition: transform .65s cubic-bezier(.4, 0, .2, 1), border-radius .65s ease, background-color .65s ease;
+            transition: transform 1.1s cubic-bezier(.4, 0, .2, 1), border-radius 1.1s ease, background-color 1.1s ease;
         }
-        #sy-zoom .art-media { transition: opacity .45s ease; transform: none; }
+        #sy-zoom .art-media { transition: opacity .8s ease; transform: none; }
         #sy-zoom.go .art-media { opacity: 0; }
 
         /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
@@ -973,7 +973,7 @@
             reveal();
             // La fiche a le même fond : la copie disparaît sans qu'on la voie partir.
             setTimeout(() => zoom.remove(), 60);
-        }, 650);
+        }, 1100);
     }
 
     function reducedMotion() {
