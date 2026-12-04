@@ -187,7 +187,17 @@
         .dots i { display: block; width: .55rem; height: .55rem; border-radius: 999px; background: #C9D3E6; transition: width .6s cubic-bezier(.22, .8, .24, 1), background .6s ease; }
         .dots button.on i { width: 2rem; background: var(--blue); }
 
-        .home-foot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: .2rem var(--edge) calc(var(--edge) - 1.6rem); color: var(--muted); font-size: .75rem; }
+        /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
+        :root { --foot-h: 3.4rem; }
+        #app-foot {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--foot-h);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 var(--edge) .4rem;
+            color: var(--muted); font-size: .75rem; pointer-events: none;
+        }
+        #app-foot > * { pointer-events: auto; }
+        body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
+        body:not([data-view="home"]) #foot-hint { visibility: hidden; }
+        #view-home, #view-symptom, #view-private { padding-bottom: var(--foot-h); }
         .swipe-hint { display: inline-flex; align-items: center; gap: .45rem; }
         .swipe-hint svg { width: 1.1rem; height: 1.1rem; }
         /* Cible de l'appui long du personnel : zone large autour de la marque, rien n'indique qu'elle réagit. */
@@ -245,42 +255,38 @@
         .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--navy); }
         .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--muted); }
 
-        /* Scène : l'image du symptôme au centre, les quatre rubriques posées sur ses coins. */
-        .sy-stage { position: relative; flex: 1; min-height: 0; margin: .6rem var(--edge) 0; }
-        .sy-visual {
-            position: absolute; top: 3.5rem; bottom: 3.5rem; left: 50%; width: 44rem; margin-left: -22rem;
-            border-radius: 2rem; overflow: hidden;
-            box-shadow: 0 1.5rem 3rem rgba(20, 34, 74, .14); transform-origin: 0 0;
-        }
-        .sy-visual.morph { transition: transform .6s cubic-bezier(.22, .8, .24, 1); }
-        .sy-visual .art-media { transform: none; transition: none; }
-
+        /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
+        .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
+        .sy-grid { display: grid; grid-template-columns: repeat(2, 30rem); grid-auto-rows: 13.5rem; gap: 1.5rem; }
         .sy-cat {
-            position: absolute; width: 25rem; height: 11.5rem; display: flex; align-items: stretch; gap: 1.1rem;
-            padding: .9rem; border: 0; border-radius: 1.5rem; background: #fff; text-align: left; color: var(--navy);
-            box-shadow: 0 .75rem 2rem rgba(20, 34, 74, .12);
-            opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.92);
-            transition: opacity .45s ease, transform .6s cubic-bezier(.22, .8, .24, 1);
+            display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
+            border: 0; border-radius: 1.6rem; background: #fff; text-align: left; color: var(--navy);
+            box-shadow: 0 .75rem 2rem rgba(20, 34, 74, .1);
+            opacity: 0; transform: translateY(1.25rem) scale(.97);
+            transition: opacity .5s ease, transform .6s cubic-bezier(.22, .8, .24, 1);
         }
         .sy-cat:active { transform: scale(.97) !important; }
-        .sy-cat.tl { left: 0; top: 0; --fx: 3rem; --fy: 2rem; }
-        .sy-cat.tr { right: 0; top: 0; --fx: -3rem; --fy: 2rem; }
-        .sy-cat.bl { left: 0; bottom: 0; --fx: 3rem; --fy: -2rem; }
-        .sy-cat.br { right: 0; bottom: 0; --fx: -3rem; --fy: -2rem; }
         #view-symptom.open .sy-cat { opacity: 1; transform: none; }
-        #view-symptom.open .sy-cat.tl { transition-delay: .25s; }
-        #view-symptom.open .sy-cat.tr { transition-delay: .32s; }
-        #view-symptom.open .sy-cat.bl { transition-delay: .39s; }
-        #view-symptom.open .sy-cat.br { transition-delay: .46s; }
+        #view-symptom.open .sy-cat:nth-child(2) { transition-delay: .07s; }
+        #view-symptom.open .sy-cat:nth-child(3) { transition-delay: .14s; }
+        #view-symptom.open .sy-cat:nth-child(4) { transition-delay: .21s; }
+
+        /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
+        #sy-zoom {
+            position: fixed; z-index: 20; border-radius: 2rem; overflow: hidden; transform-origin: center center;
+            transition: transform .65s cubic-bezier(.4, 0, .2, 1), border-radius .65s ease, background-color .65s ease;
+        }
+        #sy-zoom .art-media { transition: opacity .45s ease; transform: none; }
+        #sy-zoom.go .art-media { opacity: 0; }
+
         /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
-        .sy-illo { flex: none; width: 11rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+        .sy-illo { flex: none; width: 12.5rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
         .sy-illo svg { width: 100%; height: 100%; display: block; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
         .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
         .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--pd); }
         .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--muted); }
 
-        #view-symptom .home-foot { padding-top: .8rem; }
 
         /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
         .i-p { fill: var(--p); } .i-pd { fill: var(--pd); } .i-pl { fill: var(--pl); } .i-pm { fill: var(--pm); }
@@ -292,7 +298,7 @@
         .sy-illo svg [class^="s-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
         @media (prefers-reduced-motion: reduce) {
-            .sy-visual.morph, .sy-cat { transition-duration: .01s !important; transition-delay: 0s !important; }
+            #sy-zoom, #sy-zoom .art-media, .sy-cat { transition-duration: .01s !important; transition-delay: 0s !important; }
         }
 
         /* ===================== MODE PHARMACIEN ===================== */
@@ -412,18 +418,6 @@
         </div>
         <div class="dots" id="dots"></div>
     </main>
-
-    <footer class="home-foot">
-        <span class="swipe-hint">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="M4 12h16"/></svg>
-            Faites glisser, puis touchez l'image pour nos conseils
-        </span>
-        <div class="powered" id="staff-target">
-            Proposé par
-            <img src="{{ $appLogo }}" alt="" draggable="false">
-            <b>OrthoMaster <em>Pharma</em></b>
-        </div>
-    </footer>
 </section>
 
 {{-- ===================== MODE PHARMACIEN (privé) ===================== --}}
@@ -442,7 +436,7 @@
     </main>
 </section>
 
-{{-- ===================== FICHE SYMPTÔME : image au centre, quatre rubriques aux coins ===================== --}}
+{{-- ===================== FICHE SYMPTÔME : quatre rubriques au centre, fond à la couleur du symptôme ===================== --}}
 <section class="view" id="view-symptom">
     <header class="sy-top">
         <button type="button" class="sy-back" id="sy-back">
@@ -455,21 +449,27 @@
         </div>
     </header>
     <main class="sy-stage">
-        <div class="sy-visual" id="sy-visual"></div>
-        <button type="button" class="sy-cat tl" data-cat="eval"></button>
-        <button type="button" class="sy-cat tr" data-cat="solutions"></button>
-        <button type="button" class="sy-cat bl" data-cat="what"></button>
-        <button type="button" class="sy-cat br" data-cat="daily"></button>
-    </main>
-    <footer class="home-foot">
-        <span></span>
-        <div class="powered">
-            Proposé par
-            <img src="{{ $appLogo }}" alt="" draggable="false">
-            <b>OrthoMaster <em>Pharma</em></b>
+        <div class="sy-grid">
+            <button type="button" class="sy-cat" data-cat="eval"></button>
+            <button type="button" class="sy-cat" data-cat="solutions"></button>
+            <button type="button" class="sy-cat" data-cat="what"></button>
+            <button type="button" class="sy-cat" data-cat="daily"></button>
         </div>
-    </footer>
+    </main>
 </section>
+
+{{-- Pied de page commun à l'accueil, à la fiche et au mode pharmacien ; appui long sur la marque : menu du personnel. --}}
+<footer id="app-foot">
+    <span class="swipe-hint" id="foot-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="M4 12h16"/></svg>
+        Faites glisser, puis touchez l'image pour nos conseils
+    </span>
+    <div class="powered" id="staff-target">
+        Proposé par
+        <img src="{{ $appLogo }}" alt="" draggable="false">
+        <b>OrthoMaster <em>Pharma</em></b>
+    </div>
+</footer>
 
 {{-- ===================== SUPERPOSITIONS ===================== --}}
 <div id="offline" hidden>Hors ligne</div>
@@ -658,6 +658,7 @@
     let currentView = null;
     function show(view) {
         currentView = view;
+        document.body.dataset.view = view;
         document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
     }
 
@@ -915,6 +916,8 @@
     }
 
     function openDetail(i, fromEl, from) {
+        // Double toucher pendant l'agrandissement : une seule ouverture.
+        if ($('sy-zoom')) return;
         const sym = SYMPTOMS[i];
         const view = $('view-symptom');
         detail = { i, from };
@@ -925,10 +928,6 @@
         view.style.setProperty('--pd', shade(sym.c1, -.35));
         $('sy-title').textContent = sym.title;
         $('sy-sub').textContent = sym.sub;
-
-        const visual = $('sy-visual');
-        visual.textContent = '';
-        visual.appendChild(symptomMedia(sym));
 
         view.querySelectorAll('.sy-cat').forEach((btn) => {
             const cat = CATEGORIES[btn.dataset.cat];
@@ -944,22 +943,41 @@
             btn.querySelector('span').textContent = cat.sub;
         });
 
-        const start = fromEl ? fromEl.getBoundingClientRect() : null;
         view.classList.remove('open');
-        visual.classList.remove('morph');
-        visual.style.transform = '';
-        show('symptom');
+        const reveal = () => {
+            show('symptom');
+            requestAnimationFrame(() => view.classList.add('open'));
+        };
 
-        // L'image part de la carte touchée et s'installe au centre (FLIP) ; les rubriques arrivent ensuite.
-        if (start) {
-            const end = visual.getBoundingClientRect();
-            visual.style.transform = 'translate(' + (start.left - end.left) + 'px,' + (start.top - end.top) + 'px) scale('
-                + (start.width / end.width) + ',' + (start.height / end.height) + ')';
-            void visual.offsetWidth;
-            visual.classList.add('morph');
-            visual.style.transform = '';
-        }
-        requestAnimationFrame(() => view.classList.add('open'));
+        if (!fromEl || reducedMotion()) { reveal(); return; }
+
+        // Copie de la carte posée exactement sur elle, puis agrandie jusqu'à couvrir l'écran ; son image s'efface
+        // et sa couleur glisse vers le fond clair de la fiche, qui apparaît dessous sans rupture.
+        const r = fromEl.getBoundingClientRect();
+        const zoom = document.createElement('div');
+        zoom.id = 'sy-zoom';
+        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background-color:' + sym.c1;
+        zoom.appendChild(symptomMedia(sym));
+        document.body.appendChild(zoom);
+
+        const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+        const dy = window.innerHeight / 2 - (r.top + r.height / 2);
+        const k = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.08;
+        void zoom.offsetWidth;
+        zoom.classList.add('go');
+        zoom.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+        zoom.style.borderRadius = '0';
+        zoom.style.backgroundColor = shade(sym.c1, .88);
+
+        setTimeout(() => {
+            reveal();
+            // La fiche a le même fond : la copie disparaît sans qu'on la voie partir.
+            setTimeout(() => zoom.remove(), 60);
+        }, 650);
+    }
+
+    function reducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
     function closeDetail(instant) {
@@ -968,6 +986,8 @@
         detail = null;
         $('view-symptom').classList.remove('open');
         show(back === 'private' && state.mode === 'private' ? 'private' : 'home');
+        const zoom = $('sy-zoom');
+        if (zoom) zoom.remove();
         if (!instant && currentView === 'home') layout();
     }
 
