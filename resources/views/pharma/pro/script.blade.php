@@ -516,6 +516,13 @@
     // Une fiche déjà vue ne rejoue pas son déroulé à chaque nouveau choix.
     const memosShown = new Set();
 
+    /** Image d'une fiche mémo : chemin Voyager relatif (S3) ou URL complète. */
+    function memoImage(memo) {
+        const v = memo && typeof memo.image === 'string' ? memo.image.trim() : '';
+        if (!v) return '';
+        return /^(https?:)?\/\//.test(v) ? v : STORAGE_URL + v.replace(/^\/+/, '');
+    }
+
     function memoNote(memo, fallbackTitle) {
         const heading = (memo.title || '').trim() || fallbackTitle;
         const wrap = document.createElement('div');
@@ -523,10 +530,18 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'qc-memo';
-        b.innerHTML = '<span class="head">' + ICON.bulb + 'Fiche mémo</span><span class="bd">'
+        const img = memoImage(memo);
+        b.innerHTML = '<span class="head">' + ICON.bulb + 'Fiche mémo</span>'
+            + (img ? '<span class="pic"><img alt="" draggable="false"></span>' : '') + '<span class="bd">'
             + (memo.segment ? '<span class="seg"></span>' : '') + '<span class="ttl"></span><span class="intro"></span>'
             + '<span class="more">Voir fiche complète' + ICON.arrow + '</span></span>';
         if (memo.segment) b.querySelector('.seg').textContent = memo.segment;
+        if (img) {
+            b.classList.add('has-pic');
+            const im = b.querySelector('.pic img');
+            im.addEventListener('error', () => { b.querySelector('.pic').remove(); b.classList.remove('has-pic'); });
+            im.src = img;
+        }
         b.querySelector('.ttl').textContent = heading;
         const intro = extractIntro(memo.content);
         if (intro) b.querySelector('.intro').textContent = intro; else b.querySelector('.intro').remove();
@@ -550,6 +565,16 @@
         document.querySelector('#dlg-memo .memo-bulb').innerHTML = ICON.bulb;
         const body = $('memo-body');
         body.textContent = '';
+        const img = memoImage(memo);
+        if (img) {
+            const im = document.createElement('img');
+            im.className = 'memo-pic';
+            im.alt = '';
+            im.draggable = false;
+            im.addEventListener('error', () => im.remove());
+            im.src = img;
+            body.appendChild(im);
+        }
         body.appendChild(renderMarkdown(memo.content || ''));
         body.parentNode.scrollTop = 0;
         openDialog('dlg-memo');

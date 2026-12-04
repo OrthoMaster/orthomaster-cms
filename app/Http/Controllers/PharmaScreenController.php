@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class PharmaScreenController extends Controller
 {
     /** À changer quand la page change : l'écran remplace alors sa copie hors ligne. */
-    public const VERSION = '2026-12-04.14';
+    public const VERSION = '2026-12-04.15';
 
     /**
      * GET /  (sous-domaine) · GET /pharma (ailleurs)
@@ -27,6 +27,8 @@ class PharmaScreenController extends Controller
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
                 'devMode'    => app()->environment('local'),
                 'keyPrefix'  => \App\Models\PharmaSetting::KEY_PREFIX,
+                // Racine des fichiers Voyager (S3) : les fiches mémo donnent un chemin relatif (« pathology-summaries/… »).
+                'storageUrl' => rtrim(\Illuminate\Support\Facades\Storage::disk(config('voyager.storage.disk', 's3'))->url(''), '/') . '/',
             ])
             // Toujours relue quand le réseau répond ; la copie hors ligne est celle du service worker.
             ->header('Cache-Control', 'no-cache');

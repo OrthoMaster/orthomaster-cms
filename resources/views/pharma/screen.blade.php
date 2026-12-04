@@ -581,6 +581,7 @@
     const STORE_KEY = 'pharma.device';
     const HEARTBEAT_MS = 60 * 1000;
     const KEY_PREFIX = @json($keyPrefix);
+    const STORAGE_URL = @json($storageUrl);
     const DEFAULT_SETTINGS = { screensaver_url: null, screensaver_minutes: 3, home_return_minutes: 3 };
     /* Mode Pro : sans contact pendant 5 min, compte à rebours de 10 s puis retour au mode client. */
     const PRIVATE_IDLE_MS = 5 * 60 * 1000;

@@ -129,6 +129,10 @@
         .qc-memo:active { transform: rotate(-.7deg) scale(.99); }
         .qc-memo .head { position: relative; display: block; padding: 1rem .9rem .55rem; text-align: center; font-size: .82rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #7A6418; }
         .qc-memo .head svg { position: absolute; left: .75rem; top: .6rem; width: 1.9rem; height: 1.9rem; }
+        /* Image de la fiche : bandeau sous l'en-tête ; l'extrait passe alors à deux lignes. */
+        .qc-memo .pic { flex: none; display: block; height: 7.5rem; margin: 0 .9rem; border-radius: 2px; overflow: hidden; background: rgba(122, 100, 24, .12); }
+        .qc-memo .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .qc-memo.has-pic .intro { -webkit-line-clamp: 2; }
         .qc-memo .bd { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .5rem 1rem 1rem; }
         .qc-memo .seg { display: block; font-size: .68rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: #8A7226; }
         .qc-memo .ttl { display: block; font-size: 1rem; font-weight: 600; color: #332D14; }
@@ -157,6 +161,7 @@
         .memo-scroll .md { color: #3A341B; transform-origin: left center; animation: memo-sweep .46s .12s cubic-bezier(.22, .8, .24, 1) both; }
         @keyframes memo-sweep { from { opacity: 0; transform: scaleX(.03); } to { opacity: 1; transform: none; } }
         .memo-scroll .md th { background: #F3D63F; }
+        .memo-scroll .md .memo-pic { display: block; max-width: 100%; max-height: 22rem; margin: 0 auto 1rem; border-radius: 4px; box-shadow: 0 2px 8px rgba(74, 61, 12, .25); }
         .memo-scroll .md th, .memo-scroll .md td { border-color: #E4C93A; }
         .memo-scroll::-webkit-scrollbar-thumb { background-color: rgba(122, 100, 24, .35); }
 
