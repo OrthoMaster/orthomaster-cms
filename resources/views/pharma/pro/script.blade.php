@@ -473,6 +473,9 @@
         scroll.scrollTop = fresh ? 0 : keepTop;
 
         $('qc-reset').disabled = totalSelected() === 0;
+        // « Mode d'action » seulement quand une pathologie choisie a un protocole connu.
+        const protocolId = resolveProtocolId(qc.selections, pro.rules);
+        $('qc-mode').hidden = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
         refreshCount();
     }
 
@@ -654,15 +657,19 @@
         cta.disabled = n === 0;
         cta.innerHTML = '';
         cta.append(n === 0 ? 'Aucun dispositif ne correspond' : 'Voir ' + n + ' ' + (n > 1 ? 'Dispositifs Médicaux' : 'Dispositif Médical'));
-        if (n > 0) cta.insertAdjacentHTML('beforeend', ICON.arrow);
     }
 
     $('qc-cta').addEventListener('click', () => {
         const qc = pro.qc;
         if (!qc || !qc.count) return;
-        const protocolId = resolveProtocolId(qc.selections, pro.rules);
+        // Le protocole a son propre bouton (« Mode d'action ») : celui-ci mène toujours aux dispositifs.
+        openProducts(qc.selections, null, null);
+    });
+
+    $('qc-mode').addEventListener('click', () => {
+        const qc = pro.qc;
+        const protocolId = qc && resolveProtocolId(qc.selections, pro.rules);
         if (protocolId) openProtocol(protocolId, qc.selections);
-        else openProducts(qc.selections, null, null);
     });
 
     $('qc-reset').addEventListener('click', () => {

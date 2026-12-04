@@ -178,14 +178,21 @@
         .memo-scroll .md th, .memo-scroll .md td { border-color: #E4C93A; }
         .memo-scroll::-webkit-scrollbar-thumb { background-color: rgba(122, 100, 24, .35); }
 
+        .qc-mode {
+            flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.6rem;
+            margin-bottom: .7rem; padding: .6rem 1rem; border: 2px solid var(--blue); border-radius: 1.1rem; background: #fff; color: var(--blue);
+            font-size: 1rem; font-weight: 600; animation: view-in .35s ease both;
+        }
+        .qc-mode svg { flex: none; width: 1.3rem; height: 1.3rem; }
+        .qc-mode:active { background: #EEF3FD; transform: scale(.99); }
         .qc-cta {
             flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 4.4rem;
-            padding: .7rem 1rem; border: 0; border-radius: 1.1rem; background: var(--qc-fab); color: #fff;
+            padding: .7rem 1rem; border: 0; border-radius: 1.1rem; background: var(--blue); color: #fff;
             font-size: 1rem; line-height: 1.25; font-weight: 600; text-align: center; transition: background-color .2s;
         }
         .qc-cta svg { width: 1.3rem; height: 1.3rem; }
         .qc-cta:disabled { background: #ECE8E0; color: #6B7280; }
-        .qc-cta:not(:disabled):active { transform: scale(.99); }
+        .qc-cta:not(:disabled):active { transform: scale(.99); background: #1F55C4; }
 
         /* ===================== PROTOCOLE ===================== */
         .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem var(--edge) 1rem; }
