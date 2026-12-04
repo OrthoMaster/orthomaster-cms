@@ -78,9 +78,9 @@
         .error { min-height: 1.4rem; margin: 0 0 .75rem; color: var(--danger); font-size: .95rem; font-weight: 500; }
 
         /* --- Marques --- */
-        .powered { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .85rem; }
-        .powered img { width: 1.6rem; height: 1.6rem; }
-        .powered b { color: var(--orange); font-weight: 600; font-size: 1rem; }
+        .powered { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .75rem; }
+        .powered img { width: 1.25rem; height: 1.25rem; }
+        .powered b { color: var(--orange); font-weight: 600; font-size: .85rem; }
 
         /* ===================== ÉCRAN VIERGE ===================== */
         #view-lock { flex-direction: row; }
@@ -107,7 +107,7 @@
         .lock-foot { position: relative; z-index: 1; }
         .lock-foot .powered { color: rgba(255, 255, 255, .85); }
         .lock-foot .powered b { color: #fff; }
-        .lock-foot .powered span.om { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: .6rem; background: #fff; }
+        .lock-foot .powered span.om { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: .5rem; background: #fff; }
 
         .lock-panel { flex: 1; display: flex; justify-content: center; align-items: center; padding: var(--edge); }
         .card {
@@ -135,7 +135,10 @@
         #view-home { flex-direction: column; padding: calc(var(--edge) - .75rem) var(--edge) 0; }
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex: none; }
         .kiosk-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
-        .kiosk-id .kiosk-logo { width: 4rem; height: 4rem; border-radius: 1rem; background: #fff; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); padding: .35rem; font-size: 1.5rem; }
+        .kiosk-id .kiosk-logo { width: 4rem; height: 4rem; border-radius: 1rem; background: #fff; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); font-size: 1.5rem; }
+        /* Avec un logo : le cadre épouse l'image, qui remplit la hauteur (ou la largeur si elle est très large) ; l'arrondi est sur l'image elle-même. */
+        .kiosk-logo.has-img { width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; }
+        .kiosk-logo.has-img img { display: block; border-radius: 1rem; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); }
         .kiosk-id .name { font-size: 1.45rem; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .kiosk-id .sub { font-size: .9rem; color: var(--muted); }
         /* Cible de l'appui long du personnel : assez grande pour être trouvée, rien n'indique qu'elle réagit. */
@@ -144,11 +147,11 @@
         #staff-target strong { color: var(--blue); font-size: 1.35rem; }
         #staff-target img { width: 2.9rem; height: 2.9rem; }
 
-        .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 2rem; }
-        .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 1.5rem; }
-        .hero .eyebrow { font-size: 1.05rem; font-weight: 500; color: var(--blue); margin-bottom: .2rem; }
-        .hero h1 { margin: 0; font-size: 2.4rem; line-height: 1.15; font-weight: 700; color: var(--navy); }
-        .hero p { margin: .5rem 0 0; font-size: 1.1rem; color: var(--muted); max-width: 38rem; }
+        .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.4rem; }
+        .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 1.2rem; }
+        .hero .eyebrow { font-size: .9rem; font-weight: 500; color: var(--blue); margin-bottom: .1rem; }
+        .hero h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 700; color: var(--navy); }
+        .hero p { margin: .3rem 0 0; font-size: .95rem; color: var(--muted); max-width: 36rem; }
 
         .search { position: relative; flex: 0 0 26rem; }
         .search svg { position: absolute; left: 1.2rem; top: 50%; width: 1.5rem; height: 1.5rem; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
@@ -176,7 +179,7 @@
         .empty { grid-column: 1 / -1; align-self: start; padding: 2.5rem; border-radius: 1.4rem; background: #fff; text-align: center; color: var(--muted); font-size: 1.1rem; }
         .empty b { color: var(--navy); }
 
-        .home-foot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: .9rem 0 calc(var(--edge) - 1rem); color: var(--muted); font-size: .95rem; }
+        .home-foot { flex: none; display: flex; align-items: center; justify-content: space-between; padding: .6rem 0 calc(var(--edge) - 1.25rem); color: var(--muted); font-size: .75rem; }
 
         /* ===================== SUPERPOSITIONS ===================== */
         #offline {
@@ -428,11 +431,20 @@
             img.src = kiosk.logo_url;
             img.alt = '';
             img.draggable = false;
-            img.style.cssText = 'width:100%;height:100%;object-fit:contain';
+            // Remplit la hauteur du cadre ; un logo très large remplit plutôt la largeur maximale.
+            img.onload = () => {
+                const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                const h = 4 * rem, maxW = 14 * rem;
+                const ratio = img.naturalWidth / img.naturalHeight || 1;
+                img.style.height = (h * ratio > maxW ? maxW / ratio : h) + 'px';
+                img.style.width = (h * ratio > maxW ? maxW : h * ratio) + 'px';
+            };
             // Logo injoignable (hors ligne, sans copie) : initiales plutôt qu'une image cassée.
-            img.onerror = () => { el.textContent = initials(kiosk.name); };
+            img.onerror = () => { el.classList.remove('has-img'); el.textContent = initials(kiosk.name); };
+            el.classList.add('has-img');
             el.appendChild(img);
         } else {
+            el.classList.remove('has-img');
             el.textContent = initials(kiosk && kiosk.name);
         }
     }

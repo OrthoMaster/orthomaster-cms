@@ -31,8 +31,14 @@ class DashboardPharmaController extends Controller
             ->leftJoin('companies as c', 'c.id', '=', 'k.company_id')
             ->when($companyId, fn ($q) => $q->where('k.company_id', $companyId))
             ->select('k.id', 'k.name', 'k.logo', 'k.active_flg', 'k.company_id', 'c.name as company_name')
+            // Seuls les membres actuels de l'entreprise comptent : les autres n'ont plus aucun droit.
             ->selectSub(
-                DB::table('pharma_kiosk_users as a')->whereColumn('a.pharma_kiosk_id', 'k.id')->selectRaw('COUNT(*)'),
+                DB::table('pharma_kiosk_users as a')->whereColumn('a.pharma_kiosk_id', 'k.id')
+                    ->whereExists(fn ($q) => $q->from('company_user as cu')
+                        ->whereColumn('cu.company_id', 'k.company_id')
+                        ->whereColumn('cu.user_id', 'a.user_id')
+                        ->selectRaw('1'))
+                    ->selectRaw('COUNT(*)'),
                 'users_count'
             )
             ->selectSub(
@@ -98,6 +104,8 @@ class DashboardPharmaController extends Controller
      */
     public function edit(PharmaKiosk $kiosk)
     {
+        // Droits des membres sortis de l'entreprise depuis la dernière visite : retirés de la grille.
+        $this->service->pruneAccess($kiosk);
         $kiosk->load('company:id,name', 'devices.pairedBy:id,name,email');
 
         $accesses = $kiosk->accesses()->get()->keyBy('user_id');
@@ -182,7 +190,7 @@ class DashboardPharmaController extends Controller
     }
 
     /**
-     * Autocomplete des entreprises (table companies : celles dont les membres sont dans company_user).
+     * Autocomplete des entreprises (table companies), par nom ou par id.
      * GET /admin/dashboard/pharma/search-companies?q=
      */
     public function searchCompanies(Request $request)
@@ -190,8 +198,12 @@ class DashboardPharmaController extends Controller
         $term = trim((string) $request->query('q', ''));
 
         $results = DB::table('companies')
-            ->select('id', 'name as text')
-            ->when($term !== '', fn ($q) => $q->where('name', 'like', '%' . $term . '%'))
+            // Plusieurs entreprises portent le même nom : l'id les distingue (et se recherche aussi).
+            ->select('id')
+            ->selectRaw("CONCAT(name, ' (#', id, ')') as text")
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', '%' . $term . '%')
+                ->when(ctype_digit(ltrim($term, '#')), fn ($w) => $w->orWhere('id', (int) ltrim($term, '#')))))
             ->orderBy('name')
             ->limit(20)
             ->get();

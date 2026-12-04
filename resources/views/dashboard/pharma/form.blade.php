@@ -89,7 +89,7 @@
                                 @php($companyId = old('company_id', $kiosk->company_id))
                                 @if ($companyId)
                                     <option value="{{ $companyId }}" selected>
-                                        {{ optional(\App\Models\Company::find($companyId))->name ?? '#' . $companyId }}
+                                        {{ optional(\App\Models\Company::find($companyId))->name ?? '?' }} (#{{ $companyId }})
                                     </option>
                                 @endif
                             </select>
@@ -158,7 +158,8 @@
                                 <p>Cette entreprise n'a aucun membre.</p>
                             @else
                                 <p class="text-muted">
-                                    Membres de <strong>{{ $kiosk->company->name ?? '' }}</strong>.
+                                    Membres de <strong>{{ $kiosk->company->name ?? '' }} (#{{ $kiosk->company_id }})</strong>.
+                                    Un membre retiré de l'entreprise perd aussitôt tous ses droits Pharma.
                                     « Déverrouiller » permet de rattacher un écran à ce kiosque ; « Gérer » inclut « Voir ».
                                 </p>
                                 <table class="table table-striped database-tables ph-access">
@@ -216,7 +217,7 @@
                         <form method="POST" action="{{ route('dashboard.pharma.devices.attach', $kiosk) }}" class="ph-attach">
                             @csrf
                             <input type="text" name="code" class="form-control ph-code" maxlength="40" required
-                                placeholder="Code de l'écran" value="{{ old('code') }}" autocomplete="off">
+                                placeholder="Code" value="{{ old('code') }}" autocomplete="off">
                             <input type="text" name="name" class="form-control" maxlength="60"
                                 placeholder="Comptoir {{ $kiosk->devices->count() + 1 }}" value="{{ old('name') }}">
                             <button type="submit" class="btn btn-primary" style="margin: 0">Rattacher</button>
@@ -311,7 +312,7 @@
             /* ---------- Entreprise ---------- */
             $('#company_id').select2({
                 width: '100%',
-                placeholder: 'Rechercher une entreprise',
+                placeholder: 'Rechercher une entreprise (nom ou id)',
                 language: {
                     noResults: function () { return 'Aucun résultat'; },
                     searching: function () { return 'Recherche…'; }

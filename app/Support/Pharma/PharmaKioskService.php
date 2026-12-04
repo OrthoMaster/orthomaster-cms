@@ -205,23 +205,47 @@ class PharmaKioskService
 
     /* ===================== DROITS ===================== */
 
-    /**
-     * Kiosques actifs que l'utilisateur peut déverrouiller. Il doit être encore membre de l'entreprise :
-     * quitter l'entreprise retire les droits sans avoir à les décocher.
+    /*
+     * Règle unique : un droit ne vaut que si l'utilisateur est ENCORE membre de l'entreprise du kiosque.
+     * Retirer quelqu'un de l'entreprise (app, CMS, SQL, suppression du compte) coupe donc ses droits Pharma
+     * immédiatement, sans dépendre du chemin qui l'a retiré. Les lignes orphelines restantes sont
+     * nettoyées ensuite (pruneOrphans, commande pharma:prune-access) ; elles ne donnent déjà plus rien.
+     * Toute vérification de droit passe par kiosksWhereUserCan() ou userCan().
      */
-    public function unlockableKiosks(int $userId): Collection
+
+    public const PERMISSIONS = ['unlock' => 'can_unlock', 'view' => 'can_view', 'manage' => 'can_manage'];
+
+    /**
+     * Kiosques sur lesquels l'utilisateur a ce droit (unlock | view | manage).
+     */
+    public function kiosksWhereUserCan(int $userId, string $permission)
     {
+        $column = self::PERMISSIONS[$permission] ?? throw new \InvalidArgumentException($permission);
+
         return PharmaKiosk::query()
-            ->where('active_flg', true)
             ->whereExists(fn ($q) => $q->from('pharma_kiosk_users as a')
                 ->whereColumn('a.pharma_kiosk_id', 'pharma_kiosks.id')
                 ->where('a.user_id', $userId)
-                ->where('a.can_unlock', true)
+                ->where('a.' . $column, true)
                 ->selectRaw('1'))
             ->whereExists(fn ($q) => $q->from('company_user as cu')
                 ->whereColumn('cu.company_id', 'pharma_kiosks.company_id')
                 ->where('cu.user_id', $userId)
-                ->selectRaw('1'))
+                ->selectRaw('1'));
+    }
+
+    public function userCan(int $userId, int $kioskId, string $permission): bool
+    {
+        return $this->kiosksWhereUserCan($userId, $permission)->whereKey($kioskId)->exists();
+    }
+
+    /**
+     * Kiosques actifs que l'utilisateur peut déverrouiller.
+     */
+    public function unlockableKiosks(int $userId): Collection
+    {
+        return $this->kiosksWhereUserCan($userId, 'unlock')
+            ->where('active_flg', true)
             ->with('company:id,name')
             ->orderBy('name')
             ->get();
@@ -269,6 +293,24 @@ class PharmaKioskService
         PharmaKioskUser::where('pharma_kiosk_id', $kiosk->id)
             ->whereNotIn('user_id', $this->memberIds($kiosk->company_id))
             ->delete();
+    }
+
+    /**
+     * Supprime les droits des utilisateurs qui ne sont plus membres de l'entreprise du kiosque
+     * (ou dont le kiosque n'existe plus). Renvoie le nombre de lignes supprimées.
+     */
+    public function pruneOrphans(): int
+    {
+        $ids = DB::table('pharma_kiosk_users as a')
+            ->leftJoin('pharma_kiosks as k', 'k.id', '=', 'a.pharma_kiosk_id')
+            ->where(fn ($q) => $q->whereNull('k.id')
+                ->orWhereNotExists(fn ($sub) => $sub->from('company_user as cu')
+                    ->whereColumn('cu.company_id', 'k.company_id')
+                    ->whereColumn('cu.user_id', 'a.user_id')
+                    ->selectRaw('1')))
+            ->pluck('a.id');
+
+        return $ids->isEmpty() ? 0 : DB::table('pharma_kiosk_users')->whereIn('id', $ids)->delete();
     }
 
     /** @return int[] */

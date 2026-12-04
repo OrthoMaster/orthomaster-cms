@@ -7,7 +7,7 @@
         <h1 class="page-title">
             <i class="voyager-tv"></i> Kiosques Pharma
             @if ($company)
-                <small>· {{ $company->name }}</small>
+                <small>· {{ $company->name }} (#{{ $company->id }})</small>
             @endif
         </h1>
         <a href="{{ route('dashboard.pharma.create', $company ? ['company_id' => $company->id] : []) }}" class="btn btn-success">
@@ -65,6 +65,7 @@
                                     <td>
                                         @if ($kiosk->company_name)
                                             <a href="{{ route('voyager.companies.show', $kiosk->company_id) }}">{{ $kiosk->company_name }}</a>
+                                            <span class="text-muted">#{{ $kiosk->company_id }}</span>
                                         @else
                                             <span class="text-muted">Entreprise supprimée</span>
                                         @endif
