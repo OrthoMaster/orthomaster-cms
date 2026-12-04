@@ -113,9 +113,11 @@
 
         /* Fiche mémo (PathologyPreviewCard) : post-it jaune tenu par un trombone.
            La feuille se déroule de gauche à droite, puis le trombone vient se poser dessus. */
-        .qc-memo-wrap { position: relative; margin-top: 1rem; padding-top: 1.4rem; border-top: 1px solid var(--qc-border); }
+        .qc-memo-wrap { margin-top: 1rem; padding-top: 1.4rem; border-top: 1px solid var(--qc-border); }
+        /* Post-it carré, comme un vrai bloc-notes posé sous les choix. */
+        .qc-memo-note { position: relative; width: 19rem; padding-top: .2rem; }
         .qc-memo {
-            display: block; width: 100%; padding: 0; border: 0; border-radius: 2px; background: #FCE45C; text-align: left;
+            display: flex; flex-direction: column; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 2px; background: #FCE45C; overflow: hidden; text-align: left;
             box-shadow: 2px 4px 10px rgba(107, 90, 26, .3); transform-origin: left center; transform: rotate(-.7deg);
             animation: memo-unroll .42s cubic-bezier(.22, .8, .24, 1) both;
         }
@@ -127,13 +129,13 @@
         .qc-memo:active { transform: rotate(-.7deg) scale(.99); }
         .qc-memo .head { position: relative; display: block; padding: 1rem .9rem .55rem; text-align: center; font-size: .82rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #7A6418; }
         .qc-memo .head svg { position: absolute; left: .75rem; top: .6rem; width: 1.9rem; height: 1.9rem; }
-        .qc-memo .bd { display: block; padding: .7rem .9rem .9rem; }
+        .qc-memo .bd { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .5rem 1rem 1rem; }
         .qc-memo .seg { display: block; font-size: .68rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: #8A7226; }
         .qc-memo .ttl { display: block; font-size: 1rem; font-weight: 600; color: #332D14; }
-        .qc-memo .intro { display: -webkit-box; margin-top: .45rem; font-size: .95rem; line-height: 1.45; color: #494229; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-        .qc-memo .more { display: inline-flex; align-items: center; gap: .35rem; margin-top: .7rem; font-size: .88rem; font-weight: 600; color: #1B4E86; }
+        .qc-memo .intro { display: -webkit-box; margin-top: .45rem; font-size: .95rem; line-height: 1.45; color: #494229; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+        .qc-memo .more { margin-top: auto !important; display: inline-flex; align-items: center; gap: .35rem; margin-top: .7rem; font-size: .88rem; font-weight: 600; color: #1B4E86; }
         .qc-memo .more svg { width: 1rem; height: 1rem; }
-        .qc-memo-clip { position: absolute; top: 0; right: 1.4rem; width: 2.4rem; height: 2.4rem; color: #8A9099; pointer-events: none; transform: rotate(18deg); animation: clip-drop .5s .42s cubic-bezier(.34, 1.56, .64, 1) both; }
+        .qc-memo-clip { position: absolute; top: -1.2rem; right: 1.2rem; width: 2.4rem; height: 2.4rem; color: #8A9099; pointer-events: none; transform: rotate(18deg); animation: clip-drop .5s .42s cubic-bezier(.34, 1.56, .64, 1) both; }
         @keyframes clip-drop { from { opacity: 0; transform: translateY(-1.25rem) scale(1.25) rotate(18deg); } to { opacity: 1; transform: rotate(18deg); } }
 
         /* Fiche mémo ouverte (PathologySummaryModal) : même papier, texte balayé de gauche à droite, puis « Fermer ». */
@@ -151,19 +153,12 @@
         .memo-seg { font-size: .75rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: #8A7226; }
         .memo-title { margin: 0; font-size: 1.2rem; line-height: 1.25; font-weight: 600; color: #332D14; }
         .memo-rule { flex: none; height: 1px; background: #E4C93A; }
-        .memo-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: .6rem 1.1rem 4.5rem; }
+        .memo-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 1.6rem 1.4rem 1.6rem; }
         .memo-scroll .md { color: #3A341B; transform-origin: left center; animation: memo-sweep .46s .12s cubic-bezier(.22, .8, .24, 1) both; }
         @keyframes memo-sweep { from { opacity: 0; transform: scaleX(.03); } to { opacity: 1; transform: none; } }
         .memo-scroll .md th { background: #F3D63F; }
         .memo-scroll .md th, .memo-scroll .md td { border-color: #E4C93A; }
         .memo-scroll::-webkit-scrollbar-thumb { background-color: rgba(122, 100, 24, .35); }
-        .memo-close {
-            position: absolute; bottom: 1rem; left: 50%; min-height: 3rem; padding: 0 2.2rem; border: 0; border-radius: 999px;
-            background: #332D14; color: #FAE679; font-size: 1rem; font-weight: 600; letter-spacing: .02em;
-            box-shadow: 0 5px 12px rgba(0, 0, 0, .4); transform: translateX(-50%);
-            animation: memo-btn .45s .55s cubic-bezier(.34, 1.56, .64, 1) both;
-        }
-        @keyframes memo-btn { from { opacity: 0; transform: translate(-50%, .9rem) scale(.6); } to { opacity: 1; transform: translateX(-50%); } }
 
         .qc-cta {
             flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 4.4rem;
@@ -329,7 +324,7 @@
         .dlg-actions .btn { flex: 1; }
         
         @media (prefers-reduced-motion: reduce) {
-            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .memo-paper, .memo-scroll .md, .memo-close, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .memo-paper, .memo-scroll .md, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
             .view.pro-page.enter { animation: none; }
         }
 

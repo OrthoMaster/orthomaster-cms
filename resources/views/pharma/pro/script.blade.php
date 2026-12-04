@@ -534,7 +534,10 @@
         const clip = document.createElement('span');
         clip.className = 'qc-memo-clip';
         clip.innerHTML = ICON.paperclip;
-        wrap.append(b, clip);
+        const note = document.createElement('div');
+        note.className = 'qc-memo-note';
+        note.append(b, clip);
+        wrap.appendChild(note);
         if (memosShown.has(memo.id)) { b.style.animation = 'none'; clip.style.animation = 'none'; }
         memosShown.add(memo.id);
         return wrap;

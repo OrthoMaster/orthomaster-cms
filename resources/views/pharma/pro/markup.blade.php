@@ -172,7 +172,7 @@
     </div>
 </div>
 
-{{-- Fiche mémo d'une pathologie : la même feuille jaune que l'aperçu sous les choix. --}}
+{{-- Fiche mémo d'une pathologie : la même feuille jaune que l'aperçu sous les choix. Se ferme en touchant à côté. --}}
 <div class="backdrop memo-backdrop" id="dlg-memo" hidden>
     <div class="memo-sheet">
         <div class="memo-paper">
@@ -187,6 +187,5 @@
             <div class="memo-rule"></div>
             <div class="memo-scroll"><div class="md" id="memo-body"></div></div>
         </div>
-        <button type="button" class="memo-close" data-close>Fermer</button>
     </div>
 </div>
