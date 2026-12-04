@@ -345,6 +345,37 @@ class PharmaKioskService
         return $value !== '' && hash_equals(PharmaSetting::current()->private_key, $value);
     }
 
+    /** Durée d'une session Pro (mode pharmacien) ; l'écran revient de toute façon au mode client après 5 min sans contact. */
+    public const PRO_TOKEN_HOURS = 12;
+
+    /**
+     * Jeton remis à l'écran passé en mode Pro : ouvre les API Que choisir (EnsurePharmaPro) pour cet écran seulement.
+     */
+    public function newProToken(PharmaKioskDevice $device): string
+    {
+        return Crypt::encryptString(json_encode([
+            'd'   => $device->id,
+            'exp' => now()->addHours(self::PRO_TOKEN_HOURS)->timestamp,
+        ]));
+    }
+
+    public function proTokenValid(?string $token, PharmaKioskDevice $device): bool
+    {
+        if (!$token) {
+            return false;
+        }
+
+        try {
+            $payload = json_decode(Crypt::decryptString($token), true);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return is_array($payload)
+            && (int) ($payload['d'] ?? 0) === (int) $device->id
+            && (int) ($payload['exp'] ?? 0) >= now()->timestamp;
+    }
+
     /**
      * Réglages envoyés à l'écran : ceux de la pharmacie, sinon les valeurs communes.
      */

@@ -197,7 +197,7 @@
         #app-foot > * { pointer-events: auto; }
         body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
         body:not([data-view="home"]) #foot-hint { visibility: hidden; }
-        #view-home, #view-symptom, #view-private { padding-bottom: var(--foot-h); }
+        #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
         .swipe-hint { display: inline-flex; align-items: center; gap: .45rem; }
         .swipe-hint svg { width: 1.1rem; height: 1.1rem; }
         /* Cible de l'appui long du personnel : zone large autour de la marque, rien n'indique qu'elle réagit. */
@@ -338,26 +338,7 @@
 
         /* ===================== MODE PHARMACIEN ===================== */
         #private-target { cursor: default; }
-        #view-private { flex-direction: column; background: var(--bg); }
-        .pv-top {
-            flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
-            padding: 1.1rem var(--edge); color: #fff;
-            background: var(--navy);
-        }
-        .pv-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
-        .pv-badge { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
-        .pv-name { font-size: 1.25rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pv-quit { min-height: 3rem; padding: 0 1.25rem; border-radius: .9rem; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08); color: #fff; font-size: .95rem; font-weight: 600; }
-        .pv-quit:active { background: rgba(255, 255, 255, .2); }
-        .pv-main { flex: 1; min-height: 0; overflow: auto; padding: 1.75rem var(--edge) 1.5rem; }
-        .pv-main h1 { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
-        .pv-main > p { margin: .3rem 0 1.4rem; color: var(--muted); font-size: .95rem; }
-        .pv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
-        .pv-card { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 1.25rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 .5rem 1.5rem rgba(20, 34, 74, .07); transition: transform .15s ease; }
-        .pv-card:active { transform: scale(.98); }
-        .pv-thumb { height: 7.5rem; background: var(--c1); background-size: cover; background-position: center; }
-        .pv-card .t { padding: .85rem 1rem 0; font-size: 1.05rem; font-weight: 700; color: var(--navy); }
-        .pv-card .d { padding: .2rem 1rem 1rem; font-size: .85rem; color: var(--muted); line-height: 1.35; }
+@include('pharma.pro.styles')
 
         /* --- Fenêtre de scan du QR pharmacien --- */
         .dialog.scan { max-width: 34rem; text-align: center; }
@@ -435,7 +416,7 @@
 {{-- ===================== ACCUEIL : premier écran après le rattachement ===================== --}}
 <section class="view" id="view-home">
     <header class="topbar">
-        {{-- Appui long : caméra pour la carte QR pharmacien (mode privé). --}}
+        {{-- Appui long : caméra pour la carte QR pharmacien (mode Pro). --}}
         <div class="kiosk-id" id="private-target">
             <div class="kiosk-logo" id="home-kiosk-logo"></div>
             <div style="min-width: 0">
@@ -455,21 +436,8 @@
     </main>
 </section>
 
-{{-- ===================== MODE PHARMACIEN (privé) ===================== --}}
-<section class="view" id="view-private">
-    <header class="pv-top">
-        <div class="pv-id">
-            <span class="pv-badge">Mode pharmacien</span>
-            <span class="pv-name" id="pv-kiosk-name"></span>
-        </div>
-        <button type="button" class="pv-quit" id="pv-quit">Revenir à l'écran client</button>
-    </header>
-    <main class="pv-main">
-        <h1>Accompagner votre patient</h1>
-        <p>Touchez un symptôme pour ouvrir sa fiche.</p>
-        <div class="pv-grid" id="pv-grid"></div>
-    </main>
-</section>
+{{-- ===================== MODE PRO (pharmacien) : accueil Pro, Que choisir ?, Trouver un produit ===================== --}}
+@include('pharma.pro.markup')
 
 {{-- ===================== FICHE SYMPTÔME : quatre rubriques au centre, fond à la couleur du symptôme ===================== --}}
 <section class="view" id="view-symptom">
@@ -493,7 +461,7 @@
     </main>
 </section>
 
-{{-- Pied de page commun à l'accueil, à la fiche et au mode pharmacien ; appui long sur la marque : menu du personnel. --}}
+{{-- Pied de page commun à l'accueil, à la fiche et au mode Pro ; appui long sur la marque : menu du personnel. --}}
 <footer id="app-foot">
     <span class="swipe-hint" id="foot-hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="M4 12h16"/></svg>
@@ -551,7 +519,7 @@
 
 <div class="backdrop" id="dlg-scan" hidden>
     <div class="dialog scan">
-        <h3>Mode pharmacien</h3>
+        <h3>Mode Pro</h3>
         <p style="margin-bottom: 1rem">Présentez votre carte QR pharmacien devant la caméra.</p>
         <div class="scan-view">
             <video id="scan-video" playsinline muted autoplay></video>
@@ -573,7 +541,7 @@
         <h3>Toujours là ?</h3>
         <p style="margin-bottom: .5rem">L'écran revient au mode client dans</p>
         <div class="count-num" id="count-num">10</div>
-        <button type="button" class="btn btn-primary btn-block" id="count-stay">Rester en mode pharmacien</button>
+        <button type="button" class="btn btn-primary btn-block" id="count-stay">Rester en mode Pro</button>
     </div>
 </div>
 
@@ -603,7 +571,7 @@
     const HEARTBEAT_MS = 60 * 1000;
     const KEY_PREFIX = @json($keyPrefix);
     const DEFAULT_SETTINGS = { screensaver_url: null, screensaver_minutes: 3, home_return_minutes: 3 };
-    /* Mode pharmacien : sans contact pendant 5 min, compte à rebours de 10 s puis retour au mode client. */
+    /* Mode Pro : sans contact pendant 5 min, compte à rebours de 10 s puis retour au mode client. */
     const PRIVATE_IDLE_MS = 5 * 60 * 1000;
     const PRIVATE_COUNTDOWN_S = 10;
     const PRIVATE_PRESS_MS = 1500;
@@ -632,6 +600,8 @@
         const headers = { 'Accept': 'application/json' };
         if (body) headers['Content-Type'] = 'application/json';
         if (state.token) headers['X-Device-Token'] = state.token;
+        // Jeton du mode Pro : ouvre les API Que choisir, gardé en mémoire seulement.
+        if (state.proToken) headers['X-Pro-Token'] = state.proToken;
 
         return fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
             .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })));
@@ -987,13 +957,19 @@
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
 
-        // Copie de la carte posée exactement sur elle, puis agrandie jusqu'à couvrir l'écran ; son image s'efface
-        // et sa couleur glisse vers le fond clair de la fiche, qui apparaît dessous sans rupture.
+        zoomCover(fromEl, sym.c1, shade(sym.c1, .88), symptomMedia(sym), reveal);
+    }
+
+    /**
+     * Copie de la carte posée exactement sur elle, puis agrandie jusqu'à couvrir l'écran ; son contenu s'efface
+     * et sa couleur glisse vers celle de l'écran suivant, qui apparaît dessous sans rupture (onCovered).
+     */
+    function zoomCover(fromEl, fromColor, toColor, content, onCovered) {
         const r = fromEl.getBoundingClientRect();
         const zoom = document.createElement('div');
         zoom.id = 'sy-zoom';
-        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background-color:' + sym.c1;
-        zoom.appendChild(symptomMedia(sym));
+        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background-color:' + fromColor;
+        if (content) zoom.appendChild(content);
         document.body.appendChild(zoom);
 
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
@@ -1003,11 +979,11 @@
         zoom.classList.add('go');
         zoom.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
         zoom.style.borderRadius = '0';
-        zoom.style.backgroundColor = shade(sym.c1, .88);
+        zoom.style.backgroundColor = toColor;
 
         setTimeout(() => {
-            reveal();
-            // La fiche a le même fond : la copie disparaît sans qu'on la voie partir.
+            onCovered();
+            // L'écran suivant a le même fond : la copie disparaît sans qu'on la voie partir.
             setTimeout(() => zoom.remove(), 60);
         }, 1100);
     }
@@ -1035,7 +1011,7 @@
         if (instant || reducedMotion()) { finish(); return; }
 
         if (target !== 'home') {
-            // Vers le mode pharmacien : simple fondu.
+            // Vers le mode Pro : simple fondu.
             view.classList.add('leaving-all');
             setTimeout(() => {
                 finish();
@@ -1262,6 +1238,7 @@
         clearInterval(claimTimer);
         claim = null;
         state.mode = 'public';
+        state.proToken = null;
         lastActivity = Date.now();
         renderHome();
         show('home');
@@ -1311,7 +1288,7 @@
      *   - page secondaire (fenêtre ouverte…) sans contact pendant home_return_minutes → retour à l'accueil,
      *     sauf si une vidéo y est en cours de lecture ;
      *   - accueil sans contact pendant screensaver_minutes → vidéo plein écran (si une vidéo est définie).
-     * Mode pharmacien (privé) : 5 min sans contact → compte à rebours 10 s → mode client.
+     * Mode Pro (privé) : 5 min sans contact → compte à rebours 10 s → mode client.
      * Délais du mode client réglables par pharmacie dans le CMS (sinon réglages communs).
      */
     let lastActivity = Date.now();
@@ -1402,7 +1379,7 @@
         goTo(0);
     });
 
-    /* ---------- Mode pharmacien ---------- */
+    /* ---------- Mode Pro ---------- */
 
     function enterPrivate() {
         stopScan();
@@ -1410,8 +1387,9 @@
         hideScreensaver();
         state.mode = 'private';
         lastActivity = Date.now();
-        $('pv-kiosk-name').textContent = state.kiosk ? state.kiosk.name : '';
+        proReset();
         show('private');
+        proHomeEnter();
     }
 
     function enterPublic() {
@@ -1419,29 +1397,7 @@
         enterHome();
     }
 
-    function buildPrivate() {
-        const grid = $('pv-grid');
-        SYMPTOMS.forEach((sym) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'pv-card';
-            const thumb = document.createElement('div');
-            thumb.className = 'pv-thumb';
-            thumb.style.setProperty('--c1', sym.c1);
-            if (sym.img) thumb.style.backgroundImage = 'url("' + sym.img + '")';
-            const t = document.createElement('div');
-            t.className = 't';
-            t.textContent = sym.title;
-            const d = document.createElement('div');
-            d.className = 'd';
-            d.textContent = sym.sub;
-            card.append(thumb, t, d);
-            card.addEventListener('click', () => openDetail(SYMPTOMS.indexOf(sym), thumb, 'private'));
-            grid.appendChild(card);
-        });
-    }
-
-    $('pv-quit').addEventListener('click', enterPublic);
+    $('pro-quit').addEventListener('click', enterPublic);
 
     function startCountdown() {
         let left = PRIVATE_COUNTDOWN_S;
@@ -1562,9 +1518,10 @@
                     return;
                 }
                 setOnline(true);
+                state.proToken = data.pro_token || null;
                 enterPrivate();
             })
-            .catch(() => { $('scan-error').textContent = 'Connexion requise pour passer en mode pharmacien.'; });
+            .catch(() => { $('scan-error').textContent = 'Connexion requise pour passer en mode Pro.'; });
     }
 
     if ($('scan-dev')) $('scan-dev').addEventListener('click', () => unlockPrivate({ dev: true }));
@@ -1712,10 +1669,12 @@
         navigator.serviceWorker.register(BASE + '/sw.js', { scope: BASE || '/' }).catch(() => {});
     }
 
+@include('pharma.pro.script')
+
     /* ===================== DÉMARRAGE ===================== */
 
     buildCarousel();
-    buildPrivate();
+    buildProHome();
     load();
     applySettings();
     setOnline(navigator.onLine);

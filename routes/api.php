@@ -428,6 +428,20 @@ Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(functi
     Route::post('/device/pin', 'checkPin')->middleware('throttle:pharma-pin');
     Route::post('/device/private', 'enterPrivate')->middleware('throttle:pharma-pin');
 });
+// Écran en mode Pro : mêmes API Que choisir que l'application (mêmes méthodes de ProductController),
+// ouvertes par le jeton Pro au lieu d'un compte utilisateur.
+Route::prefix('pharma/pro')->middleware(\App\Http\Middleware\EnsurePharmaPro::class)->group(function () {
+    Route::get('/protocols/products', [ProductController::class, 'getProtocols']);
+    Route::get('/rules/products', [ProductController::class, 'getRules']);
+    Route::get('/rules/pathology-summary/{id}', [ProductController::class, 'getPathologySummary']);
+    Route::prefix('products')->group(function () {
+        Route::get('/', [ProductController::class, 'index']);
+        Route::get('/count', [ProductController::class, 'count']);
+        Route::get('/counts-by-group', [ProductController::class, 'countsByGroup']);
+        Route::get('/{product}', [ProductController::class, 'show']);
+    });
+});
+
 // Côté application OrthoMaster : rattacher un écran à un kiosque.
 Route::prefix('pharma')->middleware('auth:sanctum')->controller(PharmaAppController::class)->group(function () {
     Route::get('/kiosks', 'kiosks');

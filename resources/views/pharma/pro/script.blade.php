@@ -1,0 +1,1304 @@
+    /* =====================================================================
+     * MODE PRO — accueil, « Que choisir ? » et « Trouver un produit ».
+     *
+     * Reprise de Que choisir de l'application OrthoMaster (branche que-choisir-web :
+     * FunnelFilterScreen, ProtocolScreen, ProductsScreen, ProductDetailModal, SearchFilterModal),
+     * adaptée à l'écran paysage tactile. Mêmes API et mêmes règles, servies sous /api/pharma/pro/*
+     * avec le jeton Pro au lieu d'un compte utilisateur.
+     * ===================================================================== */
+
+    const PRO_API = '/pro';
+    const SHARE_URL_BASE = 'https://go.orthomaster.fr/open/products-view';
+    const MFG_PRIORITY_KEY = 'pharma.mfgPriority';
+    const ALL_MANUFACTURERS = [
+        'Innothera-Gibaud', 'Enovis-Donjoy', 'Thuasne', 'Orliman', 'Medi', 'L&R-Velpeau',
+        'Cooper-Salva', 'Bauerfeind', 'Sigvaris-Mobilis', 'Cizeta', 'Essity-Actimovee',
+    ];
+    /* Teintes des étapes et des phases, celles de l'application (lib/Theme.ts, ProtocolScreen). */
+    const ACCENTS = [
+        { soft: '#E2F4EC', strong: '#7DC9B0', text: '#1F6E5A' },
+        { soft: '#FCE5D6', strong: '#F2A88B', text: '#9C4A2D' },
+        { soft: '#DCE9F8', strong: '#8FB8E6', text: '#2C5687' },
+        { soft: '#EADFF8', strong: '#B89AE0', text: '#553D7E' },
+        { soft: '#F6E9C2', strong: '#E0C46E', text: '#7A5C12' },
+        { soft: '#F8DCE4', strong: '#DC9BB1', text: '#823756' },
+    ];
+    const PHASE_COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899', '#06B6D4'];
+    const STEP_CONFIG = { zone: { order: 0, icon: 'body' }, path_type: { order: 1, icon: 'clip' }, patient: { order: 2, icon: 'person' } };
+    const HINT_LABEL = {
+        localisation: 'Préciser la Localisation', local_tronc: 'Préciser la Localisation', local_memi: 'Préciser la Localisation',
+        local_mems: 'Préciser la Localisation', segment: 'Préciser le Segment', zone: 'Préciser la Zone',
+        path_type: 'Préciser le Type de pathologie',
+    };
+    const ICON = {
+        body: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.2"/><path d="M5 9h14M12 9v6m0 0-3 6m3-6 3 6"/></svg>',
+        clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>',
+        person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+        dot: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>',
+        lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+        up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+        arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+        chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:1.1rem;height:1.1rem;flex:none;color:#9CA3AF"><path d="m9 6 6 6-6 6"/></svg>',
+        cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+        doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    };
+
+    /* ---------- Données (une fois par session Pro) ---------- */
+
+    const pro = {
+        stack: [],          // pile des écrans Pro, du plus ancien au courant
+        rules: null,        // arbre de règles (rules.json)
+        protocols: null,
+        memos: new Map(),   // fiches pathologie par db_id
+        qc: null,           // état de l'étape 1 (sélections…)
+        products: null,     // écran étape 2 : { selections, groupId, groupLabel, items, selectedId }
+        catalog: null,      // tout le catalogue pour « Trouver un produit »
+        find: { q: '', mfg: null, selectedId: null },
+        mfgPriority: [],
+    };
+
+    function proGet(path) {
+        return api('GET', PRO_API + path).then(({ status, data }) => {
+            // Jeton Pro expiré (ou écran détaché) : retour au mode client.
+            if (status === 401) {
+                if (data && data.reason === 'device') enterLock();
+                else { enterPublic(); info('Mode Pro terminé', 'La session Pro a expiré. Présentez de nouveau votre carte pour continuer.'); }
+                throw new Error('pro-auth');
+            }
+            if (status !== 200) throw new Error('http-' + status);
+            return data;
+        });
+    }
+
+    function loadRules() {
+        if (pro.rules) return Promise.resolve(pro.rules);
+        return proGet('/rules/products').then((d) => (pro.rules = Array.isArray(d) ? d : []));
+    }
+
+    function loadProtocols() {
+        if (pro.protocols) return Promise.resolve(pro.protocols);
+        return proGet('/protocols/products').then((d) => (pro.protocols = Array.isArray(d) ? d : []));
+    }
+
+    function loadMemo(dbId) {
+        if (pro.memos.has(dbId)) return pro.memos.get(dbId);
+        const p = proGet('/rules/pathology-summary/' + encodeURIComponent(dbId))
+            .then((d) => (d && d.id != null ? d : null))
+            .catch(() => null);
+        pro.memos.set(dbId, p);
+        return p;
+    }
+
+    function filterQuery(filters, groupId) {
+        const parts = [];
+        if (filters.length) parts.push('filters=' + encodeURIComponent(filters.join(',')));
+        if (groupId) parts.push('group=' + encodeURIComponent(groupId));
+        return parts.length ? '?' + parts.join('&') : '';
+    }
+
+    function proReset() {
+        pro.stack = [];
+        pro.qc = null;
+        pro.products = null;
+        pro.find = { q: '', mfg: null, selectedId: null };
+        try { pro.mfgPriority = JSON.parse(localStorage.getItem(MFG_PRIORITY_KEY) || '[]').filter((m) => ALL_MANUFACTURERS.includes(m)); }
+        catch (e) { pro.mfgPriority = []; }
+        const k = $('pro-kiosk-logo');
+        fillLogo(k, state.kiosk);
+        $('pro-kiosk-name').textContent = state.kiosk ? state.kiosk.name : '';
+        $('view-private').classList.remove('open');
+    }
+
+    /* ---------- Navigation entre écrans Pro ---------- */
+
+    function proOpen(view, enterFn) {
+        pro.stack.push(view);
+        show(view);
+        const el = $('view-' + view);
+        el.classList.remove('enter');
+        void el.offsetWidth;
+        el.classList.add('enter');
+        if (enterFn) enterFn();
+    }
+
+    function proBack() {
+        pro.stack.pop();
+        const prev = pro.stack[pro.stack.length - 1];
+        if (!prev) {
+            show('private');
+            proHomeEnter();
+            return;
+        }
+        show(prev);
+        const el = $('view-' + prev);
+        el.classList.remove('enter');
+        void el.offsetWidth;
+        el.classList.add('enter');
+        if (prev === 'qc') renderQc();
+    }
+
+    document.querySelectorAll('[data-pro-back]').forEach((b) => b.addEventListener('click', proBack));
+
+    /* =====================================================================
+     * ACCUEIL PRO
+     * ===================================================================== */
+
+    const PRO_ENTRIES = [
+        { id: 'qc', title: 'Que choisir ?', sub: 'Trouver le dispositif adapté à partir des critères du patient', color: '#3F6FD8', illo: 'choose' },
+        { id: 'find', title: 'Trouver un produit', sub: 'Rechercher dans tout le catalogue, par nom ou laboratoire', color: '#1E9A82', illo: 'find' },
+    ];
+
+    const PRO_ILLUSTRATIONS = {
+        // Que choisir ? : le personnage coche une liste de critères.
+        choose: () => svg(
+            '<circle class="i-pm" cx="132" cy="70" r="46" opacity=".45"/>'
+            + '<rect class="i-white" x="108" y="34" width="60" height="96" rx="8"/>'
+            + '<rect class="i-pd" x="124" y="28" width="28" height="12" rx="4"/>'
+            + '<circle class="i-p" cx="122" cy="60" r="6"/><rect class="i-pm" x="133" y="57" width="26" height="6" rx="3"/>'
+            + '<circle class="i-p" cx="122" cy="82" r="6"/><rect class="i-pm" x="133" y="79" width="22" height="6" rx="3"/>'
+            + '<circle class="i-pl" cx="122" cy="104" r="6"/><rect class="i-pm" x="133" y="101" width="18" height="6" rx="3"/>'
+            + '<path class="s-pd" stroke-width="2.4" d="M119 60 l2.2 2.2 l4 -4.4 M119 82 l2.2 2.2 l4 -4.4" style="stroke:#fff"/>'
+            + person({ x: 66, armR: [102, 88], armL: [46, 112] })
+        ),
+        // Trouver un produit : loupe devant une étagère de boîtes.
+        find: () => svg(
+            '<circle class="i-pm" cx="132" cy="66" r="46" opacity=".45"/>'
+            + '<rect class="i-pd" x="104" y="146" width="76" height="5" rx="2"/>'
+            + '<rect class="i-pm" x="108" y="104" width="20" height="42" rx="3"/><rect class="i-white" x="111" y="114" width="14" height="8" rx="2"/>'
+            + '<rect class="i-p" x="131" y="90" width="22" height="56" rx="3"/><rect class="i-white" x="134" y="102" width="16" height="8" rx="2"/>'
+            + '<rect class="i-pm" x="156" y="112" width="20" height="34" rx="3"/><rect class="i-white" x="159" y="120" width="14" height="8" rx="2"/>'
+            + person({ x: 62, bun: true, armR: [92, 86], armL: [44, 112] })
+            + '<path class="s-pd" stroke-width="5" d="M96 92 l-6 8"/>'
+            + '<circle class="i-pd" cx="104" cy="82" r="13"/>'
+            + '<circle class="i-white" cx="104" cy="82" r="9" opacity=".9"/>'
+        ),
+    };
+
+    function buildProHome() {
+        const home = $('pro-home');
+        PRO_ENTRIES.forEach((e) => {
+            const tile = document.createElement('div');
+            tile.className = 'pro-tile';
+            tile.style.setProperty('--p', e.color);
+            tile.style.setProperty('--pl', shade(e.color, .88));
+            tile.style.setProperty('--pm', shade(e.color, .6));
+            tile.style.setProperty('--pd', shade(e.color, -.35));
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'pro-card';
+            card.innerHTML = '<div class="art-media">' + PRO_ILLUSTRATIONS[e.illo]() + '</div>';
+            const h = document.createElement('h2');
+            h.textContent = e.title;
+            const p = document.createElement('p');
+            p.textContent = e.sub;
+            tile.append(card, h, p);
+            home.appendChild(tile);
+
+            card.addEventListener('click', () => openProEntry(e, card));
+        });
+    }
+
+    function proHomeEnter() {
+        const view = $('view-private');
+        view.classList.remove('open');
+        requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
+    }
+
+    function openProEntry(entry, card) {
+        if ($('sy-zoom')) return;
+        const go = () => (entry.id === 'qc' ? openQc() : openFind());
+        if (reducedMotion()) { go(); return; }
+        // Même passage que la fiche symptôme : la carte grandit et prend le fond de l'écran suivant.
+        const art = card.querySelector('.art-media').cloneNode(true);
+        // La copie vit hors de la tuile : elle reprend ses couleurs pour que l'illustration reste peinte.
+        ['--p', '--pl', '--pm', '--pd'].forEach((v) => art.style.setProperty(v, card.parentNode.style.getPropertyValue(v)));
+        zoomCover(card, shade(entry.color, .88), '#FAF7F2', art, go);
+    }
+
+    /* =====================================================================
+     * QUE CHOISIR ? — ÉTAPE 1 : CRITÈRES PATIENT
+     * ===================================================================== */
+
+    /* ---------- Règles (lib/Logic.ts, lib/NodeGraph.ts) ---------- */
+
+    function evaluateRule(rule, sel) {
+        if (!rule) return true;
+        if ('kind' in rule) {
+            if (rule.kind === 'selected') return (sel[rule.nodeId] || []).includes(rule.childId);
+            if (rule.kind === 'any_selected') return (sel[rule.nodeId] || []).length > 0;
+        }
+        if ('op' in rule) {
+            if (rule.op === 'AND') return rule.rules.every((r) => evaluateRule(r, sel));
+            if (rule.op === 'OR') return rule.rules.some((r) => evaluateRule(r, sel));
+            if (rule.op === 'NOT') return !evaluateRule(rule.rule, sel);
+        }
+        return false;
+    }
+
+    const isChildVisible = (child, sel) => evaluateRule(child.visibilityRule, sel);
+
+    function isNodeVisible(node, sel) {
+        if (!evaluateRule(node.visibilityRule, sel)) return false;
+        if (node.visibilityRule) return node.children.some((c) => isChildVisible(c, sel));
+        return true;
+    }
+
+    function pruneInvalid(nodes, sel) {
+        const next = Object.assign({}, sel);
+        let changed = true;
+        while (changed) {
+            changed = false;
+            for (const nodeId of Object.keys(next)) {
+                const node = nodes.find((n) => n.id === nodeId);
+                if (!node || !isNodeVisible(node, next)) { delete next[nodeId]; changed = true; continue; }
+                const kept = next[nodeId].filter((cid) => {
+                    const c = node.children.find((x) => x.id === cid);
+                    return c && isChildVisible(c, next);
+                });
+                if (kept.length !== next[nodeId].length) {
+                    if (kept.length === 0) delete next[nodeId]; else next[nodeId] = kept;
+                    changed = true;
+                }
+            }
+        }
+        return next;
+    }
+
+    function toggleSelection(nodes, sel, nodeId, childId) {
+        const node = nodes.find((n) => n.id === nodeId);
+        if (!node) return sel;
+        const cur = sel[nodeId] || [];
+        let next;
+        if (cur.includes(childId)) next = cur.filter((c) => c !== childId);
+        else if (node.selectionType === 'single') next = [childId];
+        else next = cur.concat(childId);
+        const draft = Object.assign({}, sel);
+        if (next.length === 0) delete draft[nodeId]; else draft[nodeId] = next;
+        return pruneInvalid(nodes, draft);
+    }
+
+    function collectLeaves(rule, out) {
+        out = out || [];
+        if (!rule) return out;
+        if ('kind' in rule) {
+            if (rule.kind === 'selected') out.push({ nodeId: rule.nodeId, childId: rule.childId });
+            else if (rule.kind === 'any_selected') out.push({ nodeId: rule.nodeId });
+            return out;
+        }
+        if ('op' in rule) {
+            if (rule.op === 'AND' || rule.op === 'OR') rule.rules.forEach((r) => collectLeaves(r, out));
+            else if (rule.op === 'NOT') collectLeaves(rule.rule, out);
+        }
+        return out;
+    }
+
+    function buildOwnership(nodes, roots) {
+        const rootIds = new Set(roots.map((r) => r.id));
+        const owner = new Map();
+        roots.forEach((r) => owner.set(r.id, r.id));
+        nodes.forEach((n) => {
+            const p = n.parentNodeId;
+            if (typeof p === 'string' && p !== '' && rootIds.has(p) && !owner.has(n.id)) owner.set(n.id, p);
+        });
+        for (const root of roots) {
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (const n of nodes) {
+                    if (owner.has(n.id)) continue;
+                    const refs = new Set(collectLeaves(n.visibilityRule).map((l) => l.nodeId));
+                    n.children.forEach((c) => collectLeaves(c.visibilityRule).forEach((l) => refs.add(l.nodeId)));
+                    let hit = false;
+                    refs.forEach((ref) => { if (owner.get(ref) === root.id) hit = true; });
+                    if (hit) { owner.set(n.id, root.id); changed = true; }
+                }
+            }
+        }
+        return owner;
+    }
+
+    /** visible / hidden / locked (avec les nœuds encore manquants), comme nodeGate() de l'application. */
+    function nodeGate(node, sel) {
+        if (isNodeVisible(node, sel)) return { state: 'visible' };
+        const ruleOk = evaluateRule(node.visibilityRule, sel);
+        const leaves = [];
+        if (ruleOk) node.children.forEach((c) => collectLeaves(c.visibilityRule, leaves));
+        else collectLeaves(node.visibilityRule, leaves);
+
+        const byNode = new Map();
+        leaves.forEach((lf) => {
+            const arr = sel[lf.nodeId] || [];
+            const ok = lf.childId ? arr.includes(lf.childId) : arr.length > 0;
+            byNode.set(lf.nodeId, (byNode.get(lf.nodeId) || false) || ok);
+        });
+        if (byNode.size === 0) return { state: 'hidden' };
+        let satisfied = 0;
+        const missing = [];
+        byNode.forEach((ok, nid) => { if (ok) satisfied += 1; else missing.push(nid); });
+        if (satisfied === 0) return { state: 'hidden' };
+        return { state: 'locked', missing };
+    }
+
+    function defaultSelections(nodes) {
+        const out = {};
+        nodes.forEach((n) => {
+            if (n.visibilityRule == null && n.selectionType === 'multi') out[n.id] = n.children.map((c) => c.id);
+        });
+        return out;
+    }
+
+    const flatSelections = (sel) => Object.values(sel).flat();
+
+    function resolveProtocolId(sel, nodes) {
+        for (const [nodeId, ids] of Object.entries(sel)) {
+            const node = nodes.find((n) => n.id === nodeId);
+            if (!node) continue;
+            for (const cid of ids) {
+                const c = node.children.find((x) => x.id === cid);
+                if (c && c.protocolId) return c.protocolId;
+            }
+        }
+        return null;
+    }
+
+    /* ---------- Écran ---------- */
+
+    function openQc() {
+        proOpen('qc');
+        $('qc-scroll').innerHTML = '<div class="pl-empty"><div class="spinner"></div></div>';
+        $('qc-rail').textContent = '';
+        Promise.all([loadRules(), loadProtocols()]).then(([rules]) => {
+            const steps = rules
+                .filter((n) => n.visibilityRule == null)
+                .map((node) => ({ node, cfg: STEP_CONFIG[node.id] || { order: 99, icon: 'dot' } }))
+                .sort((a, b) => a.cfg.order - b.cfg.order)
+                .map((s, i) => ({ node: s.node, icon: s.cfg.icon, accent: ACCENTS[i % ACCENTS.length] }));
+            const order = new Map(rules.map((n, i) => [n.id, i]));
+            pro.qc = {
+                steps,
+                ownership: buildOwnership(rules, steps.map((s) => s.node)),
+                order,
+                selections: defaultSelections(rules),
+                count: null,
+                countSeq: 0,
+                activeStep: steps[0] ? steps[0].node.id : null,
+            };
+            renderQc(true);
+        }).catch((e) => {
+            if (e.message === 'pro-auth') return;
+            $('qc-scroll').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
+        });
+    }
+
+    function nodesForStep(rootId) {
+        const qc = pro.qc;
+        return pro.rules
+            .filter((n) => qc.ownership.get(n.id) === rootId)
+            .sort((a, b) => (qc.order.get(a.id) || 0) - (qc.order.get(b.id) || 0));
+    }
+
+    function countForStep(root) {
+        const sel = pro.qc.selections;
+        return nodesForStep(root.id).reduce((sum, n) => {
+            if (n.id === root.id && root.selectionType === 'multi') return sum;
+            return sum + ((sel[n.id] || []).length);
+        }, 0);
+    }
+
+    function totalSelected() {
+        let count = 0;
+        for (const [nodeId, arr] of Object.entries(pro.qc.selections)) {
+            const node = pro.rules.find((n) => n.id === nodeId);
+            if (!node || (node.visibilityRule == null && node.selectionType === 'multi')) continue;
+            count += arr.length;
+        }
+        return count;
+    }
+
+    function renderQc(fresh) {
+        const qc = pro.qc;
+        if (!qc) return;
+        const scroll = $('qc-scroll');
+        const keepTop = scroll.scrollTop;
+
+        // Rail : une entrée par étape, avec son nombre de sélections.
+        const rail = $('qc-rail');
+        rail.textContent = '';
+        qc.steps.forEach((step) => {
+            const n = countForStep(step.node);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qc-rail-item' + (qc.activeStep === step.node.id ? ' on' : '');
+            b.style.setProperty('--soft', step.accent.soft);
+            b.style.setProperty('--strong', step.accent.strong);
+            b.innerHTML = ICON[step.icon] + '<span class="lbl"><b></b><span></span></span>' + (n > 0 ? '<span class="badge">' + n + '</span>' : '');
+            b.querySelector('b').textContent = step.node.title;
+            b.querySelector('.lbl span').textContent = n > 0 ? n + ' sélection' + (n > 1 ? 's' : '') : 'À renseigner';
+            b.addEventListener('click', () => scrollToStep(step.node.id));
+            rail.appendChild(b);
+        });
+
+        // Colonne : toutes les étapes à la suite (écran large de l'application).
+        scroll.textContent = '';
+        qc.steps.forEach((step) => {
+            const sec = document.createElement('section');
+            sec.className = 'qc-section';
+            sec.dataset.step = step.node.id;
+            sec.style.setProperty('--soft', step.accent.soft);
+            sec.style.setProperty('--strong', step.accent.strong);
+            sec.style.setProperty('--txt', step.accent.text);
+            const n = countForStep(step.node);
+            sec.innerHTML = '<div class="qc-step-head"><i></i><b></b><span></span></div>';
+            sec.querySelector('b').textContent = step.node.title;
+            sec.querySelector('span').textContent = n + ' sélection' + (n > 1 ? 's' : '');
+
+            nodesForStep(step.node.id).forEach((node) => {
+                const gate = nodeGate(node, qc.selections);
+                if (gate.state === 'hidden') return;
+                if (gate.state === 'locked') gate.missing.forEach((nid) => sec.appendChild(lockedCard(node, nid)));
+                else {
+                    const card = optionCard(node);
+                    if (card) sec.appendChild(card);
+                }
+            });
+            scroll.appendChild(sec);
+        });
+        // Espace final : la dernière étape peut remonter en haut quand on la choisit dans le rail.
+        const tail = document.createElement('div');
+        tail.style.height = Math.max(0, scroll.clientHeight - 200) + 'px';
+        scroll.appendChild(tail);
+        scroll.scrollTop = fresh ? 0 : keepTop;
+
+        $('qc-reset').disabled = totalSelected() === 0;
+        refreshCount();
+    }
+
+    function optionCard(node) {
+        const sel = pro.qc.selections[node.id] || [];
+        const visible = node.children.filter((c) => isChildVisible(c, pro.qc.selections));
+        if (visible.length === 0) return null;
+
+        const card = document.createElement('div');
+        card.className = 'qc-card';
+        card.innerHTML = '<div class="qc-card-head"><b></b><span></span></div><div class="qc-pills"></div>';
+        card.querySelector('b').textContent = node.title;
+        card.querySelector('span').textContent = node.selectionType === 'multi' ? 'Choix multiple' : 'Choix unique';
+        const pills = card.querySelector('.qc-pills');
+
+        visible.forEach((child) => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'qc-pill' + (sel.includes(child.id) ? ' on' : '');
+            pill.textContent = child.label;
+            pill.addEventListener('click', () => {
+                pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, node.id, child.id);
+                renderQc();
+            });
+            pills.appendChild(pill);
+        });
+
+        // Fiche pathologie des choix retenus qui en ont une (db_id), comme PathologyPreviewCard.
+        visible.filter((c) => sel.includes(c.id) && c.db_id).forEach((child) => {
+            const slot = document.createElement('div');
+            card.appendChild(slot);
+            loadMemo(child.db_id).then((memo) => {
+                if (!memo || !memo.content || !memo.content.trim()) return;
+                const intro = extractIntro(memo.content);
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'qc-memo';
+                b.innerHTML = '<b></b><p></p><span>Lire la fiche ›</span>';
+                b.querySelector('b').textContent = (memo.title || '').trim() || child.label;
+                b.querySelector('p').textContent = intro;
+                b.addEventListener('click', () => showMarkdown((memo.title || '').trim() || child.label, memo.content));
+                slot.appendChild(b);
+            });
+        });
+        return card;
+    }
+
+    function lockedCard(node, missingId) {
+        const target = pro.rules.find((n) => n.id === missingId);
+        const ownerId = pro.qc.ownership.get(missingId);
+        const owner = pro.qc.steps.find((s) => s.node.id === ownerId);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qc-locked';
+        if (owner) b.style.setProperty('--strong', owner.accent.strong);
+        b.innerHTML = '<div class="t">' + ICON.lock + '<span></span></div><span class="qc-hint">' + ICON.up + '<span></span></span>';
+        b.querySelector('.t span').textContent = node.title;
+        b.querySelector('.qc-hint span').textContent = HINT_LABEL[missingId] || ('Préciser : ' + (target ? target.title : missingId));
+        b.addEventListener('click', () => { if (ownerId) scrollToStep(ownerId); });
+        return b;
+    }
+
+    function scrollToStep(rootId) {
+        const scroll = $('qc-scroll');
+        const sec = scroll.querySelector('[data-step="' + rootId + '"]');
+        pro.qc.activeStep = rootId;
+        $('qc-rail').querySelectorAll('.qc-rail-item').forEach((b, i) => b.classList.toggle('on', pro.qc.steps[i].node.id === rootId));
+        if (sec) scroll.scrollTo({ top: Math.max(0, sec.offsetTop - 10), behavior: 'smooth' });
+    }
+
+    // Le rail suit la lecture : l'étape dont le titre est passé en haut devient active.
+    $('qc-scroll').addEventListener('scroll', () => {
+        const qc = pro.qc;
+        if (!qc) return;
+        const y = $('qc-scroll').scrollTop;
+        let current = qc.steps[0] && qc.steps[0].node.id;
+        $('qc-scroll').querySelectorAll('.qc-section').forEach((sec) => { if (sec.offsetTop - 140 <= y) current = sec.dataset.step; });
+        if (current !== qc.activeStep) {
+            qc.activeStep = current;
+            $('qc-rail').querySelectorAll('.qc-rail-item').forEach((b, i) => b.classList.toggle('on', qc.steps[i].node.id === current));
+        }
+    }, { passive: true });
+
+    /* Compteur du bouton : 300 ms après le dernier choix, seule la dernière réponse compte. */
+    let countTimer = null;
+    function refreshCount() {
+        const qc = pro.qc;
+        const cta = $('qc-cta');
+        const seq = ++qc.countSeq;
+        clearTimeout(countTimer);
+        countTimer = setTimeout(() => {
+            proGet('/products/count' + filterQuery(flatSelections(qc.selections)))
+                .then((d) => {
+                    if (seq !== qc.countSeq) return;
+                    qc.count = (d && typeof d.count === 'number') ? d.count : 0;
+                    paintCta();
+                })
+                .catch(() => {});
+        }, 300);
+        if (qc.count === null) { cta.disabled = true; cta.textContent = 'Calcul…'; }
+    }
+
+    function paintCta() {
+        const n = pro.qc.count || 0;
+        const cta = $('qc-cta');
+        cta.disabled = n === 0;
+        cta.innerHTML = '';
+        cta.append(n === 0 ? 'Aucun dispositif ne correspond' : 'Voir ' + n + ' ' + (n > 1 ? 'Dispositifs Médicaux' : 'Dispositif Médical'));
+        if (n > 0) cta.insertAdjacentHTML('beforeend', ICON.arrow);
+    }
+
+    $('qc-cta').addEventListener('click', () => {
+        const qc = pro.qc;
+        if (!qc || !qc.count) return;
+        const protocolId = resolveProtocolId(qc.selections, pro.rules);
+        if (protocolId) openProtocol(protocolId, qc.selections);
+        else openProducts(qc.selections, null, null);
+    });
+
+    $('qc-reset').addEventListener('click', () => {
+        confirmDialog('Effacer les critères patient ?', 'Vos sélections seront perdues.', 'Effacer', () => {
+            pro.qc.selections = defaultSelections(pro.rules);
+            renderQc(true);
+        });
+    });
+
+    /* ---------- Recherche par mots-clés (SearchFilterModal) ---------- */
+
+    let searchIndex = null;
+
+    function buildSearchIndex(nodes) {
+        const byId = new Map(nodes.map((n) => [n.id, n]));
+        const all = [];
+        nodes.forEach((node) => {
+            const ownTitle = node.selectionType === 'multi';
+            node.children.forEach((child) => {
+                const label = child.label || child.id;
+                const rule = child.visibilityRule || node.visibilityRule;
+                const paths = rule ? pathsOfRule(rule, byId, new Set([node.id])) : [];
+                (paths.length ? paths : [[]]).forEach((anc, pi) => {
+                    const crumbs = anc.slice();
+                    if (ownTitle) crumbs.push(node.title);
+                    crumbs.push(label);
+                    all.push({ key: node.id + '::' + child.id + '::' + pi, nodeId: node.id, childId: child.id, label, crumbs });
+                });
+            });
+        });
+        return { byId, all };
+    }
+
+    function pathsOfNode(node, byId, visiting) {
+        return node.visibilityRule == null ? [] : pathsOfRule(node.visibilityRule, byId, visiting);
+    }
+
+    function pathsOfRule(rule, byId, visiting) {
+        if (!rule) return [];
+        if ('kind' in rule) {
+            const ref = byId.get(rule.nodeId);
+            if (!ref || visiting.has(ref.id)) return [];
+            const nextV = new Set(visiting); nextV.add(ref.id);
+            const parents = pathsOfNode(ref, byId, nextV);
+            return (parents.length ? parents : [[]]).map((chain) => {
+                const ext = chain.slice();
+                if (ref.selectionType === 'multi') ext.push(ref.title);
+                else if (rule.kind === 'selected' && rule.childId) {
+                    const ch = ref.children.find((c) => c.id === rule.childId);
+                    ext.push(ch ? (ch.label || ch.id) : ref.title);
+                } else ext.push(ref.title);
+                return ext;
+            });
+        }
+        if ('op' in rule) {
+            if (rule.op === 'OR') return rule.rules.flatMap((r) => pathsOfRule(r, byId, visiting));
+            if (rule.op === 'AND') {
+                let combos = [[]];
+                rule.rules.forEach((r) => {
+                    const sub = pathsOfRule(r, byId, visiting);
+                    if (!sub.length) return;
+                    const next = [];
+                    combos.forEach((base) => sub.forEach((sc) => next.push(base.concat(sc))));
+                    combos = next;
+                });
+                return combos;
+            }
+            if (rule.op === 'NOT') return pathsOfRule(rule.rule, byId, visiting);
+        }
+        return [];
+    }
+
+    function requiredFromRule(rule) {
+        if (!rule) return [];
+        if ('kind' in rule) return rule.kind === 'selected' && rule.childId ? [{ nodeId: rule.nodeId, childId: rule.childId }] : [];
+        if ('op' in rule) {
+            if (rule.op === 'AND') return (rule.rules || []).flatMap(requiredFromRule);
+            if (rule.op === 'OR') {
+                for (const sub of (rule.rules || [])) { const r = requiredFromRule(sub); if (r.length) return r; }
+                return [];
+            }
+        }
+        return [];
+    }
+
+    /** Choisir une option sélectionne aussi ce qu'elle exige en amont (zone, segment…), dans l'ordre. */
+    function ancestorChain(nodeId, childId, byId, chain, visited) {
+        const key = childId ? nodeId + ':' + childId : nodeId;
+        if (visited.has(key)) return;
+        visited.add(key);
+        const node = byId.get(nodeId);
+        if (!node) return;
+        const reqs = requiredFromRule(node.visibilityRule);
+        if (childId) {
+            const child = node.children.find((c) => c.id === childId);
+            if (child) reqs.push(...requiredFromRule(child.visibilityRule));
+        }
+        reqs.forEach((req) => {
+            ancestorChain(req.nodeId, req.childId, byId, chain, visited);
+            if (!chain.some((s) => s.nodeId === req.nodeId && s.childId === req.childId)) chain.push(req);
+        });
+    }
+
+    $('qc-search-open').addEventListener('click', () => {
+        if (!pro.rules) return;
+        searchIndex = searchIndex || buildSearchIndex(pro.rules);
+        $('qs-input').value = '';
+        renderSearch();
+        openDialog('dlg-qc-search');
+        setTimeout(() => $('qs-input').focus(), 80);
+    });
+    $('qs-input').addEventListener('input', renderSearch);
+
+    function renderSearch() {
+        const q = $('qs-input').value.trim().toLowerCase();
+        const box = $('qs-results');
+        box.textContent = '';
+        if (q.length < 2) {
+            box.innerHTML = '<div class="srch-empty">Tapez au moins 2 caractères pour trouver une option parmi tous les filtres.</div>';
+            return;
+        }
+        const hits = searchIndex.all.filter((r) => r.label.toLowerCase().includes(q)).slice(0, 80);
+        if (!hits.length) {
+            const d = document.createElement('div');
+            d.className = 'srch-empty';
+            d.textContent = 'Rien ne correspond à « ' + $('qs-input').value.trim() + ' ». Essayez un terme différent ou plus court.';
+            box.appendChild(d);
+            return;
+        }
+        hits.forEach((r) => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'srch-row';
+            row.innerHTML = '<span class="grow"><b></b><span></span></span>' + ICON.chev;
+            row.querySelector('b').textContent = r.label;
+            row.querySelector('.grow span').textContent = r.crumbs.join(' › ');
+            row.addEventListener('click', () => {
+                const chain = [];
+                ancestorChain(r.nodeId, r.childId, searchIndex.byId, chain, new Set());
+                chain.push({ nodeId: r.nodeId, childId: r.childId });
+                chain.forEach((stepSel) => {
+                    if ((pro.qc.selections[stepSel.nodeId] || []).includes(stepSel.childId)) return;
+                    pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, stepSel.nodeId, stepSel.childId);
+                });
+                closeDialogs();
+                renderQc();
+            });
+            box.appendChild(row);
+        });
+    }
+
+    /* =====================================================================
+     * PROTOCOLE
+     * ===================================================================== */
+
+    function openProtocol(protocolId, selections) {
+        const protocol = (pro.protocols || []).find((p) => p.id === protocolId);
+        proOpen('qc-protocol');
+        const grid = $('qp-grid');
+        grid.textContent = '';
+        $('qp-title').textContent = protocol ? protocol.title : 'Protocole introuvable';
+        if (!protocol) {
+            grid.innerHTML = '<div class="pl-empty"><b>Protocole introuvable</b>Le protocole demandé n\'existe pas ou n\'est plus disponible.</div>';
+            return;
+        }
+
+        const filterGroups = protocol.phases.flatMap((ph) => ph.groups.filter((g) => g.type === 'filter').map((g) => g.id));
+        const buttons = new Map();
+
+        protocol.phases.forEach((phase, idx) => {
+            const col = document.createElement('div');
+            col.className = 'qp-phase';
+            col.innerHTML = '<div class="qp-phase-head"></div><div class="qp-groups"></div>';
+            col.querySelector('.qp-phase-head').style.background = PHASE_COLORS[idx % PHASE_COLORS.length];
+            col.querySelector('.qp-phase-head').textContent = phase.title;
+            const groups = col.querySelector('.qp-groups');
+            // Largeur de colonne à la mesure de ses groupes (3 par ligne au plus).
+            col.style.width = Math.min(3, Math.max(2, phase.groups.length)) * 7.8 + 2 + 'rem';
+
+            phase.groups.forEach((g) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'qp-group' + (g.type === 'info' ? ' info' : '');
+                b.innerHTML = '<span class="qp-circle"></span><span class="qp-label"></span><span class="qp-view"></span>';
+                const circle = b.querySelector('.qp-circle');
+                if (g.image) {
+                    const img = document.createElement('img');
+                    img.src = g.image;
+                    img.alt = '';
+                    img.draggable = false;
+                    circle.appendChild(img);
+                } else circle.innerHTML = g.type === 'filter' ? ICON.cube : ICON.doc;
+                b.querySelector('.qp-label').textContent = g.label;
+                b.querySelector('.qp-view').textContent = g.type === 'filter' ? 'Voir les produits' : 'Informations';
+                b.addEventListener('click', () => {
+                    if (g.type === 'filter') openProducts(selections, g.id, g.label);
+                    else showMarkdown(g.label, g.content || '');
+                });
+                if (g.type === 'filter') buttons.set(g.id, b);
+                groups.appendChild(b);
+            });
+            grid.appendChild(col);
+        });
+
+        // Groupes sans produit pour ces critères : désactivés, pour éviter une liste vide.
+        if (filterGroups.length) {
+            proGet('/products/counts-by-group' + filterQuery(flatSelections(selections)) + (filterQuery(flatSelections(selections)) ? '&' : '?')
+                + 'groups=' + encodeURIComponent(filterGroups.join(',')))
+                .then((counts) => buttons.forEach((b, id) => { if (counts && counts[id] === 0) b.disabled = true; }))
+                .catch(() => {});
+        }
+    }
+
+    /* =====================================================================
+     * ÉTAPE 2 : DISPOSITIFS + FICHE PRODUIT
+     * ===================================================================== */
+
+    function openProducts(selections, groupId, groupLabel) {
+        pro.products = { selections, groupId, groupLabel, items: null, selectedId: null };
+        proOpen('qc-products');
+        $('pl-title').textContent = groupLabel || 'Dispositifs médicaux';
+        $('pl-labos').classList.toggle('on', pro.mfgPriority.length > 0);
+        renderDetail($('pl-detail'), null);
+        $('pl-scroll').innerHTML = '<div class="pl-empty"><div class="spinner"></div></div>';
+
+        proGet('/products' + filterQuery(flatSelections(selections), groupId))
+            .then((d) => {
+                if (pro.products === null) return;
+                pro.products.items = (d && d.data) || [];
+                renderProductList();
+            })
+            .catch((e) => {
+                if (e.message === 'pro-auth') return;
+                $('pl-scroll').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
+            });
+    }
+
+    function sortByPriority(items) {
+        if (!pro.mfgPriority.length) return items;
+        const rank = new Map(pro.mfgPriority.map((m, i) => [m, i]));
+        return items.slice().sort((a, b) => (rank.has(a.manufacturer) ? rank.get(a.manufacturer) : 1e9) - (rank.has(b.manufacturer) ? rank.get(b.manufacturer) : 1e9));
+    }
+
+    function renderProductList() {
+        const p = pro.products;
+        const box = $('pl-scroll');
+        box.textContent = '';
+        if (!p.items.length) {
+            box.innerHTML = '<div class="pl-empty">' + ICON.search + '<b>Aucun dispositif trouvé.</b></div>';
+            return;
+        }
+        box.appendChild(productGrid(sortByPriority(p.items), p.selectedId, (item) => {
+            p.selectedId = item.id;
+            renderProductList();
+            openProductDetail($('pl-detail'), item, userFilterSet(p.selections), () => pro.products && pro.products.selectedId === item.id);
+        }));
+    }
+
+    function productGrid(items, selectedId, onPick) {
+        const grid = document.createElement('div');
+        grid.className = 'pl-grid';
+        items.forEach((item) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pl-card' + (item.id === selectedId ? ' on' : '');
+            b.innerHTML = '<span class="img"></span><span class="info"><span class="mf"></span><span class="nm"></span><span class="ct"></span></span>';
+            if (item.image) b.querySelector('.img').style.backgroundImage = 'url("' + String(item.image).replace(/"/g, '%22') + '")';
+            b.querySelector('.mf').textContent = item.manufacturer || '';
+            b.querySelector('.nm').textContent = item.name;
+            b.querySelector('.ct').textContent = item.category || '';
+            b.addEventListener('click', () => onPick(item));
+            grid.appendChild(b);
+        });
+        return grid;
+    }
+
+    const userFilterSet = (sel) => new Set(flatSelections(sel || {}));
+
+    function openProductDetail(panel, item, userFilters, stillWanted) {
+        // Fiche courte tout de suite (liste), complétée par /products/{id}.
+        renderDetail(panel, { id: item.id, name: item.name, sub: item.sub, manufacturer: item.manufacturer, category: item.category, images: item.image ? [item.image] : [], description_tabs: [], sizes: null }, userFilters, true);
+        Promise.all([proGet('/products/' + encodeURIComponent(item.id)), loadRules()])
+            .then(([d]) => { if (stillWanted() && d && d.data) renderDetail(panel, d.data, userFilters, false); })
+            .catch(() => { if (stillWanted()) renderDetail(panel, null); });
+    }
+
+    function renderDetail(panel, product, userFilters, loading) {
+        panel.textContent = '';
+        if (!product) {
+            panel.innerHTML = '<div class="pd-empty">' + ICON.cube + '<span>Sélectionnez un produit pour afficher ses détails.</span></div>';
+            return;
+        }
+
+        // Images : une grande, des vignettes dessous s'il y en a plusieurs.
+        const images = product.images || [];
+        const imgArea = document.createElement('div');
+        imgArea.className = 'pd-img';
+        imgArea.innerHTML = '<div class="pd-main"></div>';
+        const main = imgArea.firstChild;
+        const showImg = (i) => {
+            main.textContent = '';
+            if (!images[i]) return;
+            const img = document.createElement('img');
+            img.src = images[i];
+            img.alt = '';
+            img.draggable = false;
+            main.appendChild(img);
+            imgArea.querySelectorAll('.pd-thumbs button').forEach((t, k) => t.classList.toggle('on', k === i));
+        };
+        if (images.length > 1) {
+            const thumbs = document.createElement('div');
+            thumbs.className = 'pd-thumbs';
+            images.forEach((src, i) => {
+                const t = document.createElement('button');
+                t.type = 'button';
+                t.innerHTML = '<img alt="" draggable="false">';
+                t.firstChild.src = src;
+                t.addEventListener('click', () => showImg(i));
+                thumbs.appendChild(t);
+            });
+            imgArea.appendChild(thumbs);
+        }
+        showImg(0);
+
+        const title = document.createElement('div');
+        title.className = 'pd-title';
+        title.innerHTML = '<div class="mf"></div><h2 class="nm"></h2>' + (product.sub ? '<div class="sb"></div>' : '');
+        title.querySelector('.mf').textContent = product.manufacturer || '';
+        title.querySelector('.nm').textContent = product.name;
+        if (product.sub) title.querySelector('.sb').textContent = product.sub;
+
+        // Onglets : « Tailles » d'abord s'il y en a, puis les onglets de description.
+        const tabs = [];
+        const opts = ((product.sizes && product.sizes.options) || []).filter((o) => (o.label || '').trim() !== '');
+        if (opts.length) tabs.push({ kind: 'sizes', title: 'Tailles', options: opts });
+        (product.description_tabs || []).forEach((t) => {
+            const content = t.content != null ? t.content : (t.content_markdown || '');
+            const ttl = (t.title || '').trim();
+            if (ttl === '' && !String(content).trim()) return;
+            tabs.push({ kind: 'md', title: ttl || 'Onglet', content: String(content) });
+        });
+
+        const tabBar = document.createElement('div');
+        tabBar.className = 'pd-tabs';
+        const body = document.createElement('div');
+        body.className = 'pd-body';
+        const showTab = (i) => {
+            tabBar.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
+            body.textContent = '';
+            body.scrollTop = 0;
+            const t = tabs[i];
+            if (t.kind === 'sizes') body.appendChild(sizesTable(t.options, userFilters));
+            else {
+                const md = document.createElement('div');
+                md.className = 'md';
+                md.appendChild(renderMarkdown(t.content));
+                body.appendChild(md);
+            }
+        };
+        tabs.forEach((t, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = t.title;
+            b.addEventListener('click', () => showTab(i));
+            tabBar.appendChild(b);
+        });
+
+        panel.append(imgArea, title, tabBar, body);
+        if (tabs.length) showTab(0);
+        else if (!loading) body.innerHTML = '<div class="pd-empty">' + ICON.doc + '<b>Aucun détail disponible</b><span>Ce produit n\'a pas encore de description.</span></div>';
+
+        if (loading) {
+            const l = document.createElement('div');
+            l.className = 'pd-loading';
+            l.innerHTML = '<div class="spinner"></div>';
+            panel.appendChild(l);
+        }
+    }
+
+    /** Tableau des tailles : les lignes compatibles avec les mesures choisies sont surlignées (« Suggestion »). */
+    function sizesTable(options, userFilters) {
+        const rules = pro.rules || [];
+        const buckets = [];
+        const dimTitles = new Map();
+        rules.forEach((node) => {
+            if (!node.dimensionKey) return;
+            if (node.title) dimTitles.set(node.dimensionKey, node.title);
+            node.children.forEach((c) => {
+                if (userFilters && userFilters.has(c.id) && typeof c.min === 'number' && typeof c.max === 'number') {
+                    buckets.push({ dimKey: node.dimensionKey, min: c.min, max: c.max });
+                }
+            });
+        });
+
+        const rows = options.map((opt) => {
+            const perDim = {};
+            if (!buckets.length) return { opt, matched: false, perDim };
+            let all = true;
+            let any = false;
+            buckets.forEach((bk) => {
+                const m = opt.measurements && opt.measurements[bk.dimKey];
+                if (!m || typeof m.min !== 'number' || typeof m.max !== 'number') { all = false; return; }
+                any = true;
+                if (m.min <= bk.max && bk.min <= m.max) perDim[bk.dimKey] = true; else all = false;
+            });
+            return { opt, matched: all && any, perDim };
+        });
+
+        const dims = [];
+        rows.forEach((r) => Object.keys(r.opt.measurements || {}).forEach((k) => { if (!dims.includes(k)) dims.push(k); }));
+        const human = (k) => k.split('_').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ');
+
+        const wrap = document.createElement('div');
+        wrap.innerHTML = '<div class="sz-head"><b>Tailles disponibles</b>' + (rows.some((r) => r.matched) ? '<span class="sz-badge">✓ Suggestion</span>' : '') + '</div>';
+        const table = document.createElement('table');
+        table.className = 'sz-table';
+        const head = document.createElement('tr');
+        ['Taille'].concat(dims.map((d) => dimTitles.get(d) || human(d))).forEach((h) => {
+            const th = document.createElement('th');
+            th.textContent = h;
+            head.appendChild(th);
+        });
+        table.appendChild(head);
+        rows.forEach((r) => {
+            const tr = document.createElement('tr');
+            if (r.matched) tr.className = 'hit';
+            const first = document.createElement('td');
+            first.textContent = (r.matched ? '✓ ' : '') + r.opt.label;
+            tr.appendChild(first);
+            dims.forEach((d) => {
+                const m = r.opt.measurements && r.opt.measurements[d];
+                const td = document.createElement('td');
+                td.textContent = m ? (m.displayRange || (m.min + '–' + m.max)) : '—';
+                if (!m) td.className = 'none';
+                else if (r.perDim[d]) td.className = 'on';
+                tr.appendChild(td);
+            });
+            table.appendChild(tr);
+        });
+        wrap.appendChild(table);
+        return wrap;
+    }
+
+    /* ---------- Labos prioritaires ---------- */
+
+    let labDraft = [];
+    $('pl-labos').addEventListener('click', () => {
+        labDraft = pro.mfgPriority.slice();
+        renderLabs();
+        openDialog('dlg-labos');
+    });
+
+    function renderLabs() {
+        const list = $('lab-list');
+        list.textContent = '';
+        ALL_MANUFACTURERS.forEach((m) => {
+            const pos = labDraft.indexOf(m);
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'lab-row' + (pos >= 0 ? ' on' : '');
+            row.innerHTML = '<i></i><span></span>';
+            row.querySelector('i').textContent = pos >= 0 ? String(pos + 1) : '';
+            row.querySelector('span').textContent = m;
+            row.addEventListener('click', () => {
+                labDraft = pos >= 0 ? labDraft.filter((x) => x !== m) : labDraft.concat(m);
+                renderLabs();
+            });
+            list.appendChild(row);
+        });
+    }
+
+    $('lab-reset').addEventListener('click', () => { labDraft = []; renderLabs(); });
+    $('lab-apply').addEventListener('click', () => {
+        pro.mfgPriority = labDraft.slice();
+        try { localStorage.setItem(MFG_PRIORITY_KEY, JSON.stringify(pro.mfgPriority)); } catch (e) { /* préférence perdue au rechargement */ }
+        closeDialogs();
+        $('pl-labos').classList.toggle('on', pro.mfgPriority.length > 0);
+        if (pro.products && pro.products.items) renderProductList();
+        if (currentView === 'find') renderFind();
+    });
+
+    /* ---------- Partager : QR à scanner avec l'application OrthoMaster ---------- */
+
+    $('pl-share').addEventListener('click', () => {
+        const p = pro.products;
+        if (!p) return;
+        const flat = flatSelections(p.selections);
+        const params = [];
+        if (flat.length) params.push('filters=' + encodeURIComponent(flat.join(',')));
+        if (p.groupId) params.push('group=' + encodeURIComponent(p.groupId));
+        $('share-qr').innerHTML = qrSvg(SHARE_URL_BASE + (params.length ? '?' + params.join('&') : ''));
+        openDialog('dlg-share');
+    });
+
+    function qrSvg(text) {
+        const qr = qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        const size = qr.getModuleCount();
+        let path = '';
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + (size + 4) + ' ' + (size + 4) + '" shape-rendering="crispEdges"><path fill="#14224A" d="' + path + '"/></svg>';
+    }
+
+    /* =====================================================================
+     * TROUVER UN PRODUIT — tout le catalogue, recherche sur l'écran
+     * ===================================================================== */
+
+    function openFind() {
+        proOpen('find');
+        $('fp-input').value = pro.find.q;
+        renderDetail($('fp-detail'), null);
+        if (pro.catalog) { renderFind(); return; }
+        $('fp-scroll').innerHTML = '<div class="pl-empty"><div class="spinner"></div></div>';
+        proGet('/products')
+            .then((d) => { pro.catalog = (d && d.data) || []; renderFind(); })
+            .catch((e) => {
+                if (e.message === 'pro-auth') return;
+                $('fp-scroll').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
+            });
+    }
+
+    const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+    function renderFind() {
+        if (!pro.catalog) return;
+        const f = pro.find;
+        $('fp-clear').hidden = f.q === '';
+
+        // Laboratoires présents dans le catalogue, en puces.
+        const chips = $('fp-chips');
+        chips.textContent = '';
+        const mfgs = Array.from(new Set(pro.catalog.map((p) => p.manufacturer).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr'));
+        [null].concat(mfgs).forEach((m) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'fp-chip' + (f.mfg === m ? ' on' : '');
+            b.textContent = m || 'Tous les laboratoires';
+            b.addEventListener('click', () => { f.mfg = m; renderFind(); });
+            chips.appendChild(b);
+        });
+
+        const words = norm(f.q).split(/\s+/).filter(Boolean);
+        const hits = sortByPriority(pro.catalog.filter((p) => {
+            if (f.mfg && p.manufacturer !== f.mfg) return false;
+            const hay = norm([p.name, p.sub, p.manufacturer, p.category].join(' '));
+            return words.every((w) => hay.includes(w));
+        }));
+
+        $('fp-count').textContent = hits.length + ' produit' + (hits.length > 1 ? 's' : '');
+        const box = $('fp-scroll');
+        box.textContent = '';
+        if (!hits.length) {
+            box.innerHTML = '<div class="pl-empty">' + ICON.search + '<b>Aucun produit trouvé.</b>Essayez un autre nom ou un autre laboratoire.</div>';
+            return;
+        }
+        box.appendChild(productGrid(hits, f.selectedId, (item) => {
+            f.selectedId = item.id;
+            if (document.activeElement) document.activeElement.blur();
+            renderFind();
+            openProductDetail($('fp-detail'), item, new Set(), () => pro.find.selectedId === item.id);
+        }));
+    }
+
+    $('fp-input').addEventListener('input', () => { pro.find.q = $('fp-input').value; renderFind(); });
+    $('fp-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('fp-clear').addEventListener('click', () => { pro.find.q = ''; $('fp-input').value = ''; renderFind(); });
+
+    /* =====================================================================
+     * FENÊTRES ET MARKDOWN
+     * ===================================================================== */
+
+    function showMarkdown(title, content) {
+        $('md-title').textContent = title;
+        const body = $('md-body');
+        body.textContent = '';
+        body.appendChild(renderMarkdown(content || ''));
+        body.scrollTop = 0;
+        openDialog('dlg-md');
+    }
+
+    let confirmAction = null;
+    function confirmDialog(title, text, okLabel, action) {
+        $('cf-title').textContent = title;
+        $('cf-text').textContent = text;
+        $('cf-ok').textContent = okLabel;
+        confirmAction = action;
+        openDialog('dlg-confirm');
+    }
+    $('cf-ok').addEventListener('click', () => { const a = confirmAction; confirmAction = null; closeDialogs(); if (a) a(); });
+
+    /** Premier paragraphe utile d'une fiche (lib/MarkdownIntro.ts). */
+    function extractIntro(md) {
+        if (!md) return '';
+        const lines = md.replace(/\r\n?/g, '\n').split('\n');
+        const isHeading = (l) => /^\s{0,3}#{1,6}\s+/.test(l);
+        const sections = [];
+        let cur = [];
+        lines.forEach((l) => { if (isHeading(l)) { sections.push(cur); cur = []; } else cur.push(l); });
+        sections.push(cur);
+        const ordered = sections.length > 1 ? [sections[1]].concat(sections.slice(2), [sections[0]]) : sections;
+        for (const sec of ordered) {
+            const t = sec.join('\n')
+                .replace(/```[\s\S]*?```/g, ' ').replace(/^\s*>\s?/gm, '').replace(/^\s*[-*+]\s+/gm, '').replace(/^\s*\d+\.\s+/gm, '')
+                .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`|]/g, '')
+                .replace(/\s+/g, ' ').trim();
+            if (t) return t;
+        }
+        return '';
+    }
+
+    /*
+     * Markdown des fiches (SimpleMarkdown de l'application) : titres, listes, tableaux, gras, italique.
+     * Sur l'écran, rien ne mène ailleurs : les liens restent du texte, une vidéo YouTube devient un QR à scanner,
+     * un SVG intégré est affiché comme image (jamais injecté tel quel dans la page).
+     */
+    function renderMarkdown(content) {
+        const frag = document.createDocumentFragment();
+        const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+        const divider = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+        const isRow = (l) => l.trim().startsWith('|') || l.includes('|');
+        const cells = (l) => { let s = l.trim(); if (s.startsWith('|')) s = s.slice(1); if (s.endsWith('|')) s = s.slice(0, -1); return s.split('|').map((c) => c.trim()); };
+        let list = null;
+
+        const inline = (el, text) => {
+            String(text).split(/(\[[^\]]*\]\([^)]*\)|\*\*[^*]+\*\*|\*[^*]+\*)/g).filter((t) => t !== '').forEach((tok) => {
+                const link = tok.match(/^\[([^\]]*)\]\(([^)]*)\)$/);
+                if (link) { const s = document.createElement('span'); s.className = 'lnk'; s.textContent = link[1] || link[2]; el.appendChild(s); }
+                else if (/^\*\*.+\*\*$/.test(tok)) { const b = document.createElement('strong'); b.textContent = tok.slice(2, -2); el.appendChild(b); }
+                else if (/^\*.+\*$/.test(tok)) { const i = document.createElement('em'); i.textContent = tok.slice(1, -1); el.appendChild(i); }
+                else el.appendChild(document.createTextNode(tok));
+            });
+            return el;
+        };
+
+        for (let i = 0; i < lines.length; i++) {
+            const t = lines[i].trim();
+            const lm = t.match(/^[-*]\s+(.*)$/);
+            if (!lm) list = null;
+            if (t === '') continue;
+
+            if (/<svg[\s>]/i.test(t)) {
+                let j = i;
+                const buf = [];
+                while (j < lines.length) { buf.push(lines[j]); if (/<\/svg>/i.test(lines[j])) break; j++; }
+                if (j < lines.length) {
+                    const img = document.createElement('img');
+                    img.className = 'media';
+                    img.alt = '';
+                    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buf.join('\n'));
+                    frag.appendChild(img);
+                    i = j;
+                    continue;
+                }
+            }
+
+            if (isRow(t) && i + 1 < lines.length && divider.test(lines[i + 1])) {
+                const table = document.createElement('table');
+                const header = cells(t);
+                const htr = document.createElement('tr');
+                header.forEach((c) => htr.appendChild(inline(document.createElement('th'), c)));
+                table.appendChild(htr);
+                let j = i + 2;
+                while (j < lines.length && lines[j].trim() !== '' && isRow(lines[j])) {
+                    const row = cells(lines[j]);
+                    const tr = document.createElement('tr');
+                    header.forEach((_, k) => tr.appendChild(inline(document.createElement('td'), row[k] || '')));
+                    table.appendChild(tr);
+                    j++;
+                }
+                frag.appendChild(table);
+                i = j - 1;
+                continue;
+            }
+
+            const media = t.match(/^\[\s*\]\(([^)]*)\)$/);
+            if (media) {
+                const url = media[1].trim();
+                if (/\.(svg|png|jpe?g|gif|webp|bmp)(\?.*)?$/i.test(url)) {
+                    const img = document.createElement('img');
+                    img.className = 'media';
+                    img.alt = '';
+                    img.src = url;
+                    frag.appendChild(img);
+                    continue;
+                }
+                if (/(youtube\.com\/|youtu\.be\/)/i.test(url)) {
+                    const id = (url.match(/[?&]v=([\w-]{6,})/) || url.match(/youtu\.be\/([\w-]{6,})/) || url.match(/youtube\.com\/(?:embed|shorts)\/([\w-]{6,})/) || [])[1];
+                    const box = document.createElement('div');
+                    box.className = 'yt';
+                    if (id) { const th = document.createElement('img'); th.src = 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg'; th.alt = ''; box.appendChild(th); }
+                    const qr = document.createElement('div');
+                    qr.className = 'qr';
+                    qr.innerHTML = qrSvg(url);
+                    const cap = document.createElement('span');
+                    cap.textContent = 'Vidéo : scannez le code avec votre téléphone pour la regarder.';
+                    box.append(qr, cap);
+                    frag.appendChild(box);
+                    continue;
+                }
+            }
+
+            const h = t.match(/^(#{1,4})\s+(.*)$/);
+            if (h) { frag.appendChild(inline(document.createElement('h' + h[1].length), h[2])); continue; }
+            if (lm) {
+                if (!list) { list = document.createElement('ul'); frag.appendChild(list); }
+                list.appendChild(inline(document.createElement('li'), lm[1]));
+                continue;
+            }
+            frag.appendChild(inline(document.createElement('p'), t));
+        }
+        return frag;
+    }

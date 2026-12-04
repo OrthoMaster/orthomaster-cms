@@ -93,7 +93,7 @@ class PharmaDeviceController extends Controller
     }
 
     /**
-     * Passage en mode pharmacien : la clé lue dans le QR est vérifiée ici, elle n'est jamais dans la page.
+     * Passage en mode Pro (pharmacien) : la clé lue dans le QR est vérifiée ici, elle n'est jamais dans la page.
      * En local, { dev: true } suffit (bouton de test de la fenêtre de scan).
      * POST /api/pharma/device/private   { key } | { dev: true }
      */
@@ -110,7 +110,8 @@ class PharmaDeviceController extends Controller
             return response()->json(['error' => 'Ce QR n\'est pas une carte pharmacien valide.'], 422);
         }
 
-        return response()->json(['ok' => true]);
+        // Le jeton Pro ouvre les API Que choisir (/api/pharma/pro/*) ; l'écran le garde en mémoire seulement.
+        return response()->json(['ok' => true, 'pro_token' => $this->service->newProToken($device)]);
     }
 
     private function deviceOrNull(Request $request): ?PharmaKioskDevice
