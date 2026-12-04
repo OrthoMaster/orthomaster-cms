@@ -289,10 +289,18 @@
         #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .28s); }
         #view-symptom.open .sy-cat:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
 
-        /* Sortie : la fiche s'efface vite, sans cascade, avant que l'accueil revienne. */
-        #view-symptom.leaving { opacity: 0; transition: opacity .28s ease; }
+        /* Sortie : le contenu de la fiche s'efface vite (le fond reste : la carte va s'en détacher). */
+        #view-symptom.leaving .sy-top, #view-symptom.leaving .sy-stage { opacity: 0; transition: opacity .25s ease; }
+        #view-symptom.leaving-all { opacity: 0; transition: opacity .28s ease; }
         .view.enter { animation: view-in .45s ease both; }
         @keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Retour à l'accueil : le fond de la fiche se replie en carte (#sy-zoom.back), puis le reste de l'accueil revient. */
+        #sy-zoom.back .art-media { transform: scale(1.06); transition: opacity .7s ease .3s; }
+        #view-home.returning .topbar { animation: drop-in .6s cubic-bezier(.22, .8, .24, 1) .45s both; }
+        #view-home.returning .slide:not(.active) .art { animation: view-in .7s ease .65s both; }
+        #view-home.returning .dots { animation: view-in .6s ease .85s both; }
+        @keyframes drop-in { from { opacity: 0; transform: translateY(-1rem); } to { opacity: 1; transform: none; } }
 
         /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
         #sy-zoom {
@@ -321,10 +329,11 @@
         .sy-illo svg [class^="s-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
         @media (prefers-reduced-motion: reduce) {
-            #sy-zoom, #sy-zoom .art-media, .sy-cat, .sy-back, .sy-head h1, .sy-head p, .sy-illo > *, .sy-txt, #view-symptom.leaving {
+            #sy-zoom, #sy-zoom .art-media, .sy-cat, .sy-back, .sy-head h1, .sy-head p, .sy-illo > *, .sy-txt,
+            #view-symptom.leaving .sy-top, #view-symptom.leaving .sy-stage, #view-symptom.leaving-all {
                 transition-duration: .01s !important; transition-delay: 0s !important;
             }
-            .view.enter { animation: none; }
+            .view.enter, #view-home.returning .topbar, #view-home.returning .slide .art, #view-home.returning .dots { animation: none; }
         }
 
         /* ===================== MODE PHARMACIEN ===================== */
@@ -1012,25 +1021,74 @@
         const back = detail.from;
         const target = back === 'private' && state.mode === 'private' ? 'private' : 'home';
         const view = $('view-symptom');
+        const index = detail.i;
         detail = null;
         const zoom = $('sy-zoom');
         if (zoom) zoom.remove();
 
         const finish = () => {
-            view.classList.remove('open', 'leaving');
+            view.classList.remove('open', 'leaving', 'leaving-all');
             show(target);
             if (target === 'home') layout();
-            if (!instant) {
+        };
+
+        if (instant || reducedMotion()) { finish(); return; }
+
+        if (target !== 'home') {
+            // Vers le mode pharmacien : simple fondu.
+            view.classList.add('leaving-all');
+            setTimeout(() => {
+                finish();
                 const next = $('view-' + target);
                 next.classList.remove('enter');
                 void next.offsetWidth;
                 next.classList.add('enter');
-            }
-        };
+            }, 280);
+            return;
+        }
 
-        if (instant || reducedMotion()) { finish(); return; }
         view.classList.add('leaving');
-        setTimeout(finish, 280);
+        setTimeout(() => returnHome(index, finish), 260);
+    }
+
+    /**
+     * Inverse de l'ouverture : une copie plein écran, à la couleur claire de la fiche, se replie exactement
+     * sur la carte active en reprenant sa couleur et son image ; en-tête, cartes voisines et points reviennent ensuite.
+     */
+    function returnHome(index, finish) {
+        const sym = SYMPTOMS[index];
+        const home = $('view-home');
+        const cap = $('caption');
+
+        finish();
+        if (index !== active) goTo(index);
+        cap.classList.remove('show');
+        home.classList.remove('returning');
+        void home.offsetWidth;
+        home.classList.add('returning');
+
+        const r = slides[index].querySelector('.art').getBoundingClientRect();
+        const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+        const dy = window.innerHeight / 2 - (r.top + r.height / 2);
+        const k = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.08;
+
+        const zoom = document.createElement('div');
+        zoom.id = 'sy-zoom';
+        zoom.className = 'back go';
+        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
+            + 'border-radius:0;background-color:' + shade(sym.c1, .88) + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+        zoom.appendChild(symptomMedia(sym));
+        document.body.appendChild(zoom);
+
+        void zoom.offsetWidth;
+        zoom.classList.remove('go');
+        zoom.style.transform = 'none';
+        zoom.style.borderRadius = '2rem';
+        zoom.style.backgroundColor = sym.c1;
+
+        setTimeout(showCaption, 650);
+        setTimeout(() => zoom.remove(), 1150);
+        setTimeout(() => home.classList.remove('returning'), 1600);
     }
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
