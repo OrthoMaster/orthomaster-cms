@@ -110,7 +110,7 @@
         </div>
         <div class="fp-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="fp-input" placeholder="Nom, laboratoire, catégorie…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+            <input type="search" id="fp-input" placeholder="Rechercher un produit" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
             <button type="button" class="clear" id="fp-clear" aria-label="Effacer la recherche" hidden>×</button>
         </div>
     </header>
@@ -156,16 +156,28 @@
     </div>
 </div>
 
+{{-- Priorité fabricants (ManufacturerPriorityModal) : à gauche les autres fabricants, à droite ceux affichés en premier,
+     dans l'ordre ; un appui long sur une ligne de droite permet de la faire glisser à une autre place. --}}
 <div class="backdrop" id="dlg-labos" hidden>
-    <div class="dialog wide" style="max-width: 32rem">
+    <div class="dialog wide labs">
         <div class="dlg-head">
-            <h3>Laboratoires prioritaires<small>Touchez les laboratoires dans l'ordre souhaité : leurs produits passeront en tête de liste.</small></h3>
+            <h3>Priorité fabricants<small>Les produits des fabricants choisis s'affichent en premier, dans l'ordre de la liste.</small></h3>
             <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
-        <div class="dlg-scroll" id="lab-list"></div>
+        <div class="lab-cols">
+            <section class="lab-col">
+                <div class="lab-col-head"><b>Autres fabricants</b><span id="lab-avail-n"></span></div>
+                <div class="lab-col-body" id="lab-avail"></div>
+            </section>
+            <section class="lab-col prio">
+                <div class="lab-col-head"><b>Affichés en priorité</b><span id="lab-prio-n"></span><button type="button" class="lab-clear" id="lab-reset" hidden>Tout retirer</button></div>
+                <p class="lab-tip" id="lab-tip" hidden>Appui long sur un nom, puis glissez pour changer l'ordre.</p>
+                <div class="lab-col-body" id="lab-prio"></div>
+            </section>
+        </div>
         <div class="dlg-actions">
-            <button type="button" class="btn btn-ghost" id="lab-reset">Réinitialiser</button>
-            <button type="button" class="btn btn-primary" id="lab-apply">Appliquer</button>
+            <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+            <button type="button" class="btn btn-dark" id="lab-apply">Appliquer</button>
         </div>
     </div>
 </div>

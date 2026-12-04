@@ -1314,23 +1314,123 @@
         openDialog('dlg-labos');
     });
 
-    function renderLabs() {
-        const list = $('lab-list');
-        list.textContent = '';
-        ALL_MANUFACTURERS.forEach((m) => {
-            const pos = labDraft.indexOf(m);
-            const row = document.createElement('button');
-            row.type = 'button';
-            row.className = 'lab-row' + (pos >= 0 ? ' on' : '');
-            row.innerHTML = '<i></i><span></span>';
-            row.querySelector('i').textContent = pos >= 0 ? String(pos + 1) : '';
-            row.querySelector('span').textContent = m;
-            row.addEventListener('click', () => {
-                labDraft = pos >= 0 ? labDraft.filter((x) => x !== m) : labDraft.concat(m);
-                renderLabs();
+    const GRIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
+    const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+    /**
+     * Priorité fabricants, comme ManufacturerPriorityModal de l'application :
+     * à gauche les fabricants non choisis (toucher = ajouter en fin de liste), à droite la liste
+     * de priorité numérotée. « fresh » : nom qui vient d'arriver, il « tombe » dans la liste.
+     */
+    function renderLabs(fresh) {
+        const avail = ALL_MANUFACTURERS.filter((m) => !labDraft.includes(m)).sort((x, y) => x.localeCompare(y, 'fr'));
+        $('lab-avail-n').textContent = '(' + avail.length + ')';
+        $('lab-prio-n').textContent = labDraft.length ? '(' + labDraft.length + ')' : '';
+        $('lab-reset').hidden = labDraft.length === 0;
+        $('lab-tip').hidden = labDraft.length < 2;
+
+        const left = $('lab-avail');
+        left.textContent = '';
+        if (!avail.length) left.innerHTML = '<div class="lab-empty">Tous les fabricants sont dans la liste de priorité.</div>';
+        else {
+            const pills = document.createElement('div');
+            pills.className = 'lab-pills';
+            avail.forEach((m) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'lab-pill';
+                b.innerHTML = PLUS + '<span></span>';
+                b.querySelector('span').textContent = m;
+                b.addEventListener('click', () => { labDraft = labDraft.concat(m); renderLabs(m); });
+                pills.appendChild(b);
             });
-            list.appendChild(row);
+            left.appendChild(pills);
+        }
+
+        const right = $('lab-prio');
+        right.textContent = '';
+        if (!labDraft.length) {
+            right.innerHTML = '<div class="lab-empty">Aucun fabricant prioritaire. Touchez un nom à gauche pour l\'ajouter.</div>';
+            return;
+        }
+        labDraft.forEach((m, i) => {
+            const row = document.createElement('div');
+            row.className = 'lab-item' + (m === fresh ? ' in' : '');
+            row.dataset.name = m;
+            row.innerHTML = '<span class="grip">' + GRIP + '</span><span class="rank">' + (i + 1) + '</span><span class="nm"></span>'
+                + '<button type="button" class="rm" aria-label="Retirer">' + CROSS + '</button>';
+            row.querySelector('.nm').textContent = m;
+            row.querySelector('.rm').addEventListener('click', () => { labDraft = labDraft.filter((x) => x !== m); renderLabs(); });
+            makeReorderable(row, right);
+            right.appendChild(row);
         });
+        if (fresh) {
+            const added = right.querySelector('.lab-item.in');
+            if (added) added.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    }
+
+    /**
+     * Déplacer une ligne : appui long (350 ms) n'importe où sur la ligne, ou appui direct sur la poignée,
+     * puis glisser. La ligne suit le doigt et prend la place des voisines qu'elle dépasse à moitié.
+     * Un glissé avant la fin de l'appui long reste un défilement de la liste.
+     */
+    const HOLD_MS = 350;
+    function makeReorderable(row, list) {
+        let timer = null;
+        let drag = null;
+        const startDrag = (e) => {
+            drag = { y: e.clientY, pid: e.pointerId };
+            row.classList.remove('holding');
+            row.classList.add('dragging');
+            try { row.setPointerCapture(e.pointerId); } catch (err) { /* capture impossible : le suivi reste au document */ }
+            if (navigator.vibrate) navigator.vibrate(15);
+        };
+        const cancelHold = () => { clearTimeout(timer); timer = null; row.classList.remove('holding'); };
+
+        row.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || e.target.closest('.rm')) return;
+            const onGrip = !!e.target.closest('.grip');
+            const down = { x: e.clientX, y: e.clientY, pointerId: e.pointerId, clientY: e.clientY };
+            if (onGrip) { e.preventDefault(); startDrag(down); return; }
+            row.classList.add('holding');
+            timer = setTimeout(() => { timer = null; startDrag(down); }, HOLD_MS);
+            row._down = down;
+        });
+        row.addEventListener('pointermove', (e) => {
+            if (timer && row._down && Math.hypot(e.clientX - row._down.x, e.clientY - row._down.y) > 8) cancelHold();
+            if (!drag) return;
+            e.preventDefault();
+            let dy = e.clientY - drag.y;
+            // Passer au-dessus / au-dessous d'une voisine quand on la dépasse de moitié.
+            const prev = row.previousElementSibling;
+            const next = row.nextElementSibling;
+            const before = row.offsetTop;
+            // On déplace toujours la voisine, jamais la ligne tenue : retirée du DOM, elle perdrait le pointeur.
+            if (prev && dy < -prev.offsetHeight / 2) list.insertBefore(prev, row.nextSibling);
+            else if (next && dy > next.offsetHeight / 2) list.insertBefore(next, row);
+            drag.y += row.offsetTop - before;
+            dy = e.clientY - drag.y;
+            row.style.transform = 'translateY(' + dy + 'px)';
+            // Près des bords de la liste : elle défile toute seule.
+            const box = list.getBoundingClientRect();
+            if (e.clientY < box.top + 30) list.scrollTop -= 8;
+            else if (e.clientY > box.bottom - 30) list.scrollTop += 8;
+        });
+        // Pendant un déplacement au doigt, la liste ne doit pas défiler.
+        row.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
+        const finish = () => {
+            cancelHold();
+            if (!drag) return;
+            drag = null;
+            row.classList.remove('dragging');
+            row.style.transform = '';
+            labDraft = Array.from(list.querySelectorAll('.lab-item')).map((r) => r.dataset.name);
+            renderLabs();
+        };
+        row.addEventListener('pointerup', finish);
+        row.addEventListener('pointercancel', finish);
     }
 
     $('lab-reset').addEventListener('click', () => { labDraft = []; renderLabs(); });
@@ -1444,8 +1544,8 @@
         $('fp-clear').hidden = f.q === '';
         renderFindSide();
 
-        const hits = sortByPriority(findMatches(null));
-        $('fp-eyebrow').textContent = 'Dispositifs médicaux · ' + hits.length + ' produit' + (hits.length > 1 ? 's' : '');
+        // Ordre du catalogue tel quel : la priorité fabricants (Labos) ne vaut que pour Que choisir.
+        const hits = findMatches(null);
         const box = $('fp-scroll');
         box.textContent = '';
         box.scrollTop = 0;
