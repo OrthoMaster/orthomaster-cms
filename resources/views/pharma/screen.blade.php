@@ -231,6 +231,70 @@
         .staff-note { margin: 0 0 1.25rem !important; font-size: .9rem !important; }
 
         /* Anneau d'appui long : n'apparaît qu'après une seconde, pour ne rien suggérer aux clients. */
+        /* ===================== FICHE SYMPTÔME ===================== */
+        /* --p : couleur du symptôme ; --pl : la même, très claire (fond) ; --pd : foncée (textes, détails). */
+        #view-symptom { flex-direction: column; background: var(--pl); transition: background-color .5s ease; }
+        .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
+        .sy-back {
+            flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem 0 .9rem;
+            border: 0; border-radius: 999px; background: #fff; color: var(--pd); font-size: .95rem; font-weight: 600;
+            box-shadow: 0 .25rem .75rem rgba(20, 34, 74, .08);
+        }
+        .sy-back svg { width: 1.3rem; height: 1.3rem; }
+        .sy-head { min-width: 0; }
+        .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--navy); }
+        .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--muted); }
+
+        /* Scène : l'image du symptôme au centre, les quatre rubriques posées sur ses coins. */
+        .sy-stage { position: relative; flex: 1; min-height: 0; margin: .6rem var(--edge) 0; }
+        .sy-visual {
+            position: absolute; top: 3.5rem; bottom: 3.5rem; left: 50%; width: 44rem; margin-left: -22rem;
+            border-radius: 2rem; overflow: hidden;
+            box-shadow: 0 1.5rem 3rem rgba(20, 34, 74, .14); transform-origin: 0 0;
+        }
+        .sy-visual.morph { transition: transform .6s cubic-bezier(.22, .8, .24, 1); }
+        .sy-visual .art-media { transform: none; transition: none; }
+
+        .sy-cat {
+            position: absolute; width: 25rem; height: 11.5rem; display: flex; align-items: stretch; gap: 1.1rem;
+            padding: .9rem; border: 0; border-radius: 1.5rem; background: #fff; text-align: left; color: var(--navy);
+            box-shadow: 0 .75rem 2rem rgba(20, 34, 74, .12);
+            opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.92);
+            transition: opacity .45s ease, transform .6s cubic-bezier(.22, .8, .24, 1);
+        }
+        .sy-cat:active { transform: scale(.97) !important; }
+        .sy-cat.tl { left: 0; top: 0; --fx: 3rem; --fy: 2rem; }
+        .sy-cat.tr { right: 0; top: 0; --fx: -3rem; --fy: 2rem; }
+        .sy-cat.bl { left: 0; bottom: 0; --fx: 3rem; --fy: -2rem; }
+        .sy-cat.br { right: 0; bottom: 0; --fx: -3rem; --fy: -2rem; }
+        #view-symptom.open .sy-cat { opacity: 1; transform: none; }
+        #view-symptom.open .sy-cat.tl { transition-delay: .25s; }
+        #view-symptom.open .sy-cat.tr { transition-delay: .32s; }
+        #view-symptom.open .sy-cat.bl { transition-delay: .39s; }
+        #view-symptom.open .sy-cat.br { transition-delay: .46s; }
+        /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
+        .sy-illo { flex: none; width: 11rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+        .sy-illo svg { width: 100%; height: 100%; display: block; }
+        .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
+        .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
+        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--pd); }
+        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--muted); }
+
+        #view-symptom .home-foot { padding-top: .8rem; }
+
+        /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
+        .i-p { fill: var(--p); } .i-pd { fill: var(--pd); } .i-pl { fill: var(--pl); } .i-pm { fill: var(--pm); }
+        .i-skin { fill: #F3C29C; } .i-hair { fill: #3A2B2B; } .i-pants { fill: #2E3A66; } .i-shoe { fill: #1F2747; }
+        .i-sole { fill: #FFFFFF; } .i-eye { fill: #1F2747; } .i-cheek { fill: #F59AA8; } .i-white { fill: #FFFFFF; }
+        .i-shadow { fill: rgba(20, 34, 74, .1); } .i-sun { fill: #F7C948; } .i-leaf { fill: #5DBB7A; } .i-leafd { fill: #3E9A5C; }
+        .i-g1 { fill: #5DBB7A; } .i-g2 { fill: #B8D45A; } .i-g3 { fill: #F2C94C; } .i-g4 { fill: #F29B4C; } .i-g5 { fill: #E5615C; }
+        .s-skin { stroke: #F3C29C; } .s-pants { stroke: #2E3A66; } .s-pd { stroke: var(--pd); } .s-leaf { stroke: #3E9A5C; }
+        .sy-illo svg [class^="s-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sy-visual.morph, .sy-cat { transition-duration: .01s !important; transition-delay: 0s !important; }
+        }
+
         /* ===================== MODE PHARMACIEN ===================== */
         #private-target { cursor: default; }
         #view-private { flex-direction: column; background: var(--bg); }
@@ -378,6 +442,35 @@
     </main>
 </section>
 
+{{-- ===================== FICHE SYMPTÔME : image au centre, quatre rubriques aux coins ===================== --}}
+<section class="view" id="view-symptom">
+    <header class="sy-top">
+        <button type="button" class="sy-back" id="sy-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="sy-head">
+            <h1 id="sy-title"></h1>
+            <p id="sy-sub"></p>
+        </div>
+    </header>
+    <main class="sy-stage">
+        <div class="sy-visual" id="sy-visual"></div>
+        <button type="button" class="sy-cat tl" data-cat="eval"></button>
+        <button type="button" class="sy-cat tr" data-cat="solutions"></button>
+        <button type="button" class="sy-cat bl" data-cat="what"></button>
+        <button type="button" class="sy-cat br" data-cat="daily"></button>
+    </main>
+    <footer class="home-foot">
+        <span></span>
+        <div class="powered">
+            Proposé par
+            <img src="{{ $appLogo }}" alt="" draggable="false">
+            <b>OrthoMaster <em>Pharma</em></b>
+        </div>
+    </footer>
+</section>
+
 {{-- ===================== SUPERPOSITIONS ===================== --}}
 <div id="offline" hidden>Hors ligne</div>
 
@@ -485,14 +578,14 @@
     /* Diapositives de l'accueil, une par symptôme. Contenu provisoire : photos et fiches conseils viendront du CMS
        (img : URL de la photo ; sans photo, aplat de couleur c1 avec la marque Pharma). */
     const SYMPTOMS = [
-        { title: 'Douleur au genou', sub: 'Genouillères et exercices pour le genou', c1: '#3F6FD8' },
-        { title: 'Entorse de la cheville', sub: 'Chevillères et reprise progressive de la marche', c1: '#1E9A82' },
-        { title: 'Mal de dos', sub: 'Ceintures lombaires et bonnes postures', c1: '#D9782A' },
-        { title: 'Douleur à l\'épaule', sub: 'Écharpes de soutien pour l\'épaule', c1: '#7B5CC7' },
-        { title: 'Poignet douloureux', sub: 'Attelles de poignet et de pouce', c1: '#C9506F' },
-        { title: 'Torticolis et nuque', sub: 'Colliers cervicaux et gestes simples', c1: '#3483C4' },
-        { title: 'Jambes lourdes', sub: 'Bas et chaussettes de contention', c1: '#4F9A3C' },
-        { title: 'Tendinite', sub: 'Froid et attelle pour mettre le tendon au repos', c1: '#C99418' },
+        { title: 'Douleur au genou', evaluate: 'J\'évalue ma douleur au genou', sub: 'Genouillères et exercices pour le genou', c1: '#3F6FD8' },
+        { title: 'Entorse de la cheville', evaluate: 'J\'évalue mon entorse', sub: 'Chevillères et reprise progressive de la marche', c1: '#1E9A82' },
+        { title: 'Mal de dos', evaluate: 'J\'évalue mon mal de dos', sub: 'Ceintures lombaires et bonnes postures', c1: '#D9782A' },
+        { title: 'Douleur à l\'épaule', evaluate: 'J\'évalue ma douleur à l\'épaule', sub: 'Écharpes de soutien pour l\'épaule', c1: '#7B5CC7' },
+        { title: 'Poignet douloureux', evaluate: 'J\'évalue mon poignet', sub: 'Attelles de poignet et de pouce', c1: '#C9506F' },
+        { title: 'Torticolis et nuque', evaluate: 'J\'évalue mon torticolis', sub: 'Colliers cervicaux et gestes simples', c1: '#3483C4' },
+        { title: 'Jambes lourdes', evaluate: 'J\'évalue mes jambes lourdes', sub: 'Bas et chaussettes de contention', c1: '#4F9A3C' },
+        { title: 'Tendinite', evaluate: 'J\'évalue ma tendinite', sub: 'Froid et attelle pour mettre le tendon au repos', c1: '#C99418' },
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -562,7 +655,9 @@
         }
     }
 
+    let currentView = null;
     function show(view) {
+        currentView = view;
         document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
     }
 
@@ -693,6 +788,28 @@
     let autoTimer = null;
     let lastTouch = Date.now();
 
+    /** Visuel d'un symptôme (photo, sinon aplat de sa couleur et marque Pharma) : carrousel et fiche. */
+    function symptomMedia(sym) {
+        const media = document.createElement('div');
+        media.className = 'art-media';
+
+        if (sym.img) {
+            const img = document.createElement('img');
+            img.src = sym.img;
+            img.alt = '';
+            img.draggable = false;
+            media.appendChild(img);
+        } else {
+            const ph = document.createElement('div');
+            ph.className = 'art-ph';
+            ph.style.setProperty('--c1', sym.c1);
+            ph.innerHTML = '<img src="' + APP_LOGO + '" alt="" draggable="false">';
+            media.appendChild(ph);
+        }
+
+        return media;
+    }
+
     function buildCarousel() {
         SYMPTOMS.forEach((sym, i) => {
             const slide = document.createElement('button');
@@ -702,24 +819,7 @@
 
             const art = document.createElement('div');
             art.className = 'art';
-            const media = document.createElement('div');
-            media.className = 'art-media';
-
-            if (sym.img) {
-                const img = document.createElement('img');
-                img.src = sym.img;
-                img.alt = '';
-                img.draggable = false;
-                media.appendChild(img);
-            } else {
-                const ph = document.createElement('div');
-                ph.className = 'art-ph';
-                ph.style.setProperty('--c1', sym.c1);
-                                ph.innerHTML = '<img src="' + APP_LOGO + '" alt="" draggable="false">';
-                media.appendChild(ph);
-            }
-
-            art.appendChild(media);
+            art.appendChild(symptomMedia(sym));
             slide.appendChild(art);
             carousel.appendChild(slide);
             slides.push(slide);
@@ -787,8 +887,193 @@
     }
 
     function openSymptom(i) {
-        info(SYMPTOMS[i].title, 'Les fiches conseils pour ce symptôme arrivent bientôt sur cet écran. En attendant, votre pharmacien peut vous conseiller.');
+        openDetail(i, slides[i].querySelector('.art'), 'home');
     }
+
+    /* ---------- Fiche symptôme ---------- */
+
+    /* Rubriques de la fiche. img : photo du CMS plus tard ; sans photo, l'illustration dessinée ci-dessous. */
+    const CATEGORIES = {
+        eval:      { title: (s) => s.evaluate, sub: 'Quelques questions pour décrire votre douleur', img: null,
+                     soon: 'Le questionnaire d\'évaluation arrive bientôt sur cet écran.' },
+        solutions: { title: () => 'Les solutions', sub: 'Orthèses et produits disponibles en pharmacie', img: null,
+                     soon: 'La sélection de solutions arrive bientôt sur cet écran.' },
+        what:      { title: () => 'C\'est quoi ?', sub: 'Ce qui se passe dans le corps, en quelques mots', img: null,
+                     soon: 'Cette explication arrive bientôt sur cet écran.' },
+        daily:     { title: () => 'Conseils au quotidien', sub: 'Gestes simples à la maison et au travail', img: null,
+                     soon: 'Ces conseils arrivent bientôt sur cet écran.' },
+    };
+
+    let detail = null;
+
+    /** Teinte d'une couleur hexadécimale vers le blanc (t > 0) ou le noir (t < 0). */
+    function shade(hex, t) {
+        const n = parseInt(hex.slice(1), 16);
+        const mix = (c) => Math.round(t > 0 ? c + (255 - c) * t : c * (1 + t));
+        const r = mix(n >> 16), g = mix((n >> 8) & 255), b = mix(n & 255);
+        return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+    }
+
+    function openDetail(i, fromEl, from) {
+        const sym = SYMPTOMS[i];
+        const view = $('view-symptom');
+        detail = { i, from };
+
+        view.style.setProperty('--p', sym.c1);
+        view.style.setProperty('--pl', shade(sym.c1, .88));
+        view.style.setProperty('--pm', shade(sym.c1, .6));
+        view.style.setProperty('--pd', shade(sym.c1, -.35));
+        $('sy-title').textContent = sym.title;
+        $('sy-sub').textContent = sym.sub;
+
+        const visual = $('sy-visual');
+        visual.textContent = '';
+        visual.appendChild(symptomMedia(sym));
+
+        view.querySelectorAll('.sy-cat').forEach((btn) => {
+            const cat = CATEGORIES[btn.dataset.cat];
+            btn.innerHTML = '<div class="sy-illo"></div><div class="sy-txt"><b></b><span></span></div>';
+            const slot = btn.querySelector('.sy-illo');
+            if (cat.img) {
+                slot.innerHTML = '<img alt="" draggable="false">';
+                slot.firstChild.src = cat.img;
+            } else {
+                slot.innerHTML = ILLUSTRATIONS[btn.dataset.cat]();
+            }
+            btn.querySelector('b').textContent = cat.title(sym);
+            btn.querySelector('span').textContent = cat.sub;
+        });
+
+        const start = fromEl ? fromEl.getBoundingClientRect() : null;
+        view.classList.remove('open');
+        visual.classList.remove('morph');
+        visual.style.transform = '';
+        show('symptom');
+
+        // L'image part de la carte touchée et s'installe au centre (FLIP) ; les rubriques arrivent ensuite.
+        if (start) {
+            const end = visual.getBoundingClientRect();
+            visual.style.transform = 'translate(' + (start.left - end.left) + 'px,' + (start.top - end.top) + 'px) scale('
+                + (start.width / end.width) + ',' + (start.height / end.height) + ')';
+            void visual.offsetWidth;
+            visual.classList.add('morph');
+            visual.style.transform = '';
+        }
+        requestAnimationFrame(() => view.classList.add('open'));
+    }
+
+    function closeDetail(instant) {
+        if (!detail) return;
+        const back = detail.from;
+        detail = null;
+        $('view-symptom').classList.remove('open');
+        show(back === 'private' && state.mode === 'private' ? 'private' : 'home');
+        if (!instant && currentView === 'home') layout();
+    }
+
+    $('sy-back').addEventListener('click', () => closeDetail(false));
+    document.querySelectorAll('.sy-cat').forEach((btn) => btn.addEventListener('click', () => {
+        const cat = CATEGORIES[btn.dataset.cat];
+        info(btn.querySelector('b').textContent, cat.soon);
+    }));
+
+    /*
+     * Illustrations des rubriques : aplats sans contour, personnage stylisé (petite tête, yeux en points,
+     * joues roses, membres longs, grandes chaussures). Dessin sur 200 × 160, sol à y = 150, cadré en 172 × 140.
+     */
+    function person(o) {
+        const x = o.x;
+        const armL = o.armL || [x - 22, 112];
+        const armR = o.armR || [x + 22, 112];
+        const legs = o.walk
+            ? '<path class="s-pants" stroke-width="8" d="M' + (x - 4) + ' 106 L' + (x - 14) + ' 144"/>'
+              + '<path class="s-pants" stroke-width="8" d="M' + (x + 4) + ' 106 L' + (x + 14) + ' 144"/>'
+              + '<ellipse class="i-shoe" cx="' + (x - 18) + '" cy="147" rx="10" ry="5"/>'
+              + '<ellipse class="i-shoe" cx="' + (x + 19) + '" cy="147" rx="10" ry="5"/>'
+              + '<rect class="i-sole" x="' + (x - 27) + '" y="149" width="17" height="2" rx="1"/>'
+              + '<rect class="i-sole" x="' + (x + 11) + '" y="149" width="17" height="2" rx="1"/>'
+            : '<path class="s-pants" stroke-width="8" d="M' + (x - 5) + ' 106 L' + (x - 7) + ' 144"/>'
+              + '<path class="s-pants" stroke-width="8" d="M' + (x + 5) + ' 106 L' + (x + 7) + ' 144"/>'
+              + '<ellipse class="i-shoe" cx="' + (x - 12) + '" cy="147" rx="10" ry="5"/>'
+              + '<ellipse class="i-shoe" cx="' + (x + 12) + '" cy="147" rx="10" ry="5"/>'
+              + '<rect class="i-sole" x="' + (x - 21) + '" y="149" width="17" height="2" rx="1"/>'
+              + '<rect class="i-sole" x="' + (x + 4) + '" y="149" width="17" height="2" rx="1"/>';
+
+        return '<ellipse class="i-shadow" cx="' + x + '" cy="151" rx="30" ry="4"/>'
+            + legs
+            + '<path class="s-skin" stroke-width="6" d="M' + (x - 11) + ' 74 L' + armL[0] + ' ' + armL[1] + '"/>'
+            + '<path class="s-skin" stroke-width="6" d="M' + (x + 11) + ' 74 L' + armR[0] + ' ' + armR[1] + '"/>'
+            + '<rect class="i-p" x="' + (x - 14) + '" y="68" width="28" height="42" rx="11"/>'
+            + '<rect class="i-pd" x="' + (x - 14) + '" y="100" width="28" height="10" rx="4"/>'
+            + '<rect class="i-skin" x="' + (x - 3) + '" y="60" width="6" height="10" rx="2"/>'
+            + '<circle class="i-skin" cx="' + x + '" cy="50" r="12"/>'
+            + (o.bun
+                // Variante : chignon et mèches sur les côtés, pour ne pas répéter le même personnage.
+                ? '<circle class="i-hair" cx="' + x + '" cy="35" r="6.5"/>'
+                  + '<path class="i-hair" d="M' + (x - 13) + ' 52 a13 13 0 0 1 26 0 v6 q-2 0 -3 -2 v-6 q-6 -5 -10 -5 q-4 0 -10 5 v6 q-1 2 -3 2 z"/>'
+                : '<path class="i-hair" d="M' + (x - 12.5) + ' 49 a12.5 12.5 0 0 1 25 0 q-3 -4 -8 -4.5 q-3 3.5 -10 3.5 q-4 0 -7 1 z"/>')
+            + '<circle class="i-eye" cx="' + (x - 4.5) + '" cy="51.5" r="1.5"/>'
+            + '<circle class="i-eye" cx="' + (x + 4.5) + '" cy="51.5" r="1.5"/>'
+            + '<circle class="i-cheek" cx="' + (x - 7.5) + '" cy="56" r="2.3"/>'
+            + '<circle class="i-cheek" cx="' + (x + 7.5) + '" cy="56" r="2.3"/>';
+    }
+
+    function svg(body) {
+        return '<svg viewBox="14 16 172 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
+    }
+
+    const ILLUSTRATIONS = {
+        // J'évalue : le personnage montre une échelle de douleur.
+        eval: () => svg(
+            '<circle class="i-pm" cx="140" cy="62" r="44" opacity=".45"/>'
+            + '<rect class="i-white" x="122" y="30" width="36" height="104" rx="10"/>'
+            + '<rect class="i-g5" x="130" y="40" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g4" x="130" y="58" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g3" x="130" y="76" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g2" x="130" y="94" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g1" x="130" y="112" width="20" height="14" rx="4"/>'
+            + '<path class="i-pd" d="M160 76 l10 -6 v12 z"/>'
+            + person({ x: 72, armR: [104, 80], armL: [56, 110] })
+        ),
+        // Les solutions : sac de pharmacie et boîte d'orthèse.
+        solutions: () => svg(
+            '<circle class="i-pm" cx="70" cy="70" r="44" opacity=".45"/>'
+            + '<rect class="i-pm" x="132" y="100" width="44" height="48" rx="6"/>'
+            + '<rect class="i-p" x="132" y="116" width="44" height="12"/>'
+            + '<rect class="i-white" x="140" y="88" width="28" height="14" rx="5"/>'
+            + person({ x: 74, bun: true, armR: [100, 104], armL: [54, 112] })
+            + '<path class="s-pd" stroke-width="3.5" d="M99 96 q9 -14 18 0"/>'
+            + '<rect class="i-pd" x="94" y="96" width="28" height="34" rx="5"/>'
+            + '<rect class="i-white" x="105.5" y="104" width="5" height="17" rx="1.5"/>'
+            + '<rect class="i-white" x="99.5" y="110" width="17" height="5" rx="1.5"/>'
+        ),
+        // C'est quoi ? : loupe sur un os, grand point d'interrogation.
+        what: () => svg(
+            '<circle class="i-pm" cx="132" cy="64" r="42" opacity=".45"/>'
+            + '<path class="i-p" d="M120 52 a20 20 0 1 1 30 17 c-6 4 -8 7 -8 13 v4 h-14 v-6 c0 -9 4 -14 11 -19 c4 -3 5 -5 5 -8 a6 6 0 0 0 -12 1 z"/>'
+            + '<circle class="i-p" cx="135" cy="98" r="7.5"/>'
+            + '<rect class="i-white" x="110" y="128" width="54" height="10" rx="5"/>'
+            + '<circle class="i-white" cx="110" cy="128" r="7"/><circle class="i-white" cx="110" cy="138" r="7"/>'
+            + '<circle class="i-white" cx="164" cy="128" r="7"/><circle class="i-white" cx="164" cy="138" r="7"/>'
+            + person({ x: 62, armR: [92, 92], armL: [44, 112] })
+            + '<path class="s-pd" stroke-width="5" d="M95 95 l-6 8"/>'
+            + '<circle class="i-pd" cx="102" cy="86" r="13"/>'
+            + '<circle class="i-white" cx="102" cy="86" r="9" opacity=".9"/>'
+        ),
+        // Conseils au quotidien : marche au soleil, gourde, plante.
+        daily: () => svg(
+            '<circle class="i-sun" cx="160" cy="34" r="16"/>'
+            + '<circle class="i-pm" cx="80" cy="76" r="44" opacity=".45"/>'
+            + '<path class="s-leaf" stroke-width="3" d="M164 134 v-22"/>'
+            + '<ellipse class="i-leaf" cx="156" cy="114" rx="9" ry="5" transform="rotate(-30 156 114)"/>'
+            + '<ellipse class="i-leafd" cx="172" cy="110" rx="9" ry="5" transform="rotate(30 172 110)"/>'
+            + '<ellipse class="i-leaf" cx="164" cy="102" rx="5" ry="9"/>'
+            + '<path class="i-pd" d="M150 132 h28 l-4 18 h-20 z"/>'
+            + person({ x: 82, walk: true, bun: true, armL: [62, 98], armR: [104, 106] })
+            + '<rect class="i-white" x="102" y="98" width="10" height="20" rx="4"/>'
+            + '<rect class="i-p" x="102" y="106" width="10" height="6"/>'
+        ),
+    };
 
     /* Glisser au doigt : la diapositive suit, puis se cale sur la voisine si le geste est assez ample ou rapide. */
     let gesture = null;
@@ -841,7 +1126,7 @@
     function startAuto() {
         clearInterval(autoTimer);
         autoTimer = setInterval(() => {
-            if (!state.token || state.mode !== 'public' || screensaverOn || document.hidden || anyDialogOpen() || gesture) return;
+            if (!state.token || state.mode !== 'public' || currentView !== 'home' || screensaverOn || document.hidden || anyDialogOpen() || gesture) return;
             if (Date.now() - lastTouch >= AUTO_START_MS) goTo(active + 1);
         }, AUTO_EVERY_MS);
     }
@@ -849,6 +1134,7 @@
     function resetHome() {
         closeDialogs();
         if (document.activeElement) document.activeElement.blur();
+        if (currentView === 'symptom') closeDetail(true);
         goTo(0);
     }
 
@@ -915,7 +1201,7 @@
     function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
     function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
 
-    function onSubPage() { return anyDialogOpen(); }
+    function onSubPage() { return anyDialogOpen() || currentView === 'symptom'; }
 
     function watchingVideo() {
         return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
@@ -1022,7 +1308,7 @@
             const thumb = document.createElement('div');
             thumb.className = 'pv-thumb';
             thumb.style.setProperty('--c1', sym.c1);
-                        if (sym.img) thumb.style.backgroundImage = 'url("' + sym.img + '")';
+            if (sym.img) thumb.style.backgroundImage = 'url("' + sym.img + '")';
             const t = document.createElement('div');
             t.className = 't';
             t.textContent = sym.title;
@@ -1030,7 +1316,7 @@
             d.className = 'd';
             d.textContent = sym.sub;
             card.append(thumb, t, d);
-            card.addEventListener('click', () => info(sym.title, 'Les fiches pharmacien (conseils, produits, posologie) arrivent bientôt sur cet écran.'));
+            card.addEventListener('click', () => openDetail(SYMPTOMS.indexOf(sym), thumb, 'private'));
             grid.appendChild(card);
         });
     }
