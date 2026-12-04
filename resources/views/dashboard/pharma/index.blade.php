@@ -16,6 +16,9 @@
         @if ($company)
             <a href="{{ route('dashboard.pharma') }}" class="btn btn-default">Tous les kiosques</a>
         @endif
+        <a href="{{ route('dashboard.pharma.settings') }}" class="btn btn-default">
+            <i class="voyager-settings"></i> <span>Réglages communs</span>
+        </a>
     </div>
 @stop
 

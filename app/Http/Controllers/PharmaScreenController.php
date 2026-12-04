@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class PharmaScreenController extends Controller
 {
     /** À changer quand la page change : l'écran remplace alors sa copie hors ligne. */
-    public const VERSION = '2026-12-04.4';
+    public const VERSION = '2026-12-04.5';
 
     /**
      * GET /  (sous-domaine) · GET /pharma (ailleurs)
@@ -24,6 +24,9 @@ class PharmaScreenController extends Controller
                 'base'       => PharmaKioskService::basePath($request),
                 'appLogo'    => asset(PharmaKioskService::APP_LOGO),
                 'version'    => self::VERSION,
+                // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
+                'devMode'    => app()->environment('local'),
+                'keyPrefix'  => \App\Models\PharmaSetting::KEY_PREFIX,
             ])
             // Toujours relue quand le réseau répond ; la copie hors ligne est celle du service worker.
             ->header('Cache-Control', 'no-cache');
@@ -70,6 +73,7 @@ class PharmaScreenController extends Controller
                     asset(PharmaKioskService::APP_LOGO),
                     asset('pharma-app/favicon-32.png'),
                     asset('pharma-app/favicon-64.png'),
+                    asset('js/pharma/jsQR.js'),
                 ],
             ])
             ->header('Content-Type', 'application/javascript; charset=utf-8')

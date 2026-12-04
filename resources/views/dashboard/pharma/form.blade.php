@@ -27,6 +27,8 @@
         .ph-logo-preview { width: 96px; height: 96px; border-radius: 12px; object-fit: contain; background: #F4F6FA; border: 1px solid #E3E6EC; display: block; margin-bottom: 8px; }
         .ph-pin { display: inline-block; padding: 4px 12px; border-radius: 8px; background: #E8EEFB; color: #1D3470; font-size: 20px; font-weight: 700; letter-spacing: 4px; font-family: monospace; }
         .ph-help { color: #5B6270; font-size: 12px; margin-top: 4px; }
+        .ph-section { margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid #E3E6EC; font-weight: 600; color: #1D3470; }
+        .ph-video { display: block; width: 320px; max-width: 100%; border-radius: 10px; background: #000; margin-bottom: 8px; }
 
         /* --- Accès --- */
         .ph-access th.ph-check, .ph-access td.ph-check { text-align: center; width: 140px; }
@@ -114,6 +116,39 @@
                             @endif
                             <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp">
                             <div class="ph-help">PNG transparent de préférence, carré. Sans logo, l'écran n'affiche que le nom.</div>
+                        </div>
+
+                        {{-- Économiseur d'écran : vide = réglage commun (Réglages communs). --}}
+                        <div class="ph-section">Économiseur d'écran</div>
+                        <div class="form-group">
+                            <label for="screensaver_video">Vidéo propre à cette pharmacie</label>
+                            @if ($kiosk->videoUrl())
+                                <video src="{{ $kiosk->videoUrl() }}" class="ph-video" muted controls preload="metadata"></video>
+                                <label style="font-weight: normal; display: block">
+                                    <input type="checkbox" name="remove_screensaver_video" value="1"> Retirer cette vidéo (la vidéo commune sera utilisée)
+                                </label>
+                            @endif
+                            <input type="file" id="screensaver_video" name="screensaver_video" accept="video/mp4,video/webm">
+                            <div class="ph-help">
+                                MP4 (H.264) conseillé, 200 Mo au plus, sans son nécessaire (lue en muet).
+                                Sans vidéo ici : {{ $common->screensaver_video ? 'la vidéo commune' : 'aucune vidéo commune pour le moment, pas d\'économiseur' }}.
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-sm-6">
+                                <label for="home_return_minutes">Retour à l'accueil après (minutes)</label>
+                                <input type="number" class="form-control" id="home_return_minutes" name="home_return_minutes"
+                                    min="1" max="120" placeholder="Commun : {{ $common->home_return_minutes }}"
+                                    value="{{ old('home_return_minutes', $kiosk->home_return_minutes) }}">
+                                <div class="ph-help">Sans contact sur une page secondaire (hors vidéo en cours).</div>
+                            </div>
+                            <div class="form-group col-sm-6">
+                                <label for="screensaver_minutes">Économiseur après (minutes)</label>
+                                <input type="number" class="form-control" id="screensaver_minutes" name="screensaver_minutes"
+                                    min="1" max="120" placeholder="Commun : {{ $common->screensaver_minutes }}"
+                                    value="{{ old('screensaver_minutes', $kiosk->screensaver_minutes) }}">
+                                <div class="ph-help">Sans contact sur l'accueil. Vide = réglage commun.</div>
+                            </div>
                         </div>
 
                         <div class="form-group">

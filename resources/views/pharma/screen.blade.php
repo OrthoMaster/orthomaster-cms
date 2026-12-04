@@ -234,7 +234,7 @@
         .keypad button { height: 4rem; border-radius: 1rem; border: 2px solid var(--line); background: #fff; color: var(--navy); font-size: 1.5rem; font-weight: 600; }
         .keypad button:active { background: var(--blue-soft); border-color: var(--blue); }
         .keypad .muted { font-size: 1rem; color: var(--muted); }
-        .dialog .error { text-align: center; }
+        .dialog .error { text-align: center; color: var(--danger); margin: 0 0 .75rem; font-size: .95rem; }
 
         .staff-rows { margin: 0 0 1.5rem; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
         .staff-rows div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 1.1rem; font-size: 1rem; }
@@ -245,6 +245,58 @@
         .staff-note { margin: 0 0 1.25rem !important; font-size: .9rem !important; }
 
         /* Anneau d'appui long : n'apparaît qu'après une seconde, pour ne rien suggérer aux clients. */
+        /* ===================== MODE PHARMACIEN ===================== */
+        #private-target { cursor: default; }
+        #view-private { flex-direction: column; background: var(--bg); }
+        .pv-top {
+            flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+            padding: 1.1rem var(--edge); color: #fff;
+            background: linear-gradient(120deg, var(--navy) 0%, #1D3470 60%, #24408A 100%);
+        }
+        .pv-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+        .pv-badge { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); font-size: .85rem; font-weight: 600; letter-spacing: .02em; }
+        .pv-badge i { width: .5rem; height: .5rem; border-radius: 50%; background: #5EE0A1; box-shadow: 0 0 0 .25rem rgba(94, 224, 161, .25); }
+        .pv-name { font-size: 1.25rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pv-quit { min-height: 3rem; padding: 0 1.25rem; border-radius: .9rem; border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .08); color: #fff; font-size: .95rem; font-weight: 600; }
+        .pv-quit:active { background: rgba(255, 255, 255, .2); }
+        .pv-main { flex: 1; min-height: 0; overflow: auto; padding: 1.75rem var(--edge) 1.5rem; }
+        .pv-main h1 { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+        .pv-main > p { margin: .3rem 0 1.4rem; color: var(--muted); font-size: .95rem; }
+        .pv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
+        .pv-card { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 1.25rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 .5rem 1.5rem rgba(20, 34, 74, .07); transition: transform .15s ease; }
+        .pv-card:active { transform: scale(.98); }
+        .pv-thumb { height: 7.5rem; background: linear-gradient(135deg, var(--c1), var(--c2)); background-size: cover; background-position: center; }
+        .pv-card .t { padding: .85rem 1rem 0; font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+        .pv-card .d { padding: .2rem 1rem 1rem; font-size: .85rem; color: var(--muted); line-height: 1.35; }
+
+        /* --- Fenêtre de scan du QR pharmacien --- */
+        .dialog.scan { max-width: 34rem; text-align: center; }
+        .scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 1.1rem; overflow: hidden; background: #0E1630; margin-bottom: .75rem; }
+        /* Aperçu en miroir : le pharmacien se voit comme dans une glace, le geste est naturel. */
+        .scan-view video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .scan-frame { position: absolute; left: 50%; top: 50%; width: 55%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 1.2rem; box-shadow: 0 0 0 100vmax rgba(14, 22, 48, .35); border: 3px solid rgba(255, 255, 255, .9); }
+        .scan-frame::after { content: ''; position: absolute; left: 8%; right: 8%; top: 10%; height: 2px; background: linear-gradient(90deg, transparent, #5EE0A1, transparent); animation: scanline 2.2s ease-in-out infinite; }
+        @keyframes scanline { 0%, 100% { top: 10%; } 50% { top: 88%; } }
+        .scan-msg { position: absolute; left: 0; right: 0; bottom: .75rem; color: #fff; font-size: .9rem; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+        .scan-actions { display: flex; gap: .75rem; justify-content: center; }
+        .scan-actions .btn { flex: 1; }
+        .btn-dev { background: #FFF4E5; color: #9A5200; border: 2px dashed #EB7B0F; }
+
+        /* --- Compte à rebours avant retour au mode public --- */
+        .count-num { width: 6rem; height: 6rem; margin: .5rem auto 1.25rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; font-weight: 700; color: var(--blue); background: var(--blue-soft); }
+
+        /* ===================== ÉCONOMISEUR ===================== */
+        #screensaver { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity 1.2s ease; }
+        #screensaver.on { opacity: 1; }
+        #screensaver video { width: 100%; height: 100%; object-fit: cover; }
+        #screensaver .ss-hint {
+            position: absolute; left: 50%; bottom: 2.5rem; transform: translateX(-50%);
+            padding: .7rem 1.4rem; border-radius: 999px; background: rgba(255, 255, 255, .18);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: #fff; font-size: 1rem; font-weight: 500; animation: breathe 3s ease-in-out infinite;
+        }
+        @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
         #press-ring { position: fixed; z-index: 45; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; pointer-events: none; }
         #press-ring circle { fill: none; stroke: var(--blue); stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
 
@@ -294,7 +346,8 @@
 {{-- ===================== ACCUEIL : premier écran après le rattachement ===================== --}}
 <section class="view" id="view-home">
     <header class="topbar">
-        <div class="kiosk-id">
+        {{-- Appui long : caméra pour la carte QR pharmacien (mode privé). --}}
+        <div class="kiosk-id" id="private-target">
             <div class="kiosk-logo" id="home-kiosk-logo"></div>
             <div style="min-width: 0">
                 <div class="name" id="home-kiosk-name"></div>
@@ -323,6 +376,22 @@
             <b>OrthoMaster <em>Pharma</em></b>
         </div>
     </footer>
+</section>
+
+{{-- ===================== MODE PHARMACIEN (privé) ===================== --}}
+<section class="view" id="view-private">
+    <header class="pv-top">
+        <div class="pv-id">
+            <span class="pv-badge"><i></i> Mode pharmacien</span>
+            <span class="pv-name" id="pv-kiosk-name"></span>
+        </div>
+        <button type="button" class="pv-quit" id="pv-quit">Revenir à l'écran client</button>
+    </header>
+    <main class="pv-main">
+        <h1>Accompagner votre patient</h1>
+        <p>Choisissez le symptôme pour afficher les conseils et les produits adaptés.</p>
+        <div class="pv-grid" id="pv-grid"></div>
+    </main>
 </section>
 
 {{-- ===================== SUPERPOSITIONS ===================== --}}
@@ -368,6 +437,39 @@
     </div>
 </div>
 
+<div class="backdrop" id="dlg-scan" hidden>
+    <div class="dialog scan">
+        <h3>Mode pharmacien</h3>
+        <p style="margin-bottom: 1rem">Présentez votre carte QR pharmacien devant la caméra.</p>
+        <div class="scan-view">
+            <video id="scan-video" playsinline muted autoplay></video>
+            <div class="scan-frame"></div>
+            <div class="scan-msg" id="scan-msg"></div>
+        </div>
+        <p class="error" id="scan-error"></p>
+        <div class="scan-actions">
+            <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+            @if ($devMode)
+                <button type="button" class="btn btn-dev" id="scan-dev">Passer sans scanner (local)</button>
+            @endif
+        </div>
+    </div>
+</div>
+
+<div class="backdrop" id="dlg-countdown" hidden>
+    <div class="dialog" style="max-width: 26rem; text-align: center">
+        <h3>Toujours là ?</h3>
+        <p style="margin-bottom: .5rem">L'écran revient au mode client dans</p>
+        <div class="count-num" id="count-num">10</div>
+        <button type="button" class="btn btn-primary btn-block" id="count-stay">Rester en mode pharmacien</button>
+    </div>
+</div>
+
+<div id="screensaver" hidden>
+    <video id="ss-video" muted loop playsinline preload="auto"></video>
+    <div class="ss-hint">Touchez l'écran pour découvrir nos conseils</div>
+</div>
+
 <svg id="press-ring" viewBox="0 0 80 80" hidden><circle cx="40" cy="40" r="34" id="press-arc"/></svg>
 
 <div id="rotate">
@@ -375,8 +477,9 @@
     Tournez l'écran
 </div>
 
-{{-- Générateur de QR déjà utilisé par les écrans congrès. --}}
+{{-- Générateur de QR déjà utilisé par les écrans congrès ; lecteur de QR pour la carte pharmacien. --}}
 <script src="{{ asset('js/congres/qrcode.js') }}"></script>
+<script src="{{ asset('js/pharma/jsQR.js') }}"></script>
 <script>
 (function () {
     'use strict';
@@ -386,7 +489,12 @@
     const APP_LOGO = @json($appLogo);
     const STORE_KEY = 'pharma.device';
     const HEARTBEAT_MS = 60 * 1000;
-    const IDLE_MS = 3 * 60 * 1000;
+    const KEY_PREFIX = @json($keyPrefix);
+    const DEFAULT_SETTINGS = { screensaver_url: null, screensaver_minutes: 3, home_return_minutes: 3 };
+    /* Mode pharmacien : sans contact pendant 5 min, compte à rebours de 10 s puis retour au mode client. */
+    const PRIVATE_IDLE_MS = 5 * 60 * 1000;
+    const PRIVATE_COUNTDOWN_S = 10;
+    const PRIVATE_PRESS_MS = 1500;
     const STAFF_PRESS_MS = 5000;
     const PIN_LENGTH = 6;
 
@@ -404,7 +512,7 @@
     ];
 
     const $ = (id) => document.getElementById(id);
-    const state = { token: null, device: null, kiosk: null, online: navigator.onLine, lastSeen: null };
+    const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };
 
     /* ===================== OUTILS ===================== */
 
@@ -427,7 +535,7 @@
     function save() {
         try {
             if (state.token) {
-                localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, device: state.device, kiosk: state.kiosk }));
+                localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, device: state.device, kiosk: state.kiosk, settings: state.settings }));
             } else {
                 localStorage.removeItem(STORE_KEY);
             }
@@ -477,7 +585,11 @@
     /* ===================== DIALOGUES (jamais alert/confirm : ils peuvent bloquer l'écran) ===================== */
 
     function openDialog(id) { $(id).hidden = false; }
-    function closeDialogs() { document.querySelectorAll('.backdrop').forEach((d) => { d.hidden = true; }); }
+    function closeDialogs() {
+        document.querySelectorAll('.backdrop').forEach((d) => { d.hidden = true; });
+        // Caméra coupée dès que sa fenêtre se ferme, quelle qu'en soit la raison.
+        if (typeof stopScan === 'function') stopScan();
+    }
 
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDialogs));
     document.querySelectorAll('.backdrop').forEach((d) => d.addEventListener('click', (e) => {
@@ -546,8 +658,10 @@
                         state.token = data.token;
                         state.device = data.device;
                         state.kiosk = data.kiosk;
+                        state.settings = data.settings || null;
                         state.lastSeen = new Date();
                         save();
+                        applySettings();
                         enterHome();
                     }
                 });
@@ -557,9 +671,12 @@
 
     function enterLock() {
         clearInterval(autoTimer);
+        hideScreensaver();
+        state.mode = 'public';
         state.token = null;
         state.device = null;
         state.kiosk = null;
+        state.settings = null;
         save();
         closeDialogs();
         show('lock');
@@ -742,8 +859,7 @@
     function startAuto() {
         clearInterval(autoTimer);
         autoTimer = setInterval(() => {
-            const dialogOpen = Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden);
-            if (!state.token || document.hidden || dialogOpen || gesture) return;
+            if (!state.token || state.mode !== 'public' || screensaverOn || document.hidden || anyDialogOpen() || gesture) return;
             if (Date.now() - lastTouch >= AUTO_START_MS) goTo(active + 1);
         }, AUTO_EVERY_MS);
     }
@@ -757,6 +873,8 @@
     function enterHome() {
         clearInterval(claimTimer);
         claim = null;
+        state.mode = 'public';
+        lastActivity = Date.now();
         renderHome();
         show('home');
         // Mise en place après affichage : les largeurs ne se mesurent que sur une vue visible.
@@ -786,8 +904,10 @@
                 state.lastSeen = new Date();
                 state.device = data.device;
                 state.kiosk = data.kiosk;
+                state.settings = data.settings || state.settings;
                 save();
                 renderHome();
+                applySettings();
             })
             .catch(() => setOnline(false));
     }
@@ -798,14 +918,269 @@
 
     /* ===================== INACTIVITÉ ===================== */
 
-    let idleTimer = null;
-    function armIdle() {
-        clearTimeout(idleTimer);
-        idleTimer = setTimeout(() => {
-            if (state.token) resetHome();
-        }, IDLE_MS);
+    /*
+     * Mode client (public) :
+     *   - page secondaire (fenêtre ouverte…) sans contact pendant home_return_minutes → retour à l'accueil,
+     *     sauf si une vidéo y est en cours de lecture ;
+     *   - accueil sans contact pendant screensaver_minutes → vidéo plein écran (si une vidéo est définie).
+     * Mode pharmacien (privé) : 5 min sans contact → compte à rebours 10 s → mode client.
+     * Délais du mode client réglables par pharmacie dans le CMS (sinon réglages communs).
+     */
+    let lastActivity = Date.now();
+    let countdown = null;
+    let screensaverOn = false;
+
+    function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
+    function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
+
+    function onSubPage() { return anyDialogOpen(); }
+
+    function watchingVideo() {
+        return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
+            .some((v) => v.id !== 'scan-video' && !v.paused && !v.ended);
     }
-    ['pointerdown', 'keydown', 'input'].forEach((ev) => document.addEventListener(ev, armIdle, true));
+
+    function activity() {
+        lastActivity = Date.now();
+        if (countdown) stopCountdown();
+    }
+    ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, activity, true));
+
+    function idleTick() {
+        if (!state.token || document.hidden) return;
+        const idle = Date.now() - lastActivity;
+
+        if (state.mode === 'private') {
+            if (countdown) return;
+            if (idle >= PRIVATE_IDLE_MS) startCountdown();
+            return;
+        }
+
+        if (screensaverOn) return;
+        const cfg = settings();
+
+        if (onSubPage()) {
+            if (!watchingVideo() && idle >= cfg.home_return_minutes * 60000) {
+                resetHome();
+                // Le délai de l'économiseur repart de l'arrivée sur l'accueil.
+                lastActivity = Date.now();
+            }
+            return;
+        }
+
+        if (cfg.screensaver_url && idle >= cfg.screensaver_minutes * 60000) showScreensaver();
+    }
+    setInterval(idleTick, 1000);
+
+    /* ---------- Économiseur ---------- */
+
+    function applySettings() {
+        const url = settings().screensaver_url;
+        const video = $('ss-video');
+        // Chargé à l'avance : la vidéo démarre sans attente le moment venu.
+        if (url && video.getAttribute('src') !== url) video.src = url;
+        if (!url) { video.removeAttribute('src'); hideScreensaver(); }
+    }
+
+    function showScreensaver() {
+        const ss = $('screensaver');
+        const video = $('ss-video');
+        if (!video.getAttribute('src')) return;
+        screensaverOn = true;
+        ss.hidden = false;
+        video.currentTime = 0;
+        video.play().then(() => {
+            requestAnimationFrame(() => ss.classList.add('on'));
+        }).catch(() => hideScreensaver());
+    }
+
+    function hideScreensaver() {
+        if (!screensaverOn) return;
+        screensaverOn = false;
+        const ss = $('screensaver');
+        ss.classList.remove('on');
+        $('ss-video').pause();
+        ss.hidden = true;
+    }
+
+    $('ss-video').addEventListener('error', hideScreensaver);
+    $('screensaver').addEventListener('pointerdown', (e) => {
+        // Le toucher qui réveille l'écran ne doit rien déclencher derrière.
+        e.stopPropagation();
+        e.preventDefault();
+        hideScreensaver();
+        lastActivity = Date.now();
+        touched();
+        goTo(0);
+    });
+
+    /* ---------- Mode pharmacien ---------- */
+
+    function enterPrivate() {
+        stopScan();
+        closeDialogs();
+        hideScreensaver();
+        state.mode = 'private';
+        lastActivity = Date.now();
+        $('pv-kiosk-name').textContent = state.kiosk ? state.kiosk.name : '';
+        show('private');
+    }
+
+    function enterPublic() {
+        stopCountdown();
+        enterHome();
+    }
+
+    function buildPrivate() {
+        const grid = $('pv-grid');
+        SYMPTOMS.forEach((sym) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'pv-card';
+            const thumb = document.createElement('div');
+            thumb.className = 'pv-thumb';
+            thumb.style.setProperty('--c1', sym.c1);
+            thumb.style.setProperty('--c2', sym.c2);
+            if (sym.img) thumb.style.backgroundImage = 'url("' + sym.img + '")';
+            const t = document.createElement('div');
+            t.className = 't';
+            t.textContent = sym.title;
+            const d = document.createElement('div');
+            d.className = 'd';
+            d.textContent = sym.sub;
+            card.append(thumb, t, d);
+            card.addEventListener('click', () => info(sym.title, 'Les fiches pharmacien (conseils, produits, posologie) arrivent bientôt sur cet écran.'));
+            grid.appendChild(card);
+        });
+    }
+
+    $('pv-quit').addEventListener('click', enterPublic);
+
+    function startCountdown() {
+        let left = PRIVATE_COUNTDOWN_S;
+        closeDialogs();
+        $('count-num').textContent = left;
+        openDialog('dlg-countdown');
+        countdown = setInterval(() => {
+            left -= 1;
+            $('count-num').textContent = Math.max(0, left);
+            if (left <= 0) enterPublic();
+        }, 1000);
+    }
+
+    function stopCountdown() {
+        if (!countdown) return;
+        clearInterval(countdown);
+        countdown = null;
+        $('dlg-countdown').hidden = true;
+    }
+    $('count-stay').addEventListener('click', stopCountdown);
+
+    /* ---------- Lecture de la carte QR pharmacien ---------- */
+
+    let scan = null;
+
+    function openScan() {
+        if (state.mode !== 'public') return;
+        closeDialogs();
+        $('scan-error').textContent = '';
+        $('scan-msg').textContent = 'Démarrage de la caméra…';
+        openDialog('dlg-scan');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            $('scan-msg').textContent = '';
+            $('scan-error').textContent = 'Caméra indisponible : la page doit être ouverte en HTTPS.';
+            return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+            .then((stream) => {
+                // Fenêtre refermée pendant la demande d'autorisation.
+                if ($('dlg-scan').hidden) { stream.getTracks().forEach((t) => t.stop()); return; }
+                const video = $('scan-video');
+                video.srcObject = stream;
+                video.play().catch(() => {});
+                scan = { stream, canvas: document.createElement('canvas'), last: '', lastAt: 0, busy: false, raf: 0, nextAt: 0 };
+                scan.detector = 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+                $('scan-msg').textContent = 'Recherche du QR…';
+                scan.raf = requestAnimationFrame(scanFrame);
+            })
+            .catch((err) => {
+                $('scan-msg').textContent = '';
+                $('scan-error').textContent = err && err.name === 'NotAllowedError'
+                    ? 'Accès à la caméra refusé. Autorisez la caméra pour ce site dans les réglages.'
+                    : 'Impossible d\'ouvrir la caméra.';
+            });
+    }
+
+    function stopScan() {
+        if (!scan) return;
+        cancelAnimationFrame(scan.raf);
+        scan.stream.getTracks().forEach((t) => t.stop());
+        $('scan-video').srcObject = null;
+        scan = null;
+    }
+
+    /* ~8 images analysées par seconde : assez pour une lecture immédiate, sans chauffer la tablette. */
+    function scanFrame(now) {
+        if (!scan) return;
+        scan.raf = requestAnimationFrame(scanFrame);
+        const video = $('scan-video');
+        if (scan.busy || now < scan.nextAt || video.readyState < 2) return;
+        scan.nextAt = now + 120;
+        scan.busy = true;
+
+        readQr(video)
+            .then((text) => { if (text) onQr(text); })
+            .catch(() => {})
+            .finally(() => { if (scan) scan.busy = false; });
+    }
+
+    function readQr(video) {
+        if (scan.detector) {
+            return scan.detector.detect(video).then((codes) => (codes[0] ? codes[0].rawValue : null));
+        }
+        const w = 480;
+        const h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
+        const canvas = scan.canvas;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, w, h);
+        const found = window.jsQR ? jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }) : null;
+        return Promise.resolve(found ? found.data : null);
+    }
+
+    function onQr(text) {
+        // Le même QR refusé n'est pas renvoyé en boucle au serveur.
+        if (text === scan.last && Date.now() - scan.lastAt < 3000) return;
+        scan.last = text;
+        scan.lastAt = Date.now();
+
+        if (!text.startsWith(KEY_PREFIX)) {
+            $('scan-error').textContent = 'Ce QR n\'est pas une carte pharmacien.';
+            return;
+        }
+        $('scan-msg').textContent = 'Vérification…';
+        unlockPrivate({ key: text });
+    }
+
+    function unlockPrivate(body) {
+        api('POST', '/device/private', body)
+            .then(({ status, data }) => {
+                if (status === 401) { stopScan(); enterLock(); return; }
+                if (status !== 200) {
+                    $('scan-msg').textContent = 'Recherche du QR…';
+                    $('scan-error').textContent = status === 429 ? 'Trop d\'essais, patientez une minute.' : firstError(data, 'Carte refusée.');
+                    return;
+                }
+                setOnline(true);
+                enterPrivate();
+            })
+            .catch(() => { $('scan-error').textContent = 'Connexion requise pour passer en mode pharmacien.'; });
+    }
+
+    if ($('scan-dev')) $('scan-dev').addEventListener('click', () => unlockPrivate({ dev: true }));
 
     /* ===================== MENU DU PERSONNEL : appui long 5 s sur le logo, puis code ===================== */
 
@@ -822,31 +1197,40 @@
         ring.hidden = true;
     }
 
-    $('staff-target').addEventListener('pointerdown', (e) => {
-        press = { x: e.clientX, y: e.clientY, start: performance.now(), raf: 0 };
-        ring.style.left = e.clientX + 'px';
-        ring.style.top = e.clientY + 'px';
+    /**
+     * Appui long sur un élément : l'anneau de progression n'apparaît qu'après `ringAfter` ms,
+     * pour ne rien suggérer aux clients qui touchent par hasard.
+     */
+    function onLongPress(el, duration, ringAfter, callback) {
+        el.addEventListener('pointerdown', (e) => {
+            press = { x: e.clientX, y: e.clientY, start: performance.now(), raf: 0 };
+            ring.style.left = e.clientX + 'px';
+            ring.style.top = e.clientY + 'px';
 
-        const tick = (now) => {
-            if (!press) return;
-            const elapsed = now - press.start;
-            if (elapsed > 1000) {
-                ring.hidden = false;
-                arc.style.strokeDashoffset = CIRC * (1 - Math.min(1, (elapsed - 1000) / (STAFF_PRESS_MS - 1000)));
-            }
-            if (elapsed >= STAFF_PRESS_MS) {
-                cancelPress();
-                openPin();
-                return;
-            }
+            const tick = (now) => {
+                if (!press) return;
+                const elapsed = now - press.start;
+                if (elapsed > ringAfter) {
+                    ring.hidden = false;
+                    arc.style.strokeDashoffset = CIRC * (1 - Math.min(1, (elapsed - ringAfter) / (duration - ringAfter)));
+                }
+                if (elapsed >= duration) {
+                    cancelPress();
+                    callback();
+                    return;
+                }
+                press.raf = requestAnimationFrame(tick);
+            };
             press.raf = requestAnimationFrame(tick);
-        };
-        press.raf = requestAnimationFrame(tick);
-    });
+        });
+    }
     document.addEventListener('pointermove', (e) => {
         if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) cancelPress();
     });
     ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancelPress));
+
+    onLongPress($('staff-target'), STAFF_PRESS_MS, 1000, () => openPin());
+    onLongPress($('private-target'), PRIVATE_PRESS_MS, 300, () => openScan());
 
     let pin = '';
     function renderPin() {
@@ -944,7 +1328,9 @@
     /* ===================== DÉMARRAGE ===================== */
 
     buildCarousel();
+    buildPrivate();
     load();
+    applySettings();
     setOnline(navigator.onLine);
     if (state.token) {
         // Affiché tout de suite depuis la copie locale (hors ligne aussi), confirmé par le serveur ensuite.
@@ -954,7 +1340,6 @@
         enterLock();
     }
     keepAwake();
-    armIdle();
 })();
 </script>
 </body>

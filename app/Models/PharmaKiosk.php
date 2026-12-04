@@ -35,4 +35,9 @@ class PharmaKiosk extends Model
     {
         return $this->logo ? Storage::disk('s3')->url($this->logo) : null;
     }
+
+    public function videoUrl(): ?string
+    {
+        return $this->screensaver_video ? Storage::disk('s3')->url($this->screensaver_video) : null;
+    }
 }

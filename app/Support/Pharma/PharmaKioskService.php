@@ -4,6 +4,7 @@ namespace App\Support\Pharma;
 
 use App\Models\PharmaKiosk;
 use App\Models\PharmaKioskDevice;
+use App\Models\PharmaSetting;
 use App\Models\PharmaKioskUser;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -34,6 +35,12 @@ class PharmaKioskService
     private const CLAIM_LENGTH = 6;
 
     private const LOGO_FOLDER = 'pharma-kiosks';
+    private const VIDEO_FOLDER = 'pharma-screensavers';
+    /** Vidéo d'économiseur : 200 Mo au plus (vérifier aussi upload_max_filesize / post_max_size de PHP). */
+    public const VIDEO_MAX_KB = 204800;
+    /** Bornes des délais réglables, en minutes. */
+    public const MINUTES_MIN = 1;
+    public const MINUTES_MAX = 120;
     /** Le logo s'affiche au plus à ~120 px sur l'écran : inutile de garder plus. */
     private const LOGO_MAX_SIZE = 512;
 
@@ -321,6 +328,50 @@ class PharmaKioskService
             ->pluck('user_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+    }
+
+    /* ===================== MODE PRIVÉ ET ÉCONOMISEUR ===================== */
+
+    /**
+     * Accepte le contenu brut du QR (« OMPHARMA-PRO:… ») comme la clé seule.
+     */
+    public function isPrivateKey(?string $value): bool
+    {
+        $value = trim((string) $value);
+        if (str_starts_with($value, PharmaSetting::KEY_PREFIX)) {
+            $value = substr($value, strlen(PharmaSetting::KEY_PREFIX));
+        }
+
+        return $value !== '' && hash_equals(PharmaSetting::current()->private_key, $value);
+    }
+
+    /**
+     * Réglages envoyés à l'écran : ceux de la pharmacie, sinon les valeurs communes.
+     */
+    public function screenSettings(PharmaKiosk $kiosk): array
+    {
+        $common = PharmaSetting::current();
+
+        return [
+            'screensaver_url'     => $kiosk->videoUrl() ?? $common->videoUrl(),
+            'screensaver_minutes' => (int) ($kiosk->screensaver_minutes ?? $common->screensaver_minutes),
+            'home_return_minutes' => (int) ($kiosk->home_return_minutes ?? $common->home_return_minutes),
+        ];
+    }
+
+    /**
+     * Envoyée telle quelle (pas de réencodage) : MP4 H.264 conseillé, seul format lu partout (iPad compris).
+     */
+    public function storeVideo(UploadedFile $file): string
+    {
+        $extension = strtolower($file->getClientOriginalExtension() ?: 'mp4');
+
+        return Storage::disk('s3')->putFileAs(self::VIDEO_FOLDER, $file, Str::uuid()->toString() . '.' . $extension);
+    }
+
+    public function deleteFile(?string $path): void
+    {
+        $this->deleteLogo($path);
     }
 
     /* ===================== LOGO ===================== */

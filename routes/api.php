@@ -426,6 +426,7 @@ Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(functi
     Route::get('/claim/{code}', 'claimStatus');
     Route::get('/device', 'show');
     Route::post('/device/pin', 'checkPin')->middleware('throttle:pharma-pin');
+    Route::post('/device/private', 'enterPrivate')->middleware('throttle:pharma-pin');
 });
 // Côté application OrthoMaster : rattacher un écran à un kiosque.
 Route::prefix('pharma')->middleware('auth:sanctum')->controller(PharmaAppController::class)->group(function () {

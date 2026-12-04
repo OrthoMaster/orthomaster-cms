@@ -1,0 +1,138 @@
+@extends('voyager::master')
+
+@section('page_title', ' Réglages Pharma')
+
+@section('page_header')
+    <div class="container-fluid">
+        <h1 class="page-title">
+            <i class="voyager-settings"></i> Réglages communs Pharma
+        </h1>
+        <a href="{{ route('dashboard.pharma') }}" class="btn btn-default">
+            <i class="voyager-angle-left"></i> <span>Tous les kiosques</span>
+        </a>
+    </div>
+@stop
+
+@section('css')
+    <style>
+        /* --- QR pharmacien --- */
+        .ph-qr-wrap { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+        .ph-qr { width: 220px; height: 220px; padding: 10px; border: 1px solid #E3E6EC; border-radius: 12px; background: #fff; }
+        .ph-qr svg { display: block; width: 100%; height: 100%; }
+        .ph-help { color: #5B6270; font-size: 12px; margin-top: 4px; }
+        .ph-key { font-family: monospace; font-size: 12px; color: #5B6270; word-break: break-all; }
+        .ph-video { display: block; width: 360px; max-width: 100%; border-radius: 10px; background: #000; margin-bottom: 8px; }
+
+        /* --- Impression : seulement la carte --- */
+        @media print {
+            body * { visibility: hidden; }
+            #ph-card, #ph-card * { visibility: visible; }
+            #ph-card { position: absolute; left: 0; top: 0; width: 8.5cm; padding: .5cm; border: 1px dashed #999; text-align: center; font-family: sans-serif; }
+            #ph-card .ph-qr { width: 6cm; height: 6cm; margin: 0 auto; border: 0; }
+        }
+        #ph-card .ph-card-title { font-weight: 700; color: #14224A; margin-top: 8px; }
+        #ph-card .ph-card-sub { font-size: 12px; color: #5B6270; }
+    </style>
+@stop
+
+@section('content')
+    <div class="page-content container-fluid">
+        @include('voyager::alerts')
+
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        {{-- ===================== QR PHARMACIEN ===================== --}}
+        <div class="panel panel-bordered">
+            <div class="panel-heading"><h3 class="panel-title">QR pharmacien (mode privé)</h3></div>
+            <div class="panel-body">
+                <div class="ph-qr-wrap">
+                    <div id="ph-card">
+                        <div class="ph-qr" id="ph-qr"></div>
+                        <div class="ph-card-title">OrthoMaster Pharma</div>
+                        <div class="ph-card-sub">Carte pharmacien — ne pas laisser au comptoir</div>
+                    </div>
+                    <div style="flex: 1; min-width: 260px">
+                        <p>
+                            Le même QR pour toutes les pharmacies. Sur l'écran, un appui long sur le logo et le nom de la pharmacie
+                            ouvre la caméra ; ce QR présenté devant elle fait passer l'écran en mode pharmacien.
+                        </p>
+                        <p class="ph-key">Contenu : {{ $settings->qrContent() }}</p>
+                        <button type="button" class="btn btn-primary" id="ph-print">Imprimer la carte</button>
+                        <form action="{{ route('dashboard.pharma.settings.key') }}" method="POST" style="display: inline"
+                            onsubmit="return confirm('Générer une nouvelle clé ? Tous les QR déjà imprimés cesseront de fonctionner, dans toutes les pharmacies.')">
+                            @csrf
+                            <button type="submit" class="btn btn-danger">Nouvelle clé</button>
+                        </form>
+                        <div class="ph-help">« Nouvelle clé » en cas de perte ou de fuite d'une carte : il faudra réimprimer et redistribuer.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ===================== ÉCONOMISEUR ===================== --}}
+        <form method="POST" action="{{ route('dashboard.pharma.settings.save') }}" enctype="multipart/form-data">
+            @csrf
+            <div class="panel panel-bordered">
+                <div class="panel-heading"><h3 class="panel-title">Économiseur d'écran (par défaut)</h3></div>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <label for="screensaver_video">Vidéo commune</label>
+                        @if ($settings->videoUrl())
+                            <video src="{{ $settings->videoUrl() }}" class="ph-video" muted controls preload="metadata"></video>
+                            <label style="font-weight: normal; display: block">
+                                <input type="checkbox" name="remove_screensaver_video" value="1"> Retirer la vidéo commune
+                            </label>
+                        @endif
+                        <input type="file" id="screensaver_video" name="screensaver_video" accept="video/mp4,video/webm">
+                        <div class="ph-help">
+                            Utilisée par les pharmacies qui n'ont pas leur propre vidéo. MP4 (H.264) conseillé, 200 Mo au plus, lue en muet et en boucle.
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="home_return_minutes">Retour à l'accueil après (minutes)</label>
+                            <input type="number" class="form-control" id="home_return_minutes" name="home_return_minutes" min="1" max="120" required
+                                value="{{ old('home_return_minutes', $settings->home_return_minutes) }}">
+                            <div class="ph-help">Sans contact sur une page secondaire du mode public (sauf vidéo en cours de lecture).</div>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="screensaver_minutes">Économiseur après (minutes)</label>
+                            <input type="number" class="form-control" id="screensaver_minutes" name="screensaver_minutes" min="1" max="120" required
+                                value="{{ old('screensaver_minutes', $settings->screensaver_minutes) }}">
+                            <div class="ph-help">Sans contact sur l'accueil du mode public. Chaque pharmacie peut avoir ses propres délais.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </form>
+    </div>
+@stop
+
+@section('javascript')
+    <script src="{{ asset('js/congres/qrcode.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            /* ---------- QR pharmacien ---------- */
+            const qr = qrcode(0, 'M');
+            qr.addData(@json($settings->qrContent()));
+            qr.make();
+            const size = qr.getModuleCount();
+            let path = '';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
+                }
+            }
+            $('#ph-qr').html('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + (size + 4) + ' ' + (size + 4) + '" shape-rendering="crispEdges"><path fill="#14224A" d="' + path + '"/></svg>');
+
+            $('#ph-print').on('click', function () { window.print(); });
+        });
+    </script>
+@stop

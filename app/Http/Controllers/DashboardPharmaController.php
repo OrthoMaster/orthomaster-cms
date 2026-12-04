@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PharmaKiosk;
 use App\Models\PharmaKioskDevice;
+use App\Models\PharmaSetting;
 use App\Support\Pharma\PharmaKioskService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -77,7 +78,7 @@ class DashboardPharmaController extends Controller
             $kiosk->company_id = (int) $request->query('company_id');
         }
 
-        return view('dashboard.pharma.form', ['kiosk' => $kiosk]);
+        return view('dashboard.pharma.form', ['kiosk' => $kiosk, 'common' => PharmaSetting::current()]);
     }
 
     /**
@@ -93,6 +94,9 @@ class DashboardPharmaController extends Controller
             'active_flg' => $request->boolean('active_flg'),
             'staff_pin'  => $this->service->newPin(),
             'logo'       => $request->hasFile('logo') ? $this->service->storeLogo($request->file('logo')) : null,
+            'screensaver_video'   => $request->hasFile('screensaver_video') ? $this->service->storeVideo($request->file('screensaver_video')) : null,
+            'screensaver_minutes' => $data['screensaver_minutes'] ?? null,
+            'home_return_minutes' => $data['home_return_minutes'] ?? null,
         ]);
 
         return redirect()->route('dashboard.pharma.edit', $kiosk)
@@ -122,6 +126,7 @@ class DashboardPharmaController extends Controller
             'kiosk'    => $kiosk,
             'members'  => $members,
             'accesses' => $accesses,
+            'common'   => PharmaSetting::current(),
         ]);
     }
 
@@ -132,12 +137,22 @@ class DashboardPharmaController extends Controller
     {
         $data = $this->validated($request);
         $oldLogo = $kiosk->logo;
+        $oldVideo = $kiosk->screensaver_video;
 
         $kiosk->fill([
             'company_id' => $data['company_id'],
             'name'       => $data['name'],
             'active_flg' => $request->boolean('active_flg'),
+            // Vide = valeur commune.
+            'screensaver_minutes' => $data['screensaver_minutes'] ?? null,
+            'home_return_minutes' => $data['home_return_minutes'] ?? null,
         ]);
+
+        if ($request->hasFile('screensaver_video')) {
+            $kiosk->screensaver_video = $this->service->storeVideo($request->file('screensaver_video'));
+        } elseif ($request->boolean('remove_screensaver_video')) {
+            $kiosk->screensaver_video = null;
+        }
 
         if ($request->hasFile('logo')) {
             $kiosk->logo = $this->service->storeLogo($request->file('logo'));
@@ -150,6 +165,9 @@ class DashboardPharmaController extends Controller
 
         if ($oldLogo !== $kiosk->logo) {
             $this->service->deleteLogo($oldLogo);
+        }
+        if ($oldVideo !== $kiosk->screensaver_video) {
+            $this->service->deleteFile($oldVideo);
         }
         if ($companyChanged) {
             $this->service->pruneAccess($kiosk);
@@ -172,6 +190,7 @@ class DashboardPharmaController extends Controller
         });
 
         $this->service->deleteLogo($kiosk->logo);
+        $this->service->deleteFile($kiosk->screensaver_video);
 
         return redirect()->route('dashboard.pharma')
             ->with(['message' => 'Kiosque supprimé.', 'alert-type' => 'success']);
@@ -217,10 +236,85 @@ class DashboardPharmaController extends Controller
             'company_id' => ['required', 'integer', 'exists:companies,id'],
             'name'       => ['required', 'string', 'max:150'],
             'logo'       => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
-        ], [
+        ] + $this->screensaverRules(), [
             'company_id.required' => 'Choisissez l\'entreprise.',
             'logo.image'          => 'Le logo doit être une image (PNG, JPG ou WebP).',
+        ] + $this->screensaverMessages());
+    }
+
+    private function screensaverRules(bool $required = false): array
+    {
+        $minutes = [$required ? 'required' : 'nullable', 'integer', 'between:' . PharmaKioskService::MINUTES_MIN . ',' . PharmaKioskService::MINUTES_MAX];
+
+        return [
+            'screensaver_video'   => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:' . PharmaKioskService::VIDEO_MAX_KB],
+            'screensaver_minutes' => $minutes,
+            'home_return_minutes' => $minutes,
+        ];
+    }
+
+    private function screensaverMessages(): array
+    {
+        return [
+            'screensaver_video.mimetypes' => 'La vidéo doit être au format MP4 (H.264 conseillé) ou WebM.',
+            'screensaver_video.max'       => 'La vidéo dépasse 200 Mo.',
+            'screensaver_video.uploaded'  => 'Envoi de la vidéo impossible : fichier trop lourd pour le serveur.',
+            'screensaver_minutes.between' => 'Délai entre ' . PharmaKioskService::MINUTES_MIN . ' et ' . PharmaKioskService::MINUTES_MAX . ' minutes.',
+            'home_return_minutes.between' => 'Délai entre ' . PharmaKioskService::MINUTES_MIN . ' et ' . PharmaKioskService::MINUTES_MAX . ' minutes.',
+        ];
+    }
+
+    /* ===================== RÉGLAGES COMMUNS ===================== */
+
+    /**
+     * Clé du QR pharmacien, vidéo et délais par défaut, communs à toutes les pharmacies.
+     * GET /admin/dashboard/pharma/settings
+     */
+    public function settings()
+    {
+        return view('dashboard.pharma.settings', ['settings' => PharmaSetting::current()]);
+    }
+
+    /**
+     * POST /admin/dashboard/pharma/settings
+     */
+    public function saveSettings(Request $request)
+    {
+        $data = $request->validate($this->screensaverRules(true), $this->screensaverMessages());
+        $settings = PharmaSetting::current();
+        $oldVideo = $settings->screensaver_video;
+
+        $settings->fill([
+            'screensaver_minutes' => $data['screensaver_minutes'],
+            'home_return_minutes' => $data['home_return_minutes'],
         ]);
+
+        if ($request->hasFile('screensaver_video')) {
+            $settings->screensaver_video = $this->service->storeVideo($request->file('screensaver_video'));
+        } elseif ($request->boolean('remove_screensaver_video')) {
+            $settings->screensaver_video = null;
+        }
+
+        $settings->save();
+
+        if ($oldVideo !== $settings->screensaver_video) {
+            $this->service->deleteFile($oldVideo);
+        }
+
+        return redirect()->route('dashboard.pharma.settings')
+            ->with(['message' => 'Réglages enregistrés.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * Les QR déjà imprimés cessent de fonctionner : à réimprimer pour toutes les pharmacies.
+     * POST /admin/dashboard/pharma/settings/key
+     */
+    public function regenerateKey()
+    {
+        PharmaSetting::current()->update(['private_key' => \Illuminate\Support\Str::random(40)]);
+
+        return redirect()->route('dashboard.pharma.settings')
+            ->with(['message' => 'Nouvelle clé générée. Imprimez le nouveau QR : l\'ancien ne fonctionne plus.', 'alert-type' => 'success']);
     }
 
     /* ===================== ACCÈS ===================== */

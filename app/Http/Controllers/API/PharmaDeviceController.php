@@ -92,6 +92,27 @@ class PharmaDeviceController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /**
+     * Passage en mode pharmacien : la clé lue dans le QR est vérifiée ici, elle n'est jamais dans la page.
+     * En local, { dev: true } suffit (bouton de test de la fenêtre de scan).
+     * POST /api/pharma/device/private   { key } | { dev: true }
+     */
+    public function enterPrivate(Request $request): JsonResponse
+    {
+        $device = $this->deviceOrNull($request);
+        if (!$device) {
+            return response()->json(['error' => 'Écran non rattaché.'], 401);
+        }
+
+        $devBypass = $request->boolean('dev') && app()->environment('local');
+
+        if (!$devBypass && !$this->service->isPrivateKey($request->input('key'))) {
+            return response()->json(['error' => 'Ce QR n\'est pas une carte pharmacien valide.'], 422);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
     private function deviceOrNull(Request $request): ?PharmaKioskDevice
     {
         $device = $this->service->deviceFromToken($request->header('X-Device-Token'));
@@ -108,6 +129,8 @@ class PharmaDeviceController extends Controller
                 'name'     => $kiosk->name,
                 'logo_url' => $kiosk->logoUrl(),
             ],
+            // Relus à chaque signe de vie : un changement dans le CMS arrive sur l'écran en moins d'une minute.
+            'settings' => $this->service->screenSettings($kiosk),
         ];
     }
 }
