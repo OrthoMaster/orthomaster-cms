@@ -129,7 +129,8 @@
         </div>
         <div class="fp-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="qs-input" placeholder="Tapez pour rechercher une option…" autocomplete="off" autocorrect="off" spellcheck="false">
+            <input type="search" id="qs-input" placeholder="Rechercher une option" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" class="clear" id="qs-clear" aria-label="Effacer la recherche" hidden>×</button>
         </div>
         <div class="dlg-scroll" id="qs-results"></div>
     </div>

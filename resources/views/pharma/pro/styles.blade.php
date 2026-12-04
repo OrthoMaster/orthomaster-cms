@@ -316,7 +316,10 @@
 
         /* ===================== DISPOSITIFS MÉDICAUX (catalogue) ===================== */
         /* Recherche en haut à droite, filtres à gauche, grille à droite. */
-        .pro-top .fp-search { flex: 0 1 26rem; position: relative; }
+        /* Même champ de recherche au catalogue (en haut à droite) et dans la fenêtre Mots-clés. */
+        .fp-search { position: relative; }
+        .pro-top .fp-search { flex: 0 1 26rem; }
+        .dialog .fp-search { flex: none; margin-bottom: .9rem; }
         .fp-search svg { position: absolute; left: 1rem; top: 50%; width: 1.3rem; height: 1.3rem; transform: translateY(-50%); color: var(--qc-muted); pointer-events: none; }
         .fp-search input {
             width: 100%; height: 3.25rem; padding: 0 3.3rem 0 3rem; border: 1px solid var(--qc-border); border-radius: 999px;

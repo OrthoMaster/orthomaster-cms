@@ -897,9 +897,12 @@
         return step || null;
     }
     $('qs-input').addEventListener('input', renderSearch);
+    $('qs-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('qs-clear').addEventListener('click', () => { $('qs-input').value = ''; renderSearch(); $('qs-input').focus({ preventScroll: true }); });
 
     function renderSearch() {
         const q = $('qs-input').value.trim().toLowerCase();
+        $('qs-clear').hidden = $('qs-input').value === '';
         const box = $('qs-results');
         box.textContent = '';
         if (q.length < 2) {
