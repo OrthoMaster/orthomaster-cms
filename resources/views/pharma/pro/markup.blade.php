@@ -29,19 +29,21 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 Mots-clés
             </button>
-            <button type="button" class="pro-act" id="qc-reset">
+            <button type="button" class="pro-act danger" id="qc-reset">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                 Effacer
             </button>
         </div>
     </header>
     <div class="qc-body">
-        <nav class="qc-rail" id="qc-rail"></nav>
+        {{-- Rail : étapes, puis (sous un trait) le bouton qui mène aux dispositifs. --}}
+        <nav class="qc-rail">
+            <div id="qc-rail"></div>
+            <hr class="qc-rail-sep">
+            <button type="button" class="qc-cta" id="qc-cta" disabled>Chargement…</button>
+        </nav>
         <div class="qc-col">
             <div class="qc-scroll" id="qc-scroll"></div>
-            <div class="qc-foot">
-                <button type="button" class="qc-cta" id="qc-cta" disabled>Chargement…</button>
-            </div>
         </div>
     </div>
 </section>
@@ -60,37 +62,38 @@
     <div class="qp-body"><div class="qp-grid" id="qp-grid"></div></div>
 </section>
 
-{{-- Que choisir ? — étape 2 : dispositifs (liste /products, fiche /products/{id}). --}}
+{{-- Que choisir ? — dispositifs : grille pleine largeur (/products). --}}
 <section class="view pro-page" id="view-qc-products">
-    <div class="pl-split">
-        <div class="pl-list">
-            <header class="pro-top" style="padding-left: 0; padding-right: .3rem">
-                <button type="button" class="pro-back" data-pro-back aria-label="Retour">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-                </button>
-                <div class="grow">
-                    <div class="pro-eyebrow">Que choisir ? · Étape 2</div>
-                    <h1 class="pro-title" id="pl-title">Dispositifs médicaux</h1>
-                </div>
-                <div class="pro-actions">
-                    <button type="button" class="pro-act" id="pl-labos">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
-                        Labos
-                    </button>
-                    <button type="button" class="pro-act" id="pl-share">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg>
-                        Partager
-                    </button>
-                </div>
-            </header>
-            <div class="pl-scroll" id="pl-scroll"></div>
-            <button type="button" class="pl-back" data-pro-back>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-                Retour aux critères patient
+    <header class="pro-top">
+        <button type="button" class="pro-back" data-pro-back aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <div class="grow">
+            <div class="pro-eyebrow" id="pl-eyebrow">Que choisir ? · Dispositifs</div>
+            <h1 class="pro-title" id="pl-title">Dispositifs médicaux</h1>
+        </div>
+        <div class="pro-actions">
+            <button type="button" class="pro-act" id="pl-labos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+                Labos
             </button>
         </div>
-        <div class="pd" id="pl-detail"></div>
-    </div>
+    </header>
+    <div class="pl-full" id="pl-scroll"></div>
+</section>
+
+{{-- Que choisir ? — fiche d'un dispositif (/products/{id}), ouverte depuis la grille. --}}
+<section class="view pro-page" id="view-qc-product">
+    <header class="pro-top">
+        <button type="button" class="pro-back" data-pro-back aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <div class="grow">
+            <div class="pro-eyebrow" id="pp-eyebrow"></div>
+            <h1 class="pro-title" id="pp-title"></h1>
+        </div>
+    </header>
+    <div class="pd pd-full" id="pp-detail"></div>
 </section>
 
 {{-- Trouver un produit : tout le catalogue (/products sans filtre), recherche sur l'écran. --}}
@@ -120,11 +123,11 @@
 </section>
 
 {{-- Fenêtres du mode Pro. --}}
-<div class="backdrop" id="dlg-qc-search" hidden>
-    <div class="dialog wide">
+<div class="backdrop top" id="dlg-qc-search" hidden>
+    <div class="dialog wide drop">
         <div class="dlg-head">
             <h3>Recherche de filtres<small>Les résultats dépendent des filtres déjà sélectionnés. Pour une recherche complète, effacez vos filtres avant de chercher.</small></h3>
-            <button type="button" class="dlg-x" data-close aria-label="Fermer">×</button>
+            <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="fp-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -138,7 +141,7 @@
     <div class="dialog wide">
         <div class="dlg-head">
             <h3 id="md-title"></h3>
-            <button type="button" class="dlg-x" data-close aria-label="Fermer">×</button>
+            <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="dlg-scroll md" id="md-body"></div>
     </div>
@@ -159,7 +162,7 @@
     <div class="dialog wide" style="max-width: 32rem">
         <div class="dlg-head">
             <h3>Laboratoires prioritaires<small>Touchez les laboratoires dans l'ordre souhaité : leurs produits passeront en tête de liste.</small></h3>
-            <button type="button" class="dlg-x" data-close aria-label="Fermer">×</button>
+            <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="dlg-scroll" id="lab-list"></div>
         <div class="dlg-actions">
@@ -169,11 +172,21 @@
     </div>
 </div>
 
-<div class="backdrop" id="dlg-share" hidden>
-    <div class="dialog" style="max-width: 26rem; text-align: center">
-        <h3>Liste de dispositifs</h3>
-        <div class="share-qr" id="share-qr"></div>
-        <p style="font-size: .9rem">Ce code ne fonctionne qu'avec l'application ORTHOMASTER ouverte.</p>
-        <button type="button" class="btn btn-primary btn-block" data-close>Fermer</button>
+{{-- Fiche mémo d'une pathologie : la même feuille jaune que l'aperçu sous les choix. --}}
+<div class="backdrop memo-backdrop" id="dlg-memo" hidden>
+    <div class="memo-sheet">
+        <div class="memo-paper">
+            <div class="memo-kicker">Fiche mémo</div>
+            <div class="memo-id">
+                <span class="memo-bulb"></span>
+                <div style="min-width: 0">
+                    <div class="memo-seg" id="memo-seg"></div>
+                    <h3 class="memo-title" id="memo-title"></h3>
+                </div>
+            </div>
+            <div class="memo-rule"></div>
+            <div class="memo-scroll"><div class="md" id="memo-body"></div></div>
+        </div>
+        <button type="button" class="memo-close" data-close>Fermer</button>
     </div>
 </div>

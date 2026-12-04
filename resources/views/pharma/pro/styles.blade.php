@@ -28,6 +28,9 @@
         .pro-act:active { background: var(--qc-bg); }
         .pro-act:disabled { color: var(--qc-muted); }
         .pro-act.on { color: #1F8A5B; }
+        .pro-act.danger { color: var(--danger); }
+        .pro-act.danger:active { background: #FDECEC; }
+        .pro-act.danger:disabled { color: var(--qc-muted); }
         .pro-quit { min-height: 3.25rem; padding: 0 1.25rem; border-radius: .9rem; border: 1px solid var(--qc-border); background: #fff; color: var(--qc-text); font-size: .95rem; font-weight: 600; }
         .pro-quit:active { background: var(--qc-bg); }
 
@@ -65,7 +68,9 @@
 
         /* ===================== QUE CHOISIR : CRITÈRES ===================== */
         .qc-body { flex: 1; min-height: 0; display: flex; gap: 1.5rem; padding: 0 var(--edge); }
-        .qc-rail { flex: none; width: 17rem; display: flex; flex-direction: column; gap: .4rem; padding-top: .3rem; }
+        .qc-rail { flex: none; width: 17rem; display: flex; flex-direction: column; padding-top: .3rem; overflow-y: auto; }
+        #qc-rail { display: flex; flex-direction: column; gap: .4rem; }
+        .qc-rail-sep { flex: none; width: 100%; height: 0; margin: 1rem 0; border: 0; border-top: 1px solid #DDD7CC; }
         .qc-rail-item {
             display: flex; align-items: center; gap: .8rem; min-height: 4.2rem; padding: .6rem .9rem; border: 0; border-left: 4px solid transparent;
             border-radius: .9rem; background: none; text-align: left; color: var(--qc-text2); transition: background-color .16s, border-color .16s;
@@ -106,20 +111,67 @@
         .qc-hint { display: inline-flex; align-items: center; gap: .5rem; margin-top: .6rem; padding: .45rem .9rem; border: 1.5px solid var(--strong, var(--qc-border)); border-radius: 999px; color: var(--qc-text); font-size: .9rem; font-weight: 500; }
         .qc-hint svg { width: 1.2rem; height: 1.2rem; color: var(--strong); }
 
-        /* Fiche pathologie : feuille posée sous les choix, ouverte en grand au toucher. */
-        .qc-memo { display: block; width: 100%; margin-top: 1rem; padding: 1rem 1.1rem; border: 0; border-radius: .9rem; background: #FFFDF6; text-align: left; box-shadow: 0 2px 10px var(--qc-shadow); border-left: 4px solid #E0C46E; animation: memo-in .5s cubic-bezier(.22, .8, .24, 1) both; }
-        @keyframes memo-in { from { opacity: 0; transform: translateY(.5rem) rotate(-.6deg); } to { opacity: 1; transform: none; } }
-        .qc-memo b { display: block; font-size: .95rem; color: var(--qc-text); margin-bottom: .3rem; }
-        .qc-memo p { margin: 0; font-size: .88rem; line-height: 1.45; color: var(--qc-text2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .qc-memo span { display: inline-block; margin-top: .5rem; font-size: .85rem; font-weight: 600; color: #7A5C12; }
+        /* Fiche mémo (PathologyPreviewCard) : post-it jaune tenu par un trombone.
+           La feuille se déroule de gauche à droite, puis le trombone vient se poser dessus. */
+        .qc-memo-wrap { position: relative; margin-top: 1rem; padding-top: 1.4rem; border-top: 1px solid var(--qc-border); }
+        .qc-memo {
+            display: block; width: 100%; padding: 0; border: 0; border-radius: 2px; background: #FCE45C; text-align: left;
+            box-shadow: 2px 4px 10px rgba(107, 90, 26, .3); transform-origin: left center; transform: rotate(-.7deg);
+            animation: memo-unroll .42s cubic-bezier(.22, .8, .24, 1) both;
+        }
+        @keyframes memo-unroll {
+            from { opacity: 0; transform: scaleX(.02) rotate(-3.5deg); }
+            70% { opacity: 1; transform: scaleX(.85) rotate(-1.2deg); }
+            to { opacity: 1; transform: rotate(-.7deg); }
+        }
+        .qc-memo:active { transform: rotate(-.7deg) scale(.99); }
+        .qc-memo .head { position: relative; display: block; padding: 1rem .9rem .55rem; text-align: center; font-size: .82rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #7A6418; }
+        .qc-memo .head svg { position: absolute; left: .75rem; top: .6rem; width: 1.9rem; height: 1.9rem; }
+        .qc-memo .bd { display: block; padding: .7rem .9rem .9rem; }
+        .qc-memo .seg { display: block; font-size: .68rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: #8A7226; }
+        .qc-memo .ttl { display: block; font-size: 1rem; font-weight: 600; color: #332D14; }
+        .qc-memo .intro { display: -webkit-box; margin-top: .45rem; font-size: .95rem; line-height: 1.45; color: #494229; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .qc-memo .more { display: inline-flex; align-items: center; gap: .35rem; margin-top: .7rem; font-size: .88rem; font-weight: 600; color: #1B4E86; }
+        .qc-memo .more svg { width: 1rem; height: 1rem; }
+        .qc-memo-clip { position: absolute; top: 0; right: 1.4rem; width: 2.4rem; height: 2.4rem; color: #8A9099; pointer-events: none; transform: rotate(18deg); animation: clip-drop .5s .42s cubic-bezier(.34, 1.56, .64, 1) both; }
+        @keyframes clip-drop { from { opacity: 0; transform: translateY(-1.25rem) scale(1.25) rotate(18deg); } to { opacity: 1; transform: rotate(18deg); } }
 
-        .qc-foot { flex: none; padding: .8rem .4rem .6rem 0; }
+        /* Fiche mémo ouverte (PathologySummaryModal) : même papier, texte balayé de gauche à droite, puis « Fermer ». */
+        .memo-backdrop { background: rgba(40, 34, 10, .8); padding: 1.5rem; }
+        .memo-sheet { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 44rem; max-height: 100%; padding-top: 1rem; }
+        .memo-paper {
+            display: flex; flex-direction: column; width: 100%; min-height: 0; max-height: 84vh; border-radius: 3px; background: #FAE679;
+            box-shadow: 3px 8px 18px rgba(74, 61, 12, .55); animation: memo-lift .35s ease both;
+        }
+        @keyframes memo-lift { from { opacity: 0; transform: translateY(1rem) rotate(-1deg); } to { opacity: 1; transform: none; } }
+        .memo-kicker { padding: .9rem 0 .75rem; text-align: center; font-size: .82rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #7A6418; }
+        .memo-id { display: flex; align-items: center; gap: .8rem; padding: 0 1.1rem .8rem; }
+        .memo-bulb { flex: none; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: #F3D63F; color: #7A6418; display: flex; align-items: center; justify-content: center; }
+        .memo-bulb svg { width: 1.6rem; height: 1.6rem; }
+        .memo-seg { font-size: .75rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: #8A7226; }
+        .memo-title { margin: 0; font-size: 1.2rem; line-height: 1.25; font-weight: 600; color: #332D14; }
+        .memo-rule { flex: none; height: 1px; background: #E4C93A; }
+        .memo-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: .6rem 1.1rem 4.5rem; }
+        .memo-scroll .md { color: #3A341B; transform-origin: left center; animation: memo-sweep .46s .12s cubic-bezier(.22, .8, .24, 1) both; }
+        @keyframes memo-sweep { from { opacity: 0; transform: scaleX(.03); } to { opacity: 1; transform: none; } }
+        .memo-scroll .md th { background: #F3D63F; }
+        .memo-scroll .md th, .memo-scroll .md td { border-color: #E4C93A; }
+        .memo-scroll::-webkit-scrollbar-thumb { background-color: rgba(122, 100, 24, .35); }
+        .memo-close {
+            position: absolute; bottom: 1rem; left: 50%; min-height: 3rem; padding: 0 2.2rem; border: 0; border-radius: 999px;
+            background: #332D14; color: #FAE679; font-size: 1rem; font-weight: 600; letter-spacing: .02em;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, .4); transform: translateX(-50%);
+            animation: memo-btn .45s .55s cubic-bezier(.34, 1.56, .64, 1) both;
+        }
+        @keyframes memo-btn { from { opacity: 0; transform: translate(-50%, .9rem) scale(.6); } to { opacity: 1; transform: translateX(-50%); } }
+
         .qc-cta {
-            display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.75rem;
-            border: 0; border-radius: 1.1rem; background: var(--qc-fab); color: #fff; font-size: 1.1rem; font-weight: 600;
+            flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 4.4rem;
+            padding: .7rem 1rem; border: 0; border-radius: 1.1rem; background: var(--qc-fab); color: #fff;
+            font-size: 1rem; line-height: 1.25; font-weight: 600; text-align: center; transition: background-color .2s;
         }
         .qc-cta svg { width: 1.3rem; height: 1.3rem; }
-        .qc-cta:disabled { background: #E5E2DB; color: var(--qc-muted); }
+        .qc-cta:disabled { background: #ECE8E0; color: #6B7280; }
         .qc-cta:not(:disabled):active { transform: scale(.99); }
 
         /* ===================== PROTOCOLE ===================== */
@@ -141,7 +193,20 @@
         .qp-group:disabled .qp-view { background: #E5E2DB; color: var(--qc-muted); }
         .qp-group.info .qp-view { background: #FDE68A; color: #92400E; }
 
-        /* ===================== LISTE + FICHE PRODUIT ===================== */
+        /* ===================== DISPOSITIFS (grille) + FICHE PRODUIT ===================== */
+        /* Que choisir : grille pleine largeur, 3 ou 4 colonnes selon la largeur de l'écran. */
+        .pl-full { flex: 1; min-height: 0; overflow-y: auto; padding: .2rem var(--edge) 1.2rem; }
+        .pl-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+        @media (min-width: 1500px) { .pl-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .pl-tile { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--qc-border); border-radius: 1.1rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 2px 8px var(--qc-shadow); transition: transform .12s; }
+        .pl-tile:active { transform: scale(.98); }
+        .pl-tile .img { flex: none; height: 11rem; background: #F7F5F0 center / contain no-repeat; background-origin: content-box; padding: .8rem; }
+        .pl-tile .info { flex: 1; display: flex; flex-direction: column; gap: .25rem; padding: .8rem 1rem 1rem; border-top: 1px solid var(--qc-border); }
+        .pl-tile .mf { font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--qc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pl-tile .nm { font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--qc-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .pl-tile .ct { margin-top: auto; padding-top: .3rem; font-size: .78rem; color: var(--qc-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Trouver un produit : liste et fiche côte à côte. */
         .pl-split { flex: 1; min-height: 0; display: flex; gap: 1.25rem; padding: 0 var(--edge) .2rem; }
         .pl-list { flex: 1.15; min-width: 0; display: flex; flex-direction: column; }
         .pl-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: .2rem .3rem 1rem 0; }
@@ -156,11 +221,16 @@
         .pl-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; height: 100%; color: var(--qc-text2); text-align: center; }
         .pl-empty svg { width: 3rem; height: 3rem; color: var(--qc-muted); }
         .pl-empty b { font-size: 1.1rem; color: var(--qc-text); }
-        .pl-back { flex: none; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.4rem; margin: .5rem .3rem .4rem 0; border: 0; border-radius: 1rem; background: var(--qc-fab); color: #fff; font-size: 1rem; font-weight: 600; }
-        .pl-back svg { width: 1.2rem; height: 1.2rem; }
         .pl-count { margin: 0 0 .6rem; font-size: .85rem; color: var(--qc-text2); }
 
         .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; border-radius: 1.3rem; background: #fff; border: 1px solid var(--qc-border); box-shadow: 0 4px 16px var(--qc-shadow); overflow: hidden; margin-bottom: .4rem; }
+        .pd.pd-full { flex-direction: row; margin: 0 var(--edge) 1rem; }
+        .pd-full .pd-img { width: 42%; height: auto; border-right: 1px solid var(--qc-border); }
+        .pd-full .pd-main { padding: 1.5rem; }
+        .pd-full .pd-thumbs { justify-content: center; padding-bottom: 1rem; }
+        .pd-full .pd-thumbs button { width: 3.6rem; height: 3.6rem; }
+        .pd-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .pd-full .pd-title { padding-top: 1.1rem; }
         .pd-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; color: var(--qc-text2); padding: 2rem; text-align: center; }
         .pd-empty svg { width: 3rem; height: 3rem; color: var(--qc-muted); }
         .pd-img { flex: none; height: 13.5rem; display: flex; flex-direction: column; background: #F7F5F0; }
@@ -231,11 +301,25 @@
         .dialog.wide .dlg-head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: .8rem; }
         .dialog.wide .dlg-head h3 { flex: 1; margin: 0; }
         .dialog.wide .dlg-head small { display: block; margin-top: .2rem; font-size: .85rem; color: var(--qc-text2); font-weight: 400; }
-        .dlg-x { flex: none; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; background: var(--qc-bg); color: var(--qc-text); font-size: 1.4rem; line-height: 1; }
+        .dlg-x { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #E9E5DD; color: #2D3142; }
+        .dlg-x svg { width: 1.3rem; height: 1.3rem; }
+        .dlg-x:active { background: #D9D3C8; }
+
+        /* Recherche par mots-clés : fenêtre en haut de l'écran (le clavier occupe le bas), qui descend en s'ouvrant. */
+        .backdrop.top { align-items: flex-start; padding-top: 4vh; }
+        .backdrop.top:not([hidden]) { animation: fade-in .22s ease both; }
+        .dialog.drop { max-height: calc(var(--vvh, 100vh) - 4vh - 1.5rem); }
+        .backdrop.top:not([hidden]) .dialog.drop { animation: dlg-drop .38s cubic-bezier(.22, .8, .24, 1) both; }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes dlg-drop { from { opacity: 0; transform: translateY(-1.5rem) scale(.97); } to { opacity: 1; transform: none; } }
         .dlg-scroll { flex: 1; min-height: 0; overflow-y: auto; }
         .srch-row { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.6rem; padding: .6rem .3rem; border: 0; border-bottom: 1px solid var(--qc-border); background: none; text-align: left; }
-        .srch-row b { display: block; font-size: 1rem; color: var(--qc-text); font-weight: 600; }
-        .srch-row span { display: block; font-size: .8rem; color: var(--qc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .srch-row b { display: block; font-size: 1.05rem; color: var(--qc-text); font-weight: 600; }
+        .srch-row b mark { background: #FFF0B3; color: inherit; border-radius: 3px; }
+        /* Chemin complet jusqu'à l'option, chaque étape dans la teinte de sa section (Zone, Type de pathologie, Patient). */
+        .srch-path { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .4rem; }
+        .srch-path .crumb { padding: .15rem .55rem; border-radius: 999px; background: var(--soft); color: var(--txt); font-size: .8rem; font-weight: 500; }
+        .srch-path .sep { color: var(--qc-muted); font-size: .8rem; }
         .srch-row .grow { flex: 1; min-width: 0; }
         .srch-empty { padding: 2rem 1rem; text-align: center; color: var(--qc-text2); font-size: .95rem; }
         .lab-row { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 3.4rem; padding: .4rem .3rem; border: 0; border-bottom: 1px solid var(--qc-border); background: none; text-align: left; font-size: 1rem; color: var(--qc-text); }
@@ -243,11 +327,9 @@
         .lab-row.on i { background: #1F8A5B; border-color: #1F8A5B; }
         .dlg-actions { display: flex; gap: .75rem; margin-top: 1rem; }
         .dlg-actions .btn { flex: 1; }
-        .share-qr { width: 15rem; height: 15rem; margin: .3rem auto 1rem; }
-        .share-qr svg { width: 100%; height: 100%; display: block; }
-
+        
         @media (prefers-reduced-motion: reduce) {
-            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+            #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .memo-paper, .memo-scroll .md, .memo-close, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
             .view.pro-page.enter { animation: none; }
         }
 

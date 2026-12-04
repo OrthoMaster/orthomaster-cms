@@ -61,14 +61,25 @@
             display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
             min-height: 3.5rem; padding: 0 1.75rem; border-radius: 1rem; border: 0;
             font-size: 1.1rem; font-weight: 600;
-            transition: transform .08s, box-shadow .08s;
+            transition: transform .1s, background-color .12s;
         }
-        .btn:active { transform: translateY(2px); }
-        .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 4px 0 #1A4BAD; }
-        .btn-primary:active { box-shadow: 0 2px 0 #1A4BAD; }
-        .btn-primary:disabled { background: #A9C2EE; box-shadow: 0 4px 0 #93AEDF; }
+        /* Boutons à plat : l'appui se lit par une légère réduction et une teinte plus sombre. */
+        .btn:active { transform: scale(.98); }
+        .btn-primary { background: var(--blue); color: #fff; }
+        .btn-primary:active { background: #1F55C4; }
+        .btn-primary:disabled { background: #A9C2EE; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:active { background: #B82B2B; }
         .btn-ghost { background: #fff; color: var(--navy); border: 2px solid var(--line); }
+        .btn-ghost:active { background: #F3F6FB; }
         .btn-block { width: 100%; }
+
+        /* Barres de défilement : verticales fines et arrondies, horizontales jamais affichées. */
+        ::-webkit-scrollbar { width: 12px; height: 0; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 999px; background: rgba(45, 49, 66, .22); background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:active { background-color: rgba(45, 49, 66, .4); }
+        ::-webkit-scrollbar-corner { background: transparent; }
 
         .error { min-height: 1.4rem; margin: 0 0 .75rem; color: var(--danger); font-size: .95rem; font-weight: 500; }
 
