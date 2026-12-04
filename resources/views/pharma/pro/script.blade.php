@@ -58,7 +58,7 @@
         qc: null,           // état de l'étape 1 (sélections…)
         products: null,     // grille des dispositifs : { selections, groupId, groupLabel, items, openId }
         catalog: null,      // tout le catalogue pour « Trouver un produit »
-        find: { q: '', mfgs: new Set(), cats: new Set() },
+        find: { q: '', mfgs: new Set(), cats: new Set(), catsOpen: false },
         mfgPriority: [],
     };
 
@@ -105,7 +105,7 @@
         pro.stack = [];
         pro.qc = null;
         pro.products = null;
-        pro.find = { q: '', mfgs: new Set(), cats: new Set() };
+        pro.find = { q: '', mfgs: new Set(), cats: new Set(), catsOpen: false };
         try { pro.mfgPriority = JSON.parse(localStorage.getItem(MFG_PRIORITY_KEY) || '[]').filter((m) => ALL_MANUFACTURERS.includes(m)); }
         catch (e) { pro.mfgPriority = []; }
         const k = $('pro-kiosk-logo');
@@ -1551,15 +1551,35 @@
             reset.addEventListener('click', () => { f.mfgs.clear(); f.cats.clear(); renderFind(); });
             side.appendChild(reset);
         }
-        const facet = (title, key, set, field) => {
+        // « collapsible » : titre cliquable qui replie / déplie la liste (fermée par défaut).
+        const facet = (title, key, set, field, collapsible) => {
             const counts = new Map();
             findMatches(key).forEach((p) => { if (p[field]) counts.set(p[field], (counts.get(p[field]) || 0) + 1); });
             const values = Array.from(new Set(pro.catalog.map((p) => p[field]).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'fr'));
             if (!values.length) return;
             const g = document.createElement('div');
             g.className = 'fp-group';
-            g.innerHTML = '<h3></h3>';
-            g.querySelector('h3').textContent = title;
+            if (collapsible) {
+                const open = f.catsOpen;
+                g.classList.add('fold');
+                g.classList.toggle('open', open);
+                const head = document.createElement('button');
+                head.type = 'button';
+                head.className = 'fp-fold';
+                head.setAttribute('aria-expanded', open ? 'true' : 'false');
+                // Repliée avec des cases cochées : le nombre reste visible à côté du titre.
+                head.innerHTML = '<h3></h3>' + (set.size ? '<span class="cnt">' + set.size + '</span>' : '') + ICON.chev;
+                head.querySelector('h3').textContent = title;
+                head.addEventListener('click', () => { f.catsOpen = !f.catsOpen; renderFindSide(); });
+                g.appendChild(head);
+            } else {
+                g.innerHTML = '<h3></h3>';
+                g.querySelector('h3').textContent = title;
+            }
+            const list = document.createElement('div');
+            list.className = 'fp-list';
+            if (collapsible && !f.catsOpen) list.hidden = true;
+            g.appendChild(list);
             values.forEach((v) => {
                 const n = counts.get(v) || 0;
                 const row = document.createElement('button');
@@ -1570,12 +1590,12 @@
                 row.querySelector('.lbl').textContent = v;
                 row.querySelector('.n').textContent = n;
                 row.addEventListener('click', () => { if (set.has(v)) set.delete(v); else set.add(v); renderFind(); });
-                g.appendChild(row);
+                list.appendChild(row);
             });
             side.appendChild(g);
         };
         facet('Laboratoires', 'mfg', f.mfgs, 'manufacturer');
-        facet('Catégories', 'cat', f.cats, 'category');
+        facet('Catégories', 'cat', f.cats, 'category', true);
         side.scrollTop = keepTop;
     }
 
