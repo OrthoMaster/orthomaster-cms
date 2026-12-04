@@ -98,30 +98,32 @@
     <div class="pd pd-full" id="pp-detail"></div>
 </section>
 
-{{-- Trouver un produit : tout le catalogue (/products sans filtre), recherche sur l'écran. --}}
+{{-- Dispositifs médicaux : tout le catalogue (/products sans filtre) en grille, comme l'étape dispositifs ; recherche sur l'écran. --}}
 <section class="view pro-page" id="view-find">
-    <div class="pl-split">
-        <div class="pl-list">
-            <header class="pro-top" style="padding-left: 0; padding-right: .3rem">
-                <button type="button" class="pro-back" data-pro-back aria-label="Retour">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-                </button>
-                <div class="grow">
-                    <div class="pro-eyebrow">Catalogue</div>
-                    <h1 class="pro-title">Trouver un produit</h1>
-                </div>
-            </header>
-            <div class="fp-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="search" id="fp-input" placeholder="Nom, laboratoire, catégorie…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
-                <button type="button" class="clear" id="fp-clear" aria-label="Effacer" hidden>×</button>
-            </div>
-            <div class="fp-chips" id="fp-chips"></div>
-            <p class="pl-count" id="fp-count"></p>
-            <div class="pl-scroll" id="fp-scroll"></div>
+    <header class="pro-top">
+        <button type="button" class="pro-back" data-pro-back aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <div class="grow">
+            <div class="pro-eyebrow" id="fp-eyebrow">Dispositifs médicaux</div>
+            <h1 class="pro-title">Catalogue</h1>
         </div>
-        <div class="pd" id="fp-detail"></div>
+        <div class="pro-actions">
+            <button type="button" class="pro-act" id="fp-labos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+                Labos
+            </button>
+        </div>
+    </header>
+    <div class="fp-bar">
+        <div class="fp-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="fp-input" placeholder="Nom, laboratoire, catégorie…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" class="clear" id="fp-clear" aria-label="Effacer" hidden>×</button>
+        </div>
+        <div class="fp-chips" id="fp-chips"></div>
     </div>
+    <div class="pl-full" id="fp-scroll"></div>
 </section>
 
 {{-- Fenêtres du mode Pro. --}}

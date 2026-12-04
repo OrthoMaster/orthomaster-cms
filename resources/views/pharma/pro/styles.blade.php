@@ -227,22 +227,9 @@
         .pl-tile .nm { font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--qc-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .pl-tile .ct { margin-top: auto; padding-top: .3rem; font-size: .78rem; color: var(--qc-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* Trouver un produit : liste et fiche côte à côte. */
-        .pl-split { flex: 1; min-height: 0; display: flex; gap: 1.25rem; padding: 0 var(--edge) .2rem; }
-        .pl-list { flex: 1.15; min-width: 0; display: flex; flex-direction: column; }
-        .pl-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: .2rem .3rem 1rem 0; }
-        .pl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-        .pl-card { display: flex; height: 6.5rem; padding: 0; border: 1px solid var(--qc-border); border-radius: .9rem; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 2px 8px var(--qc-shadow); transition: border-color .15s, box-shadow .15s; }
-        .pl-card.on { border-color: var(--qc-fab); box-shadow: 0 0 0 2px var(--qc-fab); }
-        .pl-card .img { flex: none; width: 6.5rem; height: 100%; background: #F3F0EA center / cover no-repeat; }
-        .pl-card .info { flex: 1; min-width: 0; padding: .65rem .8rem; display: flex; flex-direction: column; justify-content: space-between; }
-        .pl-card .mf { font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--qc-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .pl-card .nm { font-size: .98rem; font-weight: 700; line-height: 1.2; color: var(--qc-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .pl-card .ct { font-size: .75rem; color: var(--qc-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pl-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; height: 100%; color: var(--qc-text2); text-align: center; }
         .pl-empty svg { width: 3rem; height: 3rem; color: var(--qc-muted); }
         .pl-empty b { font-size: 1.1rem; color: var(--qc-text); }
-        .pl-count { margin: 0 0 .6rem; font-size: .85rem; color: var(--qc-text2); }
 
         .pd { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; border-radius: 1.3rem; background: #fff; border: 1px solid var(--qc-border); box-shadow: 0 4px 16px var(--qc-shadow); overflow: hidden; margin-bottom: .4rem; }
         .pd.pd-full { flex-direction: row; margin: 0 var(--edge) 1rem; }
@@ -269,9 +256,6 @@
         .pd-tabs button { flex: none; min-height: 2.9rem; padding: 0 .9rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--qc-text2); font-size: .9rem; font-weight: 500; }
         .pd-tabs button.on { border-bottom-color: var(--qc-fab); color: var(--qc-text); font-weight: 700; }
         .pd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.2rem 1.4rem; }
-        .pd-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .55); }
-        .spinner { width: 2rem; height: 2rem; border-radius: 50%; border: 3px solid rgba(45, 49, 66, .15); border-top-color: var(--qc-fab); animation: spin .8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Tailles : colonne « Taille » + mesures, lignes compatibles avec les mesures choisies surlignées. */
         .sz-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .7rem; }
@@ -304,7 +288,8 @@
         .md .yt .qr { width: 5.5rem; height: 5.5rem; flex: none; }
         .md .yt span { font-size: .85rem; color: var(--qc-text2); }
 
-        /* ===================== TROUVER UN PRODUIT ===================== */
+        /* ===================== DISPOSITIFS MÉDICAUX (catalogue) ===================== */
+        .fp-bar { flex: none; padding: 0 var(--edge) .3rem; }
         .fp-search { position: relative; margin-bottom: .7rem; }
         .fp-search svg { position: absolute; left: 1rem; top: 50%; width: 1.3rem; height: 1.3rem; transform: translateY(-50%); color: var(--qc-muted); pointer-events: none; }
         .fp-search input {
@@ -349,7 +334,21 @@
         .dlg-actions { display: flex; gap: .75rem; margin-top: 1rem; }
         .dlg-actions .btn { flex: 1; }
         
+        /* ===================== SQUELETTES DE CHARGEMENT ===================== */
+        .sk { display: block; border-radius: .5rem; background: linear-gradient(90deg, #ECE8E0 25%, #F5F2EC 45%, #ECE8E0 65%); background-size: 300% 100%; animation: sk-shine 1.3s ease-in-out infinite; }
+        @keyframes sk-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+        .sk-line { height: .8rem; margin-top: .55rem; }
+        .sk-rail { display: flex; align-items: center; gap: .8rem; min-height: 4.2rem; padding: .6rem .9rem; }
+        .sk-rail .sk-dot { flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; }
+        .sk-rail .grow { flex: 1; }
+        .sk-pills { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .8rem; }
+        .sk-pill { height: 3rem; border-radius: 999px; }
+        .pl-tile.sk-tile { pointer-events: none; box-shadow: none; }
+        .sk-tile .img.sk { border-radius: 0; padding: 0; background: linear-gradient(90deg, #ECE8E0 25%, #F5F2EC 45%, #ECE8E0 65%); background-size: 300% 100%; }
+        .pd-body .sk-line:first-child { margin-top: 0; }
+
         @media (prefers-reduced-motion: reduce) {
+            .sk { animation: none; }
             #view-private .pro-top, .pro-tile .pro-card, .pro-tile h2, .pro-tile p, .qc-memo, .qc-memo-clip, .qc-memo-pic, .memo-paper, .memo-photo, .memo-scroll .md, .dialog.drop, .backdrop.top { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
             .view.pro-page.enter { animation: none; }
         }

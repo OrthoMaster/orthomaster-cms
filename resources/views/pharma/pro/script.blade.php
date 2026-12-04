@@ -55,7 +55,7 @@
         qc: null,           // état de l'étape 1 (sélections…)
         products: null,     // grille des dispositifs : { selections, groupId, groupLabel, items, openId }
         catalog: null,      // tout le catalogue pour « Trouver un produit »
-        find: { q: '', mfg: null, selectedId: null },
+        find: { q: '', mfg: null },
         mfgPriority: [],
     };
 
@@ -102,7 +102,7 @@
         pro.stack = [];
         pro.qc = null;
         pro.products = null;
-        pro.find = { q: '', mfg: null, selectedId: null };
+        pro.find = { q: '', mfg: null };
         try { pro.mfgPriority = JSON.parse(localStorage.getItem(MFG_PRIORITY_KEY) || '[]').filter((m) => ALL_MANUFACTURERS.includes(m)); }
         catch (e) { pro.mfgPriority = []; }
         const k = $('pro-kiosk-logo');
@@ -147,7 +147,7 @@
 
     const PRO_ENTRIES = [
         { id: 'qc', title: 'Que choisir ?', sub: 'Trouver le dispositif adapté à partir des critères du patient', color: '#3F6FD8', illo: 'choose' },
-        { id: 'find', title: 'Trouver un produit', sub: 'Rechercher dans tout le catalogue, par nom ou laboratoire', color: '#1E9A82', illo: 'find' },
+        { id: 'find', title: 'Dispositifs médicaux', sub: 'Tout le catalogue, à parcourir par nom ou par laboratoire', color: '#1E9A82', illo: 'find' },
     ];
 
     const PRO_ILLUSTRATIONS = {
@@ -364,12 +364,35 @@
         return null;
     }
 
+    /* ---------- Squelettes de chargement ---------- */
+
+    const skLine = (w) => '<span class="sk sk-line" style="width:' + w + '%"></span>';
+
+    /** Étape 1 en cours de chargement : rail et cartes de choix en gris animé, à leur taille réelle. */
+    function qcSkeleton() {
+        $('qc-rail').innerHTML = [62, 78, 50].map((w) => '<div class="sk-rail"><span class="sk sk-dot"></span><span class="grow">'
+            + '<span class="sk" style="height:1rem;width:' + w + '%"></span>' + skLine(40) + '</span></div>').join('');
+        const card = (pills) => '<div class="qc-card"><span class="sk" style="height:1.1rem;width:28%"></span><div class="sk-pills">'
+            + pills.map((w) => '<span class="sk sk-pill" style="width:' + w + 'rem"></span>').join('') + '</div></div>';
+        $('qc-scroll').innerHTML = '<div class="qc-section"><div class="qc-step-head"><span class="sk" style="width:.35rem;height:1.6rem"></span>'
+            + '<span class="sk" style="height:1.3rem;width:11rem"></span></div>' + card([6, 11, 10]) + card([13, 12, 7, 8]) + card([8, 9]) + '</div>';
+    }
+
+    /** Grille de dispositifs en cours de chargement. */
+    function gridSkeleton(box) {
+        let html = '<div class="pl-tiles">';
+        for (let i = 0; i < 8; i++) {
+            html += '<div class="pl-tile sk-tile"><span class="img sk"></span><span class="info">'
+                + '<span class="sk" style="height:.65rem;width:35%"></span>' + skLine(85) + skLine(60) + '</span></div>';
+        }
+        box.innerHTML = html + '</div>';
+    }
+
     /* ---------- Écran ---------- */
 
     function openQc() {
         proOpen('qc');
-        $('qc-scroll').innerHTML = '<div class="pl-empty"><div class="spinner"></div></div>';
-        $('qc-rail').textContent = '';
+        qcSkeleton();
         Promise.all([loadRules(), loadProtocols()]).then(([rules]) => {
             const steps = rules
                 .filter((n) => n.visibilityRule == null)
@@ -929,7 +952,7 @@
         $('pl-title').textContent = groupLabel || 'Dispositifs médicaux';
         $('pl-eyebrow').textContent = 'Que choisir ? · Dispositifs';
         $('pl-labos').classList.toggle('on', pro.mfgPriority.length > 0);
-        $('pl-scroll').innerHTML = '<div class="pl-empty"><div class="spinner"></div></div>';
+        gridSkeleton($('pl-scroll'));
 
         proGet('/products' + filterQuery(flatSelections(selections), groupId))
             .then((d) => {
@@ -959,28 +982,26 @@
             box.innerHTML = '<div class="pl-empty">' + ICON.search + '<b>Aucun dispositif trouvé.</b></div>';
             return;
         }
-        box.appendChild(productGrid(sortByPriority(p.items), null, (item) => openProductPage(item), 'tiles'));
+        box.appendChild(productGrid(sortByPriority(p.items), (item) => openProductPage(item, userFilterSet(p.selections))));
     }
 
     /** Fiche d'un dispositif sur son propre écran ; « Retour » ramène à la grille, à la même position. */
-    function openProductPage(item) {
-        const p = pro.products;
-        p.openId = item.id;
+    function openProductPage(item, userFilters) {
+        pro.openId = item.id;
         proOpen('qc-product');
         $('pp-eyebrow').textContent = item.manufacturer || 'Dispositif';
         $('pp-title').textContent = item.name;
-        openProductDetail($('pp-detail'), item, userFilterSet(p.selections),
-            () => pro.products && pro.products.openId === item.id && currentView === 'qc-product');
+        openProductDetail($('pp-detail'), item, userFilters || new Set(),
+            () => pro.openId === item.id && currentView === 'qc-product');
     }
 
-    function productGrid(items, selectedId, onPick, variant) {
-        const tiles = variant === 'tiles';
+    function productGrid(items, onPick) {
         const grid = document.createElement('div');
-        grid.className = tiles ? 'pl-tiles' : 'pl-grid';
+        grid.className = 'pl-tiles';
         items.forEach((item) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = (tiles ? 'pl-tile' : 'pl-card') + (item.id === selectedId ? ' on' : '');
+            b.className = 'pl-tile';
             b.innerHTML = '<span class="img"></span><span class="info"><span class="mf"></span><span class="nm"></span><span class="ct"></span></span>';
             if (item.image) b.querySelector('.img').style.backgroundImage = 'url("' + String(item.image).replace(/"/g, '%22') + '")';
             b.querySelector('.mf').textContent = item.manufacturer || '';
@@ -1096,15 +1117,13 @@
             panel.append(imgArea, side);
             if (product.name) $('pp-title').textContent = product.name;
         } else panel.append(imgArea, title, tabBar, body);
-        if (tabs.length) showTab(0);
+        if (loading && !tabs.length) {
+            // Fiche complète en route : onglets et texte en squelette plutôt qu'un voile.
+            tabBar.innerHTML = '<span class="sk" style="height:1.1rem;width:5rem;margin:.9rem .9rem"></span><span class="sk" style="height:1.1rem;width:6.5rem;margin:.9rem .9rem"></span>';
+            body.innerHTML = [92, 100, 84, 96, 70, 0, 88, 76].map((w) => (w ? skLine(w) : '<span style="display:block;height:1rem"></span>')).join('');
+        } else if (tabs.length) showTab(0);
         else if (!loading) body.innerHTML = '<div class="pd-empty">' + ICON.doc + '<b>Aucun détail disponible</b><span>Ce produit n\'a pas encore de description.</span></div>';
 
-        if (loading) {
-            const l = document.createElement('div');
-            l.className = 'pd-loading';
-            l.innerHTML = '<div class="spinner"></div>';
-            panel.appendChild(l);
-        }
     }
 
     /** Tableau des tailles : les lignes compatibles avec les mesures choisies sont surlignées (« Suggestion »). */
@@ -1174,11 +1193,11 @@
     /* ---------- Labos prioritaires ---------- */
 
     let labDraft = [];
-    $('pl-labos').addEventListener('click', () => {
+    ['pl-labos', 'fp-labos'].forEach((id) => $(id).addEventListener('click', () => {
         labDraft = pro.mfgPriority.slice();
         renderLabs();
         openDialog('dlg-labos');
-    });
+    }));
 
     function renderLabs() {
         const list = $('lab-list');
@@ -1204,7 +1223,7 @@
         pro.mfgPriority = labDraft.slice();
         try { localStorage.setItem(MFG_PRIORITY_KEY, JSON.stringify(pro.mfgPriority)); } catch (e) { /* préférence perdue au rechargement */ }
         closeDialogs();
-        $('pl-labos').classList.toggle('on', pro.mfgPriority.length > 0);
+        ['pl-labos', 'fp-labos'].forEach((id) => $(id).classList.toggle('on', pro.mfgPriority.length > 0));
         if (pro.products && pro.products.items) renderProductList();
         if (currentView === 'find') renderFind();
     });
@@ -1221,15 +1240,15 @@
     }
 
     /* =====================================================================
-     * TROUVER UN PRODUIT — tout le catalogue, recherche sur l'écran
+     * DISPOSITIFS MÉDICAUX — tout le catalogue en grille, recherche sur l'écran
      * ===================================================================== */
 
     function openFind() {
         proOpen('find');
         $('fp-input').value = pro.find.q;
-        renderDetail($('fp-detail'), null);
+        $('fp-labos').classList.toggle('on', pro.mfgPriority.length > 0);
         if (pro.catalog) { renderFind(); return; }
-        $('fp-scroll').innerHTML = '<div class="pl-empty"><div class="spinner"></div></div>';
+        gridSkeleton($('fp-scroll'));
         proGet('/products')
             .then((d) => { pro.catalog = (d && d.data) || []; renderFind(); })
             .catch((e) => {
@@ -1265,18 +1284,17 @@
             return words.every((w) => hay.includes(w));
         }));
 
-        $('fp-count').textContent = hits.length + ' produit' + (hits.length > 1 ? 's' : '');
+        $('fp-eyebrow').textContent = 'Dispositifs médicaux · ' + hits.length + ' produit' + (hits.length > 1 ? 's' : '');
         const box = $('fp-scroll');
         box.textContent = '';
         if (!hits.length) {
             box.innerHTML = '<div class="pl-empty">' + ICON.search + '<b>Aucun produit trouvé.</b>Essayez un autre nom ou un autre laboratoire.</div>';
             return;
         }
-        box.appendChild(productGrid(hits, f.selectedId, (item) => {
-            f.selectedId = item.id;
+        // Même grille et même fiche (écran à part) que l'étape dispositifs de Que choisir.
+        box.appendChild(productGrid(hits, (item) => {
             if (document.activeElement) document.activeElement.blur();
-            renderFind();
-            openProductDetail($('fp-detail'), item, new Set(), () => pro.find.selectedId === item.id);
+            openProductPage(item, new Set());
         }));
     }
 
