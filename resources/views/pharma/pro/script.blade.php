@@ -145,42 +145,80 @@
     document.querySelectorAll('[data-pro-back]').forEach((b) => b.addEventListener('click', proBack));
 
     /*
-     * Défilement horizontal en glissant (onglets, vignettes, colonnes du protocole…) : on peut appuyer
-     * sur un élément de la bande et faire glisser. Au doigt, le navigateur le fait déjà ; ceci couvre
-     * la souris et le stylet. Un glissé de plus de 6 px n'est pas un toucher : le clic qui suit est annulé.
+     * Défilement en glissant, vertical comme horizontal, dans toutes les zones qui défilent
+     * (critères, grilles, fiches, listes des fenêtres, onglets, vignettes, protocole…).
+     * Au doigt, c'est le navigateur qui défile ; ceci donne le même geste à la souris et au stylet,
+     * avec l'élan au lâcher. L'axe se décide au premier mouvement (plus de 6 px), puis on prend
+     * la zone la plus proche qui défile dans cet axe. Un glissé n'est pas un toucher : le clic qui suit est annulé.
      */
     (function dragScroll() {
         let drag = null;
-        const scrollerOf = (el) => {
-            for (let n = el; n && n !== document.body; n = n.parentElement) {
-                if (n.scrollWidth > n.clientWidth + 1) {
-                    const ox = getComputedStyle(n).overflowX;
-                    if (ox === 'auto' || ox === 'scroll') return n;
-                }
-            }
+        let glide = null;
+        const scrollable = (n, axis) => {
+            const cs = getComputedStyle(n);
+            const ov = axis === 'x' ? cs.overflowX : cs.overflowY;
+            if (ov !== 'auto' && ov !== 'scroll') return false;
+            return axis === 'x' ? n.scrollWidth > n.clientWidth + 1 : n.scrollHeight > n.clientHeight + 1;
+        };
+        const scrollerOf = (el, axis) => {
+            for (let n = el; n && n !== document.body; n = n.parentElement) if (scrollable(n, axis)) return n;
             return null;
         };
+        const stopGlide = () => { if (glide) cancelAnimationFrame(glide); glide = null; };
+
         document.addEventListener('pointerdown', (e) => {
+            stopGlide();
             if (e.pointerType === 'touch' || e.button !== 0) return;
-            const sc = scrollerOf(e.target);
-            if (sc) drag = { sc, x: e.clientX, left: sc.scrollLeft, moved: false };
+            if (e.target.closest('input, textarea, select, .carousel')) return;
+            drag = { target: e.target, x: e.clientX, y: e.clientY, axis: null, sc: null, start: 0, moved: false, samples: [] };
         });
         document.addEventListener('pointermove', (e) => {
             if (!drag) return;
+            // Une ligne de la priorité fabricants est en cours de déplacement : c'est elle qui suit le pointeur.
+            if (document.querySelector('.lab-item.dragging')) { drag = null; return; }
             const dx = e.clientX - drag.x;
-            if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
-            if (drag.moved) drag.sc.scrollLeft = drag.left - dx;
+            const dy = e.clientY - drag.y;
+            if (!drag.axis) {
+                if (Math.hypot(dx, dy) <= 6) return;
+                drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+                drag.sc = scrollerOf(drag.target, drag.axis);
+                if (!drag.sc) { drag = null; return; }
+                drag.start = drag.axis === 'x' ? drag.sc.scrollLeft : drag.sc.scrollTop;
+                drag.moved = true;
+            }
+            const d = drag.axis === 'x' ? dx : dy;
+            if (drag.axis === 'x') drag.sc.scrollLeft = drag.start - d; else drag.sc.scrollTop = drag.start - d;
+            const now = performance.now();
+            drag.samples.push({ t: now, p: d });
+            while (drag.samples.length > 2 && now - drag.samples[0].t > 80) drag.samples.shift();
         });
         const end = () => {
-            if (drag && drag.moved) {
-                const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-                document.addEventListener('click', swallow, { capture: true, once: true });
-                setTimeout(() => document.removeEventListener('click', swallow, true), 0);
-            }
+            if (!drag) return;
+            const done = drag;
             drag = null;
+            if (!done.moved) return;
+            const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+            document.addEventListener('click', swallow, { capture: true, once: true });
+            setTimeout(() => document.removeEventListener('click', swallow, true), 0);
+            // Élan : la vitesse des dernières 80 ms, qui décroît doucement.
+            const s0 = done.samples[0];
+            const s1 = done.samples[done.samples.length - 1];
+            let v = s1 && s0 && s1.t > s0.t ? (s1.p - s0.p) / (s1.t - s0.t) : 0;
+            if (reducedMotion() || Math.abs(v) < 0.1) return;
+            let last = performance.now();
+            const step = (now) => {
+                const dt = now - last;
+                last = now;
+                const delta = v * dt;
+                if (done.axis === 'x') done.sc.scrollLeft -= delta; else done.sc.scrollTop -= delta;
+                v *= Math.pow(0.94, dt / 16);
+                glide = Math.abs(v) > 0.02 ? requestAnimationFrame(step) : null;
+            };
+            glide = requestAnimationFrame(step);
         };
         document.addEventListener('pointerup', end);
-        document.addEventListener('pointercancel', end);
+        document.addEventListener('pointercancel', () => { drag = null; });
+        document.addEventListener('wheel', stopGlide, { passive: true });
     })();
 
     /* =====================================================================
@@ -1396,10 +1434,19 @@
             if (onGrip) { e.preventDefault(); startDrag(down); return; }
             row.classList.add('holding');
             timer = setTimeout(() => { timer = null; startDrag(down); }, HOLD_MS);
-            row._down = down;
+            // Pendant l'appui, le pointeur peut quitter la ligne (défilement rapide) : on le suit sur tout le document.
+            const watchMove = (ev) => { if (ev.pointerId === down.pointerId && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 8) stopWatch(); };
+            const stopWatch = () => {
+                cancelHold();
+                document.removeEventListener('pointermove', watchMove);
+                document.removeEventListener('pointerup', stopWatch);
+                document.removeEventListener('pointercancel', stopWatch);
+            };
+            document.addEventListener('pointermove', watchMove);
+            document.addEventListener('pointerup', stopWatch);
+            document.addEventListener('pointercancel', stopWatch);
         });
         row.addEventListener('pointermove', (e) => {
-            if (timer && row._down && Math.hypot(e.clientX - row._down.x, e.clientY - row._down.y) > 8) cancelHold();
             if (!drag) return;
             e.preventDefault();
             let dy = e.clientY - drag.y;

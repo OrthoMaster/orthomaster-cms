@@ -5,6 +5,10 @@
             --qc-border: #EDE9E1; --qc-shadow: rgba(45, 49, 66, .08); --qc-fab: #2D3142;
         }
         .view.pro-page { flex-direction: column; background: var(--qc-bg); color: var(--qc-text); }
+        /* Zones qui défilent : glissé au doigt dans les deux sens, sans entraîner l'écran derrière. */
+        .qc-scroll, .qc-rail, .pl-full, .fp-side, .pd-body, .dlg-scroll, .lab-col-body, .memo-scroll, .qp-groups, .qp-body, .pd-tabs, .pd-thumbs {
+            overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+        }
         .view.pro-page.enter { animation: view-in .45s ease both; }
 
         /* --- Bandeau commun des écrans Pro --- */
@@ -365,6 +369,8 @@
         .srch-empty { padding: 2rem 1rem; text-align: center; color: var(--qc-text2); font-size: .95rem; }
         /* Priorité fabricants : deux colonnes ; à droite, lignes numérotées qu'on déplace par appui long. */
         .dialog.labs { max-width: 58rem; }
+        .dialog.labs .dlg-actions { justify-content: flex-end; }
+        .dialog.labs .dlg-actions .btn { flex: none; min-width: 11rem; }
         .btn-dark { background: var(--qc-fab); color: #fff; }
         .btn-dark:active { background: #1E2130; }
         .lab-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }

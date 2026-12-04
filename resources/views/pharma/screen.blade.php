@@ -46,7 +46,8 @@
         body {
             -webkit-user-select: none; user-select: none;
             -webkit-touch-callout: none;
-            touch-action: manipulation;
+            /* Glisser dans les deux sens, sans zoom à deux doigts ni double-toucher. */
+            touch-action: pan-x pan-y;
         }
         input { -webkit-user-select: text; user-select: text; font-family: inherit; }
         img { -webkit-user-drag: none; user-drag: none; }
@@ -1660,7 +1661,8 @@
     document.addEventListener('selectstart', (e) => e.preventDefault());
     // iOS ignore user-scalable=no : on bloque aussi le pincement.
     document.addEventListener('gesturestart', (e) => e.preventDefault());
-    document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    // Zoom à deux doigts bloqué en CSS (touch-action sur body) : pas d'écouteur touchmove non passif
+    // sur tout le document, qui obligerait chaque défilement au doigt à attendre le JavaScript.
 
     // Écran toujours allumé ; le verrou tombe quand la page est masquée, on le redemande à son retour.
     let wakeLock = null;
