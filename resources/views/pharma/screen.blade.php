@@ -163,8 +163,8 @@
         }
         .tile {
             position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0;
-            border-radius: 1.6rem; background: #fff; text-align: left; overflow: hidden; isolation: isolate;
-            box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .08); transition: transform .15s ease;
+            border-radius: 1.6rem; background: var(--c1); text-align: left; overflow: hidden; isolation: isolate;
+            box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .1); transition: transform .15s ease;
         }
         .tile:active { transform: scale(.985); }
         .tile.t0 { grid-column: 1 / 13; grid-row: 1 / 3; }
@@ -176,32 +176,33 @@
         /* clip-path en plus d'overflow : Chrome laisse parfois dépasser une image zoomée pendant une transformation. */
         .art { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; clip-path: inset(0); }
         .art-media { position: absolute; inset: 0; }
-        .art-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* Visuels détourés (sans fond) posés sur la couleur de la carte, entiers et centrés. */
+        .art-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .tile .art-media { inset: 1.2rem 1.2rem 0; }
+        .tile.t0 .art-media { inset: 2rem 2rem 0; }
         /* Plusieurs images : elles se relaient en fondu ; un GIF s'anime tout seul. */
         .art-media .frame { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
         .art-media .frame.on { opacity: 1; }
         .art-media .frame.on img { animation: slow-zoom 9s ease-out both; }
         @keyframes slow-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
         .tile-cap { flex: none; padding: .8rem 1.1rem .95rem; }
-        .tile-cap h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; color: var(--navy); }
-        .tile-cap p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .tile-cap h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; color: #fff; }
+        .tile-cap p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.35; color: rgba(255, 255, 255, .88); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         /* Deux lignes réservées : les images d'une même rangée gardent la même hauteur. */
         .tile:not(.t0) .tile-cap p { min-height: 2.7em; }
         .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.35rem; }
         .tile.t0 .tile-cap h2 { font-size: 2.1rem; }
         .tile.t0 .tile-cap p { margin-top: .35rem; font-size: 1.05rem; }
-        /* Petite pastille à la couleur du symptôme devant le titre. */
-        .tile-cap h2::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .45em; border-radius: 50%; background: var(--c1); vertical-align: .08em; }
 
         /* Entrée en cascade, puis, sans contact, une carte à la fois « respire » doucement pour attirer l'œil. */
         #view-home.intro .tile { animation: tile-in .7s cubic-bezier(.22, .8, .24, 1) both; animation-delay: calc(var(--k) * 90ms + 80ms); }
         @keyframes tile-in { from { opacity: 0; transform: translateY(1.2rem) scale(.98); } to { opacity: 1; transform: none; } }
         .tile.breathe { animation: breathe 1.8s ease-in-out; }
-        @keyframes breathe { 0%, 100% { transform: none; box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .08); } 50% { transform: scale(1.018); box-shadow: 0 1.4rem 2.8rem rgba(20, 34, 74, .16); } }
+        @keyframes breathe { 0%, 100% { transform: none; box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .1); } 50% { transform: scale(1.018); box-shadow: 0 1.4rem 2.8rem rgba(20, 34, 74, .2); } }
 
-        /* Visuel provisoire en attendant les photos du CMS : aplat de couleur, grande marque Pharma rognée en bas à droite. */
-        .art-ph { position: absolute; inset: 0; background: var(--c1); overflow: hidden; }
-        .art-ph img { position: absolute; right: -3rem; bottom: -4rem; width: 60%; aspect-ratio: 1; height: auto; filter: brightness(0) invert(1); opacity: .22; }
+        /* Visuel provisoire en attendant les visuels du CMS : la marque Pharma en blanc, au centre, sur la couleur. */
+        .art-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+        .art-ph img { width: 42%; max-height: 62%; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; }
 
         /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
         :root { --foot-h: 3.4rem; }
@@ -308,7 +309,7 @@
         @keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
 
         /* Retour à l'accueil : le fond de la fiche se replie en carte (#sy-zoom.back), puis le reste de l'accueil revient. */
-        #sy-zoom.back .art-media { transform: scale(1.06); transition: opacity .7s ease .3s; }
+        #sy-zoom.back .art-media { transition: opacity .7s ease .3s; }
         #view-home.returning .topbar { animation: drop-in .6s cubic-bezier(.22, .8, .24, 1) .45s both; }
         #view-home.returning .tile:not(.back-target) { animation: view-in .7s ease .65s both; }
         @keyframes drop-in { from { opacity: 0; transform: translateY(-1rem); } to { opacity: 1; transform: none; } }
@@ -891,8 +892,17 @@
         setTimeout(() => home.classList.remove('intro'), 1400);
     }
 
+    /** Visuel d'une carte de l'accueil pour l'agrandissement : même image, posée au même endroit que sur la carte. */
+    function tileMedia(i) {
+        const m = symptomMedia(SYMPTOMS[i], tileFrame[i] || 0);
+        const t = tiles[i].getBoundingClientRect();
+        const a = tiles[i].querySelector('.art-media').getBoundingClientRect();
+        m.style.inset = (a.top - t.top) + 'px ' + (t.right - a.right) + 'px ' + (t.bottom - a.bottom) + 'px ' + (a.left - t.left) + 'px';
+        return m;
+    }
+
     function openSymptom(i) {
-        openDetail(i, tiles[i].querySelector('.art'), 'home');
+        openDetail(i, tiles[i], 'home');
     }
 
     /* ---------- Fiche symptôme ---------- */
@@ -956,7 +966,7 @@
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
 
-        zoomCover(fromEl, sym.c1, shade(sym.c1, .88), symptomMedia(sym, tileFrame[i] || 0), reveal);
+        zoomCover(fromEl, sym.c1, shade(sym.c1, .88), from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
     }
 
     /**
@@ -967,8 +977,8 @@
         const r = fromEl.getBoundingClientRect();
         const zoom = document.createElement('div');
         zoom.id = 'sy-zoom';
-        // Mêmes coins que la carte d'origine (la carte de l'accueil n'arrondit que le haut de son image).
-        const radius = fromEl.closest('.tile') ? '1.6rem 1.6rem 0 0' : getComputedStyle(fromEl).borderRadius;
+        // Mêmes coins que la carte d'origine.
+        const radius = getComputedStyle(fromEl).borderRadius;
         zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + radius + ';background-color:' + fromColor;
         if (content) zoom.appendChild(content);
         document.body.appendChild(zoom);
@@ -1041,8 +1051,7 @@
         void home.offsetWidth;
         home.classList.add('returning');
 
-        const art = tiles[index].querySelector('.art');
-        const r = art.getBoundingClientRect();
+        const r = tiles[index].getBoundingClientRect();
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
         const dy = window.innerHeight / 2 - (r.top + r.height / 2);
         const k = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.08;
@@ -1052,13 +1061,13 @@
         zoom.className = 'back go';
         zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
             + 'border-radius:0;background-color:' + shade(sym.c1, .88) + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
-        zoom.appendChild(symptomMedia(sym, tileFrame[index] || 0));
+        zoom.appendChild(tileMedia(index));
         document.body.appendChild(zoom);
 
         void zoom.offsetWidth;
         zoom.classList.remove('go');
         zoom.style.transform = 'none';
-        zoom.style.borderRadius = '1.6rem 1.6rem 0 0';
+        zoom.style.borderRadius = '1.6rem';
         zoom.style.backgroundColor = sym.c1;
 
         setTimeout(() => zoom.remove(), 1150);
