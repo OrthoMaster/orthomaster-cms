@@ -596,7 +596,7 @@
         // « Mode d'action » toujours affiché, actif seulement quand une pathologie choisie a un protocole connu.
         const protocolId = resolveProtocolId(qc.selections, pro.rules);
         const noProtocol = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
-        ['qc-mode', 'qh-mode'].forEach((id) => { $(id).disabled = noProtocol; });
+        ['qc-mode', 'qh-mode', 'qa-mode'].forEach((id) => { $(id).disabled = noProtocol; });
         paintSpheres();
         if (pro.anat) renderAnat();
         refreshCount();
@@ -770,26 +770,26 @@
                 })
                 .catch(() => {});
         }, 300);
-        if (qc.count === null) ['qc-cta', 'qh-cta'].forEach((id) => { $(id).disabled = true; $(id).textContent = 'Calcul…'; });
+        if (qc.count === null) ['qc-cta', 'qh-cta', 'qa-cta'].forEach((id) => { $(id).disabled = true; $(id).textContent = 'Calcul…'; });
     }
 
     function paintCta() {
         const n = pro.qc.count || 0;
-        ['qc-cta', 'qh-cta'].forEach((id) => {
+        ['qc-cta', 'qh-cta', 'qa-cta'].forEach((id) => {
             const cta = $(id);
             cta.disabled = n === 0;
             cta.textContent = n === 0 ? 'Aucun dispositif ne correspond' : 'Voir ' + n + ' ' + (n > 1 ? 'Dispositifs Médicaux' : 'Dispositif Médical');
         });
     }
 
-    ['qc-cta', 'qh-cta'].forEach((id) => $(id).addEventListener('click', () => {
+    ['qc-cta', 'qh-cta', 'qa-cta'].forEach((id) => $(id).addEventListener('click', () => {
         const qc = pro.qc;
         if (!qc || !qc.count) return;
         // Le protocole a son propre bouton (« Mode d'action ») : celui-ci mène toujours aux dispositifs.
         openProducts(qc.selections, null, null);
     }));
 
-    ['qc-mode', 'qh-mode'].forEach((id) => $(id).addEventListener('click', () => {
+    ['qc-mode', 'qh-mode', 'qa-mode'].forEach((id) => $(id).addEventListener('click', () => {
         const qc = pro.qc;
         const protocolId = qc && resolveProtocolId(qc.selections, pro.rules);
         if (protocolId) openProtocol(protocolId, qc.selections);
@@ -862,8 +862,9 @@
         pro.anat = null;
         proOpen('qc-home');
         $('qh-stage').textContent = '';
-        ['qh-cta', 'qc-cta'].forEach((id) => { $(id).disabled = true; $(id).textContent = 'Chargement…'; });
+        ['qh-cta', 'qc-cta', 'qa-cta'].forEach((id) => { $(id).disabled = true; $(id).textContent = 'Chargement…'; });
         $('qh-mode').disabled = true;
+        $('qa-mode').disabled = true;
         document.querySelectorAll('.qh-btn[data-qc-reset]').forEach((b) => { b.hidden = true; });
         initQc().then(() => {
             buildSpheres();
@@ -935,7 +936,10 @@
         jumpSphere(col);
         setTimeout(() => {
             sphereBusy = false;
-            if (stepId === 'zone') openAnat(); else openQc(stepId);
+            if (stepId === 'zone') openAnat();
+            // Pathologie : sur l'écran du corps (image resserrée à gauche) dès qu'une zone est choisie.
+            else if (stepId === 'path_type' && pro.qc && anatSel('zone')) openAnat('path');
+            else openQc(stepId);
         }, reducedMotion() ? 0 : 380);
     }
 
@@ -1025,7 +1029,7 @@
         return anatScenes;
     }
 
-    function openAnat() {
+    function openAnat(mode) {
         if (!pro.qc) return;
         proOpen('qc-anat');
         const canvas = $('qa-canvas');
@@ -1070,11 +1074,21 @@
         up.setAttribute('aria-label', 'Niveau précédent');
         up.innerHTML = ICON.left + '<span>Retour</span>';
         up.addEventListener('click', anatUp);
-        canvas.append(scene, pins, credit, up);
+        // Pathologie : image de la fiche mémo dans le cadre, et tout le cadre ramène à la localisation.
+        const photo = document.createElement('div');
+        photo.className = 'qa-photo';
+        photo.innerHTML = '<img alt="" draggable="false">';
+        const relocate = document.createElement('button');
+        relocate.type = 'button';
+        relocate.className = 'qa-relocate';
+        relocate.innerHTML = '<span>' + ICON.left + 'Modifier la localisation</span>';
+        relocate.addEventListener('click', () => exitPath());
+        canvas.append(scene, pins, credit, up, photo, relocate);
         pro.anat = {
-            svg: svgEl, parts, scene, pins, credit, up, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
-            scenes: {}, sceneId: null, moving: false,
+            svg: svgEl, parts, scene, pins, credit, up, photo, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
+            scenes: {}, sceneId: null, moving: false, mode: 'loc', pathKey: null,
         };
+        setAnatMode(mode === 'path' ? 'path' : 'loc', true);
         loadAnatScenes().then((d) => {
             if (!pro.anat) return;
             pro.anat.scenes = (d && d.scenes) || {};
@@ -1128,11 +1142,8 @@
         if (done.length) clearAnatFrom(done[done.length - 1].id);
     }
 
-    $('qa-path').addEventListener('click', () => {
-        // Le corps quitte la pile : le retour depuis la pathologie ramène aux sphères.
-        pro.stack.pop();
-        openQc('path_type');
-    });
+    $('qa-path').addEventListener('click', () => enterPath());
+    $('qa-q-up').addEventListener('click', () => pathUp());
     $('qa-home').addEventListener('click', () => proBack());
 
     /** Revenir à un niveau : on retire ce choix, les niveaux suivants tombent avec lui. */
@@ -1185,9 +1196,12 @@
         const focus = (seg && ANAT_BOXES[seg]) ? seg : (zone && ANAT_BOXES[zone] ? zone : null);
         if (focus !== a.focus) { a.focus = focus; zoomAnat(focus ? anatFrame(focus, focus === seg) : ANAT_VIEWBOX); }
 
+        // Sans zone, plus de localisation à garder à gauche : retour au corps entier.
+        if (a.mode === 'path' && !zone) setAnatMode('loc');
         paintScene();
         buildPins();
-        renderAnatSide();
+        if (a.mode === 'path') renderPathSide(); else renderAnatSide();
+        paintPathPhoto();
         a.up.hidden = !zone;
         $('qa-foot').hidden = !zone;
     }
@@ -1425,6 +1439,12 @@
         }
         lines.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
         lines.textContent = '';
+        // Pathologie : on zoome sur le point choisi (origine du zoom = ce point, dans le cadre resserré).
+        const canvasEl = $('qa-canvas');
+        const picked = a.pinItems.find((it) => it.b.classList.contains('on') && it.pos.kind === 'img');
+        if (picked) { canvasEl.style.setProperty('--px', picked.x + 'px'); canvasEl.style.setProperty('--py', picked.y + 'px'); }
+        else { canvasEl.style.removeProperty('--px'); canvasEl.style.removeProperty('--py'); }
+        canvasEl.style.setProperty('--pz', picked ? '1.45' : '1');
         groups.left.concat(groups.right).forEach((p) => {
             if (p.b.hidden) return;
             const ex = p.dir === 'left' ? p.left + p.w : p.left;
@@ -1474,6 +1494,278 @@
             list.appendChild(b);
         });
         list.scrollTop = 0;
+    }
+
+    /* =====================================================================
+     * PATHOLOGIE — même écran que le corps : l'image se resserre à gauche, la droite devient le choix.
+     * Niveaux : type (traumato / rhumato / neuro) → pathologie (liste filtrée par la localisation et le type)
+     * → « Préciser » (temporalité, douleur, trophique : facultatifs, sur un seul écran).
+     * Fil d'Ariane commun (localisation en bleu, pathologie à la couleur du type) ; chaque élément ramène à son niveau.
+     * ===================================================================== */
+
+    const PATH_TYPE_COLORS = {
+        traumato: { c: '#F66C6D', t: '#383449' },
+        rhumato: { c: '#25C2C4', t: '#124459' },
+        neuro: { c: '#C372DB', t: '#2F355D' },
+    };
+    const typeColor = (id) => PATH_TYPE_COLORS[id] || { c: '#36B6FF', t: '#154263' };
+
+    /** Le nœud des pathologies visible pour la zone choisie (ses choix portent un db_id : une fiche mémo). */
+    function pathologyNode() {
+        const sel = pro.qc.selections;
+        return pro.rules.find((n) => n.id !== 'path_type' && n.children.some((c) => c.db_id != null) && isNodeVisible(n, sel)) || null;
+    }
+
+    /** Critères facultatifs de « Préciser » : les autres nœuds de l'étape pathologie, visibles. */
+    function refineNodes() {
+        const sel = pro.qc.selections;
+        const patho = pathologyNode();
+        return nodesForStep('path_type').filter((n) => n.id !== 'path_type' && (!patho || n.id !== patho.id)
+            && !n.children.some((c) => c.db_id != null) && isNodeVisible(n, sel) && n.children.some((c) => isChildVisible(c, sel)));
+    }
+
+    /** Niveau courant : 'type', 'patho' ou 'refine'. */
+    function pathLevel() {
+        const sel = pro.qc.selections;
+        if (!(sel.path_type || []).length) return 'type';
+        const patho = pathologyNode();
+        const choices = patho ? patho.children.filter((c) => isChildVisible(c, sel)) : [];
+        if (choices.length && !(sel[patho.id] || []).length) return 'patho';
+        return 'refine';
+    }
+    const PATH_DEPTH = { type: 0, patho: 1, refine: 2 };
+
+    function setAnatMode(mode, instant) {
+        const a = pro.anat;
+        if (!a) return;
+        a.mode = mode;
+        a.pathKey = null;
+        const body = document.querySelector('#view-qc-anat .qa-body');
+        const canvas = $('qa-canvas');
+        $('qa-title').textContent = mode === 'path' ? 'Pathologie' : 'Localisation';
+        $('qa-q-up').hidden = mode !== 'path';
+        if (instant) body.classList.add('instant');
+        // Pendant que le cadre change de largeur, les pastilles sont masquées puis replacées.
+        canvas.classList.add('resizing');
+        canvas.classList.remove('zoomed');
+        body.classList.toggle('path', mode === 'path');
+        canvas.classList.toggle('path', mode === 'path');
+        const settle = () => {
+            body.classList.remove('instant');
+            canvas.classList.remove('resizing');
+            placePins();
+            if (pro.anat && pro.anat.mode === 'path') requestAnimationFrame(() => canvas.classList.add('zoomed'));
+        };
+        if (instant || reducedMotion()) requestAnimationFrame(settle);
+        else setTimeout(settle, 680);
+    }
+
+    function enterPath() {
+        if (!pro.anat || pro.anat.mode === 'path') return;
+        setAnatMode('path');
+        renderAnat();
+    }
+
+    function exitPath() {
+        if (!pro.anat || pro.anat.mode !== 'path') return;
+        setAnatMode('loc');
+        renderAnat();
+    }
+
+    /** Flèche : on retire le choix le plus profond de la pathologie ; au premier niveau, retour à la localisation. */
+    function pathUp() {
+        const sel = pro.qc.selections;
+        const level = pathLevel();
+        const patho = pathologyNode();
+        if (level === 'refine' && patho && (sel[patho.id] || []).length) clearAnatFrom(patho.id);
+        else if (level !== 'type') clearAnatFrom('path_type');
+        else exitPath();
+    }
+
+    /** Toucher un choix : sélection ; toucher à nouveau : on le retire (et ce qui en dépend). */
+    function pickPath(nodeId, childId) {
+        pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, nodeId, childId);
+        renderQc();
+    }
+
+    function renderPathSide() {
+        const a = pro.anat;
+        const sel = pro.qc.selections;
+        const level = pathLevel();
+        const patho = pathologyNode();
+        const typeId = (sel.path_type || [])[0];
+        const tc = typeColor(typeId);
+
+        // Fil d'Ariane : localisation (retour à la localisation), puis type et pathologie.
+        const crumbs = $('qa-crumbs');
+        const before = crumbs.children.length;
+        crumbs.textContent = '';
+        const crumb = (text, cls, action, colors) => {
+            if (crumbs.children.length) { const sp = document.createElement('span'); sp.className = 'sep'; sp.textContent = '›'; crumbs.appendChild(sp); }
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qa-crumb ' + cls;
+            if (colors) { b.style.setProperty('--tc', colors.c); b.style.setProperty('--tt', colors.t); }
+            b.textContent = text;
+            b.addEventListener('click', action);
+            crumbs.appendChild(b);
+            return b;
+        };
+        const locs = anatLevels().map((n) => {
+            const cid = (sel[n.id] || [])[0];
+            const c = cid && n.children.find((x) => x.id === cid);
+            return c ? { n, c } : null;
+        }).filter(Boolean);
+        // Seulement les deux derniers niveaux du corps : le fil reste sur une ligne ou deux.
+        locs.slice(-2).forEach(({ n, c }) => crumb(firstLine(c.label), 'loc', () => { exitPath(); clearAnatFrom(n.id); }));
+        if (typeId) {
+            const tn = pro.rules.find((n) => n.id === 'path_type');
+            const t = tn && tn.children.find((x) => x.id === typeId);
+            if (t) crumb(firstLine(t.label), 'typ', () => clearAnatFrom('path_type'), tc);
+        }
+        const pid = patho && (sel[patho.id] || [])[0];
+        const pc = pid && patho.children.find((x) => x.id === pid);
+        if (pc) crumb(firstLine(pc.label), 'pat', () => clearAnatFrom(patho.id));
+        if (crumbs.children.length > before && before) crumbs.lastElementChild.classList.add('pop');
+
+        // Question et choix du niveau courant ; glissé selon le sens (plus profond : de droite).
+        const key = level + '|' + typeId + '|' + (pid || '');
+        const depth = PATH_DEPTH[level];
+        const moved = a.pathKey !== null && a.pathKey.split('|')[0] !== level;
+        const dir = moved ? (depth >= (a.pathDepth || 0) ? 'from-right' : 'from-left') : '';
+        a.pathKey = key;
+        a.pathDepth = depth;
+
+        const q = $('qa-q');
+        const list = $('qa-list');
+        list.textContent = '';
+        if (level === 'type') {
+            const tn = pro.rules.find((n) => n.id === 'path_type');
+            q.textContent = tn ? tn.title : 'Type de pathologie';
+            (tn ? tn.children : []).filter((c) => isChildVisible(c, sel)).forEach((c) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'qa-opt typ' + ((sel.path_type || []).includes(c.id) ? ' on' : '');
+                const col = typeColor(c.id);
+                b.style.setProperty('--tc', col.c);
+                b.innerHTML = '<span class="dot"></span><span></span>';
+                b.lastChild.textContent = c.label;
+                b.addEventListener('click', () => pickPath('path_type', c.id));
+                list.appendChild(b);
+            });
+        } else if (level === 'patho') {
+            q.textContent = patho.title || 'Pathologie';
+            patho.children.filter((c) => isChildVisible(c, sel)).forEach((c) => list.appendChild(pathRow(patho, c, tc)));
+        } else {
+            q.innerHTML = 'Préciser <small>facultatif</small>';
+            if (!pc && typeId) {
+                const empty = document.createElement('div');
+                empty.className = 'qa-empty';
+                empty.textContent = patho
+                    ? 'Aucune pathologie répertoriée pour ce type à cet endroit. Vous pouvez préciser ci-dessous ou voir les dispositifs.'
+                    : 'Précisez la localisation pour voir les pathologies.';
+                list.appendChild(empty);
+            }
+            if (pc && pc.db_id != null) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'qa-memo-btn';
+                btn.hidden = true;
+                btn.innerHTML = ICON.bulb + '<span>Lire la fiche mémo</span>';
+                list.appendChild(btn);
+                Promise.resolve(loadMemo(pc.db_id)).then((memo) => {
+                    if (!memo) return;
+                    btn.hidden = false;
+                    btn.addEventListener('click', () => showMemo(memo, (memo.title || '').trim() || firstLine(pc.label)));
+                });
+            }
+            const acc = ACCENTS[1];
+            refineNodes().forEach((n) => {
+                const g = document.createElement('div');
+                g.className = 'qa-group';
+                g.innerHTML = '<b></b><div class="qc-pills"></div>';
+                g.querySelector('b').textContent = n.title;
+                const pills = g.querySelector('.qc-pills');
+                g.style.setProperty('--soft', acc.soft);
+                g.style.setProperty('--strong', acc.strong);
+                g.style.setProperty('--txt', acc.text);
+                n.children.filter((c) => isChildVisible(c, sel)).forEach((c) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'qc-pill' + ((sel[n.id] || []).includes(c.id) ? ' on' : '');
+                    b.textContent = c.label;
+                    b.addEventListener('click', () => pickPath(n.id, c.id));
+                    pills.appendChild(b);
+                });
+                list.appendChild(g);
+            });
+        }
+        if (dir) {
+            [list, q.parentNode].forEach((el) => {
+                el.classList.remove('from-right', 'from-left');
+                void el.offsetWidth;
+                el.classList.add(dir);
+            });
+        }
+        if (moved) list.scrollTop = 0;
+    }
+
+    /** Une pathologie : vignette de sa fiche mémo (sinon la couleur du type), nom, et bouton de la fiche. */
+    function pathRow(patho, c, tc) {
+        const sel = pro.qc.selections;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qa-opt pat' + ((sel[patho.id] || []).includes(c.id) ? ' on' : '');
+        b.style.setProperty('--tc', tc.c);
+        b.innerHTML = '<span class="thumb"><i></i></span><span class="lbl"></span>';
+        b.querySelector('.lbl').textContent = c.label;
+        b.addEventListener('click', () => pickPath(patho.id, c.id));
+        if (c.db_id != null) {
+            Promise.resolve(loadMemo(c.db_id)).then((memo) => {
+                if (!memo) return;
+                const src = memoImage(memo);
+                if (src) {
+                    const th = b.querySelector('.thumb');
+                    const im = new Image();
+                    im.alt = '';
+                    im.draggable = false;
+                    im.onload = () => { th.textContent = ''; th.classList.add('img'); th.appendChild(im); };
+                    im.src = src;
+                }
+                const m = document.createElement('span');
+                m.className = 'memo';
+                m.setAttribute('role', 'button');
+                m.setAttribute('aria-label', 'Fiche mémo');
+                m.innerHTML = ICON.bulb;
+                m.addEventListener('click', (e) => { e.stopPropagation(); showMemo(memo, (memo.title || '').trim() || firstLine(c.label)); });
+                b.appendChild(m);
+            });
+        }
+        return b;
+    }
+
+    /** Dans le cadre resserré : l'image de la fiche mémo de la pathologie choisie, si elle en a une. */
+    let photoSeq = 0;
+    function paintPathPhoto() {
+        const a = pro.anat;
+        const seq = ++photoSeq;
+        const hide = () => { a.photo.classList.remove('on'); $('qa-canvas').classList.remove('photo-on'); };
+        if (a.mode !== 'path') { hide(); return; }
+        const sel = pro.qc.selections;
+        const patho = pathologyNode();
+        const pid = patho && (sel[patho.id] || [])[0];
+        const pc = pid && patho.children.find((x) => x.id === pid);
+        if (!pc || pc.db_id == null) { hide(); return; }
+        Promise.resolve(loadMemo(pc.db_id)).then((memo) => {
+            if (seq !== photoSeq) return;
+            const src = memo && memoImage(memo);
+            if (!src) { hide(); return; }
+            const img = a.photo.querySelector('img');
+            const on = () => { a.photo.classList.add('on'); $('qa-canvas').classList.add('photo-on'); };
+            if (img.getAttribute('src') === src && img.complete) { on(); return; }
+            img.onload = () => { if (seq === photoSeq) on(); };
+            img.src = src;
+        });
     }
 
     /** Cadre d'une zone, ou d'un segment avec ce qui l'entoure : sur la silhouette, un segment seul ne se reconnaît plus. */

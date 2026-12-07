@@ -254,12 +254,17 @@
         .qa-credit { position: absolute; right: .9rem; bottom: .5rem; font-size: .68rem; color: rgba(255, 255, 255, .5); opacity: 0; transition: opacity .4s; pointer-events: none; }
         .qa-credit.on { opacity: 1; }
         .qa-view { font-size: 7px; font-weight: 600; letter-spacing: .08em; fill: rgba(255, 255, 255, .55); pointer-events: none; }
-        .qa-side { flex: none; width: 27rem; display: flex; flex-direction: column; min-height: 0; }
+        .qa-side { flex: 0 0 27rem; min-width: 0; display: flex; flex-direction: column; min-height: 0; transition: flex-basis .65s cubic-bezier(.4, 0, .2, 1); }
         .qa-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
         .qa-crumb { min-height: 2.6rem; padding: .3rem .95rem; border: 1px solid var(--qc-border); border-radius: 999px; background: var(--card); color: var(--qc-text2); font-size: .88rem; font-weight: 500; text-align: left; }
         .qa-crumb.on { border-color: var(--qc-sel); background: var(--qc-sel-tint); color: var(--text); }
         .qa-crumbs .sep { color: var(--qc-muted); }
-        .qa-q { margin: 1.1rem 0 .8rem; font-size: 1.35rem; font-weight: 700; color: var(--qc-text); }
+        .qa-qrow { display: flex; align-items: center; gap: .7rem; margin: 1.1rem 0 .8rem; }
+        .qa-q { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--qc-text); }
+        .qa-q small { margin-left: .5rem; font-size: .85rem; font-weight: 500; color: var(--muted); }
+        .qa-q-up { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); }
+        .qa-q-up svg { width: 1.2rem; height: 1.2rem; }
+        .qa-q-up:active { background: var(--raised); }
         .qa-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .55rem; padding-right: .3rem; overscroll-behavior: contain; }
         .qa-opt {
             flex: none; display: flex; align-items: center; gap: .8rem; min-height: 3.6rem; padding: .6rem 1.1rem; border: 1px solid var(--qc-border); border-radius: 1rem;
@@ -274,6 +279,74 @@
         .qa-foot[hidden] { display: none; }
         .qa-foot .qc-cta { min-height: 3.8rem; }
         .qa-foot .qc-mode { margin: 0; }
+        .qa-foot-path { display: none; justify-content: flex-end; gap: .8rem; }
+        .qa-foot-path .qc-mode { width: auto; min-width: 13rem; min-height: 3.8rem; }
+        .qa-foot-path .qc-cta { width: auto; min-width: 20rem; }
+
+        /* ===================== QUE CHOISIR : PATHOLOGIE (même écran que le corps) =====================
+           Le cadre de l'image se resserre à gauche, ne garde que la localisation choisie, zoomée sur elle ;
+           la colonne de droite s'élargit et devient le choix de la pathologie, un niveau à la fois. */
+        .qa-body.path .qa-side { flex-basis: calc(100% - 21rem - 1.5rem); }
+        .qa-body.instant .qa-side, .qa-body.instant .qa-scene, .qa-body.instant .qa-pins { transition: none !important; }
+        .qa-body.path #qa-path, .qa-body.path #qa-home { display: none; }
+        .qa-body.path .qa-foot-path { display: flex; }
+        .qa-canvas.resizing .qa-pins { opacity: 0; transition: none; }
+        .qa-canvas.path .qa-up, .qa-canvas.path .qa-credit { opacity: 0; pointer-events: none; }
+        /* Cadre resserré : seul le point de la structure choisie reste (son nom est dans le fil d'Ariane, l'étiquette zoomée déborderait). */
+        .qa-canvas.path .qa-pin, .qa-canvas.path .qa-dot:not(.on), .qa-canvas.path .qa-lines path, .qa-canvas.path .qa-pinrow { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+        .qa-canvas.path .qa-pin { pointer-events: none; }
+        .qa-canvas .qa-scene, .qa-canvas .qa-pins { transform-origin: var(--px, 50%) var(--py, 50%); transition: transform .6s cubic-bezier(.22, .8, .24, 1), opacity .25s ease; }
+        .qa-canvas.path.zoomed .qa-scene, .qa-canvas.path.zoomed .qa-pins { transform: scale(var(--pz, 1)); }
+        /* Toucher le cadre resserré : retour à la localisation. */
+        .qa-relocate { position: absolute; inset: 0; z-index: 5; display: none; align-items: flex-end; justify-content: center; padding: 0 0 .9rem; border: 0; background: none; color: var(--text-2); font-size: .85rem; font-weight: 500; }
+        .qa-relocate span { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .9rem; border-radius: 999px; background: rgba(14, 40, 65, .86); }
+        .qa-relocate svg { width: 1rem; height: 1rem; }
+        .qa-canvas.path .qa-relocate { display: flex; }
+        /* Image de la fiche mémo de la pathologie choisie, posée dans le cadre à la place du corps. */
+        .qa-photo { position: absolute; inset: .9rem .9rem 3.6rem; z-index: 4; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.96); transition: opacity .45s ease, transform .55s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
+        .qa-photo.on { opacity: 1; transform: none; }
+        /* Cadre blanc ajusté à l'image (pas de grand fond blanc autour d'une image paysage). */
+        .qa-photo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; padding: .45rem; border-radius: .9rem; background: #fff; }
+        /* Le corps reste derrière, estompé : on voit toujours où se situe la pathologie. */
+        .qa-canvas.photo-on .qa-scene, .qa-canvas.photo-on .qa-pins { opacity: .22; }
+
+        /* Fil d'Ariane : localisation en bleu, pathologie à la couleur de son type. */
+        .qa-crumb.loc { border-color: var(--qc-sel); background: var(--qc-sel-tint); color: var(--text); }
+        .qa-crumb.typ { border-color: var(--tc); background: var(--tt); color: var(--text); }
+        .qa-crumb.pat { border-color: var(--qc-sel); background: var(--qc-sel); color: var(--on-color); font-weight: 600; }
+        .qa-crumb.pop { animation: crumb-pop .4s cubic-bezier(.34, 1.56, .64, 1); }
+        @keyframes crumb-pop { from { opacity: 0; transform: translateY(.5rem) scale(.8); } to { opacity: 1; transform: none; } }
+
+        /* Changement de niveau : vers le bas, le nouveau arrive de droite ; en remontant, de gauche. */
+        .qa-list.from-right, .qa-qrow.from-right { animation: lvl-right .42s cubic-bezier(.22, .8, .24, 1); }
+        .qa-list.from-left, .qa-qrow.from-left { animation: lvl-left .42s cubic-bezier(.22, .8, .24, 1); }
+        @keyframes lvl-right { from { opacity: 0; transform: translateX(2.5rem); } to { opacity: 1; transform: none; } }
+        @keyframes lvl-left { from { opacity: 0; transform: translateX(-2.5rem); } to { opacity: 1; transform: none; } }
+
+        /* Types : grandes options, pastille à la couleur du type. */
+        .qa-opt.typ .dot { width: .9rem; height: .9rem; background: var(--tc); }
+        .qa-opt.typ { min-height: 4.6rem; border-color: var(--tc); }
+        .qa-opt.typ.on { background: var(--tc); border-color: var(--tc); color: var(--on-color); }
+        .qa-opt.typ.on .dot { background: var(--on-color); }
+        /* Pathologies : vignette de la fiche mémo quand elle existe, sinon la couleur du type. */
+        .qa-opt.pat { gap: .9rem; padding: .5rem .8rem .5rem .5rem; }
+        .qa-opt .thumb { flex: none; width: 3.6rem; height: 3.6rem; border-radius: .7rem; overflow: hidden; background: var(--raised); display: flex; align-items: center; justify-content: center; }
+        .qa-opt .thumb i { width: .8rem; height: .8rem; border-radius: 50%; background: var(--tc); }
+        .qa-opt .thumb.img { background: #fff; }
+        .qa-opt .thumb img { width: 100%; height: 100%; object-fit: contain; }
+        .qa-opt .lbl { flex: 1; min-width: 0; }
+        .qa-opt .memo { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; color: #FACB2F; background: #38453E; }
+        .qa-opt .memo svg { width: 1.3rem; height: 1.3rem; }
+        .qa-empty { padding: 1rem 1.1rem; border: 1px dashed var(--line); border-radius: 1rem; color: var(--text-2); font-size: .95rem; line-height: 1.45; }
+        /* Préciser : critères facultatifs, en puces. */
+        .qa-group { margin-bottom: 1.1rem; }
+        .qa-group b { display: block; margin-bottom: .55rem; font-size: .95rem; font-weight: 600; color: var(--text-2); }
+        .qa-memo-btn { display: flex; align-items: center; gap: .8rem; width: 100%; margin-bottom: 1.2rem; padding: .7rem 1rem; border: 0; border-radius: .9rem; background: #FCE45C; color: #332D14; font-size: 1rem; font-weight: 600; text-align: left; }
+        .qa-memo-btn svg { flex: none; width: 1.4rem; height: 1.4rem; color: #7A6418; }
+        @media (prefers-reduced-motion: reduce) {
+            .qa-side, .qa-canvas .qa-scene, .qa-canvas .qa-pins { transition: none; }
+            .qa-list.from-right, .qa-list.from-left, .qa-qrow.from-right, .qa-qrow.from-left, .qa-crumb.pop { animation: none; }
+        }
         /* Retour au niveau précédent, dans le cadre de l'image. */
         .qa-up {
             position: absolute; top: 1rem; left: 1rem; z-index: 4; display: inline-flex; align-items: center; gap: .35rem;

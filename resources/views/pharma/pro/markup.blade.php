@@ -43,7 +43,7 @@
         <button type="button" class="pro-back" data-pro-back aria-label="Retour">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
         </button>
-        <h1 class="pro-title grow">Localisation</h1>
+        <h1 class="pro-title grow" id="qa-title">Localisation</h1>
         <button type="button" class="qh-btn" data-qc-search>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             Mots-clés
@@ -53,12 +53,22 @@
         <div class="qa-canvas" id="qa-canvas"></div>
         <aside class="qa-side">
             <nav class="qa-crumbs" id="qa-crumbs"></nav>
-            <h2 class="qa-q" id="qa-q"></h2>
+            {{-- Pathologie : la flèche remonte d'un niveau (au premier niveau, retour à la localisation). --}}
+            <div class="qa-qrow">
+                <button type="button" class="qa-q-up" id="qa-q-up" aria-label="Niveau précédent" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+                </button>
+                <h2 class="qa-q" id="qa-q"></h2>
+            </div>
             <div class="qa-list" id="qa-list"></div>
-            {{-- Dès qu'une localisation est choisie : passer à la pathologie, ou revenir aux sphères. Rien ne part tout seul. --}}
+            {{-- Localisation : passer à la pathologie, ou revenir aux sphères. Pathologie : mode d'action et dispositifs. Rien ne part tout seul. --}}
             <div class="qa-foot" id="qa-foot" hidden>
                 <button type="button" class="qc-cta" id="qa-path">Choisir la pathologie</button>
                 <button type="button" class="qc-mode" id="qa-home">Retour à Que choisir</button>
+                <div class="qa-foot-path">
+                    <button type="button" class="qc-mode" id="qa-mode" disabled>Mode d'action</button>
+                    <button type="button" class="qc-cta" id="qa-cta" disabled>Chargement…</button>
+                </div>
             </div>
         </aside>
     </div>
