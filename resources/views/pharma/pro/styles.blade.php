@@ -206,6 +206,11 @@
         /* Sortie : l'image part dans le sens du mouvement ; entrée : elle arrive de l'autre côté. */
         .qa-scene .base.out { opacity: 0; transform: scale(var(--qa-out, 1.08)); transition-duration: .22s, .3s; }
         .qa-scene .base.pre { opacity: 0; transform: scale(var(--qa-in, .92)); transition: none; }
+        /* En descendant : la nouvelle image est déjà là, à 70 %, sous l'ancienne qui grossit et s'efface. */
+        .qa-scene .base.pre-in { opacity: .7; transform: scale(var(--qa-in, .96)); transition: none; }
+        .qa-scene .ghost { opacity: 1; z-index: 1; transition: opacity .45s ease, transform .55s cubic-bezier(.22, .8, .24, 1); }
+        .qa-scene .ghost.leave { opacity: 0; transform: scale(1.12); }
+        .qa-scene .ov { z-index: 2; }
         /* Image qui tarde : reflet qui balaie le cadre et libellé discret (pas de roue). */
         .qa-canvas.loading::after {
             content: ''; position: absolute; inset: 0; pointer-events: none;

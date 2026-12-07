@@ -1222,43 +1222,71 @@
     }
 
     /**
-     * Passage d'une image à l'autre : l'ancienne s'éloigne (ou approche) en s'effaçant, la nouvelle arrive dans le même sens.
-     * Si la nouvelle tarde, un reflet balaie le cadre avec « Chargement… » ; les pastilles n'apparaissent qu'une fois l'image là.
+     * Passage d'une image à l'autre.
+     * En descendant : l'ancienne image reste au-dessus (copie) et grossit en s'effaçant pendant que la nouvelle
+     * apparaît déjà dessous, à 70 % puis pleine : le cadre n'est jamais vide. Si la nouvelle tarde, l'ancienne
+     * reste immobile jusqu'à son arrivée.
+     * En remontant : l'ancienne rapetisse en s'effaçant, la nouvelle arrive en se réduisant.
+     * Image qui tarde : reflet qui balaie le cadre et « Chargement… » ; les pastilles n'apparaissent qu'une fois l'image là.
      */
     let swapSeq = 0;
     function swapImage(base, url, deeper) {
         const a = pro.anat;
         const canvas = $('qa-canvas');
         const seq = ++swapSeq;
-        const instant = reducedMotion() || !base.classList.contains('ready');
+        const hadImage = base.classList.contains('ready');
+        const instant = reducedMotion() || !hadImage;
         canvas.style.setProperty('--qa-out', deeper ? '1.08' : '.92');
-        canvas.style.setProperty('--qa-in', deeper ? '.92' : '1.08');
-        base.classList.remove('ready');
-        base.classList.add('out');
+        canvas.style.setProperty('--qa-in', deeper ? '.96' : '1.08');
         a.pins.classList.remove('enter');
+        a.scene.querySelectorAll('.ghost').forEach((g) => g.remove());
         const slow = setTimeout(() => { if (seq === swapSeq) canvas.classList.add('loading'); }, 250);
-        setTimeout(() => {
+
+        // Copie de l'image actuelle, posée au-dessus, qui part en grossissant une fois la nouvelle prête.
+        let ghost = null;
+        if (deeper && hadImage && !instant) {
+            ghost = base.cloneNode();
+            ghost.className = 'ghost';
+            ghost.removeAttribute('id');
+            base.after(ghost);
+        }
+        const show = () => {
             if (seq !== swapSeq) return;
-            const done = () => {
-                if (seq !== swapSeq) return;
-                clearTimeout(slow);
-                canvas.classList.remove('loading');
-                base.classList.remove('out');
-                base.classList.add('pre');
-                void base.offsetWidth;
-                base.classList.remove('pre');
-                base.classList.add('ready');
-                placePins();
-                void a.pins.offsetWidth;
-                a.pins.classList.add('enter');
-                // Une fois entrées, les pastilles ne rejouent pas l'animation à chaque choix sur la même image.
-                setTimeout(() => { if (seq === swapSeq) a.pins.classList.remove('enter'); }, 1100);
-            };
-            base.onload = done;
-            base.onerror = () => { clearTimeout(slow); canvas.classList.remove('loading'); };
+            clearTimeout(slow);
+            canvas.classList.remove('loading');
+            base.classList.remove('out');
+            base.classList.add(ghost ? 'pre-in' : 'pre');
+            void base.offsetWidth;
+            base.classList.remove('pre', 'pre-in');
+            base.classList.add('ready');
+            if (ghost) {
+                const g = ghost;
+                requestAnimationFrame(() => g.classList.add('leave'));
+                setTimeout(() => g.remove(), 600);
+            }
+            placePins();
+            void a.pins.offsetWidth;
+            a.pins.classList.add('enter');
+            // Une fois entrées, les pastilles ne rejouent pas l'animation à chaque choix sur la même image.
+            setTimeout(() => { if (seq === swapSeq) a.pins.classList.remove('enter'); }, 1100);
+        };
+        const load = () => {
+            if (seq !== swapSeq) return;
+            base.onload = show;
+            base.onerror = () => { clearTimeout(slow); canvas.classList.remove('loading'); if (ghost) ghost.remove(); };
             base.src = url;
-            if (base.complete && base.naturalWidth) done();
-        }, instant ? 0 : 230);
+            if (base.complete && base.naturalWidth) show();
+        };
+        if (ghost) {
+            // La nouvelle image se charge sous la copie : rien ne disparaît avant qu'elle soit là.
+            base.classList.remove('ready');
+            base.classList.add('pre-in');
+            load();
+        } else {
+            base.classList.remove('ready');
+            base.classList.add('out');
+            setTimeout(load, instant ? 0 : 230);
+        }
     }
 
     /** Une pastille par choix du niveau courant, posée sur l'image ou le dessin ; sans position connue, rangée en bas. */
