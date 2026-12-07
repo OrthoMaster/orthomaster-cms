@@ -999,13 +999,28 @@
         'mem-inf-che': [56, 276, 58, 104],
         'mem-inf-pie': [56, 352, 56, 44],
     };
-    const ANAT_LABELS = {
-        'tronc-rac-hau': [100, 86, 'middle'], 'tronc-abd': [100, 132, 'middle'], 'tronc-rac-bas': [300, 132, 'middle'], 'tronc-bas': [100, 170, 'middle'],
-        'mem-sup-epa': [52, 58, 'end'], 'mem-sup-cou': [43, 136, 'end'], 'mem-sup-poi': [41, 173, 'end'], 'mem-sup-doi': [41, 192, 'end'],
-        'mem-inf-cui': [134, 222, 'start'], 'mem-inf-gen': [134, 276, 'start'], 'mem-inf-che': [134, 328, 'start'], 'mem-inf-pie': [136, 384, 'start'],
+    /* Pastilles sur le dessin : point d'accroche [x, y] dans le repère 400 × 410 et côté où pose la pastille.
+       middle : centrée sur le point ; start : commence au point ; end : finit au point. */
+    const ANAT_PIN_POS = {
+        tronc: [100, 128, 'middle'], 'mem-sup': [57, 136, 'middle'], 'mem-inf': [85, 322, 'middle'],
+        'tronc-rac-hau': [100, 86, 'middle'], 'tronc-abd': [100, 130, 'middle'], 'tronc-rac-bas': [300, 130, 'middle'], 'tronc-bas': [100, 168, 'middle'],
+        'mem-sup-epa': [52, 58, 'end'], 'mem-sup-cou': [43, 136, 'end'], 'mem-sup-poi': [41, 172, 'end'], 'mem-sup-doi': [41, 192, 'end'],
+        'mem-inf-cui': [130, 222, 'start'], 'mem-inf-gen': [130, 273, 'start'], 'mem-inf-che': [130, 326, 'start'], 'mem-inf-pie': [134, 382, 'start'],
     };
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const ANAT_ROOT = 'zone';
+    /* Rendus anatomiques (Z-Anatomy / BodyParts3D) : scenes.json donne, par segment ou localisation, l'image,
+       la place des pastilles (fractions de l'image) et le calque bleu de chaque structure. */
+    const ANAT_URL = @json(asset('pharma-app/anatomy')) + '/';
+    let anatScenes = null;
+    function loadAnatScenes() {
+        if (!anatScenes) {
+            anatScenes = fetch(ANAT_URL + 'scenes.json', { cache: 'no-cache' })
+                .then((r) => (r.ok ? r.json() : {}))
+                .catch(() => ({}));
+        }
+        return anatScenes;
+    }
 
     function openAnat() {
         if (!pro.qc) return;
@@ -1033,10 +1048,26 @@
             tx.textContent = t;
             svgEl.appendChild(tx);
         });
-        const labels = document.createElementNS(SVG_NS, 'g');
-        svgEl.appendChild(labels);
         canvas.appendChild(svgEl);
-        pro.anat = { svg: svgEl, parts, labels, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null, doneTimer: null };
+        // Rendu anatomique par-dessus le dessin, calque de la structure choisie, pastilles, mention des sources.
+        const scene = document.createElement('div');
+        scene.className = 'qa-scene';
+        scene.innerHTML = '<img class="base" alt="" draggable="false"><img class="ov" alt="" draggable="false">';
+        const pins = document.createElement('div');
+        pins.className = 'qa-pins';
+        const credit = document.createElement('div');
+        credit.className = 'qa-credit';
+        canvas.append(scene, pins, credit);
+        pro.anat = {
+            svg: svgEl, parts, scene, pins, credit, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null, doneTimer: null,
+            scenes: {}, sceneId: null, moving: false,
+        };
+        loadAnatScenes().then((d) => {
+            if (!pro.anat) return;
+            pro.anat.scenes = (d && d.scenes) || {};
+            credit.textContent = (d && d.credit) || '';
+            renderAnat();
+        });
         renderAnat();
     }
 
@@ -1064,18 +1095,18 @@
         if (p.seg && p.seg !== anatSel('segment') && choiceOk('segment', p.seg)) applyAnat('segment', p.seg, true);
     }
 
-    /** Un choix sur le corps ou dans la liste. force : toujours sélectionner (un toucher sur le dessin ne désélectionne pas). */
+    /** Un choix sur le corps, une pastille ou la liste. force : toujours sélectionner (un toucher ne désélectionne pas). */
     function applyAnat(nodeId, childId, force) {
         const cur = pro.qc.selections[nodeId] || [];
         if (force && cur.includes(childId)) return;
         const wasDone = !anatLevels().some((n) => !(pro.qc.selections[n.id] || []).length);
         pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, nodeId, childId);
         renderQc();
-        // Dernier niveau rempli : retour aux sphères, où la suivante invite à continuer.
+        // Dernier niveau rempli : on laisse voir la structure en bleu, puis retour aux sphères.
         const done = !anatLevels().some((n) => !(pro.qc.selections[n.id] || []).length);
         if (done && !wasDone) {
             clearTimeout(pro.anat.doneTimer);
-            pro.anat.doneTimer = setTimeout(() => { if (currentView === 'qc-anat') proBack(); }, 900);
+            pro.anat.doneTimer = setTimeout(() => { if (currentView === 'qc-anat') proBack(); }, 1400);
         }
     }
 
@@ -1086,6 +1117,23 @@
         delete draft[nodeId];
         pro.qc.selections = pruneInvalid(pro.rules, draft);
         renderQc();
+    }
+
+    /** Scène rendue pour l'état courant : la localisation si elle en a une, sinon le segment. */
+    function currentScene() {
+        const a = pro.anat;
+        const loc = anatSel('localisation');
+        const seg = anatSel('segment');
+        if (loc && a.scenes[loc]) return loc;
+        if (seg && a.scenes[seg]) return seg;
+        return null;
+    }
+
+    /** Niveau dont on montre les pastilles : le premier encore vide, sinon le dernier (pour voir le choix fait). */
+    function pinLevel() {
+        const sel = pro.qc.selections;
+        const levels = anatLevels();
+        return levels.find((n) => !(sel[n.id] || []).length) || levels[levels.length - 1] || null;
     }
 
     function renderAnat() {
@@ -1107,28 +1155,175 @@
             el.style.setProperty('--zone-soft', ANAT_ZONE_TINT[def.zone] || '#EAE3D8');
         });
 
-        // Noms des segments sur le dessin, seulement quand on regarde une zone entière.
-        a.labels.textContent = '';
-        if (zone && !seg) {
-            const segNode = pro.rules.find((n) => n.id === 'segment');
-            (segNode ? segNode.children : []).filter((c) => isChildVisible(c, pro.qc.selections)).forEach((c) => {
-                const pos = ANAT_LABELS[c.id];
-                if (!pos) return;
-                const tx = document.createElementNS(SVG_NS, 'text');
-                tx.setAttribute('x', pos[0]);
-                tx.setAttribute('y', pos[1]);
-                tx.setAttribute('text-anchor', pos[2]);
-                tx.setAttribute('class', 'qa-label');
-                tx.textContent = firstLine(c.label).split(' (')[0];
-                a.labels.appendChild(tx);
-            });
-        }
-
         const focus = (seg && ANAT_BOXES[seg]) ? seg : (zone && ANAT_BOXES[zone] ? zone : null);
         if (focus !== a.focus) { a.focus = focus; zoomAnat(focus ? anatFrame(focus, focus === seg) : ANAT_VIEWBOX); }
 
+        paintScene();
+        buildPins();
         renderAnatSide();
     }
+
+    /** Image rendue : fondu à chaque changement de scène, calque bleu de la structure choisie. */
+    function paintScene() {
+        const a = pro.anat;
+        const sid = currentScene();
+        const sc = sid ? a.scenes[sid] : null;
+        const base = a.scene.querySelector('.base');
+        const ov = a.scene.querySelector('.ov');
+        a.scene.classList.toggle('on', !!sc);
+        a.credit.classList.toggle('on', !!sc);
+        $('qa-canvas').classList.toggle('photo', !!sc);
+        if (sid !== a.sceneId) {
+            a.sceneId = sid;
+            base.classList.remove('ready');
+            ov.classList.remove('on');
+            if (sc) {
+                base.onload = () => { base.classList.add('ready'); placePins(); };
+                base.src = ANAT_URL + sc.img;
+                // Les vues de localisation du segment se chargent à l'avance : le passage de l'une à l'autre est immédiat.
+                Object.values(a.scenes).forEach((other) => { if (other.from === sid) new Image().src = ANAT_URL + other.img; });
+            }
+        }
+        // Structure choisie (ou localisation choisie sur la vue d'ensemble) : son calque bleu par-dessus.
+        let picked = null;
+        if (sc && sc.overlays) {
+            Object.values(pro.qc.selections).flat().forEach((cid) => { if (sc.overlays[cid]) picked = sc.overlays[cid]; });
+        }
+        if (picked) {
+            if (ov.getAttribute('src') !== ANAT_URL + picked) { ov.classList.remove('on'); ov.onload = () => ov.classList.add('on'); ov.src = ANAT_URL + picked; }
+            else ov.classList.add('on');
+        } else ov.classList.remove('on');
+    }
+
+    /** Une pastille par choix du niveau courant, posée sur l'image ou le dessin ; sans position connue, rangée en bas. */
+    function buildPins() {
+        const a = pro.anat;
+        const node = pinLevel();
+        const sel = pro.qc.selections;
+        a.pins.textContent = '';
+        a.pinItems = [];
+        if (!node) return;
+        const sid = currentScene();
+        const sc = sid ? a.scenes[sid] : null;
+        const row = document.createElement('div');
+        row.className = 'qa-pinrow';
+        node.children.filter((c) => isChildVisible(c, sel)).forEach((c) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qa-pin' + ((sel[node.id] || []).includes(c.id) ? ' on' : '');
+            b.textContent = firstLine(c.label);
+            b.addEventListener('click', () => applyAnat(node.id, c.id, true));
+            let pos = null;
+            // free : place choisie à la main (vue de dos, genou entier…), sans point posé sur une structure.
+            if (sc && sc.pills && sc.pills[c.id]) pos = { kind: 'img', at: sc.pills[c.id], side: (sc.free || []).includes(c.id) ? 'middle' : 'dot' };
+            else if (!sc && ANAT_PIN_POS[c.id]) pos = { kind: 'svg', at: ANAT_PIN_POS[c.id], side: ANAT_PIN_POS[c.id][2] };
+            if (pos) {
+                const dot = pos.side === 'dot' ? document.createElement('span') : null;
+                if (dot) { dot.className = 'qa-dot' + (b.classList.contains('on') ? ' on' : ''); a.pins.appendChild(dot); }
+                a.pins.appendChild(b);
+                a.pinItems.push({ b, dot, pos });
+            } else row.appendChild(b);
+        });
+        if (row.children.length) a.pins.appendChild(row);
+        placePins();
+    }
+
+    /** Coordonnées écran des pastilles. Pendant un zoom elles sont masquées, puis replacées à l'arrivée.
+     * Sur une image, chaque pastille part vers le bord le plus proche de son point (gauche ou droite),
+     * reliée à lui par un trait : les points peuvent être serrés sans que les étiquettes se cachent. */
+    function placePins() {
+        const a = pro.anat;
+        if (!a || !a.pinItems) return;
+        const W = a.pins.clientWidth;
+        const H = a.pins.clientHeight;
+        if (!W || !H) return;
+        a.pins.classList.toggle('moving', a.moving);
+        const base = a.scene.querySelector('.base');
+        const side = Math.min(W, H);
+        const vb = a.target || a.vb;
+        const k = Math.min(W / vb[2], H / vb[3]);
+        const GAP = 34;
+        const groups = { left: [], right: [], free: [] };
+        a.pinItems.forEach((it) => {
+            const { b, dot, pos } = it;
+            let x;
+            let y;
+            if (pos.kind === 'img') {
+                // Image carrée en « contain » : même cadre que la balise img.
+                x = (W - side) / 2 + pos.at[0] * side;
+                y = (H - side) / 2 + pos.at[1] * side;
+                b.hidden = !base.classList.contains('ready');
+            } else {
+                x = (W - vb[2] * k) / 2 + (pos.at[0] - vb[0]) * k;
+                y = (H - vb[3] * k) / 2 + (pos.at[1] - vb[1]) * k;
+            }
+            const w = b.offsetWidth;
+            const h = b.offsetHeight;
+            it.x = x;
+            it.y = y;
+            it.w = w;
+            it.h = h;
+            it.top = y - h / 2;
+            if (pos.side === 'dot') {
+                dot.style.left = x + 'px';
+                dot.style.top = y + 'px';
+                dot.hidden = b.hidden;
+                it.dir = x < W / 2 ? 'left' : 'right';
+                it.left = it.dir === 'left' ? x - GAP - w : x + GAP;
+                groups[it.dir].push(it);
+            } else {
+                if (pos.side === 'start') it.left = x;
+                else if (pos.side === 'end') it.left = x - w;
+                else it.left = x - w / 2;
+                groups.free.push(it);
+            }
+            it.left = Math.max(8, Math.min(W - w - 8, it.left));
+        });
+        // Dans chaque colonne, les étiquettes qui se chevauchent descendent ; on recentre ensuite le paquet sur ses points.
+        const settle = (list, sameColumn) => {
+            list.sort((p, q) => p.top - q.top);
+            list.forEach((p, i) => {
+                for (let j = 0; j < i; j++) {
+                    const q = list[j];
+                    const overlapX = sameColumn || (p.left < q.left + q.w + 6 && q.left < p.left + p.w + 6);
+                    if (overlapX && p.top < q.top + q.h + 8) p.top = q.top + q.h + 8;
+                }
+            });
+            if (sameColumn && list.length > 1) {
+                const want = list.reduce((m, p) => m + p.y, 0) / list.length;
+                const have = list.reduce((m, p) => m + p.top + p.h / 2, 0) / list.length;
+                list.forEach((p) => { p.top += want - have; });
+            }
+            const minTop = 8;
+            const shift = list.length ? Math.max(0, minTop - Math.min(...list.map((p) => p.top))) : 0;
+            list.forEach((p) => {
+                p.top = Math.min(H - p.h - 8, p.top + shift);
+                p.b.style.left = p.left + 'px';
+                p.b.style.top = p.top + 'px';
+            });
+        };
+        settle(groups.left, true);
+        settle(groups.right, true);
+        settle(groups.free, false);
+        // Traits du point à l'étiquette.
+        let lines = a.pins.querySelector('.qa-lines');
+        if (!lines) {
+            lines = document.createElementNS(SVG_NS, 'svg');
+            lines.setAttribute('class', 'qa-lines');
+            a.pins.prepend(lines);
+        }
+        lines.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        lines.textContent = '';
+        groups.left.concat(groups.right).forEach((p) => {
+            if (p.b.hidden) return;
+            const ex = p.dir === 'left' ? p.left + p.w : p.left;
+            const ln = document.createElementNS(SVG_NS, 'path');
+            ln.setAttribute('d', 'M' + p.x + ',' + p.y + ' L' + (p.dir === 'left' ? ex + 10 : ex - 10) + ',' + (p.top + p.h / 2) + ' L' + ex + ',' + (p.top + p.h / 2));
+            ln.setAttribute('class', p.b.classList.contains('on') ? 'on' : '');
+            lines.appendChild(ln);
+        });
+    }
+    window.addEventListener('resize', () => placePins());
 
     function renderAnatSide() {
         const sel = pro.qc.selections;
@@ -1194,7 +1389,9 @@
         cancelAnimationFrame(a.anim);
         const from = a.vb.slice();
         const set = (vb) => { a.vb = vb; a.svg.setAttribute('viewBox', vb.map((v) => v.toFixed(2)).join(' ')); };
+        a.target = target;
         if (reducedMotion()) { set(target); return; }
+        a.moving = true;
         const t0 = performance.now();
         const dur = 650;
         const step = (now) => {
@@ -1202,6 +1399,7 @@
             const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
             set(from.map((v, i) => v + (target[i] - v) * e));
             if (t < 1) a.anim = requestAnimationFrame(step);
+            else { a.moving = false; placePins(); }
         };
         a.anim = requestAnimationFrame(step);
     }

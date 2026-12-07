@@ -1,0 +1,174 @@
+{
+ "credit": "Anatomie : BodyParts3D © DBCLS (CC BY-SA 2.1 JP) · Z-Anatomy (CC BY-SA 4.0)",
+ "scenes": {
+  "gen-ant": {
+   "img": "genou/gen-ant.webp",
+   "pills": {
+    "memi-gean-1": [
+     0.5095,
+     0.4405
+    ],
+    "memi-gean-2": [
+     0.463,
+     0.4592
+    ],
+    "memi-gean-3": [
+     0.498,
+     0.4221
+    ],
+    "memi-gean-4": [
+     0.4827,
+     0.4926
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gean-1": "genou/gen-ant__memi-gean-1.webp",
+    "memi-gean-2": "genou/gen-ant__memi-gean-2.webp",
+    "memi-gean-3": "genou/gen-ant__memi-gean-3.webp",
+    "memi-gean-4": "genou/gen-ant__memi-gean-4.webp"
+   }
+  },
+  "gen-glob": {
+   "img": "genou/gen-glob.webp",
+   "pills": {
+    "memi-gegl-1": [
+     0.4978,
+     0.4741
+    ],
+    "memi-gegl-2": [
+     0.5044,
+     0.4862
+    ],
+    "memi-gegl-3": [
+     0.4931,
+     0.4827
+    ],
+    "memi-gegl-4": [
+     0.4865,
+     0.3842
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gegl-1": "genou/gen-glob__memi-gegl-1.webp",
+    "memi-gegl-2": "genou/gen-glob__memi-gegl-2.webp",
+    "memi-gegl-3": "genou/gen-glob__memi-gegl-3.webp",
+    "memi-gegl-4": "genou/gen-glob__memi-gegl-4.webp"
+   }
+  },
+  "gen-lat": {
+   "img": "genou/gen-lat.webp",
+   "pills": {
+    "memi-gela-1": [
+     0.4743,
+     0.4923
+    ],
+    "memi-gela-2": [
+     0.4422,
+     0.5095
+    ],
+    "memi-gela-3": [
+     0.5789,
+     0.494
+    ],
+    "memi-gela-4": [
+     0.4542,
+     0.4676
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gela-1": "genou/gen-lat__memi-gela-1.webp",
+    "memi-gela-2": "genou/gen-lat__memi-gela-2.webp",
+    "memi-gela-3": "genou/gen-lat__memi-gela-3.webp",
+    "memi-gela-4": "genou/gen-lat__memi-gela-4.webp"
+   }
+  },
+  "gen-med": {
+   "img": "genou/gen-med.webp",
+   "pills": {
+    "memi-geme-1": [
+     0.4774,
+     0.5236
+    ],
+    "memi-geme-2": [
+     0.5386,
+     0.4286
+    ],
+    "memi-geme-3": [
+     0.4588,
+     0.67
+    ],
+    "memi-geme-4": [
+     0.5177,
+     0.5153
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-geme-1": "genou/gen-med__memi-geme-1.webp",
+    "memi-geme-2": "genou/gen-med__memi-geme-2.webp",
+    "memi-geme-3": "genou/gen-med__memi-geme-3.webp",
+    "memi-geme-4": "genou/gen-med__memi-geme-4.webp"
+   }
+  },
+  "gen-pos": {
+   "img": "genou/gen-pos.webp",
+   "pills": {
+    "memi-gepo-1": [
+     0.5366,
+     0.5994
+    ],
+    "memi-gepo-2": [
+     0.5134,
+     0.4881
+    ],
+    "memi-gepo-3": [
+     0.5186,
+     0.4815
+    ],
+    "memi-gepo-4": [
+     0.5617,
+     0.4527
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gepo-1": "genou/gen-pos__memi-gepo-1.webp",
+    "memi-gepo-2": "genou/gen-pos__memi-gepo-2.webp",
+    "memi-gepo-3": "genou/gen-pos__memi-gepo-3.webp",
+    "memi-gepo-4": "genou/gen-pos__memi-gepo-4.webp"
+   }
+  },
+  "mem-inf-gen": {
+   "img": "genou/mem-inf-gen.webp",
+   "pills": {
+    "gen-ant": [
+     0.463,
+     0.4592
+    ],
+    "gen-med": [
+     0.6081,
+     0.5207
+    ],
+    "gen-lat": [
+     0.3632,
+     0.4923
+    ],
+    "gen-pos": [
+     0.5,
+     0.1
+    ],
+    "gen-glob": [
+     0.5,
+     0.9
+    ]
+   },
+   "free": [
+    "gen-pos",
+    "gen-glob"
+   ]
+  }
+ }
+}

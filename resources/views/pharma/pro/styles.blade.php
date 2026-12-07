@@ -190,7 +190,38 @@
         .qa-part.on { fill: #3F6FD8; }
         .qa-part.dim { opacity: .35; }
         .qa-part.pick:active { filter: brightness(.94); }
-        .qa-label { font-size: 6.5px; font-weight: 700; fill: #1F3F8F; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 2.2px; stroke-linejoin: round; }
+        .qa-canvas > svg { transition: opacity .4s ease; }
+        .qa-canvas.photo > svg { opacity: 0; pointer-events: none; }
+        /* Rendu anatomique : image carrée entière dans le cadre ; le calque bleu de la structure choisie par-dessus. */
+        .qa-scene { position: absolute; inset: 0; pointer-events: none; }
+        .qa-scene img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .4s ease;
+            /* Le rendu est coupé net au bord du cadre de la caméra : on l'estompe pour qu'il se fonde dans le blanc. */
+            -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
+            mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
+        }
+        .qa-scene.on .base.ready { opacity: 1; }
+        .qa-scene.on .ov.on { opacity: .9; }
+        /* Pastilles posées sur l'image : un point sur la structure, l'étiquette à côté. Masquées pendant un zoom. */
+        .qa-pins { position: absolute; inset: 0; pointer-events: none; transition: opacity .25s ease; }
+        .qa-pins.moving { opacity: 0; transition: none; }
+        .qa-pin {
+            position: absolute; pointer-events: auto; min-height: 2.6rem; padding: .35rem 1rem; border: 1.5px solid #3F6FD8; border-radius: 999px;
+            background: rgba(255, 255, 255, .94); color: #1F3F8F; font-size: .92rem; font-weight: 600; white-space: nowrap;
+            box-shadow: 0 .35rem .9rem rgba(20, 34, 74, .16); transition: background-color .16s, color .16s, transform .12s;
+        }
+        .qa-pin:active { transform: scale(.96); }
+        .qa-pin.on { background: #3F6FD8; color: #fff; }
+        .qa-pin[hidden], .qa-dot[hidden] { display: none; }
+        .qa-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .qa-lines path { fill: none; stroke: #3F6FD8; stroke-width: 1.5; opacity: .7; }
+        .qa-lines path.on { stroke-width: 2.5; opacity: 1; }
+        .qa-dot { position: absolute; width: .9rem; height: .9rem; margin: -.45rem 0 0 -.45rem; border-radius: 50%; background: #3F6FD8; box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(20, 34, 74, .3); }
+        /* Choix sans position connue sur l'image : rangés en bas du cadre. */
+        .qa-pinrow { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+        .qa-pinrow .qa-pin { position: static; }
+        .qa-credit { position: absolute; right: .9rem; bottom: .5rem; font-size: .68rem; color: var(--qc-muted); opacity: 0; transition: opacity .4s; pointer-events: none; }
+        .qa-credit.on { opacity: 1; }
         .qa-view { font-size: 7px; font-weight: 600; letter-spacing: .08em; fill: var(--qc-muted); pointer-events: none; }
         .qa-side { flex: none; width: 27rem; display: flex; flex-direction: column; min-height: 0; }
         .qa-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
