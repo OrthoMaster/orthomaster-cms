@@ -232,7 +232,8 @@
         @keyframes qa-fade { from { opacity: 0; } to { opacity: 1; } }
         .qa-scene.on .ov.on { opacity: 1; }
         /* Pastilles posées sur l'image : un point sur la structure, l'étiquette à côté. Masquées pendant un zoom. */
-        .qa-pins { position: absolute; inset: 0; pointer-events: none; transition: opacity .25s ease; }
+        /* Au-dessus de l'image et du calque de la structure choisie (.ov, z-index 2) : points, traits et étiquettes restent lisibles. */
+        .qa-pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: opacity .25s ease; }
         .qa-pins.moving { opacity: 0; transition: none; }
         .qa-pin {
             position: absolute; pointer-events: auto; min-height: 2.6rem; padding: .35rem 1rem; border: 1.5px solid var(--qc-sel); border-radius: 999px;
@@ -275,7 +276,7 @@
         .qa-foot .qc-mode { margin: 0; }
         /* Retour au niveau précédent, dans le cadre de l'image. */
         .qa-up {
-            position: absolute; top: 1rem; left: 1rem; z-index: 2; display: inline-flex; align-items: center; gap: .35rem;
+            position: absolute; top: 1rem; left: 1rem; z-index: 4; display: inline-flex; align-items: center; gap: .35rem;
             min-height: 3rem; padding: 0 1.1rem 0 .8rem; border: 1px solid var(--qc-border); border-radius: 999px;
             background: rgba(26, 55, 87, .94); color: var(--qc-text); font-size: .95rem; font-weight: 600;
         }

@@ -1261,6 +1261,14 @@
             base.classList.remove('out');
             base.classList.add(ghost ? 'pre-in' : 'pre');
             void base.offsetWidth;
+            // Les pastilles se placent (et se montrent) une fois l'image marquée prête : placePins les masque avant.
+            const revealPins = () => {
+                placePins();
+                void a.pins.offsetWidth;
+                a.pins.classList.add('enter');
+                // Une fois entrées, les pastilles ne rejouent pas l'animation à chaque choix sur la même image.
+                setTimeout(() => { if (seq === swapSeq) a.pins.classList.remove('enter'); }, 1100);
+            };
             if (ghost) {
                 // L'état de départ (70 %, réduite) doit être peint avant de lancer la montée, sinon elle saute à 100 %.
                 const g = ghost;
@@ -1269,17 +1277,14 @@
                     base.classList.remove('pre-in');
                     base.classList.add('ready');
                     g.classList.add('leave');
+                    revealPins();
                 }));
                 setTimeout(() => g.remove(), 1100);
             } else {
                 base.classList.remove('pre', 'pre-in');
                 base.classList.add('ready');
+                revealPins();
             }
-            placePins();
-            void a.pins.offsetWidth;
-            a.pins.classList.add('enter');
-            // Une fois entrées, les pastilles ne rejouent pas l'animation à chaque choix sur la même image.
-            setTimeout(() => { if (seq === swapSeq) a.pins.classList.remove('enter'); }, 1100);
         };
         const load = () => {
             if (seq !== swapSeq) return;
