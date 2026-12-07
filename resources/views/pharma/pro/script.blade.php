@@ -1253,6 +1253,7 @@
             ghost.removeAttribute('id');
             base.after(ghost);
         }
+        canvas.classList.toggle('deeper', !!ghost);
         const show = () => {
             if (seq !== swapSeq) return;
             clearTimeout(slow);
@@ -1260,12 +1261,19 @@
             base.classList.remove('out');
             base.classList.add(ghost ? 'pre-in' : 'pre');
             void base.offsetWidth;
-            base.classList.remove('pre', 'pre-in');
-            base.classList.add('ready');
             if (ghost) {
+                // L'état de départ (70 %, réduite) doit être peint avant de lancer la montée, sinon elle saute à 100 %.
                 const g = ghost;
-                requestAnimationFrame(() => g.classList.add('leave'));
-                setTimeout(() => g.remove(), 600);
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (seq !== swapSeq) return;
+                    base.classList.remove('pre-in');
+                    base.classList.add('ready');
+                    g.classList.add('leave');
+                }));
+                setTimeout(() => g.remove(), 1100);
+            } else {
+                base.classList.remove('pre', 'pre-in');
+                base.classList.add('ready');
             }
             placePins();
             void a.pins.offsetWidth;

@@ -114,8 +114,8 @@
                 radial-gradient(circle at 50% 108%, rgba(255, 255, 255, .42) 0, rgba(255, 255, 255, 0) 34%),
                 radial-gradient(circle at 64% 70%, var(--g1) 0, rgba(255, 255, 255, 0) 42%),
                 radial-gradient(circle at 36% 30%, var(--g1) 0, var(--g2) 38%, var(--g3) 82%, var(--g5) 100%);
+            /* Pas de liseré clair au bord : sur fond sombre il dessinait un anneau artificiel. */
             box-shadow:
-                inset 0 0 0 1.5px rgba(255, 255, 255, .45),
                 inset 0 0 .35rem .15rem var(--g5),
                 inset -1.4rem -1.8rem 3rem var(--g4),
                 inset 1rem 1.2rem 2.2rem rgba(255, 255, 255, .16);
@@ -211,7 +211,9 @@
         .qa-scene .base.pre { opacity: 0; transform: scale(var(--qa-in, .92)); transition: none; }
         /* En descendant : la nouvelle image est déjà là, à 70 %, sous l'ancienne qui grossit et s'efface. */
         .qa-scene .base.pre-in { opacity: .7; transform: scale(var(--qa-in, .96)); transition: none; }
-        .qa-scene .ghost { opacity: 1; z-index: 1; transition: opacity .45s ease, transform .55s cubic-bezier(.22, .8, .24, 1); }
+        .qa-scene .ghost { opacity: 1; z-index: 1; transition: opacity .8s ease, transform .95s cubic-bezier(.22, .8, .24, 1); }
+        /* En descendant d'un niveau, la nouvelle image monte plus lentement (passage moins brusque). */
+        .qa-canvas.deeper .qa-scene .base.ready { transition-duration: .75s, .95s; }
         .qa-scene .ghost.leave { opacity: 0; transform: scale(1.12); }
         .qa-scene .ov { z-index: 2; }
         /* Image qui tarde : reflet qui balaie le cadre et libellé discret (pas de roue). */
@@ -241,8 +243,9 @@
         .qa-pin.on { background: var(--qc-sel); color: var(--on-color); }
         .qa-pin[hidden], .qa-dot[hidden] { display: none; }
         .qa-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-        .qa-lines path { fill: none; stroke: #A9C1F5; stroke-width: 1.5; opacity: .85; }
-        .qa-lines path.on { stroke-width: 2.5; opacity: 1; }
+        /* Trait du point à l'étiquette : même épaisseur (3 px) et même couleur que le point. */
+        .qa-lines path { fill: none; stroke: var(--qc-sel); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+        .qa-lines path.on { stroke-width: 3.5; }
         .qa-dot { position: absolute; width: .9rem; height: .9rem; margin: -.45rem 0 0 -.45rem; border-radius: 50%; background: var(--qc-sel); box-shadow: 0 0 0 3px var(--bg); }
         /* Choix sans position connue sur l'image : rangés en bas du cadre. */
         .qa-pinrow { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
