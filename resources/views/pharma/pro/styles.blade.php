@@ -86,30 +86,57 @@
 
         .qh-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge) 1rem; }
         /* Les sphères posées sur une même ligne de sol, le groupe centré dans la hauteur. */
-        .qh-row { display: flex; align-items: flex-end; gap: 4.5rem; }
+        .qh-row { display: flex; align-items: flex-end; gap: 3.5rem; }
         .qh-col { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: inherit; }
-        /* La sphère repose sur son ombre : l'ombre est collée sous elle, jamais d'espace qui la ferait flotter. */
+        /* La sphère repose sur son ombre : le centre de l'ombre est au point de contact, jamais d'espace qui la ferait flotter. */
         .qh-ground { position: relative; display: flex; justify-content: center; }
+        /* Ombre en deux couches : un contact serré et sombre, une ombre portée large et douce, teintée par le verre. */
         .qh-shadow {
-            position: absolute; bottom: -.45rem; left: 50%; width: 74%; height: 1rem; margin-left: -37%; border-radius: 50%;
-            background: #2D3142; opacity: .2; animation: qh-shadow 3.6s ease-in-out infinite; animation-delay: var(--delay);
+            position: absolute; bottom: -1rem; left: 50%; width: 100%; height: 2rem; margin-left: -46%; border-radius: 50%;
+            background:
+                radial-gradient(ellipse 34% 26% at 50% 50%, rgba(30, 32, 44, .55) 0, rgba(30, 32, 44, 0) 100%),
+                radial-gradient(ellipse 50% 50% at 50% 50%, var(--tint) 0, rgba(45, 49, 66, .10) 55%, rgba(45, 49, 66, 0) 100%);
+            animation: qh-shadow 3.6s ease-in-out infinite; animation-delay: var(--delay);
+        }
+        /* Lumière qui traverse le verre et se concentre au sol, dans l'ombre, du côté opposé à la source. */
+        .qh-shadow::after {
+            content: ''; position: absolute; left: 50%; top: 22%; width: 34%; height: 56%; border-radius: 50%;
+            background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, .75) 0, var(--tint) 45%, rgba(255, 255, 255, 0) 100%);
         }
         .qh-orb {
             position: relative; z-index: 1; width: var(--size); height: var(--size); border-radius: 50%;
             transform-origin: 50% 100%; animation: qh-hop 3.6s ease-in-out infinite; animation-delay: var(--delay);
         }
-        /* Verre teinté : presque transparent au cœur, plus dense vers le bord, filet clair sur le pourtour. */
+        /* Verre teinté éclairé d'en haut à gauche :
+           - corps : clair et presque transparent côté lumière, plus dense et plus sombre vers le bord opposé ;
+           - lumière renvoyée par le sol au bas de la sphère ;
+           - lumière qui traverse le verre et se concentre en lueur diffuse du côté opposé à la source ;
+           - bord plus foncé (épaisseur de verre vue de biais) et liseré clair. */
         .qh-orb .glass {
             position: absolute; inset: 0; border-radius: 50%;
-            background: radial-gradient(circle at 50% 55%, var(--g1) 0, var(--g2) 45%, var(--g3) 100%);
-            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset -.7rem -1rem 1.6rem var(--g4);
+            background:
+                radial-gradient(circle at 50% 108%, rgba(255, 255, 255, .42) 0, rgba(255, 255, 255, 0) 34%),
+                radial-gradient(circle at 64% 70%, var(--g1) 0, rgba(255, 255, 255, 0) 42%),
+                radial-gradient(circle at 36% 30%, var(--g1) 0, var(--g2) 38%, var(--g3) 82%, var(--g5) 100%);
+            box-shadow:
+                inset 0 0 0 1.5px rgba(255, 255, 255, .45),
+                inset 0 0 .35rem .15rem var(--g5),
+                inset -1.4rem -1.8rem 3rem var(--g4),
+                inset 1rem 1.2rem 2.2rem rgba(255, 255, 255, .16);
         }
-        .qh-orb .core { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); opacity: .85; }
-        .qh-orb .core svg { width: 34%; height: 34%; }
-        .qh-orb .hl { position: absolute; left: 18%; top: 10%; width: 38%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, .75); transform: rotate(-24deg); }
-        .qh-name { margin-top: 1.3rem; font-size: 1.35rem; font-weight: 700; color: var(--ink); }
+        /* L'icône est dans la sphère : légèrement fondue et grossie par le verre, avec son ombre sur le fond intérieur. */
+        .qh-orb .core { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); opacity: .72; }
+        .qh-orb .core svg { width: 36%; height: 36%; filter: blur(.4px) drop-shadow(.25rem .45rem .35rem rgba(0, 0, 0, .18)); }
+        /* Un seul reflet, en haut à gauche : halo doux autour d'un point plus vif. */
+        .qh-orb .hl {
+            position: absolute; left: 15%; top: 9%; width: 40%; height: 25%; border-radius: 50%; transform: rotate(-30deg);
+            background:
+                radial-gradient(ellipse 34% 38% at 44% 46%, rgba(255, 255, 255, .98) 0, rgba(255, 255, 255, .9) 62%, rgba(255, 255, 255, 0) 100%),
+                radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, .45) 0, rgba(255, 255, 255, .18) 70%, rgba(255, 255, 255, 0) 100%);
+        }
+        .qh-name { margin-top: 1.7rem; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
         .qh-chip {
-            max-width: 19rem; margin-top: .5rem; padding: .4rem 1rem; border: 1.5px dashed var(--g3); border-radius: 999px;
+            max-width: 22rem; margin-top: .6rem; padding: .45rem 1.1rem; border: 1.5px dashed var(--g3); border-radius: 999px;
             color: var(--ink); font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .qh-chip.on { border-style: solid; border-color: var(--base); background: var(--base); color: #fff; font-weight: 600; }
@@ -127,9 +154,9 @@
             94% { transform: translateY(0); }
         }
         @keyframes qh-shadow {
-            0%, 58%, 100% { transform: scaleX(1); opacity: .2; }
-            72% { transform: scaleX(.7); opacity: .09; }
-            82% { transform: scaleX(1.05); opacity: .22; }
+            0%, 58%, 100% { transform: scaleX(1); opacity: .9; }
+            72% { transform: scaleX(.72); opacity: .45; }
+            82% { transform: scaleX(1.05); opacity: 1; }
             88% { transform: scaleX(.94); }
         }
         @keyframes qh-jump {
@@ -138,14 +165,14 @@
             75% { transform: translateY(0) scale(1.05, .95); }
             100% { transform: none; }
         }
-        @keyframes qh-shadow-jump { 45% { transform: scaleX(.6); opacity: .07; } }
+        @keyframes qh-shadow-jump { 45% { transform: scaleX(.6); opacity: .35; } }
         @keyframes qh-drop {
             0% { opacity: 0; transform: translateY(-18rem); }
             55% { opacity: 1; transform: translateY(0) scale(1.1, .86); }
             75% { transform: translateY(-1.6rem) scale(.97, 1.03); }
             100% { transform: none; }
         }
-        @keyframes qh-shadow-drop { 0% { opacity: 0; transform: scaleX(.3); } 55% { opacity: .24; transform: scaleX(1.08); } 75% { transform: scaleX(.85); } }
+        @keyframes qh-shadow-drop { 0% { opacity: 0; transform: scaleX(.3); } 55% { opacity: 1; transform: scaleX(1.08); } 75% { transform: scaleX(.85); opacity: .6; } }
         .qh-foot { flex: none; display: flex; justify-content: flex-end; gap: .9rem; padding: 0 var(--edge) 1.3rem; }
         .qh-foot .qc-mode { width: auto; min-width: 13rem; min-height: 4rem; margin: 0; }
         .qh-foot .qc-cta { width: auto; min-width: 22rem; min-height: 4rem; }

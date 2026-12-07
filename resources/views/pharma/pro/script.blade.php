@@ -804,19 +804,22 @@
      * QUE CHOISIR ? — SPHÈRES (premier écran) ET LOCALISATION SUR LE CORPS
      * ===================================================================== */
 
-    /* Une sphère par étape racine. Verre teinté : g1 (cœur, presque transparent) → g3 (bord), g4 = ombre interne. */
+    /* Une sphère par étape racine. Verre teinté : g1 (côté lumière) → g3 (bord), g4 = ombre interne, g5 = épaisseur du bord ; tint = lumière colorée dans l'ombre. */
     const SPHERES = {
         zone: {
-            name: 'Localisation', empty: 'À compléter', size: 15, base: '#3F6FD8', ink: '#1F3F8F', icon: 'body',
-            glass: ['rgba(220, 230, 250, .35)', 'rgba(120, 155, 230, .45)', 'rgba(40, 80, 180, .85)', 'rgba(20, 45, 120, .45)'],
+            name: 'Localisation', empty: 'À compléter', size: 23, vh: 45, base: '#3F6FD8', ink: '#1F3F8F', icon: 'body',
+            glass: ['rgba(196, 214, 250, .6)', 'rgba(98, 136, 222, .66)', 'rgba(40, 78, 182, .92)', 'rgba(16, 38, 110, .55)', 'rgba(18, 40, 112, .95)'],
+            tint: 'rgba(63, 111, 216, .30)',
         },
         path_type: {
-            name: 'Pathologie', empty: 'À compléter', size: 12.5, base: '#E07A52', ink: '#8A3518', icon: 'stetho',
-            glass: ['rgba(252, 236, 228, .35)', 'rgba(240, 160, 125, .45)', 'rgba(200, 95, 55, .85)', 'rgba(130, 50, 20, .45)'],
+            name: 'Pathologie', empty: 'À compléter', size: 19, vh: 37, base: '#E07A52', ink: '#8A3518', icon: 'stetho',
+            glass: ['rgba(252, 212, 194, .6)', 'rgba(234, 138, 100, .66)', 'rgba(192, 84, 44, .92)', 'rgba(120, 44, 16, .55)', 'rgba(118, 42, 14, .95)'],
+            tint: 'rgba(224, 122, 82, .30)',
         },
         patient: {
-            name: 'Patient', empty: 'Facultatif', size: 10.5, base: '#1E9A82', ink: '#0D5A4B', icon: 'person',
-            glass: ['rgba(225, 245, 238, .35)', 'rgba(110, 205, 180, .45)', 'rgba(25, 140, 115, .85)', 'rgba(10, 80, 65, .45)'],
+            name: 'Patient', empty: 'Facultatif', size: 16, vh: 31, base: '#1E9A82', ink: '#0D5A4B', icon: 'person',
+            glass: ['rgba(192, 236, 224, .6)', 'rgba(66, 180, 152, .66)', 'rgba(18, 124, 100, .92)', 'rgba(6, 70, 56, .55)', 'rgba(6, 68, 54, .95)'],
+            tint: 'rgba(30, 154, 130, .30)',
         },
     };
     const SPHERE_FALLBACK = SPHERES.patient;
@@ -885,7 +888,9 @@
             col.type = 'button';
             col.className = 'qh-col';
             col.dataset.step = step.node.id;
-            col.style.setProperty('--size', cfg.size + 'rem');
+            // Les sphères occupent l'écran : bornées par la hauteur pour garder nom et résumé visibles.
+            col.style.setProperty('--size', 'min(' + cfg.size + 'rem, ' + cfg.vh + 'vh)');
+            col.style.setProperty('--tint', cfg.tint);
             col.style.setProperty('--delay', (SPHERE_DELAYS[i] || 0) + 's');
             col.style.setProperty('--drop', (i * .16) + 's');
             col.style.setProperty('--base', cfg.base);
