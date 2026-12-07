@@ -151,53 +151,57 @@
 
         .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.25rem; }
 
-        /* --- Carrousel : la diapositive active au centre, un bord des voisines de chaque côté --- */
-        /* Pas de rognage : l'ombre de la diapositive déborde librement ; l'écran lui-même coupe les voisines. */
-        .carousel { position: relative; flex: 1; min-height: 0; overflow: visible; touch-action: none; }
-        .slide {
-            position: absolute; top: .5rem; bottom: 1.75rem; left: 50%;
-            width: min(52rem, 64vw); margin-left: calc(min(52rem, 64vw) / -2);
-            padding: 0; border: 0; background: none; border-radius: 2rem;
-            transform: translateX(0) scale(1); transform-origin: center center;
-            transition: transform .8s cubic-bezier(.22, .8, .24, 1), opacity .8s ease, box-shadow .8s ease;
-            box-shadow: 0 1.25rem 2.5rem rgba(20, 34, 74, .06);
-            will-change: transform, opacity;
+        /*
+         * --- Accueil en mosaïque : les six symptômes visibles d'un coup, sans geste.
+         * Le premier (mis en avant) occupe la colonne de gauche sur toute la hauteur ; à droite,
+         * deux cartes en haut et trois en bas (grille de 30 colonnes : 12 | 9 + 9 | 6 + 6 + 6).
+         */
+        .mosaic {
+            flex: 1; min-height: 0; display: grid; gap: 1.1rem;
+            grid-template-columns: repeat(30, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.08fr) minmax(0, 1fr);
+            padding: .4rem var(--edge) 1.1rem;
         }
-        .slide.active { box-shadow: 0 1.75rem 3.5rem rgba(20, 34, 74, .18); }
-        .carousel.dragging .slide { transition: none; }
+        .tile {
+            position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0;
+            border-radius: 1.6rem; background: #fff; text-align: left; overflow: hidden; isolation: isolate;
+            box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .08); transition: transform .15s ease;
+        }
+        .tile:active { transform: scale(.985); }
+        .tile.t0 { grid-column: 1 / 13; grid-row: 1 / 3; }
+        .tile.t1 { grid-column: 13 / 22; grid-row: 1; }
+        .tile.t2 { grid-column: 22 / 31; grid-row: 1; }
+        .tile.t3 { grid-column: 13 / 19; grid-row: 2; }
+        .tile.t4 { grid-column: 19 / 25; grid-row: 2; }
+        .tile.t5 { grid-column: 25 / 31; grid-row: 2; }
         /* clip-path en plus d'overflow : Chrome laisse parfois dépasser une image zoomée pendant une transformation. */
-        .art { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; isolation: isolate; clip-path: inset(0 round 2rem); }
-        /* Voisines voilées et désaturées : l'œil va au centre. */
-        .art::after {
-            content: ''; position: absolute; inset: 0; z-index: 3; background: var(--bg);
-            opacity: .4; transition: opacity .8s ease; pointer-events: none;
-        }
-        .slide.active .art::after { opacity: 0; }
-        .art-media { position: absolute; inset: 0; transition: transform 8s ease-out; }
-        /* Léger zoom lent sur la diapositive active. */
-        .slide.active .art-media { transform: scale(1.06); }
+        .art { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; clip-path: inset(0); }
+        .art-media { position: absolute; inset: 0; }
         .art-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* Plusieurs images : elles se relaient en fondu ; un GIF s'anime tout seul. */
+        .art-media .frame { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+        .art-media .frame.on { opacity: 1; }
+        .art-media .frame.on img { animation: slow-zoom 9s ease-out both; }
+        @keyframes slow-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+        .tile-cap { flex: none; padding: .8rem 1.1rem .95rem; }
+        .tile-cap h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; color: var(--navy); }
+        .tile-cap p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        /* Deux lignes réservées : les images d'une même rangée gardent la même hauteur. */
+        .tile:not(.t0) .tile-cap p { min-height: 2.7em; }
+        .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.35rem; }
+        .tile.t0 .tile-cap h2 { font-size: 2.1rem; }
+        .tile.t0 .tile-cap p { margin-top: .35rem; font-size: 1.05rem; }
+        /* Petite pastille à la couleur du symptôme devant le titre. */
+        .tile-cap h2::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .45em; border-radius: 50%; background: var(--c1); vertical-align: .08em; }
+
+        /* Entrée en cascade, puis, sans contact, une carte à la fois « respire » doucement pour attirer l'œil. */
+        #view-home.intro .tile { animation: tile-in .7s cubic-bezier(.22, .8, .24, 1) both; animation-delay: calc(var(--k) * 90ms + 80ms); }
+        @keyframes tile-in { from { opacity: 0; transform: translateY(1.2rem) scale(.98); } to { opacity: 1; transform: none; } }
+        .tile.breathe { animation: breathe 1.8s ease-in-out; }
+        @keyframes breathe { 0%, 100% { transform: none; box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .08); } 50% { transform: scale(1.018); box-shadow: 0 1.4rem 2.8rem rgba(20, 34, 74, .16); } }
 
         /* Visuel provisoire en attendant les photos du CMS : aplat de couleur, grande marque Pharma rognée en bas à droite. */
         .art-ph { position: absolute; inset: 0; background: var(--c1); overflow: hidden; }
-        .art-ph img { position: absolute; right: -4rem; bottom: -5rem; width: 24rem; height: 24rem; filter: brightness(0) invert(1); opacity: .22; }
-
-        /* --- Légende : n'apparaît que sous la diapositive active, en fondu montant --- */
-        .caption { flex: none; text-align: center; padding: 0 var(--edge); min-height: 5.2rem; }
-        .caption h1, .caption p {
-            margin: 0; opacity: 0; transform: translateY(.75rem); filter: blur(6px);
-            transition: opacity .25s ease, transform .25s ease, filter .25s ease;
-        }
-        .caption h1 { font-size: 2.1rem; line-height: 1.2; font-weight: 700; color: var(--navy); letter-spacing: .01em; }
-        .caption p { margin-top: .35rem; font-size: 1rem; color: var(--muted); }
-        .caption.show h1, .caption.show p { opacity: 1; transform: none; filter: none; }
-        .caption.show h1 { transition: opacity .9s ease .15s, transform .9s cubic-bezier(.22, .8, .24, 1) .15s, filter .9s ease .15s; }
-        .caption.show p { transition: opacity .9s ease .35s, transform .9s cubic-bezier(.22, .8, .24, 1) .35s, filter .9s ease .35s; }
-
-        .dots { flex: none; display: flex; justify-content: center; gap: .1rem; padding: .35rem 0 .2rem; }
-        .dots button { padding: .9rem .35rem; border: 0; background: none; }
-        .dots i { display: block; width: .55rem; height: .55rem; border-radius: 999px; background: #C9D3E6; transition: width .6s cubic-bezier(.22, .8, .24, 1), background .6s ease; }
-        .dots button.on i { width: 2rem; background: var(--blue); }
+        .art-ph img { position: absolute; right: -3rem; bottom: -4rem; width: 60%; aspect-ratio: 1; height: auto; filter: brightness(0) invert(1); opacity: .22; }
 
         /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
         :root { --foot-h: 3.4rem; }
@@ -208,17 +212,13 @@
         }
         #app-foot > * { pointer-events: auto; }
         body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
-        body:not([data-view="home"]) #foot-hint { visibility: hidden; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
-        .swipe-hint { display: inline-flex; align-items: center; gap: .45rem; }
-        .swipe-hint svg { width: 1.1rem; height: 1.1rem; }
         /* Cible de l'appui long du personnel : zone large autour de la marque, rien n'indique qu'elle réagit. */
         #staff-target { padding: .75rem 0 .75rem 1.5rem; }
 
         @media (prefers-reduced-motion: reduce) {
-            .slide, .art::after, .caption h1, .caption p { transition-duration: .01s !important; transition-delay: 0s !important; }
-            .art-media { transition: none; }
-            .slide.active .art-media { transform: none; }
+            #view-home.intro .tile, .tile.breathe, .art-media .frame.on img { animation: none; }
+            .art-media .frame { transition: none; }
         }
 
         /* ===================== SUPERPOSITIONS ===================== */
@@ -310,8 +310,7 @@
         /* Retour à l'accueil : le fond de la fiche se replie en carte (#sy-zoom.back), puis le reste de l'accueil revient. */
         #sy-zoom.back .art-media { transform: scale(1.06); transition: opacity .7s ease .3s; }
         #view-home.returning .topbar { animation: drop-in .6s cubic-bezier(.22, .8, .24, 1) .45s both; }
-        #view-home.returning .slide:not(.active) .art { animation: view-in .7s ease .65s both; }
-        #view-home.returning .dots { animation: view-in .6s ease .85s both; }
+        #view-home.returning .tile:not(.back-target) { animation: view-in .7s ease .65s both; }
         @keyframes drop-in { from { opacity: 0; transform: translateY(-1rem); } to { opacity: 1; transform: none; } }
 
         /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
@@ -345,7 +344,7 @@
             #view-symptom.leaving .sy-top, #view-symptom.leaving .sy-stage, #view-symptom.leaving-all {
                 transition-duration: .01s !important; transition-delay: 0s !important;
             }
-            .view.enter, #view-home.returning .topbar, #view-home.returning .slide .art, #view-home.returning .dots { animation: none; }
+            .view.enter, #view-home.returning .topbar, #view-home.returning .tile { animation: none; }
         }
 
         /* ===================== MODE PHARMACIEN ===================== */
@@ -439,12 +438,8 @@
     </header>
 
     <main class="home-main">
-        <div class="carousel" id="carousel"></div>
-        <div class="caption" id="caption">
-            <h1 id="cap-title"></h1>
-            <p id="cap-sub"></p>
-        </div>
-        <div class="dots" id="dots"></div>
+        {{-- Les six symptômes d'un coup d'œil : le premier en grand, les autres autour. --}}
+        <div class="mosaic" id="mosaic"></div>
     </main>
 </section>
 
@@ -475,10 +470,7 @@
 
 {{-- Pied de page commun à l'accueil, à la fiche et au mode Pro ; appui long sur la marque : menu du personnel. --}}
 <footer id="app-foot">
-    <span class="swipe-hint" id="foot-hint">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="M4 12h16"/></svg>
-        Faites glisser, puis touchez l'image pour nos conseils
-    </span>
+    <span></span>
     <div class="powered" id="staff-target">
         Proposé par
         <img src="{{ $appLogo }}" alt="" draggable="false">
@@ -591,17 +583,19 @@
     const STAFF_PRESS_MS = 5000;
     const PIN_LENGTH = 6;
 
-    /* Diapositives de l'accueil, une par symptôme. Contenu provisoire : photos et fiches conseils viendront du CMS
-       (img : URL de la photo ; sans photo, aplat de couleur c1 avec la marque Pharma). */
+    /*
+     * Symptômes de l'accueil, dans l'ordre d'affichage : le premier est la grande carte de gauche.
+     * media : liste d'images ou de GIF (URL). Une seule : affichée telle quelle (un GIF s'anime) ;
+     * plusieurs : elles se relaient en fondu. Vide : aplat de la couleur c1 avec la marque Pharma,
+     * en attendant les visuels du CMS.
+     */
     const SYMPTOMS = [
-        { title: 'Douleur au genou', evaluate: 'J\'évalue ma douleur au genou', sub: 'Genouillères et exercices pour le genou', c1: '#3F6FD8' },
-        { title: 'Entorse de la cheville', evaluate: 'J\'évalue mon entorse', sub: 'Chevillères et reprise progressive de la marche', c1: '#1E9A82' },
-        { title: 'Mal de dos', evaluate: 'J\'évalue mon mal de dos', sub: 'Ceintures lombaires et bonnes postures', c1: '#D9782A' },
-        { title: 'Douleur à l\'épaule', evaluate: 'J\'évalue ma douleur à l\'épaule', sub: 'Écharpes de soutien pour l\'épaule', c1: '#7B5CC7' },
-        { title: 'Poignet douloureux', evaluate: 'J\'évalue mon poignet', sub: 'Attelles de poignet et de pouce', c1: '#C9506F' },
-        { title: 'Torticolis et nuque', evaluate: 'J\'évalue mon torticolis', sub: 'Colliers cervicaux et gestes simples', c1: '#3483C4' },
-        { title: 'Jambes lourdes', evaluate: 'J\'évalue mes jambes lourdes', sub: 'Bas et chaussettes de contention', c1: '#4F9A3C' },
-        { title: 'Tendinite', evaluate: 'J\'évalue ma tendinite', sub: 'Froid et attelle pour mettre le tendon au repos', c1: '#C99418' },
+        { title: 'Mal de dos', evaluate: 'J\'évalue mon mal de dos', sub: 'Lombalgie, sciatique : ceintures lombaires et bonnes postures', c1: '#D9782A', media: [] },
+        { title: 'Tendinites', evaluate: 'J\'évalue ma tendinite', sub: 'Coude, épaule, tendon d\'Achille', c1: '#C99418', media: [] },
+        { title: 'Arthrose', evaluate: 'J\'évalue mon arthrose', sub: 'Genou, hanche, mains : soulager au quotidien', c1: '#7B5CC7', media: [] },
+        { title: 'Hallux valgus', evaluate: 'J\'évalue mon hallux valgus', sub: 'Oignon du pied : orthèses et chaussage', c1: '#C9506F', media: [] },
+        { title: 'Entorse', evaluate: 'J\'évalue mon entorse', sub: 'Cheville, genou, poignet', c1: '#1E9A82', media: [] },
+        { title: 'Retour veineux', evaluate: 'J\'évalue mes jambes lourdes', sub: 'Jambes lourdes : bas et chaussettes de contention', c1: '#3483C4', media: [] },
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -768,7 +762,8 @@
     }
 
     function enterLock() {
-        clearInterval(autoTimer);
+        clearInterval(mediaTimer);
+        clearInterval(breatheTimer);
         hideScreensaver();
         state.mode = 'public';
         state.token = null;
@@ -792,32 +787,38 @@
 
     /* ---------- Carrousel ---------- */
 
-    const SIDE_SCALE = .8;        // taille des voisines
-    const SIDE_GAP_REM = 1.75;    // espace entre la diapositive active et ses voisines
-    const AUTO_START_MS = 15000;  // défilement seul après ce délai sans contact…
-    const AUTO_EVERY_MS = 7000;   // …puis toutes les 7 s
-    const N = SYMPTOMS.length;
+    const MEDIA_EVERY_MS = 4500;   // relais des images d'une carte qui en a plusieurs
+    const BREATHE_AFTER_MS = 8000; // sans contact depuis 8 s…
+    const BREATHE_EVERY_MS = 4000; // …une carte respire toutes les 4 s, chacune son tour
 
-    const carousel = $('carousel');
-    const slides = [];
-    const dots = [];
-    let active = 0;
-    let drag = 0;
-    let captionTimer = null;
-    let autoTimer = null;
+    const mosaic = $('mosaic');
+    const tiles = [];
+    const tileFrame = [];          // image affichée par carte
     let lastTouch = Date.now();
+    let mediaTimer = null;
+    let breatheTimer = null;
+    let breatheNext = 0;
+    let mediaTick = 0;
 
-    /** Visuel d'un symptôme (photo, sinon aplat de sa couleur et marque Pharma) : carrousel et fiche. */
-    function symptomMedia(sym) {
+    const mediaOf = (sym) => (Array.isArray(sym.media) && sym.media.length ? sym.media : (sym.img ? [sym.img] : []));
+
+    /** Visuel d'un symptôme (ses images, sinon aplat de sa couleur et marque Pharma) : accueil et fiche. frame : image de départ. */
+    function symptomMedia(sym, frame) {
         const media = document.createElement('div');
         media.className = 'art-media';
+        const list = mediaOf(sym);
 
-        if (sym.img) {
-            const img = document.createElement('img');
-            img.src = sym.img;
-            img.alt = '';
-            img.draggable = false;
-            media.appendChild(img);
+        if (list.length) {
+            list.forEach((src, k) => {
+                const f = document.createElement('div');
+                f.className = 'frame' + (k === (frame || 0) ? ' on' : '');
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = '';
+                img.draggable = false;
+                f.appendChild(img);
+                media.appendChild(f);
+            });
         } else {
             const ph = document.createElement('div');
             ph.className = 'art-ph';
@@ -829,84 +830,69 @@
         return media;
     }
 
-    function buildCarousel() {
-        SYMPTOMS.forEach((sym, i) => {
-            const slide = document.createElement('button');
-            slide.type = 'button';
-            slide.className = 'slide';
-            slide.dataset.i = i;
-
+    function buildMosaic() {
+        SYMPTOMS.slice(0, 6).forEach((sym, i) => {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'tile t' + i;
+            tile.style.setProperty('--k', i);
+            tile.style.setProperty('--c1', sym.c1);
             const art = document.createElement('div');
             art.className = 'art';
-            art.appendChild(symptomMedia(sym));
-            slide.appendChild(art);
-            carousel.appendChild(slide);
-            slides.push(slide);
-
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.setAttribute('aria-label', sym.title);
-            dot.innerHTML = '<i></i>';
-            dot.addEventListener('click', () => { touched(); goTo(i); });
-            $('dots').appendChild(dot);
-            dots.push(dot);
+            art.appendChild(symptomMedia(sym, 0));
+            const cap = document.createElement('div');
+            cap.className = 'tile-cap';
+            cap.innerHTML = '<h2></h2><p></p>';
+            cap.querySelector('h2').textContent = sym.title;
+            cap.querySelector('p').textContent = sym.sub;
+            tile.append(art, cap);
+            tile.addEventListener('click', () => { touched(); openSymptom(i); });
+            mosaic.appendChild(tile);
+            tiles.push(tile);
+            tileFrame.push(0);
         });
     }
 
-    /** Écart circulaire le plus court entre une diapositive et l'active (le carrousel boucle). */
-    function offsetOf(i) {
-        let o = i - active;
-        if (o > N / 2) o -= N;
-        if (o < -N / 2) o += N;
-        return o;
+    /** Cartes à plusieurs images : chacune passe à la suivante à son tour, décalées pour ne pas changer toutes ensemble. */
+    function rotateMedia() {
+        if (currentView !== 'home' || screensaverOn || document.hidden) return;
+        const multi = tiles.map((t, i) => i).filter((i) => mediaOf(SYMPTOMS[i]).length > 1);
+        if (!multi.length) return;
+        const i = multi[mediaTick++ % multi.length];
+        const frames = tiles[i].querySelectorAll('.art-media .frame');
+        tileFrame[i] = (tileFrame[i] + 1) % frames.length;
+        frames.forEach((f, k) => f.classList.toggle('on', k === tileFrame[i]));
     }
 
-    function layout() {
-        if (!slides.length) return;
-        const w = slides[0].offsetWidth;
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const step = w / 2 + SIDE_GAP_REM * rem + (w * SIDE_SCALE) / 2;
-
-        slides.forEach((slide, i) => {
-            // Position continue : suit le doigt pendant le glisser.
-            const p = offsetOf(i) + drag / step;
-            const d = Math.abs(p);
-            const scale = 1 - (1 - SIDE_SCALE) * Math.min(1, d);
-            const opacity = d <= 1 ? 1 : Math.max(0, 2 - d);
-            slide.style.transform = 'translateX(' + (p * step) + 'px) scale(' + scale + ')';
-            slide.style.opacity = opacity;
-            slide.style.zIndex = String(10 - Math.round(d));
-            slide.style.visibility = d > 2.2 ? 'hidden' : 'visible';
-            slide.classList.toggle('active', i === active);
-        });
+    /** Sans contact depuis un moment : une carte grandit à peine puis revient, l'une après l'autre. */
+    function breathe() {
+        if (!state.token || state.mode !== 'public' || currentView !== 'home' || screensaverOn || document.hidden || anyDialogOpen()) return;
+        if (Date.now() - lastTouch < BREATHE_AFTER_MS || reducedMotion()) return;
+        const tile = tiles[breatheNext++ % tiles.length];
+        tile.classList.remove('breathe');
+        void tile.offsetWidth;
+        tile.classList.add('breathe');
+        setTimeout(() => tile.classList.remove('breathe'), 1900);
     }
 
-    function showCaption() {
-        const cap = $('caption');
-        cap.classList.remove('show');
-        clearTimeout(captionTimer);
-        // Le titre sortant s'efface d'abord, le nouveau monte une fois la diapositive presque en place.
-        captionTimer = setTimeout(() => {
-            $('cap-title').textContent = SYMPTOMS[active].title;
-            $('cap-sub').textContent = SYMPTOMS[active].sub;
-            void cap.offsetWidth;
-            cap.classList.add('show');
-        }, 320);
+    function startHomeMotion() {
+        clearInterval(mediaTimer);
+        clearInterval(breatheTimer);
+        // Une carte à la fois : avec n cartes à images multiples, chacune change toutes les n × 4,5 s / n.
+        mediaTimer = setInterval(rotateMedia, Math.round(MEDIA_EVERY_MS / Math.max(1, tiles.filter((t, i) => mediaOf(SYMPTOMS[i]).length > 1).length)));
+        breatheTimer = setInterval(breathe, BREATHE_EVERY_MS);
     }
 
-    function goTo(i) {
-        const next = ((i % N) + N) % N;
-        const changed = next !== active;
-        active = next;
-        drag = 0;
-        carousel.classList.remove('dragging');
-        layout();
-        dots.forEach((d, k) => d.classList.toggle('on', k === active));
-        if (changed || !$('caption').classList.contains('show')) showCaption();
+    function playIntro() {
+        const home = $('view-home');
+        home.classList.remove('intro');
+        void home.offsetWidth;
+        home.classList.add('intro');
+        setTimeout(() => home.classList.remove('intro'), 1400);
     }
 
     function openSymptom(i) {
-        openDetail(i, slides[i].querySelector('.art'), 'home');
+        openDetail(i, tiles[i].querySelector('.art'), 'home');
     }
 
     /* ---------- Fiche symptôme ---------- */
@@ -970,7 +956,7 @@
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
 
-        zoomCover(fromEl, sym.c1, shade(sym.c1, .88), symptomMedia(sym), reveal);
+        zoomCover(fromEl, sym.c1, shade(sym.c1, .88), symptomMedia(sym, tileFrame[i] || 0), reveal);
     }
 
     /**
@@ -981,7 +967,9 @@
         const r = fromEl.getBoundingClientRect();
         const zoom = document.createElement('div');
         zoom.id = 'sy-zoom';
-        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background-color:' + fromColor;
+        // Mêmes coins que la carte d'origine (la carte de l'accueil n'arrondit que le haut de son image).
+        const radius = fromEl.closest('.tile') ? '1.6rem 1.6rem 0 0' : getComputedStyle(fromEl).borderRadius;
+        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + radius + ';background-color:' + fromColor;
         if (content) zoom.appendChild(content);
         document.body.appendChild(zoom);
 
@@ -1018,7 +1006,6 @@
         const finish = () => {
             view.classList.remove('open', 'leaving', 'leaving-all');
             show(target);
-            if (target === 'home') layout();
         };
 
         if (instant || reducedMotion()) { finish(); return; }
@@ -1047,16 +1034,15 @@
     function returnHome(index, finish) {
         const sym = SYMPTOMS[index];
         const home = $('view-home');
-        const cap = $('caption');
 
         finish();
-        if (index !== active) goTo(index);
-        cap.classList.remove('show');
+        tiles.forEach((t, k) => t.classList.toggle('back-target', k === index));
         home.classList.remove('returning');
         void home.offsetWidth;
         home.classList.add('returning');
 
-        const r = slides[index].querySelector('.art').getBoundingClientRect();
+        const art = tiles[index].querySelector('.art');
+        const r = art.getBoundingClientRect();
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
         const dy = window.innerHeight / 2 - (r.top + r.height / 2);
         const k = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.08;
@@ -1066,18 +1052,17 @@
         zoom.className = 'back go';
         zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
             + 'border-radius:0;background-color:' + shade(sym.c1, .88) + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
-        zoom.appendChild(symptomMedia(sym));
+        zoom.appendChild(symptomMedia(sym, tileFrame[index] || 0));
         document.body.appendChild(zoom);
 
         void zoom.offsetWidth;
         zoom.classList.remove('go');
         zoom.style.transform = 'none';
-        zoom.style.borderRadius = '2rem';
+        zoom.style.borderRadius = '1.6rem 1.6rem 0 0';
         zoom.style.backgroundColor = sym.c1;
 
-        setTimeout(showCaption, 650);
         setTimeout(() => zoom.remove(), 1150);
-        setTimeout(() => home.classList.remove('returning'), 1600);
+        setTimeout(() => { home.classList.remove('returning'); tiles[index].classList.remove('back-target'); }, 1600);
     }
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
@@ -1184,67 +1169,13 @@
         ),
     };
 
-    /* Glisser au doigt : la diapositive suit, puis se cale sur la voisine si le geste est assez ample ou rapide. */
-    let gesture = null;
-    carousel.addEventListener('pointerdown', (e) => {
-        touched();
-        gesture = { id: e.pointerId, x: e.clientX, t: performance.now(), moved: false };
-        carousel.setPointerCapture(e.pointerId);
-    });
-    carousel.addEventListener('pointermove', (e) => {
-        if (!gesture || e.pointerId !== gesture.id) return;
-        const dx = e.clientX - gesture.x;
-        if (!gesture.moved && Math.abs(dx) < 10) return;
-        gesture.moved = true;
-        carousel.classList.add('dragging');
-        drag = dx;
-        layout();
-    });
-    function endGesture(e) {
-        if (!gesture || e.pointerId !== gesture.id) return;
-        const g = gesture;
-        gesture = null;
-
-        if (!g.moved) {
-            // Simple toucher : l'image active ouvre ses conseils, une voisine devient active.
-            const target = document.elementFromPoint(e.clientX, e.clientY);
-            const slide = target && target.closest('.slide');
-            if (slide) {
-                const i = Number(slide.dataset.i);
-                if (i === active) openSymptom(i); else goTo(i);
-            }
-            return;
-        }
-
-        const dx = e.clientX - g.x;
-        const speed = Math.abs(dx) / Math.max(1, performance.now() - g.t);
-        const far = Math.abs(dx) > slides[0].offsetWidth * .18 || speed > .5;
-        goTo(far ? active + (dx < 0 ? 1 : -1) : active);
-    }
-    carousel.addEventListener('pointerup', endGesture);
-    carousel.addEventListener('pointercancel', endGesture);
-    window.addEventListener('resize', layout);
-    document.addEventListener('keydown', (e) => {
-        if (!state.token) return;
-        if (e.key === 'ArrowRight') { touched(); goTo(active + 1); }
-        if (e.key === 'ArrowLeft') { touched(); goTo(active - 1); }
-    });
-
-    /* Défilement seul quand personne ne touche l'écran : il attire le regard des clients. */
     function touched() { lastTouch = Date.now(); }
-    function startAuto() {
-        clearInterval(autoTimer);
-        autoTimer = setInterval(() => {
-            if (!state.token || state.mode !== 'public' || currentView !== 'home' || screensaverOn || document.hidden || anyDialogOpen() || gesture) return;
-            if (Date.now() - lastTouch >= AUTO_START_MS) goTo(active + 1);
-        }, AUTO_EVERY_MS);
-    }
+    document.addEventListener('pointerdown', touched, { passive: true });
 
     function resetHome() {
         closeDialogs();
         if (document.activeElement) document.activeElement.blur();
         if (currentView === 'symptom') closeDetail(true);
-        goTo(0);
     }
 
     function enterHome() {
@@ -1255,9 +1186,9 @@
         lastActivity = Date.now();
         renderHome();
         show('home');
-        // Mise en place après affichage : les largeurs ne se mesurent que sur une vue visible.
         resetHome();
-        startAuto();
+        playIntro();
+        startHomeMotion();
     }
 
     /* ===================== SIGNE DE VIE ===================== */
@@ -1389,7 +1320,6 @@
         hideScreensaver();
         lastActivity = Date.now();
         touched();
-        goTo(0);
     });
 
     /* ---------- Mode Pro ---------- */
@@ -1687,7 +1617,7 @@
 
     /* ===================== DÉMARRAGE ===================== */
 
-    buildCarousel();
+    buildMosaic();
     buildProHome();
     load();
     applySettings();
