@@ -73,26 +73,6 @@ class PharmaDeviceController extends Controller
     }
 
     /**
-     * Code du menu du personnel.
-     * POST /api/pharma/device/pin
-     */
-    public function checkPin(Request $request): JsonResponse
-    {
-        $device = $this->deviceOrNull($request);
-        if (!$device) {
-            return response()->json(['error' => 'Écran non rattaché.'], 401);
-        }
-
-        $pin = (string) $request->input('pin', '');
-
-        if (!hash_equals((string) $device->kiosk->staff_pin, $pin)) {
-            return response()->json(['error' => 'Code incorrect.'], 422);
-        }
-
-        return response()->json(['ok' => true]);
-    }
-
-    /**
      * Passage en mode Pro (pharmacien) : la clé lue dans le QR est vérifiée ici, elle n'est jamais dans la page.
      * En local, { dev: true } suffit (bouton de test de la fenêtre de scan).
      * POST /api/pharma/device/private   { key } | { dev: true }

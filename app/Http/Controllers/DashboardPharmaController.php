@@ -92,7 +92,6 @@ class DashboardPharmaController extends Controller
             'company_id' => $data['company_id'],
             'name'       => $data['name'],
             'active_flg' => $request->boolean('active_flg'),
-            'staff_pin'  => $this->service->newPin(),
             'logo'       => $request->hasFile('logo') ? $this->service->storeLogo($request->file('logo')) : null,
             'screensaver_video'   => $request->hasFile('screensaver_video') ? $this->service->storeVideo($request->file('screensaver_video')) : null,
             'screensaver_minutes' => $data['screensaver_minutes'] ?? null,
@@ -194,18 +193,6 @@ class DashboardPharmaController extends Controller
 
         return redirect()->route('dashboard.pharma')
             ->with(['message' => 'Kiosque supprimé.', 'alert-type' => 'success']);
-    }
-
-    /**
-     * Les écrans déjà ouverts redemandent le nouveau code à la prochaine ouverture du menu.
-     * POST /admin/dashboard/pharma/{kiosk}/pin
-     */
-    public function regeneratePin(PharmaKiosk $kiosk)
-    {
-        $kiosk->update(['staff_pin' => $this->service->newPin()]);
-
-        return redirect()->route('dashboard.pharma.edit', $kiosk)
-            ->with(['message' => 'Nouveau code du menu : ' . $kiosk->staff_pin, 'alert-type' => 'success']);
     }
 
     /**

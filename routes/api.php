@@ -425,7 +425,6 @@ Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(functi
     Route::post('/claim', 'claim')->middleware('throttle:pharma-claim');
     Route::get('/claim/{code}', 'claimStatus');
     Route::get('/device', 'show');
-    Route::post('/device/pin', 'checkPin')->middleware('throttle:pharma-pin');
     Route::post('/device/private', 'enterPrivate')->middleware('throttle:pharma-pin');
 });
 // Écran en mode Pro : mêmes API Que choisir que l'application (mêmes méthodes de ProductController),

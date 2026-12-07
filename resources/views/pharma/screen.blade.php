@@ -224,8 +224,6 @@
         #app-foot > * { pointer-events: auto; }
         body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
-        /* Cible de l'appui long du personnel : zone large autour de la marque, rien n'indique qu'elle réagit. */
-        #staff-target { padding: .75rem 0 .75rem 1.5rem; }
 
         @media (prefers-reduced-motion: reduce) {
             #view-home.intro .tile, .tile.shine::after, .art-media .frame.on img { animation: none; }
@@ -244,24 +242,8 @@
         .dialog h3 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 700; color: var(--navy); }
         .dialog p { margin: 0 0 1.5rem; font-size: 1.1rem; line-height: 1.55; color: var(--muted); }
 
-        .pin-dots { display: flex; justify-content: center; gap: .9rem; margin: .5rem 0 .75rem; }
-        .pin-dots i { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--blue); }
-        .pin-dots i.on { background: var(--blue); }
-        .pin-dots.shake { animation: shake .35s; }
-        @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
-        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: .5rem; }
-        .keypad button { height: 4rem; border-radius: 1rem; border: 2px solid var(--line); background: #fff; color: var(--navy); font-size: 1.5rem; font-weight: 600; }
-        .keypad button:active { background: var(--blue-soft); border-color: var(--blue); }
-        .keypad .muted { font-size: 1rem; color: var(--muted); }
         .dialog .error { text-align: center; color: var(--danger); margin: 0 0 .75rem; font-size: .95rem; }
 
-        .staff-rows { margin: 0 0 1.5rem; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
-        .staff-rows div { display: flex; justify-content: space-between; gap: 1rem; padding: .85rem 1.1rem; font-size: 1rem; }
-        .staff-rows div + div { border-top: 1px solid var(--line); }
-        .staff-rows span { color: var(--muted); }
-        .staff-rows b { color: var(--navy); font-weight: 600; text-align: right; }
-        .staff-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: .75rem; }
-        .staff-note { margin: 0 0 1.25rem !important; font-size: .9rem !important; }
 
         /* Anneau d'appui long : n'apparaît qu'après une seconde, pour ne rien suggérer aux clients. */
         /* ===================== FICHE SYMPTÔME ===================== */
@@ -496,10 +478,10 @@
     </main>
 </section>
 
-{{-- Pied de page commun à l'accueil, à la fiche et au mode Pro ; appui long sur la marque : menu du personnel. --}}
+{{-- Pied de page commun à l'accueil, à la fiche et au mode Pro. --}}
 <footer id="app-foot">
     <span></span>
-    <div class="powered" id="staff-target">
+    <div class="powered">
         Proposé par
         <img src="{{ $appLogo }}" alt="" draggable="false">
         <b>OrthoMaster <em>Pharma</em></b>
@@ -513,38 +495,6 @@
     <div class="dialog">
         <h3 id="info-title"></h3>
         <p id="info-text"></p>
-        <button type="button" class="btn btn-primary btn-block" data-close>Fermer</button>
-    </div>
-</div>
-
-<div class="backdrop" id="dlg-pin" hidden>
-    <div class="dialog" style="max-width: 24rem">
-        <h3 style="text-align: center">Menu du personnel</h3>
-        <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="error" id="pin-error"></p>
-        <div class="keypad" id="keypad">
-            <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
-            <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
-            <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
-            <button type="button" class="muted" data-k="cancel">Annuler</button><button type="button" data-k="0">0</button><button type="button" class="muted" data-k="del">Effacer</button>
-        </div>
-    </div>
-</div>
-
-<div class="backdrop" id="dlg-staff" hidden>
-    <div class="dialog">
-        <h3>Menu du personnel</h3>
-        <div class="staff-rows">
-            <div><span>Écran</span><b id="staff-device"></b></div>
-            <div><span>Point de vente</span><b id="staff-kiosk"></b></div>
-            <div><span>Connexion</span><b id="staff-conn"></b></div>
-            <div><span>Version</span><b>{{ $version }}</b></div>
-        </div>
-        <div class="staff-actions">
-            <button type="button" class="btn btn-ghost" id="staff-reload">Recharger</button>
-            <button type="button" class="btn btn-ghost" id="staff-clear">Vider le cache</button>
-        </div>
-        <p class="staff-note">Le détachement de l'écran se fait depuis OrthoMaster, pas depuis l'écran.</p>
         <button type="button" class="btn btn-primary btn-block" data-close>Fermer</button>
     </div>
 </div>
@@ -613,8 +563,6 @@
     const PRIVATE_IDLE_MS = 5 * 60 * 1000;
     const PRIVATE_COUNTDOWN_S = 10;
     const PRIVATE_PRESS_MS = 1500;
-    const STAFF_PRESS_MS = 5000;
-    const PIN_LENGTH = 6;
 
     /*
      * Symptômes de l'accueil, dans l'ordre d'affichage : le premier est la grande carte de gauche.
@@ -744,8 +692,7 @@
 
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDialogs));
     document.querySelectorAll('.backdrop').forEach((d) => d.addEventListener('click', (e) => {
-        // Le code du personnel ne se ferme que par « Annuler ».
-        if (e.target === d && d.id !== 'dlg-pin') closeDialogs();
+        if (e.target === d) closeDialogs();
     }));
 
     function info(title, text) {
@@ -1586,73 +1533,7 @@
     });
     ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancelPress));
 
-    onLongPress($('staff-target'), STAFF_PRESS_MS, 1000, () => openPin());
     onLongPress($('private-target'), PRIVATE_PRESS_MS, 300, () => openScan());
-
-    let pin = '';
-    function renderPin() {
-        document.querySelectorAll('#pin-dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
-    }
-
-    function openPin() {
-        pin = '';
-        renderPin();
-        $('pin-error').textContent = '';
-        closeDialogs();
-        openDialog('dlg-pin');
-    }
-
-    $('keypad').addEventListener('click', (e) => {
-        const k = e.target.closest('button') && e.target.closest('button').dataset.k;
-        if (!k) return;
-        if (k === 'cancel') { closeDialogs(); return; }
-        if (k === 'del') { pin = pin.slice(0, -1); renderPin(); return; }
-        if (pin.length >= PIN_LENGTH) return;
-
-        pin += k;
-        renderPin();
-        if (pin.length === PIN_LENGTH) checkPin();
-    });
-
-    function wrongPin(message) {
-        $('pin-error').textContent = message;
-        const dots = $('pin-dots');
-        dots.classList.remove('shake');
-        void dots.offsetWidth;
-        dots.classList.add('shake');
-        pin = '';
-        renderPin();
-    }
-
-    function checkPin() {
-        api('POST', '/device/pin', { pin })
-            .then(({ status, data }) => {
-                if (status === 401) { enterLock(); return; }
-                if (status !== 200) { wrongPin(status === 429 ? 'Trop d\'essais, patientez une minute.' : firstError(data, 'Code incorrect.')); return; }
-                setOnline(true);
-                state.lastSeen = new Date();
-                openStaff();
-            })
-            .catch(() => wrongPin('Connexion requise pour ouvrir le menu.'));
-    }
-
-    function openStaff() {
-        closeDialogs();
-        $('staff-device').textContent = state.device ? state.device.name : '';
-        $('staff-kiosk').textContent = state.kiosk ? state.kiosk.name : '';
-        const seen = state.lastSeen ? state.lastSeen.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
-        $('staff-conn').textContent = (state.online ? 'En ligne' : 'Hors ligne') + ' · dernier contact ' + seen;
-        openDialog('dlg-staff');
-    }
-
-    $('staff-reload').addEventListener('click', () => location.reload());
-    $('staff-clear').addEventListener('click', () => {
-        // Le jeton de l'écran est conservé : vider le cache ne détache pas l'écran.
-        const jobs = [];
-        if (window.caches) jobs.push(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
-        if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((r) => r.unregister()))));
-        Promise.all(jobs).finally(() => location.reload());
-    });
 
     /* ===================== VERROUS DU NAVIGATEUR ===================== */
 

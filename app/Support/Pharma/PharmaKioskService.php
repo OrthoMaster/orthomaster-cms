@@ -58,10 +58,6 @@ class PharmaKioskService
 
     /* ===================== CODES ===================== */
 
-    public function newPin(): string
-    {
-        return str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-    }
 
     /**
      * @return array{0:string, 1:string} [jeton remis à l'écran, empreinte stockée]

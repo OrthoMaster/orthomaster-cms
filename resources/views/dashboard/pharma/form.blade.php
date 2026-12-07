@@ -25,7 +25,6 @@
 
         /* --- Informations --- */
         .ph-logo-preview { width: 96px; height: 96px; border-radius: 12px; object-fit: contain; background: #F4F6FA; border: 1px solid #E3E6EC; display: block; margin-bottom: 8px; }
-        .ph-pin { display: inline-block; padding: 4px 12px; border-radius: 8px; background: #E8EEFB; color: #1D3470; font-size: 20px; font-weight: 700; letter-spacing: 4px; font-family: monospace; }
         .ph-help { color: #5B6270; font-size: 12px; margin-top: 4px; }
         .ph-section { margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid #E3E6EC; font-weight: 600; color: #1D3470; }
         .ph-video { display: block; width: 320px; max-width: 100%; border-radius: 10px; background: #000; margin-bottom: 8px; }
@@ -164,22 +163,6 @@
                 <button type="submit" class="btn btn-primary">Enregistrer</button>
             </form>
 
-            @if ($kiosk->exists)
-                <div class="panel panel-bordered" style="margin-top: 20px">
-                    <div class="panel-body">
-                        <label>Code du menu des écrans</label>
-                        <div>
-                            <span class="ph-pin">{{ $kiosk->staff_pin }}</span>
-                            <form action="{{ route('dashboard.pharma.pin', $kiosk) }}" method="POST" style="display: inline; margin-left: 10px"
-                                onsubmit="return confirm('Générer un nouveau code ? L\'ancien ne fonctionnera plus.')">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-default">Nouveau code</button>
-                            </form>
-                        </div>
-                        <div class="ph-help">Pour le personnel : appui long de 5 secondes sur le logo de l'écran, puis ce code.</div>
-                    </div>
-                </div>
-            @endif
         </div>
 
         @if ($kiosk->exists)
