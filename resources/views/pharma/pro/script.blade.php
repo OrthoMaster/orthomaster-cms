@@ -897,6 +897,9 @@
                 + '<span class="qh-name"></span><span class="qh-chip"></span>';
             col.querySelector('.qh-name').textContent = cfg.name;
             col.addEventListener('click', () => openSphere(col, step.node.id));
+            // Appui maintenu : la sphère reste écrasée tant que le doigt est posé ; doigt glissé hors d'elle = rien ne s'ouvre.
+            col.addEventListener('pointerdown', () => col.classList.add('press'));
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => col.addEventListener(ev, () => col.classList.remove('press')));
             row.appendChild(col);
         });
     }

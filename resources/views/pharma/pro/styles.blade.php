@@ -133,6 +133,14 @@
             color: var(--ink); font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .qh-chip.on { border-style: solid; border-color: var(--base); background: var(--base); color: #fff; font-weight: 600; }
+        /* Doigt posé, pas encore levé : la sphère s'écrase sur le sol et « respire » sous la pression, son ombre s'élargit.
+           Au lâcher, le saut (.jump) part de cette forme écrasée. */
+        #view-qc-home .qh-col.press .qh-orb { animation: qh-press .18s ease-out forwards, qh-press-hold .9s ease-in-out .18s infinite alternate; }
+        #view-qc-home .qh-col.press .qh-shadow { animation: qh-shadow-press .18s ease-out forwards; }
+        #view-qc-home .qh-col.press .core svg { transform: scale(.94); transition: transform .18s ease-out; }
+        @keyframes qh-press { to { transform: scale(1.07, .9); } }
+        @keyframes qh-press-hold { from { transform: scale(1.07, .9); } to { transform: scale(1.09, .87); } }
+        @keyframes qh-shadow-press { to { transform: scaleX(1.14); opacity: 1; } }
         #view-qc-home .qh-col.jump .qh-orb { animation: qh-jump .7s cubic-bezier(.3, .7, .4, 1); }
         #view-qc-home .qh-col.jump .qh-shadow { animation: qh-shadow-jump .7s cubic-bezier(.3, .7, .4, 1); }
         /* Entrée : les sphères tombent et rebondissent une fois, l'une après l'autre. */
@@ -203,7 +211,8 @@
 
         @media (prefers-reduced-motion: reduce) {
             #view-qc-home .qh-orb, #view-qc-home .qh-shadow, #view-qc-home.drop .qh-orb, #view-qc-home.drop .qh-shadow,
-            #view-qc-home .qh-col.jump .qh-orb, #view-qc-home .qh-col.jump .qh-shadow { animation: none; }
+            #view-qc-home .qh-col.jump .qh-orb, #view-qc-home .qh-col.jump .qh-shadow,
+            #view-qc-home .qh-col.press .qh-orb, #view-qc-home .qh-col.press .qh-shadow { animation: none; }
         }
 
         /* ===================== QUE CHOISIR : CRITÈRES ===================== */
