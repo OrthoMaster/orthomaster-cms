@@ -24,6 +24,13 @@ class PharmaKioskService
 {
     /** Logo des écrans Pharma (logo OrthoMaster recoloré en bleu), servi depuis public/. */
     public const APP_LOGO = 'pharma-app/logo-pharma.png';
+    /**
+     * Thème sombre (fond #0E2841), pas encore branché : l'écran est toujours sur fond clair.
+     * Grand format : dégradé #88BAFF → #4A90F0. Petit format (< 32 px, pied de page) et dans la grille des cartes : blanc.
+     * Favicon, apple-touch-icon et icônes du manifeste restent inchangés.
+     */
+    public const APP_LOGO_DARK = 'pharma-app/logo-pharma-dark.png';
+    public const APP_LOGO_WHITE = 'pharma-app/logo-pharma-white.png';
     public const ORTHOMASTER_LOGO_URL = 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/logo-v2/bimi/logo_orange_mail_bimi.svg';
 
     /** Préfixe du QR affiché par un écran vierge, lu par l'application OrthoMaster. */
