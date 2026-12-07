@@ -164,7 +164,11 @@
         .tile {
             position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0;
             border-radius: 1.6rem; background: var(--c1); text-align: left; overflow: hidden; isolation: isolate;
-            box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .1); transition: transform .15s ease;
+            transition: transform .15s ease;
+            /* Ombre teintée de la couleur de la carte (une ombre grise se voit à peine sous un aplat coloré),
+               plus un contact court et net ; la première ligne sert aux navigateurs sans color-mix. */
+            box-shadow: 0 .9rem 1.8rem -.3rem rgba(20, 34, 74, .22), 0 .15rem .4rem rgba(20, 34, 74, .1);
+            box-shadow: 0 1rem 1.8rem -.35rem color-mix(in srgb, var(--c1) 55%, transparent), 0 .15rem .4rem rgba(20, 34, 74, .1);
         }
         .tile:active { transform: scale(.985); }
         .tile.t0 { grid-column: 1 / 13; grid-row: 1 / 3; }
