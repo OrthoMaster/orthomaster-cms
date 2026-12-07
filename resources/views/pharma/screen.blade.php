@@ -191,15 +191,19 @@
         .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.4rem; }
         .tile.t0 .tile-cap h2 { font-size: 2.1rem; }
 
-        /* Entrée en cascade, puis, sans contact, le visuel d'une carte à la fois s'élève un peu et redescend
-           (la carte, elle, ne bouge pas). Nom d'animation propre : « breathe » existe déjà pour l'économiseur. */
+        /* Entrée en cascade, puis, sans contact, un reflet de lumière passe en biais sur une carte à la fois.
+           Noms d'animation propres à l'accueil : « breathe » existe déjà pour l'économiseur. */
         #view-home.intro .tile { animation: tile-in .7s cubic-bezier(.22, .8, .24, 1) both; animation-delay: calc(var(--k) * 90ms + 80ms); }
         @keyframes tile-in { from { opacity: 0; transform: translateY(1.2rem) scale(.98); } to { opacity: 1; transform: none; } }
-        .tile.nudge .art-media { animation: tile-nudge 2.4s cubic-bezier(.45, 0, .25, 1); }
-        @keyframes tile-nudge {
-            0%, 100% { transform: none; }
-            40% { transform: translateY(-.7rem) scale(1.04); }
-            70% { transform: translateY(.15rem) scale(.995); }
+        .tile::after {
+            content: ''; position: absolute; inset: -20% auto -20% 0; z-index: 2; width: 45%; pointer-events: none;
+            background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .07) 30%, rgba(255, 255, 255, .26) 50%, rgba(255, 255, 255, .07) 70%, rgba(255, 255, 255, 0) 100%);
+            transform: translateX(-120%) skewX(-18deg); opacity: 0;
+        }
+        .tile.shine::after { animation: tile-shine 1.6s cubic-bezier(.4, 0, .2, 1); }
+        @keyframes tile-shine {
+            0% { transform: translateX(-120%) skewX(-18deg); opacity: 1; }
+            100% { transform: translateX(var(--shine-to, 360%)) skewX(-18deg); opacity: 1; }
         }
 
         /* Visuel provisoire en attendant les visuels du CMS : la marque Pharma en blanc, au centre, sur la couleur. */
@@ -220,7 +224,7 @@
         #staff-target { padding: .75rem 0 .75rem 1.5rem; }
 
         @media (prefers-reduced-motion: reduce) {
-            #view-home.intro .tile, .tile.nudge .art-media, .art-media .frame.on img { animation: none; }
+            #view-home.intro .tile, .tile.shine::after, .art-media .frame.on img { animation: none; }
             .art-media .frame { transition: none; }
         }
 
@@ -866,15 +870,15 @@
         frames.forEach((f, k) => f.classList.toggle('on', k === tileFrame[i]));
     }
 
-    /** Sans contact depuis un moment : le visuel d'une carte s'élève puis se repose, l'une après l'autre. */
+    /** Sans contact depuis un moment : un reflet traverse une carte, l'une après l'autre. */
     function breathe() {
         if (!state.token || state.mode !== 'public' || currentView !== 'home' || screensaverOn || document.hidden || anyDialogOpen()) return;
         if (Date.now() - lastTouch < BREATHE_AFTER_MS || reducedMotion()) return;
         const tile = tiles[breatheNext++ % tiles.length];
-        tile.classList.remove('nudge');
+        tile.classList.remove('shine');
         void tile.offsetWidth;
-        tile.classList.add('nudge');
-        setTimeout(() => tile.classList.remove('nudge'), 2500);
+        tile.classList.add('shine');
+        setTimeout(() => tile.classList.remove('shine'), 1700);
     }
 
     function startHomeMotion() {
@@ -1179,10 +1183,10 @@
         ),
     };
 
-    /** Un contact arrête net l'animation en cours : le zoom d'ouverture part du visuel à sa place. */
+    /** Un contact arrête net le reflet en cours. */
     function touched() {
         lastTouch = Date.now();
-        tiles.forEach((t) => t.classList.remove('nudge'));
+        tiles.forEach((t) => t.classList.remove('shine'));
     }
     document.addEventListener('pointerdown', touched, { passive: true });
 
