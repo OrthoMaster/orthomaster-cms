@@ -1057,6 +1057,10 @@
         pins.className = 'qa-pins';
         const credit = document.createElement('div');
         credit.className = 'qa-credit';
+        const loading = document.createElement('div');
+        loading.className = 'qa-loading';
+        loading.textContent = 'Chargement…';
+        canvas.appendChild(loading);
         const up = document.createElement('button');
         up.type = 'button';
         up.className = 'qa-up';
@@ -1101,11 +1105,15 @@
         if (p.seg && p.seg !== anatSel('segment') && choiceOk('segment', p.seg)) applyAnat('segment', p.seg, true);
     }
 
-    /** Un choix sur le corps, une pastille ou la liste. force : toujours sélectionner (un toucher ne désélectionne pas).
+    /** Un choix sur le corps, une pastille ou la liste. Toucher à nouveau le choix en cours le retire (sauf keepIfSelected).
      * On reste sur l'écran : c'est le pharmacien qui choisit d'aller à la pathologie ou de revenir aux sphères. */
-    function applyAnat(nodeId, childId, force) {
+    function applyAnat(nodeId, childId, keepIfSelected) {
         const cur = pro.qc.selections[nodeId] || [];
-        if (force && cur.includes(childId)) return;
+        if (cur.includes(childId)) {
+            // Second toucher sur le choix en cours : on le retire, et avec lui les niveaux suivants.
+            if (!keepIfSelected) clearAnatFrom(nodeId);
+            return;
+        }
         pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, nodeId, childId);
         renderQc();
     }
@@ -1193,14 +1201,14 @@
         $('qa-canvas').classList.toggle('photo', !!sc);
         if (sid !== a.sceneId) {
             a.sceneId = sid;
-            base.classList.remove('ready');
             ov.classList.remove('on');
-            if (sc) {
-                base.onload = () => { base.classList.add('ready'); placePins(); };
-                base.src = ANAT_URL + sc.img;
-                // Les vues de localisation du segment se chargent à l'avance : le passage de l'une à l'autre est immédiat.
-                Object.values(a.scenes).forEach((other) => { if (other.from === sid) new Image().src = ANAT_URL + other.img; });
-            }
+            // Sens du mouvement : on s'enfonce (zoom avant) ou on remonte (zoom arrière).
+            const depth = anatLevels().filter((n) => (pro.qc.selections[n.id] || []).length).length;
+            const deeper = depth >= (a.depth || 0);
+            a.depth = depth;
+            if (sc) swapImage(base, ANAT_URL + sc.img, deeper);
+            else base.classList.remove('ready');
+            if (sc) Object.values(a.scenes).forEach((other) => { if (other.from === sid) new Image().src = ANAT_URL + other.img; });
         }
         // Structure choisie (ou localisation choisie sur la vue d'ensemble) : son calque bleu par-dessus.
         let picked = null;
@@ -1211,6 +1219,46 @@
             if (ov.getAttribute('src') !== ANAT_URL + picked) { ov.classList.remove('on'); ov.onload = () => ov.classList.add('on'); ov.src = ANAT_URL + picked; }
             else ov.classList.add('on');
         } else ov.classList.remove('on');
+    }
+
+    /**
+     * Passage d'une image à l'autre : l'ancienne s'éloigne (ou approche) en s'effaçant, la nouvelle arrive dans le même sens.
+     * Si la nouvelle tarde, un reflet balaie le cadre avec « Chargement… » ; les pastilles n'apparaissent qu'une fois l'image là.
+     */
+    let swapSeq = 0;
+    function swapImage(base, url, deeper) {
+        const a = pro.anat;
+        const canvas = $('qa-canvas');
+        const seq = ++swapSeq;
+        const instant = reducedMotion() || !base.classList.contains('ready');
+        canvas.style.setProperty('--qa-out', deeper ? '1.08' : '.92');
+        canvas.style.setProperty('--qa-in', deeper ? '.92' : '1.08');
+        base.classList.remove('ready');
+        base.classList.add('out');
+        a.pins.classList.remove('enter');
+        const slow = setTimeout(() => { if (seq === swapSeq) canvas.classList.add('loading'); }, 250);
+        setTimeout(() => {
+            if (seq !== swapSeq) return;
+            const done = () => {
+                if (seq !== swapSeq) return;
+                clearTimeout(slow);
+                canvas.classList.remove('loading');
+                base.classList.remove('out');
+                base.classList.add('pre');
+                void base.offsetWidth;
+                base.classList.remove('pre');
+                base.classList.add('ready');
+                placePins();
+                void a.pins.offsetWidth;
+                a.pins.classList.add('enter');
+                // Une fois entrées, les pastilles ne rejouent pas l'animation à chaque choix sur la même image.
+                setTimeout(() => { if (seq === swapSeq) a.pins.classList.remove('enter'); }, 1100);
+            };
+            base.onload = done;
+            base.onerror = () => { clearTimeout(slow); canvas.classList.remove('loading'); };
+            base.src = url;
+            if (base.complete && base.naturalWidth) done();
+        }, instant ? 0 : 230);
     }
 
     /** Une pastille par choix du niveau courant, posée sur l'image ou le dessin ; sans position connue, rangée en bas. */
@@ -1230,11 +1278,12 @@
             b.type = 'button';
             b.className = 'qa-pin' + ((sel[node.id] || []).includes(c.id) ? ' on' : '');
             b.textContent = firstLine(c.label);
-            b.addEventListener('click', () => applyAnat(node.id, c.id, true));
+            b.addEventListener('click', () => applyAnat(node.id, c.id));
             let pos = null;
             // free : place choisie à la main (vue de dos, genou entier…), sans point posé sur une structure.
             if (sc && sc.pills && sc.pills[c.id]) pos = { kind: 'img', at: sc.pills[c.id], side: (sc.free || []).includes(c.id) ? 'middle' : 'dot' };
             else if (!sc && ANAT_PIN_POS[c.id]) pos = { kind: 'svg', at: ANAT_PIN_POS[c.id], side: ANAT_PIN_POS[c.id][2] };
+            b.style.setProperty('--i', a.pinItems.length + row.children.length);
             if (pos) {
                 const dot = pos.side === 'dot' ? document.createElement('span') : null;
                 if (dot) { dot.className = 'qa-dot' + (b.classList.contains('on') ? ' on' : ''); a.pins.appendChild(dot); }
@@ -1377,7 +1426,7 @@
             b.lastChild.textContent = c.label;
             // Au niveau des zones, la pastille reprend la teinte de la zone sur le dessin.
             if (current.id === 'zone' && ANAT_ZONE_TINT[c.id]) b.querySelector('.dot').style.background = ANAT_ZONE_TINT[c.id];
-            b.addEventListener('click', () => applyAnat(current.id, c.id, true));
+            b.addEventListener('click', () => applyAnat(current.id, c.id));
             list.appendChild(b);
         });
         list.scrollTop = 0;

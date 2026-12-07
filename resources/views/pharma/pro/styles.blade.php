@@ -180,9 +180,10 @@
 
         /* ===================== QUE CHOISIR : LOCALISATION SUR LE CORPS ===================== */
         .qa-body { flex: 1; min-height: 0; display: flex; gap: 1.5rem; padding: 1rem var(--edge) 1.3rem; }
-        .qa-canvas { position: relative; flex: 1; min-width: 0; border-radius: 1.6rem; background: #fff; border: 1px solid var(--qc-border); overflow: hidden; }
+        /* Fond bleu ardoise : les os ivoire, ligaments blancs et muscles rouges ressortent nettement. */
+        .qa-canvas { position: relative; flex: 1; min-width: 0; border-radius: 1.6rem; background: radial-gradient(ellipse 70% 60% at 50% 45%, #2C3B58 0, #1B2539 100%); overflow: hidden; }
         .qa-canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-        .qa-canvas .tag { position: absolute; top: 1rem; left: 1.2rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--qc-muted); }
+        .qa-canvas .tag { position: absolute; top: 1rem; left: 1.2rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
         /* Parties du corps : neutres, teintées par zone, la partie choisie en plein. */
         .qa-part { fill: #EAE3D8; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; transition: fill .25s, opacity .3s; }
         .qa-part.pick { cursor: pointer; }
@@ -195,12 +196,30 @@
         /* Rendu anatomique : image carrée entière dans le cadre ; le calque bleu de la structure choisie par-dessus. */
         .qa-scene { position: absolute; inset: 0; pointer-events: none; }
         .qa-scene img {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .4s ease;
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0;
+            transition: opacity .32s ease, transform .5s cubic-bezier(.22, .8, .24, 1);
             /* Le rendu est coupé net au bord du cadre de la caméra : on l'estompe pour qu'il se fonde dans le blanc. */
             -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
             mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
         }
-        .qa-scene.on .base.ready { opacity: 1; }
+        .qa-scene.on .base.ready { opacity: 1; transform: none; }
+        /* Sortie : l'image part dans le sens du mouvement ; entrée : elle arrive de l'autre côté. */
+        .qa-scene .base.out { opacity: 0; transform: scale(var(--qa-out, 1.08)); transition-duration: .22s, .3s; }
+        .qa-scene .base.pre { opacity: 0; transform: scale(var(--qa-in, .92)); transition: none; }
+        /* Image qui tarde : reflet qui balaie le cadre et libellé discret (pas de roue). */
+        .qa-canvas.loading::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .09) 50%, transparent 70%);
+            background-size: 220% 100%; animation: qa-sheen 1.3s linear infinite;
+        }
+        @keyframes qa-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+        .qa-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, .7); font-size: .95rem; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
+        .qa-canvas.loading .qa-loading { opacity: 1; }
+        /* Pastilles : apparaissent l'une après l'autre quand l'image est en place. */
+        .qa-pins.enter .qa-pin, .qa-pins.enter .qa-dot { animation: qa-pin-in .38s cubic-bezier(.22, .8, .24, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 80ms); }
+        .qa-pins.enter .qa-lines { animation: qa-fade .4s ease .15s both; }
+        @keyframes qa-pin-in { from { opacity: 0; transform: translateY(.5rem) scale(.92); } to { opacity: 1; transform: none; } }
+        @keyframes qa-fade { from { opacity: 0; } to { opacity: 1; } }
         .qa-scene.on .ov.on { opacity: 1; }
         /* Pastilles posées sur l'image : un point sur la structure, l'étiquette à côté. Masquées pendant un zoom. */
         .qa-pins { position: absolute; inset: 0; pointer-events: none; transition: opacity .25s ease; }
@@ -214,15 +233,15 @@
         .qa-pin.on { background: #3F6FD8; color: #fff; }
         .qa-pin[hidden], .qa-dot[hidden] { display: none; }
         .qa-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-        .qa-lines path { fill: none; stroke: #3F6FD8; stroke-width: 1.5; opacity: .7; }
+        .qa-lines path { fill: none; stroke: #A9C1F5; stroke-width: 1.5; opacity: .85; }
         .qa-lines path.on { stroke-width: 2.5; opacity: 1; }
         .qa-dot { position: absolute; width: .9rem; height: .9rem; margin: -.45rem 0 0 -.45rem; border-radius: 50%; background: #3F6FD8; box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(20, 34, 74, .3); }
         /* Choix sans position connue sur l'image : rangés en bas du cadre. */
         .qa-pinrow { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
         .qa-pinrow .qa-pin { position: static; }
-        .qa-credit { position: absolute; right: .9rem; bottom: .5rem; font-size: .68rem; color: var(--qc-muted); opacity: 0; transition: opacity .4s; pointer-events: none; }
+        .qa-credit { position: absolute; right: .9rem; bottom: .5rem; font-size: .68rem; color: rgba(255, 255, 255, .5); opacity: 0; transition: opacity .4s; pointer-events: none; }
         .qa-credit.on { opacity: 1; }
-        .qa-view { font-size: 7px; font-weight: 600; letter-spacing: .08em; fill: var(--qc-muted); pointer-events: none; }
+        .qa-view { font-size: 7px; font-weight: 600; letter-spacing: .08em; fill: rgba(255, 255, 255, .55); pointer-events: none; }
         .qa-side { flex: none; width: 27rem; display: flex; flex-direction: column; min-height: 0; }
         .qa-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
         .qa-crumb { min-height: 2.6rem; padding: .3rem .95rem; border: 1px solid var(--qc-border); border-radius: 999px; background: #fff; color: var(--qc-text2); font-size: .88rem; font-weight: 500; text-align: left; }
@@ -254,6 +273,8 @@
         .qa-up[hidden] { display: none; }
 
         @media (prefers-reduced-motion: reduce) {
+            .qa-canvas.loading::after, .qa-pins.enter .qa-pin, .qa-pins.enter .qa-dot, .qa-pins.enter .qa-lines { animation: none; }
+            .qa-scene img { transition: none; }
             #view-qc-home .qh-orb, #view-qc-home .qh-shadow, #view-qc-home.drop .qh-orb, #view-qc-home.drop .qh-shadow,
             #view-qc-home .qh-col.jump .qh-orb, #view-qc-home .qh-col.jump .qh-shadow,
             #view-qc-home .qh-col.press .qh-orb, #view-qc-home .qh-col.press .qh-shadow { animation: none; }
