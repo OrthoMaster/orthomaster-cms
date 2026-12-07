@@ -56,6 +56,7 @@
         protocols: null,
         memos: new Map(),   // fiches pathologie par db_id
         qc: null,           // état de l'étape 1 (sélections…)
+        anat: null,         // écran du corps : dessin, cadrage courant
         products: null,     // grille des dispositifs : { selections, groupId, groupLabel, items, openId }
         catalog: null,      // tout le catalogue pour « Trouver un produit »
         find: { q: '', mfgs: new Set(), cats: new Set(), catsOpen: false },
@@ -104,6 +105,7 @@
     function proReset() {
         pro.stack = [];
         pro.qc = null;
+        pro.anat = null;
         pro.products = null;
         pro.find = { q: '', mfgs: new Set(), cats: new Set(), catsOpen: false };
         try { pro.mfgPriority = JSON.parse(localStorage.getItem(MFG_PRIORITY_KEY) || '[]').filter((m) => ALL_MANUFACTURERS.includes(m)); }
@@ -117,6 +119,8 @@
     /* ---------- Navigation entre écrans Pro ---------- */
 
     function proOpen(view, enterFn) {
+        // Un écran réaffiché rejoue ses animations CSS : la chute des sphères ne doit pas revenir au retour.
+        $('view-qc-home').classList.remove('drop');
         pro.stack.push(view);
         show(view);
         const el = $('view-' + view);
@@ -139,7 +143,8 @@
         el.classList.remove('enter');
         void el.offsetWidth;
         el.classList.add('enter');
-        if (prev === 'qc') renderQc();
+        if (prev === 'qc' || prev === 'qc-anat') renderQc();
+        if (prev === 'qc-home') { renderQc(); nudgeNextSphere(); }
     }
 
     document.querySelectorAll('[data-pro-back]').forEach((b) => b.addEventListener('click', proBack));
@@ -289,7 +294,7 @@
 
     function openProEntry(entry, card) {
         if ($('sy-zoom')) return;
-        const go = () => (entry.id === 'qc' ? openQc() : openFind());
+        const go = () => (entry.id === 'qc' ? openQcHome() : openFind());
         if (reducedMotion()) { go(); return; }
         // Même passage que la fiche symptôme : la carte grandit et prend le fond de l'écran suivant.
         const art = card.querySelector('.art-media').cloneNode(true);
@@ -470,10 +475,9 @@
 
     /* ---------- Écran ---------- */
 
-    function openQc() {
-        proOpen('qc');
-        qcSkeleton();
-        Promise.all([loadRules(), loadProtocols()]).then(([rules]) => {
+    /** Règles et état des critères, partagés par les sphères, le corps et l'étape 1. */
+    function initQc() {
+        return Promise.all([loadRules(), loadProtocols()]).then(([rules]) => {
             const steps = rules
                 .filter((n) => n.visibilityRule == null)
                 .map((node) => ({ node, cfg: STEP_CONFIG[node.id] || { order: 99, icon: 'dot' } }))
@@ -489,8 +493,19 @@
                 countSeq: 0,
                 activeStep: steps[0] ? steps[0].node.id : null,
             };
+        });
+    }
+
+    /** Étape 1 (toutes les étapes en cartes), ouverte depuis une sphère : on descend directement à cette étape. */
+    function openQc(stepId) {
+        proOpen('qc');
+        const go = () => {
             renderQc(true);
-        }).catch((e) => {
+            if (stepId) requestAnimationFrame(() => scrollToStep(stepId));
+        };
+        if (pro.qc) { go(); return; }
+        qcSkeleton();
+        initQc().then(go).catch((e) => {
             if (e.message === 'pro-auth') return;
             $('qc-scroll').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
         });
@@ -571,10 +586,16 @@
         });
         scroll.scrollTop = fresh ? 0 : keepTop;
 
-        $('qc-reset').disabled = totalSelected() === 0;
+        // Effacer : grisé dans l'étape 1, absent des sphères tant que rien n'est choisi.
+        const none = totalSelected() === 0;
+        $('qc-reset').disabled = none;
+        document.querySelectorAll('.qh-btn[data-qc-reset]').forEach((b) => { b.hidden = none; });
         // « Mode d'action » toujours affiché, actif seulement quand une pathologie choisie a un protocole connu.
         const protocolId = resolveProtocolId(qc.selections, pro.rules);
-        $('qc-mode').disabled = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
+        const noProtocol = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
+        ['qc-mode', 'qh-mode'].forEach((id) => { $(id).disabled = noProtocol; });
+        paintSpheres();
+        if (pro.anat) renderAnat();
         refreshCount();
     }
 
@@ -735,7 +756,6 @@
     let countTimer = null;
     function refreshCount() {
         const qc = pro.qc;
-        const cta = $('qc-cta');
         const seq = ++qc.countSeq;
         clearTimeout(countTimer);
         countTimer = setTimeout(() => {
@@ -747,36 +767,440 @@
                 })
                 .catch(() => {});
         }, 300);
-        if (qc.count === null) { cta.disabled = true; cta.textContent = 'Calcul…'; }
+        if (qc.count === null) ['qc-cta', 'qh-cta'].forEach((id) => { $(id).disabled = true; $(id).textContent = 'Calcul…'; });
     }
 
     function paintCta() {
         const n = pro.qc.count || 0;
-        const cta = $('qc-cta');
-        cta.disabled = n === 0;
-        cta.innerHTML = '';
-        cta.append(n === 0 ? 'Aucun dispositif ne correspond' : 'Voir ' + n + ' ' + (n > 1 ? 'Dispositifs Médicaux' : 'Dispositif Médical'));
+        ['qc-cta', 'qh-cta'].forEach((id) => {
+            const cta = $(id);
+            cta.disabled = n === 0;
+            cta.textContent = n === 0 ? 'Aucun dispositif ne correspond' : 'Voir ' + n + ' ' + (n > 1 ? 'Dispositifs Médicaux' : 'Dispositif Médical');
+        });
     }
 
-    $('qc-cta').addEventListener('click', () => {
+    ['qc-cta', 'qh-cta'].forEach((id) => $(id).addEventListener('click', () => {
         const qc = pro.qc;
         if (!qc || !qc.count) return;
         // Le protocole a son propre bouton (« Mode d'action ») : celui-ci mène toujours aux dispositifs.
         openProducts(qc.selections, null, null);
-    });
+    }));
 
-    $('qc-mode').addEventListener('click', () => {
+    ['qc-mode', 'qh-mode'].forEach((id) => $(id).addEventListener('click', () => {
         const qc = pro.qc;
         const protocolId = qc && resolveProtocolId(qc.selections, pro.rules);
         if (protocolId) openProtocol(protocolId, qc.selections);
-    });
+    }));
 
-    $('qc-reset').addEventListener('click', () => {
+    document.querySelectorAll('[data-qc-reset]').forEach((b) => b.addEventListener('click', () => {
+        if (!pro.qc) return;
         confirmDialog('Effacer les critères patient ?', 'Vos sélections seront perdues.', 'Effacer', true, () => {
             pro.qc.selections = defaultSelections(pro.rules);
             renderQc(true);
         });
-    });
+    }));
+
+    /* =====================================================================
+     * QUE CHOISIR ? — SPHÈRES (premier écran) ET LOCALISATION SUR LE CORPS
+     * ===================================================================== */
+
+    /* Une sphère par étape racine. Verre teinté : g1 (cœur, presque transparent) → g3 (bord), g4 = ombre interne. */
+    const SPHERES = {
+        zone: {
+            name: 'Localisation', empty: 'À compléter', size: 15, base: '#3F6FD8', ink: '#1F3F8F', icon: 'body',
+            glass: ['rgba(220, 230, 250, .35)', 'rgba(120, 155, 230, .45)', 'rgba(40, 80, 180, .85)', 'rgba(20, 45, 120, .45)'],
+        },
+        path_type: {
+            name: 'Pathologie', empty: 'À compléter', size: 12.5, base: '#E07A52', ink: '#8A3518', icon: 'stetho',
+            glass: ['rgba(252, 236, 228, .35)', 'rgba(240, 160, 125, .45)', 'rgba(200, 95, 55, .85)', 'rgba(130, 50, 20, .45)'],
+        },
+        patient: {
+            name: 'Patient', empty: 'Facultatif', size: 10.5, base: '#1E9A82', ink: '#0D5A4B', icon: 'person',
+            glass: ['rgba(225, 245, 238, .35)', 'rgba(110, 205, 180, .45)', 'rgba(25, 140, 115, .85)', 'rgba(10, 80, 65, .45)'],
+        },
+    };
+    const SPHERE_FALLBACK = SPHERES.patient;
+    const SPHERE_ICONS = {
+        body: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.2" r="2.2"/><path d="M5 8.6h14M12 8.6v6.4m0 0-3.2 6.4m3.2-6.4 3.2 6.4M3 3v3M3 18v3M21 3v3M21 18v3"/></svg>',
+        stetho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h2M13 3h2M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v2.5a4.5 4.5 0 0 0 9 0V12"/><circle cx="19" cy="10" r="2"/></svg>',
+        person: ICON.person,
+        dot: ICON.dot,
+    };
+    // Délai de rebond propre à chaque sphère : elles ne sautent jamais ensemble.
+    const SPHERE_DELAYS = [0, .5, 1];
+
+    const firstLine = (label) => String(label || '').split('\n')[0];
+
+    /** Libellés choisis dans une étape, dans l'ordre des règles (sans la racine à choix multiple pré-cochée). */
+    function stepPicks(rootId) {
+        const sel = pro.qc.selections;
+        const out = [];
+        nodesForStep(rootId).forEach((n) => {
+            if (n.visibilityRule == null && n.selectionType === 'multi') return;
+            (sel[n.id] || []).forEach((cid) => {
+                const c = n.children.find((x) => x.id === cid);
+                if (c) out.push(firstLine(c.label));
+            });
+        });
+        return out;
+    }
+
+    /** Résumé court sous la sphère : les deux derniers niveaux du corps, le type et la pathologie, ou tout le profil patient. */
+    function sphereSummary(rootId) {
+        const picks = stepPicks(rootId);
+        if (!picks.length) return '';
+        if (rootId === 'path_type') return picks.length > 1 ? picks[0] + ' · ' + picks[picks.length - 1] : picks[0];
+        if (rootId === 'patient') return picks.join(' · ');
+        return picks.slice(-2).join(' · ');
+    }
+
+    function openQcHome() {
+        pro.qc = null;
+        pro.anat = null;
+        proOpen('qc-home');
+        $('qh-stage').textContent = '';
+        ['qh-cta', 'qc-cta'].forEach((id) => { $(id).disabled = true; $(id).textContent = 'Chargement…'; });
+        $('qh-mode').disabled = true;
+        document.querySelectorAll('.qh-btn[data-qc-reset]').forEach((b) => { b.hidden = true; });
+        initQc().then(() => {
+            buildSpheres();
+            renderQc(true);
+        }).catch((e) => {
+            if (e.message === 'pro-auth') return;
+            $('qh-stage').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
+        });
+    }
+
+    function buildSpheres() {
+        const stage = $('qh-stage');
+        stage.textContent = '';
+        const row = document.createElement('div');
+        row.className = 'qh-row';
+        stage.appendChild(row);
+        // La chute d'entrée ne se joue qu'à l'ouverture : proOpen retire la classe dès qu'on quitte l'écran.
+        $('view-qc-home').classList.add('drop');
+        pro.qc.steps.forEach((step, i) => {
+            const cfg = SPHERES[step.node.id] || Object.assign({}, SPHERE_FALLBACK, { name: step.node.title });
+            const col = document.createElement('button');
+            col.type = 'button';
+            col.className = 'qh-col';
+            col.dataset.step = step.node.id;
+            col.style.setProperty('--size', cfg.size + 'rem');
+            col.style.setProperty('--delay', (SPHERE_DELAYS[i] || 0) + 's');
+            col.style.setProperty('--drop', (i * .16) + 's');
+            col.style.setProperty('--base', cfg.base);
+            col.style.setProperty('--ink', cfg.ink);
+            cfg.glass.forEach((g, k) => col.style.setProperty('--g' + (k + 1), g));
+            col.innerHTML = '<span class="qh-ground"><span class="qh-shadow"></span><span class="qh-orb"><span class="glass"></span>'
+                + '<span class="core">' + (SPHERE_ICONS[cfg.icon] || ICON.dot) + '</span><span class="hl"></span></span></span>'
+                + '<span class="qh-name"></span><span class="qh-chip"></span>';
+            col.querySelector('.qh-name').textContent = cfg.name;
+            col.addEventListener('click', () => openSphere(col, step.node.id));
+            row.appendChild(col);
+        });
+    }
+
+    function paintSpheres() {
+        if (!pro.qc) return;
+        $('qh-stage').querySelectorAll('.qh-col').forEach((col) => {
+            const id = col.dataset.step;
+            const cfg = SPHERES[id] || SPHERE_FALLBACK;
+            const text = sphereSummary(id);
+            const chip = col.querySelector('.qh-chip');
+            chip.classList.toggle('on', !!text);
+            chip.textContent = text || cfg.empty;
+        });
+    }
+
+    function jumpSphere(col) {
+        if (!col || reducedMotion()) return;
+        col.classList.remove('jump');
+        void col.offsetWidth;
+        col.classList.add('jump');
+        setTimeout(() => col.classList.remove('jump'), 720);
+    }
+
+    /** Toucher une sphère : elle saute, puis on ouvre son étape (le corps pour la localisation). */
+    let sphereBusy = false;
+    function openSphere(col, stepId) {
+        if (sphereBusy) return;
+        sphereBusy = true;
+        jumpSphere(col);
+        setTimeout(() => {
+            sphereBusy = false;
+            if (stepId === 'zone') openAnat(); else openQc(stepId);
+        }, reducedMotion() ? 0 : 380);
+    }
+
+    /** Au retour sur les sphères : la prochaine étape encore vide saute pour attirer l'œil. */
+    function nudgeNextSphere() {
+        if (!pro.qc) return;
+        const next = pro.qc.steps.find((s) => s.node.id !== 'patient' && !stepPicks(s.node.id).length);
+        if (next) setTimeout(() => jumpSphere($('qh-stage').querySelector('[data-step="' + next.node.id + '"]')), 350);
+    }
+
+    /* ---------- Corps : silhouette schématique, face et dos ----------
+     * Coordonnées dans un repère 400 × 410 : face centrée sur x = 100, dos sur x = 300.
+     * Chaque partie porte la zone et le segment (identifiants de rules.json) qu'elle désigne.
+     * Les membres sont dessinés côté gauche de l'image, puis repris en miroir.
+     * Quand les rendus anatomiques existeront, ils remplaceront ce dessin niveau par niveau (ANAT_BOXES garde les cadrages). */
+    const ANAT_VIEWBOX = [0, 0, 400, 410];
+    const ANAT_ZONE_TINT = { tronc: '#DCE6FA', 'mem-sup': '#DDF1E9', 'mem-inf': '#FBE3D6' };
+    const LIMB_PARTS = [
+        { zone: 'mem-sup', seg: 'mem-sup-epa', d: 'M56,64a10,10 0 1,0 20,0a10,10 0 1,0 -20,0' },
+        { zone: 'mem-sup', seg: null, d: 'M57,70 L71,73 L64,112 L50,110 Z' },
+        { zone: 'mem-sup', seg: 'mem-sup-cou', d: 'M50,108 L64,110 L58,162 L46,160 Z' },
+        { zone: 'mem-sup', seg: 'mem-sup-poi', d: 'M45,160 L59,162 L60,181 L44,181 Z' },
+        { zone: 'mem-sup', seg: 'mem-sup-doi', d: 'M44,181 L60,181 L59,192 Q52,201 45,192 Z' },
+        { zone: 'mem-inf', seg: 'mem-inf-cui', d: 'M70,176 L99,184 L95,262 L74,262 Z' },
+        { zone: 'mem-inf', seg: 'mem-inf-gen', d: 'M74,262 L95,262 L94,284 L75,284 Z' },
+        { zone: 'mem-inf', seg: 'mem-inf-che', d: 'M75,284 L94,284 L91,368 L79,368 Z' },
+        { zone: 'mem-inf', seg: 'mem-inf-pie', d: 'M79,368 L91,368 L93,384 Q80,390 68,386 Q70,376 79,368 Z' },
+    ];
+    const TORSO = {
+        haut: 'M92,44 L108,44 L108,56 Q118,57 128,59 L132,108 L68,108 L72,59 Q82,57 92,56 Z',
+        milieu: 'M68,108 L132,108 L128,150 L72,150 Z',
+        bas: 'M72,150 L128,150 L132,180 Q116,188 100,184 Q84,188 68,180 Z',
+    };
+    const ANAT_PARTS = (() => {
+        const parts = [];
+        // Face, puis dos : membres (et leur miroir) d'abord, le tronc par-dessus pour couvrir les jonctions.
+        [{ side: 'face', dx: 0, mid: 'tronc-abd' }, { side: 'dos', dx: 200, mid: 'tronc-rac-bas' }].forEach((v) => {
+            LIMB_PARTS.forEach((p) => {
+                parts.push(Object.assign({}, p, { tf: 'translate(' + v.dx + ',0)' }));
+                parts.push(Object.assign({}, p, { tf: 'translate(' + (v.dx + 200) + ',0) scale(-1,1)' }));
+            });
+            parts.push({ zone: 'tronc', seg: 'tronc-rac-hau', d: TORSO.haut, tf: 'translate(' + v.dx + ',0)' });
+            parts.push({ zone: 'tronc', seg: v.mid, d: TORSO.milieu, tf: 'translate(' + v.dx + ',0)' });
+            parts.push({ zone: 'tronc', seg: 'tronc-bas', d: TORSO.bas, tf: 'translate(' + v.dx + ',0)' });
+            parts.push({ zone: null, seg: null, d: 'M86,26a14,18 0 1,0 28,0a14,18 0 1,0 -28,0', tf: 'translate(' + v.dx + ',0)' });
+        });
+        return parts;
+    })();
+    /* Cadrage de chaque zone et segment [x, y, largeur, hauteur], et position de son nom sur le dessin. */
+    const ANAT_BOXES = {
+        tronc: [50, 34, 300, 160],
+        'mem-sup': [-40, 40, 175, 165],
+        'mem-inf': [30, 170, 165, 224],
+        'tronc-rac-hau': [55, 32, 290, 86],
+        'tronc-rac-bas': [255, 96, 90, 64],
+        'tronc-abd': [55, 96, 90, 64],
+        'tronc-bas': [55, 140, 290, 54],
+        'mem-sup-epa': [38, 42, 62, 48],
+        'mem-sup-cou': [26, 98, 58, 74],
+        'mem-sup-poi': [28, 150, 48, 42],
+        'mem-sup-doi': [30, 170, 44, 36],
+        'mem-inf-cui': [52, 168, 66, 104],
+        'mem-inf-gen': [58, 248, 54, 50],
+        'mem-inf-che': [56, 276, 58, 104],
+        'mem-inf-pie': [56, 352, 56, 44],
+    };
+    const ANAT_LABELS = {
+        'tronc-rac-hau': [100, 86, 'middle'], 'tronc-abd': [100, 132, 'middle'], 'tronc-rac-bas': [300, 132, 'middle'], 'tronc-bas': [100, 170, 'middle'],
+        'mem-sup-epa': [52, 58, 'end'], 'mem-sup-cou': [43, 136, 'end'], 'mem-sup-poi': [41, 173, 'end'], 'mem-sup-doi': [41, 192, 'end'],
+        'mem-inf-cui': [134, 222, 'start'], 'mem-inf-gen': [134, 276, 'start'], 'mem-inf-che': [134, 328, 'start'], 'mem-inf-pie': [136, 384, 'start'],
+    };
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const ANAT_ROOT = 'zone';
+
+    function openAnat() {
+        if (!pro.qc) return;
+        proOpen('qc-anat');
+        const canvas = $('qa-canvas');
+        canvas.textContent = '';
+        const svgEl = document.createElementNS(SVG_NS, 'svg');
+        svgEl.setAttribute('viewBox', ANAT_VIEWBOX.join(' '));
+        svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        const parts = ANAT_PARTS.map((p) => {
+            const el = document.createElementNS(SVG_NS, 'path');
+            el.setAttribute('d', p.d);
+            el.setAttribute('transform', p.tf);
+            el.setAttribute('class', 'qa-part');
+            el.addEventListener('click', () => pickPart(p));
+            svgEl.appendChild(el);
+            return { def: p, el };
+        });
+        [['FACE', 100], ['DOS', 300]].forEach(([t, x]) => {
+            const tx = document.createElementNS(SVG_NS, 'text');
+            tx.setAttribute('x', x);
+            tx.setAttribute('y', 404);
+            tx.setAttribute('text-anchor', 'middle');
+            tx.setAttribute('class', 'qa-view');
+            tx.textContent = t;
+            svgEl.appendChild(tx);
+        });
+        const labels = document.createElementNS(SVG_NS, 'g');
+        svgEl.appendChild(labels);
+        canvas.appendChild(svgEl);
+        pro.anat = { svg: svgEl, parts, labels, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null, doneTimer: null };
+        renderAnat();
+    }
+
+    const anatSel = (nodeId) => ((pro.qc.selections[nodeId] || [])[0] || null);
+
+    /** Niveaux du corps encore visibles, dans l'ordre : zone, segment, localisation, localisation précise. */
+    function anatLevels() {
+        const sel = pro.qc.selections;
+        return nodesForStep(ANAT_ROOT).filter((n) => isNodeVisible(n, sel));
+    }
+
+    function choiceOk(nodeId, childId) {
+        const node = pro.rules.find((n) => n.id === nodeId);
+        const child = node && node.children.find((c) => c.id === childId);
+        return !!(child && isChildVisible(child, pro.qc.selections));
+    }
+
+    function pickPart(p) {
+        if (!p.zone) return;
+        const zone = anatSel('zone');
+        if (p.zone !== zone) {
+            if (choiceOk('zone', p.zone)) applyAnat('zone', p.zone, true);
+            return;
+        }
+        if (p.seg && p.seg !== anatSel('segment') && choiceOk('segment', p.seg)) applyAnat('segment', p.seg, true);
+    }
+
+    /** Un choix sur le corps ou dans la liste. force : toujours sélectionner (un toucher sur le dessin ne désélectionne pas). */
+    function applyAnat(nodeId, childId, force) {
+        const cur = pro.qc.selections[nodeId] || [];
+        if (force && cur.includes(childId)) return;
+        const wasDone = !anatLevels().some((n) => !(pro.qc.selections[n.id] || []).length);
+        pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, nodeId, childId);
+        renderQc();
+        // Dernier niveau rempli : retour aux sphères, où la suivante invite à continuer.
+        const done = !anatLevels().some((n) => !(pro.qc.selections[n.id] || []).length);
+        if (done && !wasDone) {
+            clearTimeout(pro.anat.doneTimer);
+            pro.anat.doneTimer = setTimeout(() => { if (currentView === 'qc-anat') proBack(); }, 900);
+        }
+    }
+
+    /** Revenir à un niveau : on retire ce choix, les niveaux suivants tombent avec lui. */
+    function clearAnatFrom(nodeId) {
+        clearTimeout(pro.anat && pro.anat.doneTimer);
+        const draft = Object.assign({}, pro.qc.selections);
+        delete draft[nodeId];
+        pro.qc.selections = pruneInvalid(pro.rules, draft);
+        renderQc();
+    }
+
+    function renderAnat() {
+        const a = pro.anat;
+        if (!a || !pro.qc) return;
+        const zone = anatSel('zone');
+        const seg = anatSel('segment');
+
+        a.parts.forEach(({ def, el }) => {
+            const cls = ['qa-part'];
+            if (def.zone) cls.push('pick');
+            if (!zone) { if (def.zone) cls.push('zone'); }
+            else if (def.zone === zone) {
+                if (seg && def.seg === seg) cls.push('on');
+                else cls.push('zone');
+                if (seg && def.seg !== seg) cls.push('dim');
+            } else cls.push('dim');
+            el.setAttribute('class', cls.join(' '));
+            el.style.setProperty('--zone-soft', ANAT_ZONE_TINT[def.zone] || '#EAE3D8');
+        });
+
+        // Noms des segments sur le dessin, seulement quand on regarde une zone entière.
+        a.labels.textContent = '';
+        if (zone && !seg) {
+            const segNode = pro.rules.find((n) => n.id === 'segment');
+            (segNode ? segNode.children : []).filter((c) => isChildVisible(c, pro.qc.selections)).forEach((c) => {
+                const pos = ANAT_LABELS[c.id];
+                if (!pos) return;
+                const tx = document.createElementNS(SVG_NS, 'text');
+                tx.setAttribute('x', pos[0]);
+                tx.setAttribute('y', pos[1]);
+                tx.setAttribute('text-anchor', pos[2]);
+                tx.setAttribute('class', 'qa-label');
+                tx.textContent = firstLine(c.label).split(' (')[0];
+                a.labels.appendChild(tx);
+            });
+        }
+
+        const focus = (seg && ANAT_BOXES[seg]) ? seg : (zone && ANAT_BOXES[zone] ? zone : null);
+        if (focus !== a.focus) { a.focus = focus; zoomAnat(focus ? anatFrame(focus, focus === seg) : ANAT_VIEWBOX); }
+
+        renderAnatSide();
+    }
+
+    function renderAnatSide() {
+        const sel = pro.qc.selections;
+        const levels = anatLevels();
+        const crumbs = $('qa-crumbs');
+        crumbs.textContent = '';
+        const crumb = (text, on, action) => {
+            if (crumbs.children.length) { const s = document.createElement('span'); s.className = 'sep'; s.textContent = '›'; crumbs.appendChild(s); }
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qa-crumb' + (on ? ' on' : '');
+            b.textContent = text;
+            b.addEventListener('click', action);
+            crumbs.appendChild(b);
+        };
+        crumb('Corps entier', !anatSel('zone'), () => clearAnatFrom('zone'));
+        levels.forEach((n) => {
+            const cid = (sel[n.id] || [])[0];
+            const c = cid && n.children.find((x) => x.id === cid);
+            if (c) crumb(firstLine(c.label), false, () => clearAnatFrom(n.id));
+        });
+
+        const list = $('qa-list');
+        list.textContent = '';
+        const current = levels.find((n) => !(sel[n.id] || []).length);
+        if (!current) {
+            $('qa-q').textContent = 'Localisation précisée';
+            const d = document.createElement('div');
+            d.className = 'qa-done';
+            d.textContent = 'Retour aux critères pour choisir la pathologie…';
+            list.appendChild(d);
+            return;
+        }
+        $('qa-q').textContent = current.title;
+        current.children.filter((c) => isChildVisible(c, sel)).forEach((c) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qa-opt';
+            b.innerHTML = '<span class="dot"></span><span></span>';
+            b.lastChild.textContent = c.label;
+            // Au niveau des zones, la pastille reprend la teinte de la zone sur le dessin.
+            if (current.id === 'zone' && ANAT_ZONE_TINT[c.id]) b.querySelector('.dot').style.background = ANAT_ZONE_TINT[c.id];
+            b.addEventListener('click', () => applyAnat(current.id, c.id, true));
+            list.appendChild(b);
+        });
+        list.scrollTop = 0;
+    }
+
+    /** Cadre d'une zone, ou d'un segment avec ce qui l'entoure : sur la silhouette, un segment seul ne se reconnaît plus. */
+    function anatFrame(id, isSegment) {
+        const b = ANAT_BOXES[id];
+        if (!isSegment) return b;
+        const w = Math.max(b[2] * 2.2, 100);
+        const h = Math.max(b[3] * 2.2, 100);
+        return [b[0] + b[2] / 2 - w / 2, b[1] + b[3] / 2 - h / 2, w, h];
+    }
+
+    /** Zoom du dessin : la viewBox glisse vers le cadre visé (marge de 8 %). */
+    function zoomAnat(box) {
+        const a = pro.anat;
+        const pad = box === ANAT_VIEWBOX ? 0 : .08;
+        const target = [box[0] - box[2] * pad, box[1] - box[3] * pad, box[2] * (1 + 2 * pad), box[3] * (1 + 2 * pad)];
+        cancelAnimationFrame(a.anim);
+        const from = a.vb.slice();
+        const set = (vb) => { a.vb = vb; a.svg.setAttribute('viewBox', vb.map((v) => v.toFixed(2)).join(' ')); };
+        if (reducedMotion()) { set(target); return; }
+        const t0 = performance.now();
+        const dur = 650;
+        const step = (now) => {
+            const t = Math.min(1, (now - t0) / dur);
+            const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            set(from.map((v, i) => v + (target[i] - v) * e));
+            if (t < 1) a.anim = requestAnimationFrame(step);
+        };
+        a.anim = requestAnimationFrame(step);
+    }
 
     /* ---------- Recherche par mots-clés (SearchFilterModal) ---------- */
 
@@ -873,15 +1297,15 @@
         });
     }
 
-    $('qc-search-open').addEventListener('click', () => {
-        if (!pro.rules) return;
+    document.querySelectorAll('[data-qc-search]').forEach((b) => b.addEventListener('click', () => {
+        if (!pro.rules || !pro.qc) return;
         searchIndex = searchIndex || buildSearchIndex(pro.rules);
         $('qs-input').value = '';
         renderSearch();
         openDialog('dlg-qc-search');
         // Focus dans le geste du toucher : c'est ce qui fait apparaître le clavier sur tablette.
         $('qs-input').focus({ preventScroll: true });
-    });
+    }));
 
     /* Clavier à l'écran : la hauteur visible sert de limite à la fenêtre de recherche (--vvh). */
     if (window.visualViewport) {

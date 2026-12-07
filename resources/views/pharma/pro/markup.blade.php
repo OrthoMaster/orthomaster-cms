@@ -14,6 +14,51 @@
     <main class="pro-home" id="pro-home"></main>
 </section>
 
+{{-- Que choisir ? — accueil : une sphère par étape racine (Localisation, Pathologie, Patient), à ouvrir dans n'importe quel ordre. --}}
+<section class="view pro-page" id="view-qc-home">
+    <header class="qh-top">
+        <button type="button" class="pro-back" data-pro-back aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h1 class="pro-title grow">Que choisir ?</h1>
+        <button type="button" class="qh-btn" data-qc-search>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Mots-clés
+        </button>
+        <button type="button" class="qh-btn danger" data-qc-reset hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Effacer
+        </button>
+    </header>
+    <div class="qh-stage" id="qh-stage"></div>
+    <footer class="qh-foot">
+        <button type="button" class="qc-mode" id="qh-mode" disabled>Mode d'action</button>
+        <button type="button" class="qc-cta" id="qh-cta" disabled>Chargement…</button>
+    </footer>
+</section>
+
+{{-- Que choisir ? — localisation sur le corps : on zoome de la silhouette entière jusqu'au segment, puis on précise à droite. --}}
+<section class="view pro-page" id="view-qc-anat">
+    <header class="qh-top">
+        <button type="button" class="pro-back" data-pro-back aria-label="Retour">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <h1 class="pro-title grow">Localisation</h1>
+        <button type="button" class="qh-btn" data-qc-search>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Mots-clés
+        </button>
+    </header>
+    <div class="qa-body">
+        <div class="qa-canvas" id="qa-canvas"></div>
+        <aside class="qa-side">
+            <nav class="qa-crumbs" id="qa-crumbs"></nav>
+            <h2 class="qa-q" id="qa-q"></h2>
+            <div class="qa-list" id="qa-list"></div>
+        </aside>
+    </div>
+</section>
+
 {{-- Que choisir ? — étape 1 : critères patient (règles /rules/products, compteur /products/count). --}}
 <section class="view pro-page" id="view-qc">
     <header class="pro-top">
@@ -25,11 +70,11 @@
             <h1 class="pro-title">Critères patient</h1>
         </div>
         <div class="pro-actions">
-            <button type="button" class="pro-act" id="qc-search-open">
+            <button type="button" class="pro-act" id="qc-search-open" data-qc-search>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 Mots-clés
             </button>
-            <button type="button" class="pro-act danger" id="qc-reset">
+            <button type="button" class="pro-act danger" id="qc-reset" data-qc-reset>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                 Effacer
             </button>

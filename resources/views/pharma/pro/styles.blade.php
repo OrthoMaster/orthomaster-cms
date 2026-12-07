@@ -70,6 +70,122 @@
         #view-private.open .pro-tile:nth-child(2) p { transition-delay: .65s; }
         #view-private.open .pro-card:active { transform: scale(.98); transition-delay: 0s; transition-duration: .12s; }
 
+        /* ===================== QUE CHOISIR : SPHÈRES ===================== */
+        /* Bandeau sans fond : il se fond dans la page, seul le contenu compte. */
+        .qh-top { flex: none; display: flex; align-items: center; gap: 1rem; padding: 1.3rem var(--edge) 0; }
+        .qh-top .grow { flex: 1; min-width: 0; }
+        .qh-btn {
+            display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem; border: 1px solid var(--qc-border);
+            border-radius: 999px; background: #fff; color: var(--qc-text); font-size: 1rem; font-weight: 600;
+        }
+        .qh-btn svg { width: 1.25rem; height: 1.25rem; }
+        .qh-btn:active { background: var(--qc-bg); }
+        .qh-btn.danger { color: var(--danger); border-color: #F1C4C4; }
+        .qh-btn.danger:active { background: #FDECEC; }
+        .qh-btn[hidden] { display: none; }
+
+        .qh-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge) 1rem; }
+        /* Les sphères posées sur une même ligne de sol, le groupe centré dans la hauteur. */
+        .qh-row { display: flex; align-items: flex-end; gap: 4.5rem; }
+        .qh-col { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: inherit; }
+        /* La sphère repose sur son ombre : l'ombre est collée sous elle, jamais d'espace qui la ferait flotter. */
+        .qh-ground { position: relative; display: flex; justify-content: center; }
+        .qh-shadow {
+            position: absolute; bottom: -.45rem; left: 50%; width: 74%; height: 1rem; margin-left: -37%; border-radius: 50%;
+            background: #2D3142; opacity: .2; animation: qh-shadow 3.6s ease-in-out infinite; animation-delay: var(--delay);
+        }
+        .qh-orb {
+            position: relative; z-index: 1; width: var(--size); height: var(--size); border-radius: 50%;
+            transform-origin: 50% 100%; animation: qh-hop 3.6s ease-in-out infinite; animation-delay: var(--delay);
+        }
+        /* Verre teinté : presque transparent au cœur, plus dense vers le bord, filet clair sur le pourtour. */
+        .qh-orb .glass {
+            position: absolute; inset: 0; border-radius: 50%;
+            background: radial-gradient(circle at 50% 55%, var(--g1) 0, var(--g2) 45%, var(--g3) 100%);
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), inset -.7rem -1rem 1.6rem var(--g4);
+        }
+        .qh-orb .core { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); opacity: .85; }
+        .qh-orb .core svg { width: 34%; height: 34%; }
+        .qh-orb .hl { position: absolute; left: 18%; top: 10%; width: 38%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, .75); transform: rotate(-24deg); }
+        .qh-name { margin-top: 1.3rem; font-size: 1.35rem; font-weight: 700; color: var(--ink); }
+        .qh-chip {
+            max-width: 19rem; margin-top: .5rem; padding: .4rem 1rem; border: 1.5px dashed var(--g3); border-radius: 999px;
+            color: var(--ink); font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .qh-chip.on { border-style: solid; border-color: var(--base); background: var(--base); color: #fff; font-weight: 600; }
+        #view-qc-home .qh-col.jump .qh-orb { animation: qh-jump .7s cubic-bezier(.3, .7, .4, 1); }
+        #view-qc-home .qh-col.jump .qh-shadow { animation: qh-shadow-jump .7s cubic-bezier(.3, .7, .4, 1); }
+        /* Entrée : les sphères tombent et rebondissent une fois, l'une après l'autre. */
+        #view-qc-home.drop .qh-orb { animation: qh-drop .9s cubic-bezier(.3, .7, .4, 1) both, qh-hop 3.6s ease-in-out .9s infinite; animation-delay: var(--drop), calc(var(--drop) + .9s + var(--delay)); }
+        #view-qc-home.drop .qh-shadow { animation: qh-shadow-drop .9s cubic-bezier(.3, .7, .4, 1) both, qh-shadow 3.6s ease-in-out .9s infinite; animation-delay: var(--drop), calc(var(--drop) + .9s + var(--delay)); }
+        @keyframes qh-hop {
+            0%, 58%, 100% { transform: translateY(0) scale(1, 1); }
+            62% { transform: translateY(0) scale(1.05, .94); }
+            72% { transform: translateY(-1rem) scale(.98, 1.02); }
+            82% { transform: translateY(0) scale(1.03, .97); }
+            88% { transform: translateY(-.25rem); }
+            94% { transform: translateY(0); }
+        }
+        @keyframes qh-shadow {
+            0%, 58%, 100% { transform: scaleX(1); opacity: .2; }
+            72% { transform: scaleX(.7); opacity: .09; }
+            82% { transform: scaleX(1.05); opacity: .22; }
+            88% { transform: scaleX(.94); }
+        }
+        @keyframes qh-jump {
+            0% { transform: translateY(0) scale(1.08, .9); }
+            45% { transform: translateY(-2.2rem) scale(.97, 1.03); }
+            75% { transform: translateY(0) scale(1.05, .95); }
+            100% { transform: none; }
+        }
+        @keyframes qh-shadow-jump { 45% { transform: scaleX(.6); opacity: .07; } }
+        @keyframes qh-drop {
+            0% { opacity: 0; transform: translateY(-18rem); }
+            55% { opacity: 1; transform: translateY(0) scale(1.1, .86); }
+            75% { transform: translateY(-1.6rem) scale(.97, 1.03); }
+            100% { transform: none; }
+        }
+        @keyframes qh-shadow-drop { 0% { opacity: 0; transform: scaleX(.3); } 55% { opacity: .24; transform: scaleX(1.08); } 75% { transform: scaleX(.85); } }
+        .qh-foot { flex: none; display: flex; justify-content: flex-end; gap: .9rem; padding: 0 var(--edge) 1.3rem; }
+        .qh-foot .qc-mode { width: auto; min-width: 13rem; min-height: 4rem; margin: 0; }
+        .qh-foot .qc-cta { width: auto; min-width: 22rem; min-height: 4rem; }
+
+        /* ===================== QUE CHOISIR : LOCALISATION SUR LE CORPS ===================== */
+        .qa-body { flex: 1; min-height: 0; display: flex; gap: 1.5rem; padding: 1rem var(--edge) 1.3rem; }
+        .qa-canvas { position: relative; flex: 1; min-width: 0; border-radius: 1.6rem; background: #fff; border: 1px solid var(--qc-border); overflow: hidden; }
+        .qa-canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .qa-canvas .tag { position: absolute; top: 1rem; left: 1.2rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--qc-muted); }
+        /* Parties du corps : neutres, teintées par zone, la partie choisie en plein. */
+        .qa-part { fill: #EAE3D8; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; transition: fill .25s, opacity .3s; }
+        .qa-part.pick { cursor: pointer; }
+        .qa-part.zone { fill: var(--zone-soft); }
+        .qa-part.on { fill: #3F6FD8; }
+        .qa-part.dim { opacity: .35; }
+        .qa-part.pick:active { filter: brightness(.94); }
+        .qa-label { font-size: 6.5px; font-weight: 700; fill: #1F3F8F; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 2.2px; stroke-linejoin: round; }
+        .qa-view { font-size: 7px; font-weight: 600; letter-spacing: .08em; fill: var(--qc-muted); pointer-events: none; }
+        .qa-side { flex: none; width: 27rem; display: flex; flex-direction: column; min-height: 0; }
+        .qa-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+        .qa-crumb { min-height: 2.6rem; padding: .3rem .95rem; border: 1px solid var(--qc-border); border-radius: 999px; background: #fff; color: var(--qc-text2); font-size: .88rem; font-weight: 500; text-align: left; }
+        .qa-crumb.on { border-color: #3F6FD8; background: #DCE6FA; color: #1F3F8F; }
+        .qa-crumbs .sep { color: var(--qc-muted); }
+        .qa-q { margin: 1.1rem 0 .8rem; font-size: 1.35rem; font-weight: 700; color: var(--qc-text); }
+        .qa-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .55rem; padding-right: .3rem; overscroll-behavior: contain; }
+        .qa-opt {
+            flex: none; display: flex; align-items: center; gap: .8rem; min-height: 3.6rem; padding: .6rem 1.1rem; border: 1px solid var(--qc-border); border-radius: 1rem;
+            background: #fff; color: var(--qc-text); font-size: 1.02rem; font-weight: 500; text-align: left; white-space: pre-line; transition: background-color .16s, border-color .16s, transform .12s;
+        }
+        .qa-opt:active { transform: scale(.985); }
+        .qa-opt .dot { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: #C9D7F4; }
+        .qa-opt.on { border-color: #3F6FD8; background: #3F6FD8; color: #fff; font-weight: 700; }
+        .qa-opt.on .dot { background: #fff; }
+        .qa-done { margin-top: .4rem; padding: 1.1rem 1.2rem; border-radius: 1rem; background: #E2F4EC; color: #1F6E5A; font-size: 1rem; font-weight: 600; }
+
+        @media (prefers-reduced-motion: reduce) {
+            #view-qc-home .qh-orb, #view-qc-home .qh-shadow, #view-qc-home.drop .qh-orb, #view-qc-home.drop .qh-shadow,
+            #view-qc-home .qh-col.jump .qh-orb, #view-qc-home .qh-col.jump .qh-shadow { animation: none; }
+        }
+
         /* ===================== QUE CHOISIR : CRITÈRES ===================== */
         .qc-body { flex: 1; min-height: 0; display: flex; gap: 1.5rem; padding: 0 var(--edge); }
         .qc-rail { flex: none; width: 17rem; display: flex; flex-direction: column; padding-top: .3rem; overflow-y: auto; }
@@ -330,7 +446,9 @@
         .fp-search .clear { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: var(--qc-bg); color: var(--qc-text2); font-size: 1.3rem; }
         /* Critères, dispositifs et catalogue : bandeau ombré, pas de pied de page (l'écran entier sert au contenu). */
         #view-qc .pro-top, #view-qc-products .pro-top, #view-find .pro-top { position: relative; z-index: 1; box-shadow: 0 6px 14px -10px rgba(45, 49, 66, .35); }
-        body[data-view="qc"] #app-foot, body[data-view="qc-products"] #app-foot, body[data-view="find"] #app-foot { display: none; }
+        body[data-view="qc"] #app-foot, body[data-view="qc-products"] #app-foot, body[data-view="find"] #app-foot,
+        body[data-view="qc-home"] #app-foot, body[data-view="qc-anat"] #app-foot { display: none; }
+        #view-qc-home.pro-page, #view-qc-anat.pro-page { padding-bottom: 0; }
         #view-qc.pro-page, #view-qc-products.pro-page, #view-find.pro-page { padding-bottom: 0; }
         #view-qc .qc-body { padding-top: 1rem; padding-bottom: .9rem; }
         #view-qc-products .pl-full { padding-top: 1.2rem; }
