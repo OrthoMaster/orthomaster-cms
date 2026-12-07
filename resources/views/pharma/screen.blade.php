@@ -363,15 +363,33 @@
 @include('pharma.pro.styles')
 
         /* --- Fenêtre de scan du QR pharmacien --- */
-        .dialog.scan { max-width: 34rem; text-align: center; }
-        .scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 1.1rem; overflow: hidden; background: #0E1630; margin-bottom: .75rem; }
+        .dialog.scan { max-width: 38rem; padding: 1.5rem; }
+        .scan-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem; }
+        .scan-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: .9rem; background: #E8EEFB; color: #2563D9; }
+        .scan-badge svg { width: 1.6rem; height: 1.6rem; }
+        .scan-title { flex: 1; min-width: 0; }
+        .dialog .scan-title h3 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
+        .dialog .scan-title p { margin: .15rem 0 0; font-size: .95rem; line-height: 1.4; }
+        .scan-head .dlg-x { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #EEF1F6; color: var(--navy); }
+        .scan-head .dlg-x svg { width: 1.3rem; height: 1.3rem; }
+        .scan-head .dlg-x:active { background: #DDE3EC; }
+        .scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 1.25rem; overflow: hidden; background: #0E1630; }
         /* Aperçu en miroir : le pharmacien se voit comme dans une glace, le geste est naturel. */
         .scan-view video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-        .scan-frame { position: absolute; left: 50%; top: 50%; width: 55%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 1.2rem; box-shadow: 0 0 0 100vmax rgba(14, 22, 48, .35); border: 3px solid rgba(255, 255, 255, .9); }
+        /* Cadre de visée : quatre coins blancs, l'extérieur assombri. */
+        .scan-frame { position: absolute; left: 50%; top: 47%; width: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 1.4rem; box-shadow: 0 0 0 100vmax rgba(14, 22, 48, .45); }
+        .scan-frame i { position: absolute; width: 22%; height: 22%; border: 0 solid #fff; }
+        .scan-frame i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; border-top-left-radius: 1.4rem; }
+        .scan-frame i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; border-top-right-radius: 1.4rem; }
+        .scan-frame i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 1.4rem; }
+        .scan-frame i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 1.4rem; }
         .scan-frame::after { content: ''; position: absolute; left: 8%; right: 8%; top: 10%; height: 2px; background: linear-gradient(90deg, transparent, #5EE0A1, transparent); animation: scanline 2.2s ease-in-out infinite; }
         @keyframes scanline { 0%, 100% { top: 10%; } 50% { top: 88%; } }
-        .scan-msg { position: absolute; left: 0; right: 0; bottom: .75rem; color: #fff; font-size: .9rem; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
-        .scan-actions { display: flex; gap: .75rem; justify-content: center; }
+        .scan-msg { position: absolute; left: 50%; bottom: .9rem; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: .45rem 1rem; border-radius: 999px; background: rgba(14, 22, 48, .72); color: #fff; font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .scan-msg:empty { display: none; }
+        .dialog.scan .error { margin: .8rem 0 0; min-height: 0; }
+        .dialog.scan .error:empty { display: none; }
+        .scan-actions { display: flex; margin-top: 1rem; }
         .scan-actions .btn { flex: 1; }
         .btn-dev { background: #FFF4E5; color: #9A5200; border: 2px dashed #EB7B0F; }
 
@@ -533,20 +551,25 @@
 
 <div class="backdrop" id="dlg-scan" hidden>
     <div class="dialog scan">
-        <h3>Mode Pro</h3>
-        <p style="margin-bottom: 1rem">Présentez votre carte QR pharmacien devant la caméra.</p>
+        <div class="scan-head">
+            <span class="scan-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg></span>
+            <div class="scan-title">
+                <h3>Mode Pro</h3>
+                <p>Présentez votre carte QR pharmacien devant la caméra.</p>
+            </div>
+            <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
         <div class="scan-view">
             <video id="scan-video" playsinline muted autoplay></video>
-            <div class="scan-frame"></div>
+            <div class="scan-frame"><i></i><i></i><i></i><i></i></div>
             <div class="scan-msg" id="scan-msg"></div>
         </div>
         <p class="error" id="scan-error"></p>
-        <div class="scan-actions">
-            <button type="button" class="btn btn-ghost" data-close>Annuler</button>
-            @if ($devMode)
+        @if ($devMode)
+            <div class="scan-actions">
                 <button type="button" class="btn btn-dev" id="scan-dev">Passer sans scanner (local)</button>
-            @endif
-        </div>
+            </div>
+        @endif
     </div>
 </div>
 
