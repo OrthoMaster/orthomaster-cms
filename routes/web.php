@@ -220,7 +220,6 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::get('/search-companies', 'searchCompanies')->name('.search-companies');
             Route::get('/settings', 'settings')->name('.settings');
             Route::post('/settings', 'saveSettings')->name('.settings.save');
-            Route::post('/settings/key', 'regenerateKey')->name('.settings.key');
             Route::post('/', 'store')->name('.store');
             Route::get('/{kiosk}/edit', 'edit')->name('.edit');
             Route::put('/{kiosk}', 'update')->name('.update');

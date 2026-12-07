@@ -64,12 +64,6 @@
                         </p>
                         <p class="ph-key">Contenu : {{ $settings->qrContent() }}</p>
                         <button type="button" class="btn btn-primary" id="ph-print">Imprimer la carte</button>
-                        <form action="{{ route('dashboard.pharma.settings.key') }}" method="POST" style="display: inline"
-                            onsubmit="return confirm('Générer une nouvelle clé ? Tous les QR déjà imprimés cesseront de fonctionner, dans toutes les pharmacies.')">
-                            @csrf
-                            <button type="submit" class="btn btn-danger">Nouvelle clé</button>
-                        </form>
-                        <div class="ph-help">« Nouvelle clé » en cas de perte ou de fuite d'une carte : il faudra réimprimer et redistribuer.</div>
                     </div>
                 </div>
             </div>

@@ -305,18 +305,6 @@ class DashboardPharmaController extends Controller
             ->with(['message' => 'Réglages enregistrés.', 'alert-type' => 'success']);
     }
 
-    /**
-     * Les QR déjà imprimés cessent de fonctionner : à réimprimer pour toutes les pharmacies.
-     * POST /admin/dashboard/pharma/settings/key
-     */
-    public function regenerateKey()
-    {
-        PharmaSetting::current()->update(['private_key' => \Illuminate\Support\Str::random(40)]);
-
-        return redirect()->route('dashboard.pharma.settings')
-            ->with(['message' => 'Nouvelle clé générée. Imprimez le nouveau QR : l\'ancien ne fonctionne plus.', 'alert-type' => 'success']);
-    }
-
     /* ===================== ACCÈS ===================== */
 
     /**
