@@ -1,6 +1,89 @@
 {
  "credit": "Anatomie : BodyParts3D © DBCLS (CC BY-SA 2.1 JP) · Z-Anatomy (CC BY-SA 4.0)",
  "scenes": {
+  "corps": {
+   "img": "corps/corps.webp",
+   "pills": {
+    "tronc": [
+     0.5775,
+     0.186
+    ],
+    "mem-sup": [
+     0.4561,
+     0.2201
+    ],
+    "mem-inf": [
+     0.5223,
+     0.573
+    ]
+   }
+  },
+  "mem-inf": {
+   "img": "corps/mem-inf.webp",
+   "pills": {
+    "mem-inf-cui": [
+     0.4767,
+     0.3203
+    ],
+    "mem-inf-gen": [
+     0.4905,
+     0.5196
+    ],
+    "mem-inf-che": [
+     0.4882,
+     0.8046
+    ],
+    "mem-inf-pie": [
+     0.4959,
+     0.8269
+    ]
+   },
+   "from": "corps"
+  },
+  "mem-sup": {
+   "img": "corps/mem-sup.webp",
+   "pills": {
+    "mem-sup-epa": [
+     0.4713,
+     0.1731
+    ],
+    "mem-sup-cou": [
+     0.4142,
+     0.46
+    ],
+    "mem-sup-poi": [
+     0.3887,
+     0.7227
+    ],
+    "mem-sup-doi": [
+     0.3889,
+     0.8444
+    ]
+   },
+   "from": "corps"
+  },
+  "tronc": {
+   "img": "corps/tronc.webp",
+   "pills": {
+    "tronc-rac-hau": [
+     0.6104,
+     0.3236
+    ],
+    "tronc-rac-bas": [
+     0.5534,
+     0.615
+    ],
+    "tronc-abd": [
+     0.5791,
+     0.6269
+    ],
+    "tronc-bas": [
+     0.4833,
+     0.7082
+    ]
+   },
+   "from": "corps"
+  },
   "gen-ant": {
    "img": "genou/gen-ant.webp",
    "pills": {
@@ -168,7 +251,8 @@
    "free": [
     "gen-pos",
     "gen-glob"
-   ]
+   ],
+   "from": "mem-inf"
   },
   "che-glob": {
    "img": "membre-inf/che-glob.webp",
@@ -445,7 +529,8 @@
      0.514,
      0.4136
     ]
-   }
+   },
+   "from": "mem-inf"
   },
   "mem-inf-cui": {
    "img": "membre-inf/mem-inf-cui.webp",
@@ -469,7 +554,8 @@
    },
    "free": [
     "cui-pos"
-   ]
+   ],
+   "from": "mem-inf"
   },
   "mem-inf-pie": {
    "img": "membre-inf/mem-inf-pie.webp",
@@ -490,7 +576,8 @@
      0.5497,
      0.2768
     ]
-   }
+   },
+   "from": "mem-inf"
   },
   "pie-arr": {
    "img": "membre-inf/pie-arr.webp",
@@ -834,7 +921,8 @@
      0.4759,
      0.6135
     ]
-   }
+   },
+   "from": "mem-sup"
   },
   "mem-sup-doi": {
    "img": "membre-sup/mem-sup-doi.webp",
@@ -847,7 +935,8 @@
      0.489,
      0.7438
     ]
-   }
+   },
+   "from": "mem-sup"
   },
   "mem-sup-epa": {
    "img": "membre-sup/mem-sup-epa.webp",
@@ -868,7 +957,8 @@
      0.5008,
      0.3145
     ]
-   }
+   },
+   "from": "mem-sup"
   },
   "mem-sup-poi": {
    "img": "membre-sup/mem-sup-poi.webp",
@@ -885,7 +975,8 @@
      0.4794,
      0.6647
     ]
-   }
+   },
+   "from": "mem-sup"
   },
   "poi-car": {
    "img": "membre-sup/poi-car.webp",
@@ -1240,7 +1331,8 @@
      0.5836,
      0.8027
     ]
-   }
+   },
+   "from": "tronc"
   },
   "tronc-bas": {
    "img": "tronc/tronc-bas.webp",
@@ -1253,7 +1345,8 @@
      0.5564,
      0.4056
     ]
-   }
+   },
+   "from": "tronc"
   },
   "tronc-rac-bas": {
    "img": "tronc/tronc-rac-bas.webp",
@@ -1270,7 +1363,8 @@
      0.5045,
      0.6069
     ]
-   }
+   },
+   "from": "tronc"
   },
   "tronc-rac-hau": {
    "img": "tronc/tronc-rac-hau.webp",
@@ -1291,7 +1385,8 @@
      0.6564,
      0.5048
     ]
-   }
+   },
+   "from": "tronc"
   }
  }
 }

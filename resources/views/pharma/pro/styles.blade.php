@@ -201,7 +201,7 @@
             mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
         }
         .qa-scene.on .base.ready { opacity: 1; }
-        .qa-scene.on .ov.on { opacity: .9; }
+        .qa-scene.on .ov.on { opacity: 1; }
         /* Pastilles posées sur l'image : un point sur la structure, l'étiquette à côté. Masquées pendant un zoom. */
         .qa-pins { position: absolute; inset: 0; pointer-events: none; transition: opacity .25s ease; }
         .qa-pins.moving { opacity: 0; transition: none; }
@@ -238,7 +238,20 @@
         .qa-opt .dot { flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: #C9D7F4; }
         .qa-opt.on { border-color: #3F6FD8; background: #3F6FD8; color: #fff; font-weight: 700; }
         .qa-opt.on .dot { background: #fff; }
-        .qa-done { margin-top: .4rem; padding: 1.1rem 1.2rem; border-radius: 1rem; background: #E2F4EC; color: #1F6E5A; font-size: 1rem; font-weight: 600; }
+        /* Bas de la colonne : aller à la pathologie, ou revenir aux sphères. */
+        .qa-foot { flex: none; display: flex; flex-direction: column; gap: .6rem; padding-top: 1rem; }
+        .qa-foot[hidden] { display: none; }
+        .qa-foot .qc-cta { min-height: 3.8rem; }
+        .qa-foot .qc-mode { margin: 0; }
+        /* Retour au niveau précédent, dans le cadre de l'image. */
+        .qa-up {
+            position: absolute; top: 1rem; left: 1rem; z-index: 2; display: inline-flex; align-items: center; gap: .35rem;
+            min-height: 3rem; padding: 0 1.1rem 0 .8rem; border: 1px solid var(--qc-border); border-radius: 999px;
+            background: rgba(255, 255, 255, .94); color: var(--qc-text); font-size: .95rem; font-weight: 600; box-shadow: 0 .3rem .9rem rgba(20, 34, 74, .12);
+        }
+        .qa-up svg { width: 1.2rem; height: 1.2rem; }
+        .qa-up:active { transform: scale(.96); }
+        .qa-up[hidden] { display: none; }
 
         @media (prefers-reduced-motion: reduce) {
             #view-qc-home .qh-orb, #view-qc-home .qh-shadow, #view-qc-home.drop .qh-orb, #view-qc-home.drop .qh-shadow,

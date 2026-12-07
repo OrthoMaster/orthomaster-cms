@@ -23,6 +23,22 @@ fing = ['second', 'third', 'fourth', 'fifth']
 V = lambda *ids: ['Vertebra ' + i for i in ids]
 
 SCENES = {
+    # ===== Corps entier et zones (les deux côtés du corps)
+    'corps': dict(dir='corps', az=0, el=0, both=True, mus=.25, pad=1.12, margin=.05,
+        focus=['Vertebra C3', 'Calcaneus', 'Hip bone', 'Clavicle', 'Distal phalanx of third finger of hand'],
+        pills={'tronc': ['Body of sternum'], 'mem-sup': [('Humerus', ('u', .3, .6))], 'mem-inf': [('Femur', ('u', .3, .6))]}),
+    'tronc': dict(dir='corps', az=30, el=5, both=True, mus=.25, hide=HAND, margin=.1,
+        focus=['Vertebra C3', 'Hip bone', 'Clavicle', 'First rib', 'Twelfth rib'],
+        pills={'tronc-rac-hau': [('Body of sternum', ('u', .6, 1))], 'tronc-rac-bas': ['Vertebra L3'],
+               'tronc-abd': [('Rectus abdominis muscle', ('u', .3, .6))], 'tronc-bas': [('Hip bone', ('u', .5, 1))]}),
+    'mem-sup': dict(dir='corps', az=20, el=0, both=True, hide=r'^Skull|cranium', mus=.25, margin=.08,
+        focus=['Clavicle', 'Scapula', 'Humerus', 'Radius', 'Distal phalanx of third finger of hand'],
+        pills={'mem-sup-epa': ['Articular capsule of glenohumeral joint'], 'mem-sup-cou': [('Humerus', ('u', 0, .08))],
+               'mem-sup-poi': ['Capitate bone'], 'mem-sup-doi': ['Middle phalanx of third finger of hand']}),
+    'mem-inf': dict(dir='corps', az=20, el=0, mus=.25, hide=HAND, margin=.06,
+        focus=[('Hip bone', ('u', 0, .6)), 'Femur', 'Tibia', 'Calcaneus', 'Distal phalanx of first finger of foot'],
+        pills={'mem-inf-cui': [('Femur', ('u', .4, .7))], 'mem-inf-gen': ['Patella'], 'mem-inf-che': [('Tibia', ('u', 0, .15))],
+               'mem-inf-pie': ['Navicular bone']}),
     # ===== Tronc haut
     'tronc-rac-hau': dict(dir='tronc', az=35, el=8, focus=V('C3', 'T12') + ['Manubrium of sternum', 'Clavicle', 'First rib', 'Twelfth rib'],
         pills={'rach-hau-cerv': ['Vertebra C5'], 'rach-hau-thor': ['Vertebra T7'], 'rach-hau-cote': ['Sixth rib'], 'rach-hau-clav': ['Body of sternum']}),
@@ -268,10 +284,11 @@ def load():
             o.parent = None
             o.matrix_world = mw
     for o in list(bpy.data.objects):
-        if o.type != 'MESH' or o.name.endswith('.l'):
+        if o.type != 'MESH':
             bpy.data.objects.remove(o, do_unlink=True)
             continue
         o['fam'] = family(o['src'], o.name)
+        o['left'] = o.name.endswith('.l')
     VERTS.clear()
 
 
@@ -470,7 +487,7 @@ for sid in args:
         f = o['fam']
         bb = [o.matrix_world @ mathutils.Vector(c) for c in o.bound_box]
         outside = any(max(b[i] for b in bb) < lo[i] or min(b[i] for b in bb) > hi[i] for i in range(3))
-        hide = outside or f == 'hidden' or (f == 'mus' and col['mus'][2] == 0) or bool(hide_re and hide_re.search(o.name))
+        hide = outside or f == 'hidden' or (o['left'] and not sc.get('both')) or (f == 'mus' and col['mus'][2] == 0) or bool(hide_re and hide_re.search(o.name))
         if f in ('artery', 'vein') and not sc.get('vessels'): hide = True
         if f == 'nerve' and not sc.get('nerves'): hide = True
         if f in ('lig', 'capsule') and sc.get('ligs') is False: hide = True

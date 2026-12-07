@@ -55,6 +55,11 @@
             <nav class="qa-crumbs" id="qa-crumbs"></nav>
             <h2 class="qa-q" id="qa-q"></h2>
             <div class="qa-list" id="qa-list"></div>
+            {{-- Dès qu'une localisation est choisie : passer à la pathologie, ou revenir aux sphères. Rien ne part tout seul. --}}
+            <div class="qa-foot" id="qa-foot" hidden>
+                <button type="button" class="qc-cta" id="qa-path">Choisir la pathologie</button>
+                <button type="button" class="qc-mode" id="qa-home">Retour à Que choisir</button>
+            </div>
         </aside>
     </div>
 </section>

@@ -1057,9 +1057,15 @@
         pins.className = 'qa-pins';
         const credit = document.createElement('div');
         credit.className = 'qa-credit';
-        canvas.append(scene, pins, credit);
+        const up = document.createElement('button');
+        up.type = 'button';
+        up.className = 'qa-up';
+        up.setAttribute('aria-label', 'Niveau précédent');
+        up.innerHTML = ICON.left + '<span>Retour</span>';
+        up.addEventListener('click', anatUp);
+        canvas.append(scene, pins, credit, up);
         pro.anat = {
-            svg: svgEl, parts, scene, pins, credit, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null, doneTimer: null,
+            svg: svgEl, parts, scene, pins, credit, up, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
             scenes: {}, sceneId: null, moving: false,
         };
         loadAnatScenes().then((d) => {
@@ -1095,37 +1101,47 @@
         if (p.seg && p.seg !== anatSel('segment') && choiceOk('segment', p.seg)) applyAnat('segment', p.seg, true);
     }
 
-    /** Un choix sur le corps, une pastille ou la liste. force : toujours sélectionner (un toucher ne désélectionne pas). */
+    /** Un choix sur le corps, une pastille ou la liste. force : toujours sélectionner (un toucher ne désélectionne pas).
+     * On reste sur l'écran : c'est le pharmacien qui choisit d'aller à la pathologie ou de revenir aux sphères. */
     function applyAnat(nodeId, childId, force) {
         const cur = pro.qc.selections[nodeId] || [];
         if (force && cur.includes(childId)) return;
-        const wasDone = !anatLevels().some((n) => !(pro.qc.selections[n.id] || []).length);
         pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, nodeId, childId);
         renderQc();
-        // Dernier niveau rempli : on laisse voir la structure en bleu, puis retour aux sphères.
-        const done = !anatLevels().some((n) => !(pro.qc.selections[n.id] || []).length);
-        if (done && !wasDone) {
-            clearTimeout(pro.anat.doneTimer);
-            pro.anat.doneTimer = setTimeout(() => { if (currentView === 'qc-anat') proBack(); }, 1400);
-        }
     }
+
+    /** Bouton du cadre : on retire le choix le plus profond, l'image revient au niveau d'avant. */
+    function anatUp() {
+        const sel = pro.qc.selections;
+        const done = anatLevels().filter((n) => (sel[n.id] || []).length);
+        if (done.length) clearAnatFrom(done[done.length - 1].id);
+    }
+
+    $('qa-path').addEventListener('click', () => {
+        // Le corps quitte la pile : le retour depuis la pathologie ramène aux sphères.
+        pro.stack.pop();
+        openQc('path_type');
+    });
+    $('qa-home').addEventListener('click', () => proBack());
 
     /** Revenir à un niveau : on retire ce choix, les niveaux suivants tombent avec lui. */
     function clearAnatFrom(nodeId) {
-        clearTimeout(pro.anat && pro.anat.doneTimer);
         const draft = Object.assign({}, pro.qc.selections);
         delete draft[nodeId];
         pro.qc.selections = pruneInvalid(pro.rules, draft);
         renderQc();
     }
 
-    /** Scène rendue pour l'état courant : la localisation si elle en a une, sinon le segment. */
+    /** Scène rendue pour l'état courant : la plus précise disponible (localisation, segment, zone, corps entier). */
     function currentScene() {
         const a = pro.anat;
         const loc = anatSel('localisation');
         const seg = anatSel('segment');
+        const zone = anatSel('zone');
         if (loc && a.scenes[loc]) return loc;
         if (seg && a.scenes[seg]) return seg;
+        if (zone && a.scenes[zone]) return zone;
+        if (!zone && a.scenes.corps) return 'corps';
         return null;
     }
 
@@ -1161,6 +1177,8 @@
         paintScene();
         buildPins();
         renderAnatSide();
+        a.up.hidden = !zone;
+        $('qa-foot').hidden = !zone;
     }
 
     /** Image rendue : fondu à chaque changement de scène, calque bleu de la structure choisie. */
@@ -1348,20 +1366,13 @@
 
         const list = $('qa-list');
         list.textContent = '';
-        const current = levels.find((n) => !(sel[n.id] || []).length);
-        if (!current) {
-            $('qa-q').textContent = 'Localisation précisée';
-            const d = document.createElement('div');
-            d.className = 'qa-done';
-            d.textContent = 'Retour aux critères pour choisir la pathologie…';
-            list.appendChild(d);
-            return;
-        }
+        const current = pinLevel();
+        if (!current) return;
         $('qa-q').textContent = current.title;
         current.children.filter((c) => isChildVisible(c, sel)).forEach((c) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'qa-opt';
+            b.className = 'qa-opt' + ((sel[current.id] || []).includes(c.id) ? ' on' : '');
             b.innerHTML = '<span class="dot"></span><span></span>';
             b.lastChild.textContent = c.label;
             // Au niveau des zones, la pastille reprend la teinte de la zone sur le dessin.

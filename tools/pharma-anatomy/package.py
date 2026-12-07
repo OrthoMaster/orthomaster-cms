@@ -1,6 +1,6 @@
 """Images WebP et scenes.json pour public/pharma-app/anatomy/ (toutes les scènes rendues dans out/<dossier>/)."""
 import json, os, glob
-from PIL import Image
+from PIL import Image, ImageFilter, ImageChops
 
 SRC = '/home/claude/render/out'
 DST = '/home/claude/orthomaster-cms/public/pharma-app/anatomy'
@@ -9,6 +9,23 @@ RULES = '/home/claude/preview/rules.json'
 # Localisation → segment (vue d'ensemble à précharger), d'après rules.json.
 rules = {n['id']: n for n in json.load(open(RULES))}
 FROM = {c['id']: c['visibilityRule']['childId'] for c in rules['localisation']['children']}
+# Segment → zone, zone → corps entier : chaque niveau précharge les images du suivant.
+FROM.update({c['id']: c['visibilityRule']['childId'] for c in rules['segment']['children']})
+FROM.update({c['id']: 'corps' for c in rules['zone']['children']})
+
+
+def highlight(path):
+    """Structure choisie : voile bleu léger et transparent, contour bleu foncé autour (plus de bleu plein)."""
+    im = Image.open(path).convert('RGBA')
+    a = im.getchannel('A')
+    mask = a.point(lambda v: 255 if v > 90 else 0)
+    ring = ImageChops.subtract(mask.filter(ImageFilter.MaxFilter(9)), mask)
+    fill = Image.new('RGBA', im.size, (63, 111, 216, 0))
+    fill.putalpha(a.point(lambda v: int(v * .28)))
+    edge = Image.new('RGBA', im.size, (24, 52, 130, 0))
+    edge.putalpha(ring)
+    fill.alpha_composite(edge)
+    return fill
 # Vue d'ensemble du genou, rendue avant que le script ne note les pastilles libres.
 FREE_DEFAULT = {'mem-inf-gen': ['gen-pos', 'gen-glob']}
 
@@ -19,7 +36,7 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     sid = os.path.basename(meta_path)[:-5]
     meta = json.load(open(meta_path))
     os.makedirs(f'{DST}/{folder}', exist_ok=True)
-    Image.open(f'{SRC}/{folder}/{sid}.png').save(f'{DST}/{folder}/{sid}.webp', 'WEBP', quality=82, method=6)
+    Image.open(f'{SRC}/{folder}/{sid}.png').save(f'{DST}/{folder}/{sid}.webp', 'WEBP', quality=82, method=4)
     sc = {'img': f'{folder}/{sid}.webp', 'pills': meta['pills']}
     free = meta.get('free') or FREE_DEFAULT.get(sid)
     if free:
@@ -28,7 +45,7 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
         sc['from'] = FROM[sid]
     ov = {}
     for cid in meta.get('overlays', []):
-        Image.open(f'{SRC}/{folder}/{sid}__{cid}.png').save(f'{DST}/{folder}/{sid}__{cid}.webp', 'WEBP', quality=80, method=6)
+        highlight(f'{SRC}/{folder}/{sid}__{cid}.png').save(f'{DST}/{folder}/{sid}__{cid}.webp', 'WEBP', quality=85, method=4)
         ov[cid] = f'{folder}/{sid}__{cid}.webp'
     if ov:
         sc['overlays'] = ov
