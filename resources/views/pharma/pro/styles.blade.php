@@ -90,18 +90,11 @@
         .qh-col { display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; color: inherit; }
         /* La sphère repose sur son ombre : le centre de l'ombre est au point de contact, jamais d'espace qui la ferait flotter. */
         .qh-ground { position: relative; display: flex; justify-content: center; }
-        /* Ombre en deux couches : un contact serré et sombre, une ombre portée large et douce, teintée par le verre. */
+        /* Ombre portée : une seule couche douce, plus dense au point de contact. */
         .qh-shadow {
-            position: absolute; bottom: -1rem; left: 50%; width: 100%; height: 2rem; margin-left: -46%; border-radius: 50%;
-            background:
-                radial-gradient(ellipse 34% 26% at 50% 50%, rgba(30, 32, 44, .55) 0, rgba(30, 32, 44, 0) 100%),
-                radial-gradient(ellipse 50% 50% at 50% 50%, var(--tint) 0, rgba(45, 49, 66, .10) 55%, rgba(45, 49, 66, 0) 100%);
+            position: absolute; bottom: -1rem; left: 50%; width: 96%; height: 2rem; margin-left: -48%; border-radius: 50%;
+            background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(30, 32, 44, .42) 0, rgba(30, 32, 44, .16) 45%, rgba(30, 32, 44, 0) 100%);
             animation: qh-shadow 3.6s ease-in-out infinite; animation-delay: var(--delay);
-        }
-        /* Lumière qui traverse le verre et se concentre au sol, dans l'ombre, du côté opposé à la source. */
-        .qh-shadow::after {
-            content: ''; position: absolute; left: 50%; top: 22%; width: 34%; height: 56%; border-radius: 50%;
-            background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, .75) 0, var(--tint) 45%, rgba(255, 255, 255, 0) 100%);
         }
         .qh-orb {
             position: relative; z-index: 1; width: var(--size); height: var(--size); border-radius: 50%;
