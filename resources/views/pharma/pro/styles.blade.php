@@ -341,8 +341,15 @@
         /* Préciser : critères facultatifs, en puces. */
         .qa-group { margin-bottom: 1.1rem; }
         .qa-group b { display: block; margin-bottom: .55rem; font-size: .95rem; font-weight: 600; color: var(--text-2); }
-        .qa-memo-btn { display: flex; align-items: center; gap: .8rem; width: 100%; margin-bottom: 1.2rem; padding: .7rem 1rem; border: 0; border-radius: .9rem; background: #FCE45C; color: #332D14; font-size: 1rem; font-weight: 600; text-align: left; }
-        .qa-memo-btn svg { flex: none; width: 1.4rem; height: 1.4rem; color: #7A6418; }
+        .qa-sticky {
+            margin-left: auto; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+            width: 6.6rem; height: 5.6rem; padding: .5rem; border: 0; border-radius: 2px; background: #FCE45C; color: #332D14;
+            font-size: .82rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; line-height: 1.15; text-align: center;
+            box-shadow: 2px 4px 10px rgba(0, 0, 0, .35); transform: rotate(2.5deg); animation: sticky-in .4s cubic-bezier(.34, 1.56, .64, 1);
+        }
+        .qa-sticky svg { width: 1.5rem; height: 1.5rem; color: #7A6418; }
+        .qa-sticky:active { transform: rotate(2.5deg) scale(.95); }
+        @keyframes sticky-in { from { opacity: 0; transform: translateY(-.6rem) rotate(8deg) scale(.85); } to { opacity: 1; transform: rotate(2.5deg); } }
         @media (prefers-reduced-motion: reduce) {
             .qa-side, .qa-canvas .qa-scene, .qa-canvas .qa-pins { transition: none; }
             .qa-list.from-right, .qa-list.from-left, .qa-qrow.from-right, .qa-qrow.from-left, .qa-crumb.pop { animation: none; }

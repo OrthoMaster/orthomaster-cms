@@ -1200,6 +1200,7 @@
         if (a.mode === 'path' && !zone) setAnatMode('loc');
         paintScene();
         buildPins();
+        document.querySelectorAll('#view-qc-anat .qa-sticky').forEach((el) => el.remove());
         if (a.mode === 'path') renderPathSide(); else renderAnatSide();
         paintPathPhoto();
         a.up.hidden = !zone;
@@ -1667,16 +1668,17 @@
                 list.appendChild(empty);
             }
             if (pc && pc.db_id != null) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'qa-memo-btn';
-                btn.hidden = true;
-                btn.innerHTML = ICON.bulb + '<span>Lire la fiche mémo</span>';
-                list.appendChild(btn);
+                // Petit post-it « Fiche mémo » collé à droite de la question (pas une barre sur toute la largeur).
                 Promise.resolve(loadMemo(pc.db_id)).then((memo) => {
-                    if (!memo) return;
-                    btn.hidden = false;
+                    if (!memo || pathLevel() !== 'refine' || pro.anat.mode !== 'path') return;
+                    const row = $('qa-q').parentNode;
+                    row.querySelectorAll('.qa-sticky').forEach((el) => el.remove());
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'qa-sticky';
+                    btn.innerHTML = ICON.bulb + '<span>Fiche mémo</span>';
                     btn.addEventListener('click', () => showMemo(memo, (memo.title || '').trim() || firstLine(pc.label)));
+                    row.appendChild(btn);
                 });
             }
             const acc = ACCENTS[1];
