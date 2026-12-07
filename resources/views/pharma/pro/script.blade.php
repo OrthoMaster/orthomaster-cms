@@ -13,16 +13,19 @@
         'Innothera-Gibaud', 'Enovis-Donjoy', 'Thuasne', 'Orliman', 'Medi', 'L&R-Velpeau',
         'Cooper-Salva', 'Bauerfeind', 'Sigvaris-Mobilis', 'Cizeta', 'Essity-Actimovee',
     ];
-    /* Teintes des étapes et des phases, celles de l'application (lib/Theme.ts, ProtocolScreen). */
+    /* Teintes des étapes et des phases, palette du thème sombre (claude/pharma-dark-palette.md) :
+       soft = teinte 18 % sur le fond, strong = couleur corrigée (≥ 4.5:1), text = texte posé sur la teinte (blanc).
+       Ordre des étapes : Localisation (Phlébologie), Pathologie (Entorse), Patient (Rhumato), comme les sphères. */
     const ACCENTS = [
-        { soft: '#E2F4EC', strong: '#7DC9B0', text: '#1F6E5A' },
-        { soft: '#FCE5D6', strong: '#F2A88B', text: '#9C4A2D' },
-        { soft: '#DCE9F8', strong: '#8FB8E6', text: '#2C5687' },
-        { soft: '#EADFF8', strong: '#B89AE0', text: '#553D7E' },
-        { soft: '#F6E9C2', strong: '#E0C46E', text: '#7A5C12' },
-        { soft: '#F8DCE4', strong: '#DC9BB1', text: '#823756' },
+        { soft: '#154263', strong: '#36B6FF', text: '#FFFFFF' },
+        { soft: '#393A41', strong: '#FB8D40', text: '#FFFFFF' },
+        { soft: '#124459', strong: '#25C2C4', text: '#FFFFFF' },
+        { soft: '#303E61', strong: '#CCA2F3', text: '#FFFFFF' },
+        { soft: '#38453E', strong: '#FACB2F', text: '#FFFFFF' },
+        { soft: '#353558', strong: '#E771BF', text: '#FFFFFF' },
     ];
-    const PHASE_COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899', '#06B6D4'];
+    // En-têtes de phase du protocole : aplats de couleur, texte #0E2841.
+    const PHASE_COLORS = ['#36B6FF', '#CCA2F3', '#73CF4B', '#FACB2F', '#E771BF', '#25C2C4'];
     const STEP_CONFIG = { zone: { order: 0, icon: 'body' }, path_type: { order: 1, icon: 'clip' }, patient: { order: 2, icon: 'person' } };
     const HINT_LABEL = {
         localisation: 'Préciser la Localisation', local_tronc: 'Préciser la Localisation', local_memi: 'Préciser la Localisation',
@@ -37,7 +40,7 @@
         lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
         up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
         arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
-        chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:1.1rem;height:1.1rem;flex:none;color:#9CA3AF"><path d="m9 6 6 6-6 6"/></svg>',
+        chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:1.1rem;height:1.1rem;flex:none;color:#9AA9B7"><path d="m9 6 6 6-6 6"/></svg>',
         cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
         doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
         bulb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-3 18h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/></svg>',
@@ -231,8 +234,8 @@
      * ===================================================================== */
 
     const PRO_ENTRIES = [
-        { id: 'qc', title: 'Que choisir ?', sub: 'Trouver le dispositif adapté à partir des critères du patient', color: '#3F6FD8', illo: 'choose' },
-        { id: 'find', title: 'Dispositifs médicaux', sub: 'Tout le catalogue, à parcourir par nom ou par laboratoire', color: '#1E9A82', illo: 'find' },
+        { id: 'qc', title: 'Que choisir ?', sub: 'Trouver le dispositif adapté à partir des critères du patient', color: '#36B6FF', illo: 'choose' },
+        { id: 'find', title: 'Dispositifs médicaux', sub: 'Tout le catalogue, à parcourir par nom ou par laboratoire', color: '#25C2C4', illo: 'find' },
     ];
 
     const PRO_ILLUSTRATIONS = {
@@ -267,7 +270,7 @@
             const tile = document.createElement('div');
             tile.className = 'pro-tile';
             tile.style.setProperty('--p', e.color);
-            tile.style.setProperty('--pl', shade(e.color, .88));
+            tile.style.setProperty('--pl', mixHex(e.color, BG, .18));
             tile.style.setProperty('--pm', shade(e.color, .6));
             tile.style.setProperty('--pd', shade(e.color, -.35));
 
@@ -300,7 +303,7 @@
         const art = card.querySelector('.art-media').cloneNode(true);
         // La copie vit hors de la tuile : elle reprend ses couleurs pour que l'illustration reste peinte.
         ['--p', '--pl', '--pm', '--pd'].forEach((v) => art.style.setProperty(v, card.parentNode.style.getPropertyValue(v)));
-        zoomCover(card, shade(entry.color, .88), '#FAF7F2', art, go);
+        zoomCover(card, mixHex(entry.color, BG, .18), BG, art, go);
     }
 
     /* =====================================================================
@@ -807,16 +810,16 @@
     /* Une sphère par étape racine. Verre teinté : g1 (côté lumière) → g3 (bord), g4 = ombre interne, g5 = épaisseur du bord. */
     const SPHERES = {
         zone: {
-            name: 'Localisation', empty: 'À compléter', size: 23, vh: 45, base: '#3F6FD8', ink: '#1F3F8F', icon: 'body',
-            glass: ['rgba(196, 214, 250, .6)', 'rgba(98, 136, 222, .66)', 'rgba(40, 78, 182, .92)', 'rgba(16, 38, 110, .55)', 'rgba(18, 40, 112, .95)'],
+            name: 'Localisation', empty: 'À compléter', size: 23, vh: 45, base: '#36B6FF', ink: '#FFFFFF', icon: 'body',
+            glass: ['rgba(165, 222, 255, .6)', 'rgba(54, 182, 255, .66)', 'rgba(39, 131, 184, .92)', 'rgba(23, 76, 107, .55)', 'rgba(22, 73, 102, .95)'],
         },
         path_type: {
-            name: 'Pathologie', empty: 'À compléter', size: 19, vh: 37, base: '#E07A52', ink: '#8A3518', icon: 'stetho',
-            glass: ['rgba(252, 212, 194, .6)', 'rgba(234, 138, 100, .66)', 'rgba(192, 84, 44, .92)', 'rgba(120, 44, 16, .55)', 'rgba(118, 42, 14, .95)'],
+            name: 'Pathologie', empty: 'À compléter', size: 19, vh: 37, base: '#FB8D40', ink: '#FFFFFF', icon: 'stetho',
+            glass: ['rgba(253, 204, 169, .6)', 'rgba(251, 141, 64, .66)', 'rgba(181, 102, 46, .92)', 'rgba(105, 59, 27, .55)', 'rgba(100, 56, 26, .95)'],
         },
         patient: {
-            name: 'Patient', empty: 'Facultatif', size: 16, vh: 31, base: '#1E9A82', ink: '#0D5A4B', icon: 'person',
-            glass: ['rgba(192, 236, 224, .6)', 'rgba(66, 180, 152, .66)', 'rgba(18, 124, 100, .92)', 'rgba(6, 70, 56, .55)', 'rgba(6, 68, 54, .95)'],
+            name: 'Patient', empty: 'Facultatif', size: 16, vh: 31, base: '#25C2C4', ink: '#FFFFFF', icon: 'person',
+            glass: ['rgba(157, 228, 228, .6)', 'rgba(37, 194, 196, .66)', 'rgba(27, 140, 141, .92)', 'rgba(16, 81, 82, .55)', 'rgba(15, 78, 78, .95)'],
         },
     };
     const SPHERE_FALLBACK = SPHERES.patient;
@@ -1653,7 +1656,7 @@
                 const step = stepAccentOf(c.nodeId) || ownerStep;
                 const chip = document.createElement('span');
                 chip.className = 'crumb';
-                if (step) { chip.style.setProperty('--soft', step.accent.soft); chip.style.setProperty('--txt', step.accent.text); }
+                if (step) { chip.style.setProperty('--soft', step.accent.soft); chip.style.setProperty('--txt', step.accent.text); chip.style.setProperty('--strong', step.accent.strong); }
                 chip.textContent = c.text;
                 path.appendChild(chip);
             });

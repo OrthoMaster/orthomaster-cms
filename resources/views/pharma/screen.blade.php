@@ -5,7 +5,7 @@
     {{-- Pas de zoom : tout est dimensionné pour le toucher dès la conception. --}}
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#2563D9">
+    <meta name="theme-color" content="#0E2841">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,24 +22,38 @@
     <style>
         /* --- Base : unité calée sur la largeur (1280 px ≈ 16 px), le clavier ne change donc pas la mise en page.
                Plancher à 14 px : sur un iPad 1024 px, le texte reste lisible à distance de comptoir. --- */
+        /*
+         * Thème sombre Pharma (règle du 07/12/2026, claude/pharma-dark-palette.md) : fond #0E2841, les couches
+         * s'éclaircissent en montant (carte → carte levée), pas d'ombre colorée ni de halo. Toutes les couleurs
+         * d'accent sont les versions corrigées (≥ 4.5:1 sur le fond) ; sur un aplat de couleur, le texte est #0E2841.
+         */
         :root {
-            --blue: #2563D9;
-            --blue-light: #4A90F0;
-            --blue-soft: #E8F0FD;
-            --navy: #14224A;
-            --ink: #1B1F2A;
-            --muted: #5B6270;
-            --line: #E3E8F2;
-            --bg: #F4F7FD;
-            --orange: #EB7B0F;
-            --danger: #D93636;
+            --bg: #0E2841;          /* fond */
+            --card: #1A3757;        /* cartes */
+            --raised: #22405F;      /* carte levée, appui, fenêtres */
+            --line: #2B4A6B;        /* bordures, filets */
+            --text: #FFFFFF;        /* texte principal, titres */
+            --text-2: #C3CBD0;      /* texte secondaire */
+            --muted: #9AA9B7;       /* légendes, métadonnées */
+            --accent: #FCAB1A;      /* Cadre : marque seulement (badge Mode Pro, focus, anneau) */
+            --accent-tint: #39403A;
+            --brand: #88BAFF;       /* « Pharma » de la marque */
+            --danger: #F66C6D;      /* Traumato */
+            --danger-tint: #383449;
+            --ok: #73CF4B;          /* Arthrose */
+            --on-color: #0E2841;    /* texte posé sur un aplat de couleur */
+            /* Anciens noms, gardés pour les règles du mode Pro. */
+            --navy: var(--text);
+            --ink: var(--text);
+            --blue: var(--accent);
+            --blue-soft: var(--accent-tint);
             --edge: 2.5rem;
         }
         html { font-size: clamp(14px, 1.25vw, 20px); }
         html, body {
             margin: 0; height: 100%; overflow: hidden;
             overscroll-behavior: none;
-            background: var(--bg); color: var(--ink);
+            background: var(--bg); color: var(--text);
             font-family: Poppins, system-ui, -apple-system, sans-serif;
         }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -66,20 +80,21 @@
         }
         /* Boutons à plat : l'appui se lit par une légère réduction et une teinte plus sombre. */
         .btn:active { transform: scale(.98); }
-        .btn-primary { background: var(--blue); color: #fff; }
-        .btn-primary:active { background: #1F55C4; }
-        .btn-primary:disabled { background: #A9C2EE; }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-danger:active { background: #B82B2B; }
-        .btn-ghost { background: #fff; color: var(--navy); border: 2px solid var(--line); }
-        .btn-ghost:active { background: #F3F6FB; }
+        /* Principal : aplat blanc, texte du fond (le contraste le plus fort sur fond sombre). */
+        .btn-primary { background: var(--text); color: var(--on-color); }
+        .btn-primary:active { background: var(--text-2); }
+        .btn-primary:disabled { background: var(--line); color: var(--muted); }
+        .btn-danger { background: var(--danger); color: var(--on-color); }
+        .btn-danger:active { background: #E25B5C; }
+        .btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
+        .btn-ghost:active { background: var(--raised); }
         .btn-block { width: 100%; }
 
         /* Barres de défilement : verticales fines et arrondies, horizontales jamais affichées. */
         ::-webkit-scrollbar { width: 12px; height: 0; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 999px; background: rgba(45, 49, 66, .22); background-clip: padding-box; }
-        ::-webkit-scrollbar-thumb:active { background-color: rgba(45, 49, 66, .4); }
+        ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 999px; background: rgba(255, 255, 255, .2); background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:active { background-color: rgba(255, 255, 255, .34); }
         ::-webkit-scrollbar-corner { background: transparent; }
 
         .error { min-height: 1.4rem; margin: 0 0 .75rem; color: var(--danger); font-size: .95rem; font-weight: 500; }
@@ -88,51 +103,43 @@
         /* « Proposé par [logo] OrthoMaster Pharma » : seule marque OrthoMaster, en pied de page. */
         .powered { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .75rem; }
         .powered img { width: 1.4rem; height: 1.4rem; }
-        .powered b { color: var(--navy); font-weight: 600; font-size: .85rem; }
-        .powered b em { font-style: normal; color: var(--blue); }
+        .powered b { color: var(--text); font-weight: 600; font-size: .85rem; }
+        .powered b em { font-style: normal; color: var(--brand); }
 
         /* ===================== ÉCRAN VIERGE ===================== */
         #view-lock { flex-direction: row; }
         .lock-brand {
             position: relative; flex: 0 0 46%; display: flex; flex-direction: column;
             padding: var(--edge) calc(var(--edge) + .5rem);
-            color: #fff; overflow: hidden;
-            background: var(--blue);
+            color: var(--text); overflow: hidden;
         }
-        /* Grand logo en filigrane : donne du relief sans charger l'écran. */
-        .lock-brand::after {
-            content: ''; position: absolute; right: -9rem; bottom: -8rem; width: 30rem; height: 30rem;
-            background: url('{{ $appLogo }}') center / contain no-repeat;
-            filter: brightness(0) invert(1); opacity: .08; pointer-events: none;
-        }
+        /* Grand logo en dégradé clair : seul grand format de la marque sur fond sombre. */
+        .lock-logo { width: 6.5rem; height: 6.5rem; margin-bottom: 2rem; display: block; }
         .lock-copy { margin: auto 0; max-width: 30rem; position: relative; z-index: 1; }
         .lock-copy h1 { margin: 0 0 1rem; font-size: 2.6rem; line-height: 1.15; font-weight: 700; }
-        .lock-copy p { margin: 0; font-size: 1.15rem; line-height: 1.55; opacity: .92; }
+        .lock-copy p { margin: 0; font-size: 1.15rem; line-height: 1.55; color: var(--text-2); }
         .lock-foot { position: relative; z-index: 1; }
-        .lock-foot .powered { color: rgba(255, 255, 255, .85); }
-        .lock-foot .powered b, .lock-foot .powered b em { color: #fff; }
-        .lock-foot .powered img { filter: brightness(0) invert(1); }
 
         .lock-panel { flex: 1; display: flex; justify-content: center; align-items: center; padding: var(--edge); }
         .card {
             width: 100%; max-width: 30rem; padding: 2.25rem; text-align: center;
-            background: #fff; border-radius: 1.5rem; border: 1px solid var(--line);
-            box-shadow: 0 12px 32px rgba(20, 34, 74, .08);
+            background: var(--card); border-radius: 1.5rem; border: 1px solid var(--line);
         }
-        .card h2 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
-        .card .lead { margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
-        .card .lead b { color: var(--navy); font-weight: 600; }
-        .claim-qr { width: 15rem; height: 15rem; margin: 0 auto; border-radius: 1rem; background: #fff; border: 2px solid var(--line); padding: .5rem; display: flex; align-items: center; justify-content: center; }
+        .card h2 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 700; color: var(--text); }
+        .card .lead { margin: 0 0 1.5rem; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
+        .card .lead b { color: var(--text); font-weight: 600; }
+        /* Le QR garde son fond blanc : les lecteurs attendent des modules sombres sur fond clair. */
+        .claim-qr { width: 15rem; height: 15rem; margin: 0 auto; border-radius: 1rem; background: #fff; padding: .6rem; display: flex; align-items: center; justify-content: center; }
         .claim-qr svg { display: block; width: 100%; height: 100%; }
-        .claim-qr .wait { color: var(--muted); font-size: .95rem; }
-        .claim-code { margin: 1.25rem 0 .25rem; font-size: 2.6rem; line-height: 1.1; font-weight: 700; letter-spacing: .35em; padding-left: .35em; color: var(--navy); }
+        .claim-qr .wait { color: #5B6270; font-size: .95rem; }
+        .claim-code { margin: 1.25rem 0 .25rem; font-size: 2.6rem; line-height: 1.1; font-weight: 700; letter-spacing: .35em; padding-left: .35em; color: var(--text); }
         .claim-meta { color: var(--muted); font-size: .9rem; }
         .claim-bar { height: .3rem; margin-top: 1rem; border-radius: 999px; background: var(--line); overflow: hidden; }
-        .claim-bar i { display: block; height: 100%; width: 100%; background: var(--blue); transform-origin: left; transition: transform 1s linear; }
+        .claim-bar i { display: block; height: 100%; width: 100%; background: var(--brand); transform-origin: left; transition: transform 1s linear; }
         .kiosk-logo {
             flex: none; width: 3rem; height: 3rem; border-radius: .75rem; object-fit: contain;
-            background: var(--bg); display: flex; align-items: center; justify-content: center;
-            color: var(--blue); font-weight: 700; font-size: 1.2rem;
+            background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+            color: var(--text-2); font-weight: 600; font-size: 1.2rem;
         }
 
         /* ===================== ACCUEIL ===================== */
@@ -143,11 +150,11 @@
         /* En-tête de l'accueil : logo et nom de la pharmacie, centrés, à taille mesurée. */
         .topbar { display: flex; align-items: center; justify-content: center; flex: none; padding: 0 var(--edge); }
         .kiosk-id { display: flex; align-items: center; gap: .8rem; min-width: 0; max-width: 100%; }
-        .kiosk-id .kiosk-logo { width: 2.75rem; height: 2.75rem; border-radius: .75rem; background: #fff; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); font-size: 1.05rem; }
+        .kiosk-id .kiosk-logo { width: 2.75rem; height: 2.75rem; border-radius: .75rem; font-size: 1.05rem; }
         /* Avec un logo : le cadre épouse l'image, qui remplit la hauteur (ou la largeur si elle est très large) ; l'arrondi est sur l'image elle-même. */
-        .kiosk-logo.has-img { width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; }
-        .kiosk-logo.has-img img { display: block; border-radius: .75rem; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); }
-        .kiosk-id .name { font-size: 1.25rem; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kiosk-logo.has-img { width: auto; height: auto; background: none; border: 0; border-radius: 0; }
+        .kiosk-logo.has-img img { display: block; border-radius: .75rem; }
+        .kiosk-id .name { font-size: 1.25rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.25rem; }
 
@@ -165,10 +172,7 @@
             position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0;
             border-radius: 1.6rem; background: var(--c1); text-align: left; overflow: hidden; isolation: isolate;
             transition: transform .15s ease;
-            /* Ombre teintée de la couleur de la carte (une ombre grise se voit à peine sous un aplat coloré),
-               plus un contact court et net ; la première ligne sert aux navigateurs sans color-mix. */
-            box-shadow: 0 .9rem 1.8rem -.3rem rgba(20, 34, 74, .22), 0 .15rem .4rem rgba(20, 34, 74, .1);
-            box-shadow: 0 1rem 1.8rem -.35rem color-mix(in srgb, var(--c1) 55%, transparent), 0 .15rem .4rem rgba(20, 34, 74, .1);
+            /* Thème sombre : cartes à plat, sans ombre (la couleur suffit à les détacher du fond). */
         }
         .tile:active { transform: scale(.985); }
         .tile.t0 { grid-column: 1 / 13; grid-row: 1 / 3; }
@@ -191,7 +195,7 @@
         @keyframes slow-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
         /* Titre seul, sur une ligne : les images d'une même rangée gardent la même hauteur. */
         .tile-cap { flex: none; padding: .85rem 1.15rem 1rem; }
-        .tile-cap h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile-cap h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; font-weight: 600; color: var(--on-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.4rem; }
         .tile.t0 .tile-cap h2 { font-size: 2.1rem; }
 
@@ -210,9 +214,9 @@
             100% { transform: translateX(var(--shine-to, 360%)) skewX(-18deg); opacity: 1; }
         }
 
-        /* Visuel provisoire en attendant les visuels du CMS : la marque Pharma en blanc, au centre, sur la couleur. */
+        /* Visuel provisoire en attendant les visuels du CMS : la marque Pharma en blanc (logo dans la grille), au centre. */
         .art-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-        .art-ph img { width: 42%; max-height: 62%; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; }
+        .art-ph img { width: 42%; max-height: 62%; object-fit: contain; }
 
         /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
         :root { --foot-h: 3.4rem; }
@@ -233,40 +237,41 @@
         /* ===================== SUPERPOSITIONS ===================== */
         #offline {
             position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 40;
-            padding: .45rem 1.1rem; border-radius: 999px; background: var(--danger); color: #fff; font-size: .9rem; font-weight: 600;
-            box-shadow: 0 6px 16px rgba(217, 54, 54, .3);
+            padding: .45rem 1.1rem; border-radius: 999px; background: var(--danger); color: var(--on-color); font-size: .9rem; font-weight: 600;
         }
 
-        .backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(20, 34, 74, .55); }
-        .dialog { width: 100%; max-width: 30rem; padding: 2rem; border-radius: 1.5rem; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
-        .dialog h3 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 700; color: var(--navy); }
-        .dialog p { margin: 0 0 1.5rem; font-size: 1.1rem; line-height: 1.55; color: var(--muted); }
+        .backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(4, 14, 26, .72); }
+        .dialog { width: 100%; max-width: 30rem; padding: 2rem; border-radius: 1.5rem; background: var(--raised); border: 1px solid var(--line); }
+        .dialog h3 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+        .dialog p { margin: 0 0 1.5rem; font-size: 1.1rem; line-height: 1.55; color: var(--text-2); }
 
         .dialog .error { text-align: center; color: var(--danger); margin: 0 0 .75rem; font-size: .95rem; }
 
 
         /* Anneau d'appui long : n'apparaît qu'après une seconde, pour ne rien suggérer aux clients. */
         /* ===================== FICHE SYMPTÔME ===================== */
-        /* --p : couleur du symptôme ; --pl : la même, très claire (fond) ; --pd : foncée (textes, détails). */
-        #view-symptom { flex-direction: column; background: var(--pl); transition: background-color .5s ease; }
+        /* --p : couleur du symptôme ; --pl : sa teinte à 18 % sur le fond (fond des illustrations) ;
+           --pm, --pd : variantes claire et foncée pour les détails des illustrations. Les textes restent blancs / gris. */
+        #view-symptom { flex-direction: column; background: var(--bg); }
         .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
         .sy-back {
             flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem 0 .9rem;
-            border: 0; border-radius: 999px; background: #fff; color: var(--pd); font-size: .95rem; font-weight: 600;
-            box-shadow: 0 .25rem .75rem rgba(20, 34, 74, .08);
+            border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600;
         }
+        .sy-back:active { background: var(--raised); }
         .sy-back svg { width: 1.3rem; height: 1.3rem; }
         .sy-head { min-width: 0; }
-        .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--navy); }
-        .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--muted); }
+        .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--text); }
+        /* Repère de couleur du symptôme devant le titre (le titre reste blanc). */
+        .sy-head h1::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin: 0 .65rem .18rem 0; border-radius: 50%; background: var(--p); vertical-align: middle; }
+        .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--text-2); }
 
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
         .sy-grid { display: grid; grid-template-columns: repeat(2, 30rem); grid-auto-rows: 13.5rem; gap: 1.5rem; }
         .sy-cat {
             display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
-            border: 0; border-radius: 1.6rem; background: #fff; text-align: left; color: var(--navy);
-            box-shadow: 0 .75rem 2rem rgba(20, 34, 74, .1);
+            border: 1px solid var(--line); border-radius: 1.6rem; background: var(--card); text-align: left; color: var(--text);
         }
 
         /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
@@ -319,17 +324,17 @@
         .sy-illo svg { width: 100%; height: 100%; display: block; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
         .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
-        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--pd); }
-        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--muted); }
+        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 600; color: var(--text); }
+        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--text-2); }
 
 
         /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
         .i-p { fill: var(--p); } .i-pd { fill: var(--pd); } .i-pl { fill: var(--pl); } .i-pm { fill: var(--pm); }
-        .i-skin { fill: #F3C29C; } .i-hair { fill: #3A2B2B; } .i-pants { fill: #2E3A66; } .i-shoe { fill: #1F2747; }
+        .i-skin { fill: #F3C29C; } .i-hair { fill: #3A2B2B; } .i-pants { fill: #5A6FA6; } .i-shoe { fill: #3B4A78; }
         .i-sole { fill: #FFFFFF; } .i-eye { fill: #1F2747; } .i-cheek { fill: #F59AA8; } .i-white { fill: #FFFFFF; }
-        .i-shadow { fill: rgba(20, 34, 74, .1); } .i-sun { fill: #F7C948; } .i-leaf { fill: #5DBB7A; } .i-leafd { fill: #3E9A5C; }
+        .i-shadow { fill: rgba(0, 0, 0, .2); } .i-sun { fill: #F7C948; } .i-leaf { fill: #5DBB7A; } .i-leafd { fill: #3E9A5C; }
         .i-g1 { fill: #5DBB7A; } .i-g2 { fill: #B8D45A; } .i-g3 { fill: #F2C94C; } .i-g4 { fill: #F29B4C; } .i-g5 { fill: #E5615C; }
-        .s-skin { stroke: #F3C29C; } .s-pants { stroke: #2E3A66; } .s-pd { stroke: var(--pd); } .s-leaf { stroke: #3E9A5C; }
+        .s-skin { stroke: #F3C29C; } .s-pants { stroke: #5A6FA6; } .s-pd { stroke: var(--pd); } .s-leaf { stroke: #3E9A5C; }
         .sy-illo svg [class^="s-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
         @media (prefers-reduced-motion: reduce) {
@@ -347,15 +352,15 @@
         /* --- Fenêtre de scan du QR pharmacien --- */
         .dialog.scan { max-width: 38rem; padding: 1.5rem; }
         .scan-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem; }
-        .scan-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: .9rem; background: #E8EEFB; color: #2563D9; }
+        .scan-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: .9rem; background: var(--accent-tint); color: var(--accent); }
         .scan-badge svg { width: 1.6rem; height: 1.6rem; }
         .scan-title { flex: 1; min-width: 0; }
         .dialog .scan-title h3 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
         .dialog .scan-title p { margin: .15rem 0 0; font-size: .95rem; line-height: 1.4; }
-        .scan-head .dlg-x { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: #EEF1F6; color: var(--navy); }
+        .scan-head .dlg-x { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--line); color: var(--text); }
         .scan-head .dlg-x svg { width: 1.3rem; height: 1.3rem; }
-        .scan-head .dlg-x:active { background: #DDE3EC; }
-        .scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 1.25rem; overflow: hidden; background: #0E1630; }
+        .scan-head .dlg-x:active { background: #36587C; }
+        .scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 1.25rem; overflow: hidden; background: #07182A; }
         /* Aperçu en miroir : le pharmacien se voit comme dans une glace, le geste est naturel. */
         .scan-view video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
         /* Cadre de visée : quatre coins blancs, l'extérieur assombri. */
@@ -373,10 +378,10 @@
         .dialog.scan .error:empty { display: none; }
         .scan-actions { display: flex; margin-top: 1rem; }
         .scan-actions .btn { flex: 1; }
-        .btn-dev { background: #FFF4E5; color: #9A5200; border: 2px dashed #EB7B0F; }
+        .btn-dev { background: var(--accent-tint); color: var(--accent); border: 2px dashed var(--accent); }
 
         /* --- Compte à rebours avant retour au mode public --- */
-        .count-num { width: 6rem; height: 6rem; margin: .5rem auto 1.25rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; font-weight: 700; color: var(--blue); background: var(--blue-soft); }
+        .count-num { width: 6rem; height: 6rem; margin: .5rem auto 1.25rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; font-weight: 700; color: var(--accent); background: var(--accent-tint); }
 
         /* ===================== ÉCONOMISEUR ===================== */
         #screensaver { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity 1.2s ease; }
@@ -390,12 +395,12 @@
         @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 
         #press-ring { position: fixed; z-index: 45; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; pointer-events: none; }
-        #press-ring circle { fill: none; stroke: var(--blue); stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+        #press-ring circle { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
 
         #rotate {
             position: fixed; inset: 0; z-index: 100; display: none;
             flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
-            background: var(--navy); color: #fff; text-align: center; font-size: 1.6rem; font-weight: 600;
+            background: var(--bg); color: var(--text); text-align: center; font-size: 1.6rem; font-weight: 600;
         }
         #rotate svg { width: 5rem; height: 5rem; }
         @media (orientation: portrait) {
@@ -410,13 +415,14 @@
 <section class="view" id="view-lock">
     <div class="lock-brand">
         <div class="lock-copy">
+            <img class="lock-logo" src="{{ $appLogoDark }}" alt="" draggable="false">
             <h1>Cet écran n'est pas encore configuré</h1>
             <p>Un membre de l'équipe disposant du droit de déverrouillage le rattache à votre pharmacie depuis l'application OrthoMaster.</p>
         </div>
         <div class="lock-foot">
             <div class="powered">
                 Proposé par
-                <img src="{{ $appLogo }}" alt="" draggable="false">
+                <img src="{{ $appLogoWhite }}" alt="" draggable="false">
                 <b>OrthoMaster <em>Pharma</em></b>
             </div>
         </div>
@@ -483,7 +489,7 @@
     <span></span>
     <div class="powered">
         Proposé par
-        <img src="{{ $appLogo }}" alt="" draggable="false">
+        <img src="{{ $appLogoWhite }}" alt="" draggable="false">
         <b>OrthoMaster <em>Pharma</em></b>
     </div>
 </footer>
@@ -553,7 +559,8 @@
 
     const API = '/api/pharma';
     const BASE = @json($base);
-    const APP_LOGO = @json($appLogo);
+    // Logo dans la grille des cartes (visuel provisoire) : version blanche.
+    const APP_LOGO = @json($appLogoWhite);
     const STORE_KEY = 'pharma.device';
     const HEARTBEAT_MS = 60 * 1000;
     const KEY_PREFIX = @json($keyPrefix);
@@ -573,32 +580,32 @@
      */
     const SYMPTOMS = [
         {
-            title: 'Mal de dos', sub: 'Lombalgie, sciatique, tour de reins', c1: '#D9782A', media: [],
+            title: 'Mal de dos', sub: 'Lombalgie, sciatique, tour de reins', c1: '#FACB2F', media: [],
             evaluate: 'J\'évalue mon mal de dos', evaluateSub: 'Où, depuis quand, dans quels mouvements',
             solutions: 'Les solutions du mal de dos', solutionsSub: 'Ceintures lombaires et bonnes postures',
         },
         {
-            title: 'Tendinites', sub: 'Coude, épaule, poignet, tendon d\'Achille', c1: '#C99418', media: [],
+            title: 'Tendinites', sub: 'Coude, épaule, poignet, tendon d\'Achille', c1: '#25C2C4', media: [],
             evaluate: 'J\'évalue ma tendinite', evaluateSub: 'Quelle articulation, quels gestes réveillent la douleur',
             solutions: 'Les solutions des tendinites', solutionsSub: 'Bracelets, attelles et bandes de maintien',
         },
         {
-            title: 'Arthrose', sub: 'Genou, hanche, mains : bouger plus facilement', c1: '#7B5CC7', media: [],
+            title: 'Arthrose', sub: 'Genou, hanche, mains : bouger plus facilement', c1: '#73CF4B', media: [],
             evaluate: 'J\'évalue mon arthrose', evaluateSub: 'Raideur, douleur, gêne au quotidien',
             solutions: 'Les solutions de l\'arthrose', solutionsSub: 'Genouillères, orthèses de main et aides au quotidien',
         },
         {
-            title: 'Hallux valgus', sub: 'Oignon du pied : soulager et protéger', c1: '#C9506F', media: [],
+            title: 'Hallux valgus', sub: 'Oignon du pied : soulager et protéger', c1: '#C372DB', media: [],
             evaluate: 'J\'évalue mon hallux valgus', evaluateSub: 'Douleur, frottement, gêne dans la chaussure',
             solutions: 'Les solutions de l\'hallux valgus', solutionsSub: 'Orthèses d\'orteil, protections et chaussage',
         },
         {
-            title: 'Entorse', sub: 'Cheville, genou, poignet', c1: '#1E9A82', media: [],
+            title: 'Entorse', sub: 'Cheville, genou, poignet', c1: '#FB8D40', media: [],
             evaluate: 'J\'évalue mon entorse', evaluateSub: 'Gonflement, appui, circonstances de la blessure',
             solutions: 'Les solutions des entorses', solutionsSub: 'Chevillères, attelles et strapping',
         },
         {
-            title: 'Retour veineux', sub: 'Jambes lourdes, chevilles gonflées, longs trajets', c1: '#3483C4', media: [],
+            title: 'Retour veineux', sub: 'Jambes lourdes, chevilles gonflées, longs trajets', c1: '#36B6FF', media: [],
             evaluate: 'J\'évalue mon retour veineux', evaluateSub: 'Jambes lourdes, gonflement, varices',
             solutions: 'Les solutions du retour veineux', solutionsSub: 'Bas, chaussettes et collants de contention',
         },
@@ -925,6 +932,14 @@
 
     let detail = null;
 
+    /** Mélange de deux couleurs hexadécimales : t = part de la première (teinte 18 % = mixHex(c, BG, .18)). */
+    const BG = '#0E2841';
+    function mixHex(a, b, t) {
+        const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+        const ch = (sh) => Math.round(((x >> sh) & 255) * t + ((y >> sh) & 255) * (1 - t));
+        return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+    }
+
     /** Teinte d'une couleur hexadécimale vers le blanc (t > 0) ou le noir (t < 0). */
     function shade(hex, t) {
         const n = parseInt(hex.slice(1), 16);
@@ -941,7 +956,7 @@
         detail = { i, from };
 
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', shade(sym.c1, .88));
+        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
         view.style.setProperty('--pm', shade(sym.c1, .6));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
         $('sy-title').textContent = sym.title;
@@ -970,7 +985,7 @@
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
 
-        zoomCover(fromEl, sym.c1, shade(sym.c1, .88), from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
+        zoomCover(fromEl, sym.c1, BG, from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
     }
 
     /**
@@ -1064,7 +1079,7 @@
         zoom.id = 'sy-zoom';
         zoom.className = 'back go';
         zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
-            + 'border-radius:0;background-color:' + shade(sym.c1, .88) + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+            + 'border-radius:0;background-color:' + BG + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
         zoom.appendChild(tileMedia(index));
         document.body.appendChild(zoom);
 

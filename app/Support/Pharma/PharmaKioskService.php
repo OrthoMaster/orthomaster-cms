@@ -22,10 +22,10 @@ use Intervention\Image\Facades\Image;
  */
 class PharmaKioskService
 {
-    /** Logo des écrans Pharma (logo OrthoMaster recoloré en bleu), servi depuis public/. */
+    /** Ancien logo des écrans (dégradé #4A90F0 → #2563D9, fond clair) : plus utilisé par l'écran, ne pas mettre sur fond sombre. */
     public const APP_LOGO = 'pharma-app/logo-pharma.png';
     /**
-     * Thème sombre (fond #0E2841), pas encore branché : l'écran est toujours sur fond clair.
+     * Thème sombre des écrans (fond #0E2841).
      * Grand format : dégradé #88BAFF → #4A90F0. Petit format (< 32 px, pied de page) et dans la grille des cartes : blanc.
      * Favicon, apple-touch-icon et icônes du manifeste restent inchangés.
      */

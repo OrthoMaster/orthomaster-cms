@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class PharmaScreenController extends Controller
 {
     /** À changer quand la page change : l'écran remplace alors sa copie hors ligne. */
-    public const VERSION = '2026-12-07.18';
+    public const VERSION = '2026-12-07.19';
 
     /**
      * GET /  (sous-domaine) · GET /pharma (ailleurs)
@@ -22,7 +22,9 @@ class PharmaScreenController extends Controller
         return response()
             ->view('pharma.screen', [
                 'base'       => PharmaKioskService::basePath($request),
-                'appLogo'    => asset(PharmaKioskService::APP_LOGO),
+                // Thème sombre : grand logo en dégradé clair, petit logo (pied de page, cartes) en blanc.
+                'appLogoDark'  => asset(PharmaKioskService::APP_LOGO_DARK),
+                'appLogoWhite' => asset(PharmaKioskService::APP_LOGO_WHITE),
                 'version'    => self::VERSION,
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
                 'devMode'    => app()->environment('local'),
@@ -50,8 +52,8 @@ class PharmaScreenController extends Controller
             'display'          => 'fullscreen',
             'display_override' => ['fullscreen', 'standalone'],
             'orientation'      => 'landscape',
-            'background_color' => '#F4F7FD',
-            'theme_color'      => '#2563D9',
+            'background_color' => '#0E2841',
+            'theme_color'      => '#0E2841',
             'icons'            => [
                 ['src' => asset('pharma-app/icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any maskable'],
                 ['src' => asset('pharma-app/icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'],
@@ -72,7 +74,8 @@ class PharmaScreenController extends Controller
                 'base'    => $base,
                 'version' => self::VERSION,
                 'assets'  => [
-                    asset(PharmaKioskService::APP_LOGO),
+                    asset(PharmaKioskService::APP_LOGO_DARK),
+                    asset(PharmaKioskService::APP_LOGO_WHITE),
                     asset('pharma-app/favicon-32.png'),
                     asset('pharma-app/favicon-64.png'),
                     asset('js/pharma/jsQR.js'),
