@@ -594,14 +594,39 @@
      * media : liste d'images ou de GIF (URL). Une seule : affichée telle quelle (un GIF s'anime) ;
      * plusieurs : elles se relaient en fondu. Vide : aplat de la couleur c1 avec la marque Pharma,
      * en attendant les visuels du CMS.
+     * sub : sous-titre de la fiche (pas des cartes). evaluate / solutions (+ …Sub) : titres des deux premières rubriques.
      */
     const SYMPTOMS = [
-        { title: 'Mal de dos', evaluate: 'J\'évalue mon mal de dos', sub: 'Lombalgie, sciatique : ceintures lombaires et bonnes postures', c1: '#D9782A', media: [] },
-        { title: 'Tendinites', evaluate: 'J\'évalue ma tendinite', sub: 'Coude, épaule, tendon d\'Achille', c1: '#C99418', media: [] },
-        { title: 'Arthrose', evaluate: 'J\'évalue mon arthrose', sub: 'Genou, hanche, mains : soulager au quotidien', c1: '#7B5CC7', media: [] },
-        { title: 'Hallux valgus', evaluate: 'J\'évalue mon hallux valgus', sub: 'Oignon du pied : orthèses et chaussage', c1: '#C9506F', media: [] },
-        { title: 'Entorse', evaluate: 'J\'évalue mon entorse', sub: 'Cheville, genou, poignet', c1: '#1E9A82', media: [] },
-        { title: 'Retour veineux', evaluate: 'J\'évalue mes jambes lourdes', sub: 'Jambes lourdes : bas et chaussettes de contention', c1: '#3483C4', media: [] },
+        {
+            title: 'Mal de dos', sub: 'Lombalgie, sciatique, tour de reins', c1: '#D9782A', media: [],
+            evaluate: 'J\'évalue mon mal de dos', evaluateSub: 'Où, depuis quand, dans quels mouvements',
+            solutions: 'Les solutions du mal de dos', solutionsSub: 'Ceintures lombaires et bonnes postures',
+        },
+        {
+            title: 'Tendinites', sub: 'Coude, épaule, poignet, tendon d\'Achille', c1: '#C99418', media: [],
+            evaluate: 'J\'évalue ma tendinite', evaluateSub: 'Quelle articulation, quels gestes réveillent la douleur',
+            solutions: 'Les solutions des tendinites', solutionsSub: 'Bracelets, attelles et bandes de maintien',
+        },
+        {
+            title: 'Arthrose', sub: 'Genou, hanche, mains : bouger plus facilement', c1: '#7B5CC7', media: [],
+            evaluate: 'J\'évalue mon arthrose', evaluateSub: 'Raideur, douleur, gêne au quotidien',
+            solutions: 'Les solutions de l\'arthrose', solutionsSub: 'Genouillères, orthèses de main et aides au quotidien',
+        },
+        {
+            title: 'Hallux valgus', sub: 'Oignon du pied : soulager et protéger', c1: '#C9506F', media: [],
+            evaluate: 'J\'évalue mon hallux valgus', evaluateSub: 'Douleur, frottement, gêne dans la chaussure',
+            solutions: 'Les solutions de l\'hallux valgus', solutionsSub: 'Orthèses d\'orteil, protections et chaussage',
+        },
+        {
+            title: 'Entorse', sub: 'Cheville, genou, poignet', c1: '#1E9A82', media: [],
+            evaluate: 'J\'évalue mon entorse', evaluateSub: 'Gonflement, appui, circonstances de la blessure',
+            solutions: 'Les solutions des entorses', solutionsSub: 'Chevillères, attelles et strapping',
+        },
+        {
+            title: 'Retour veineux', sub: 'Jambes lourdes, chevilles gonflées, longs trajets', c1: '#3483C4', media: [],
+            evaluate: 'J\'évalue mon retour veineux', evaluateSub: 'Jambes lourdes, gonflement, varices',
+            solutions: 'Les solutions du retour veineux', solutionsSub: 'Bas, chaussettes et collants de contention',
+        },
     ];
 
     const $ = (id) => document.getElementById(id);
@@ -914,13 +939,13 @@
 
     /* Rubriques de la fiche. img : photo du CMS plus tard ; sans photo, l'illustration dessinée ci-dessous. */
     const CATEGORIES = {
-        eval:      { title: (s) => s.evaluate, sub: 'Quelques questions pour décrire votre douleur', img: null,
+        eval:      { title: (s) => s.evaluate, sub: (s) => s.evaluateSub, img: null,
                      soon: 'Le questionnaire d\'évaluation arrive bientôt sur cet écran.' },
-        solutions: { title: () => 'Les solutions', sub: 'Orthèses et produits disponibles en pharmacie', img: null,
+        solutions: { title: (s) => s.solutions, sub: (s) => s.solutionsSub, img: null,
                      soon: 'La sélection de solutions arrive bientôt sur cet écran.' },
-        what:      { title: () => 'C\'est quoi ?', sub: 'Ce qui se passe dans le corps, en quelques mots', img: null,
+        what:      { title: () => 'C\'est quoi ?', sub: () => 'Ce qui se passe dans le corps, en quelques mots', img: null,
                      soon: 'Cette explication arrive bientôt sur cet écran.' },
-        daily:     { title: () => 'Conseils au quotidien', sub: 'Gestes simples à la maison et au travail', img: null,
+        daily:     { title: () => 'Conseils au quotidien', sub: () => 'Gestes simples à la maison et au travail', img: null,
                      soon: 'Ces conseils arrivent bientôt sur cet écran.' },
     };
 
@@ -959,7 +984,7 @@
                 slot.innerHTML = ILLUSTRATIONS[btn.dataset.cat]();
             }
             btn.querySelector('b').textContent = cat.title(sym);
-            btn.querySelector('span').textContent = cat.sub;
+            btn.querySelector('span').textContent = cat.sub(sym);
         });
 
         view.classList.remove('open', 'leaving');
