@@ -140,14 +140,14 @@
             flex-direction: column; padding: calc(var(--edge) - .75rem) 0 0;
             background: var(--bg);
         }
-        .topbar { display: flex; align-items: center; gap: 2rem; flex: none; padding: 0 var(--edge); }
-        .kiosk-id { display: flex; align-items: center; gap: 1rem; min-width: 0; }
-        .kiosk-id .kiosk-logo { width: 4rem; height: 4rem; border-radius: 1rem; background: #fff; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); font-size: 1.5rem; }
+        /* En-tête de l'accueil : logo et nom de la pharmacie, centrés, à taille mesurée. */
+        .topbar { display: flex; align-items: center; justify-content: center; flex: none; padding: 0 var(--edge); }
+        .kiosk-id { display: flex; align-items: center; gap: .8rem; min-width: 0; max-width: 100%; }
+        .kiosk-id .kiosk-logo { width: 2.75rem; height: 2.75rem; border-radius: .75rem; background: #fff; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); font-size: 1.05rem; }
         /* Avec un logo : le cadre épouse l'image, qui remplit la hauteur (ou la largeur si elle est très large) ; l'arrondi est sur l'image elle-même. */
         .kiosk-logo.has-img { width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; }
-        .kiosk-logo.has-img img { display: block; border-radius: 1rem; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); }
-        .kiosk-id .name { font-size: 1.45rem; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .kiosk-id .sub { font-size: .9rem; color: var(--muted); }
+        .kiosk-logo.has-img img { display: block; border-radius: .75rem; box-shadow: 0 4px 14px rgba(20, 34, 74, .08); }
+        .kiosk-id .name { font-size: 1.25rem; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.25rem; }
 
@@ -430,10 +430,9 @@
     <header class="topbar">
         {{-- Appui long : caméra pour la carte QR pharmacien (mode Pro). --}}
         <div class="kiosk-id" id="private-target">
-            <div class="kiosk-logo" id="home-kiosk-logo"></div>
+            <div class="kiosk-logo" id="home-kiosk-logo" data-logo-h="2.75"></div>
             <div style="min-width: 0">
                 <div class="name" id="home-kiosk-name"></div>
-                <div class="sub">Espace conseils orthopédie</div>
             </div>
         </div>
     </header>
@@ -653,7 +652,8 @@
             // Remplit la hauteur du cadre ; un logo très large remplit plutôt la largeur maximale.
             img.onload = () => {
                 const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-                const h = 4 * rem, maxW = 14 * rem;
+                // Hauteur du cadre (data-logo-h, en rem) : 4 par défaut, plus petite dans l'en-tête de l'accueil.
+                const h = (parseFloat(el.dataset.logoH) || 4) * rem, maxW = h * 3.5;
                 const ratio = img.naturalWidth / img.naturalHeight || 1;
                 img.style.height = (h * ratio > maxW ? maxW / ratio : h) + 'px';
                 img.style.width = (h * ratio > maxW ? maxW : h * ratio) + 'px';
