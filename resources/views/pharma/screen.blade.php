@@ -185,20 +185,22 @@
         .art-media .frame.on { opacity: 1; }
         .art-media .frame.on img { animation: slow-zoom 9s ease-out both; }
         @keyframes slow-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
-        .tile-cap { flex: none; padding: .8rem 1.1rem .95rem; }
-        .tile-cap h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; color: #fff; }
-        .tile-cap p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.35; color: rgba(255, 255, 255, .88); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        /* Deux lignes réservées : les images d'une même rangée gardent la même hauteur. */
-        .tile:not(.t0) .tile-cap p { min-height: 2.7em; }
-        .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.35rem; }
+        /* Titre seul, sur une ligne : les images d'une même rangée gardent la même hauteur. */
+        .tile-cap { flex: none; padding: .85rem 1.15rem 1rem; }
+        .tile-cap h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.4rem; }
         .tile.t0 .tile-cap h2 { font-size: 2.1rem; }
-        .tile.t0 .tile-cap p { margin-top: .35rem; font-size: 1.05rem; }
 
-        /* Entrée en cascade, puis, sans contact, une carte à la fois « respire » doucement pour attirer l'œil. */
+        /* Entrée en cascade, puis, sans contact, le visuel d'une carte à la fois s'élève un peu et redescend
+           (la carte, elle, ne bouge pas). Nom d'animation propre : « breathe » existe déjà pour l'économiseur. */
         #view-home.intro .tile { animation: tile-in .7s cubic-bezier(.22, .8, .24, 1) both; animation-delay: calc(var(--k) * 90ms + 80ms); }
         @keyframes tile-in { from { opacity: 0; transform: translateY(1.2rem) scale(.98); } to { opacity: 1; transform: none; } }
-        .tile.breathe { animation: breathe 1.8s ease-in-out; }
-        @keyframes breathe { 0%, 100% { transform: none; box-shadow: 0 .9rem 2rem rgba(20, 34, 74, .1); } 50% { transform: scale(1.018); box-shadow: 0 1.4rem 2.8rem rgba(20, 34, 74, .2); } }
+        .tile.nudge .art-media { animation: tile-nudge 2.4s cubic-bezier(.45, 0, .25, 1); }
+        @keyframes tile-nudge {
+            0%, 100% { transform: none; }
+            40% { transform: translateY(-.7rem) scale(1.04); }
+            70% { transform: translateY(.15rem) scale(.995); }
+        }
 
         /* Visuel provisoire en attendant les visuels du CMS : la marque Pharma en blanc, au centre, sur la couleur. */
         .art-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
@@ -218,7 +220,7 @@
         #staff-target { padding: .75rem 0 .75rem 1.5rem; }
 
         @media (prefers-reduced-motion: reduce) {
-            #view-home.intro .tile, .tile.breathe, .art-media .frame.on img { animation: none; }
+            #view-home.intro .tile, .tile.nudge .art-media, .art-media .frame.on img { animation: none; }
             .art-media .frame { transition: none; }
         }
 
@@ -843,9 +845,8 @@
             art.appendChild(symptomMedia(sym, 0));
             const cap = document.createElement('div');
             cap.className = 'tile-cap';
-            cap.innerHTML = '<h2></h2><p></p>';
+            cap.innerHTML = '<h2></h2>';
             cap.querySelector('h2').textContent = sym.title;
-            cap.querySelector('p').textContent = sym.sub;
             tile.append(art, cap);
             tile.addEventListener('click', () => { touched(); openSymptom(i); });
             mosaic.appendChild(tile);
@@ -865,15 +866,15 @@
         frames.forEach((f, k) => f.classList.toggle('on', k === tileFrame[i]));
     }
 
-    /** Sans contact depuis un moment : une carte grandit à peine puis revient, l'une après l'autre. */
+    /** Sans contact depuis un moment : le visuel d'une carte s'élève puis se repose, l'une après l'autre. */
     function breathe() {
         if (!state.token || state.mode !== 'public' || currentView !== 'home' || screensaverOn || document.hidden || anyDialogOpen()) return;
         if (Date.now() - lastTouch < BREATHE_AFTER_MS || reducedMotion()) return;
         const tile = tiles[breatheNext++ % tiles.length];
-        tile.classList.remove('breathe');
+        tile.classList.remove('nudge');
         void tile.offsetWidth;
-        tile.classList.add('breathe');
-        setTimeout(() => tile.classList.remove('breathe'), 1900);
+        tile.classList.add('nudge');
+        setTimeout(() => tile.classList.remove('nudge'), 2500);
     }
 
     function startHomeMotion() {
@@ -1178,7 +1179,11 @@
         ),
     };
 
-    function touched() { lastTouch = Date.now(); }
+    /** Un contact arrête net l'animation en cours : le zoom d'ouverture part du visuel à sa place. */
+    function touched() {
+        lastTouch = Date.now();
+        tiles.forEach((t) => t.classList.remove('nudge'));
+    }
     document.addEventListener('pointerdown', touched, { passive: true });
 
     function resetHome() {
