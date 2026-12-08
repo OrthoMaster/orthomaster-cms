@@ -2120,8 +2120,8 @@
             if (n == null) { meta.textContent = 'Voir les produits'; return; }
             b.disabled = n === 0;
             if (n === 0) meta.textContent = 'Aucun produit';
-            // Pastille contour à la couleur de la phase : icône, nombre, « produit(s) ».
-            else meta.innerHTML = '<span class="qp-count">' + ICON.cube + '<b>' + n + '</b>produit' + (n > 1 ? 's' : '') + '</span>';
+            // Pastille contour à la couleur de la phase : « N produit(s) », tout à la couleur de la phase.
+            else meta.innerHTML = '<span class="qp-count"><b>' + n + '</b>produit' + (n > 1 ? 's' : '') + '</span>';
         };
         if (filterGroups.length) {
             const fq = filterQuery(flatSelections(selections));

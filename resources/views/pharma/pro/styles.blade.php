@@ -525,9 +525,8 @@
         .qp-label { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text); }
         .qp-meta { font-size: .85rem; line-height: 1.3; color: var(--text-2); }
         .qp-meta b { color: var(--text); font-weight: 700; }
-        .qp-count { display: inline-flex; align-items: center; gap: .35rem; margin-top: .25rem; padding: .28rem .75rem .28rem .55rem; border: 1.5px solid var(--ph); border-radius: 999px; background: var(--ph-tint); color: var(--text); font-size: .85rem; font-weight: 500; }
-        .qp-count svg { width: 1rem; height: 1rem; color: var(--ph); }
-        .qp-count b { color: var(--ph); font-size: .95rem; }
+        .qp-count { display: inline-flex; align-items: center; gap: .35rem; margin-top: .25rem; padding: .28rem .8rem; border: 1.5px solid var(--ph); border-radius: 999px; background: var(--ph-tint); color: var(--ph); font-size: .85rem; font-weight: 600; }
+        .qp-count b { color: var(--ph); font-size: .95rem; font-weight: 700; }
         .qp-meta .sk { display: inline-block; width: 5.5rem; height: .8rem; border-radius: .4rem; vertical-align: middle; }
         .qp-go { flex: none; display: flex; color: var(--text-2); }
         .qp-go svg { width: 1.3rem; height: 1.3rem; }
