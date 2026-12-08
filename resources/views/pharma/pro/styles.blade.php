@@ -508,7 +508,8 @@
         .qc-cta:not(:disabled):active { transform: scale(.99); background: var(--text-2); }
 
         /* ===================== PROTOCOLE ===================== */
-        .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem var(--edge) 1rem; }
+        /* Plus d'air sous l'en-tête de page : les colonnes descendent vers le milieu de l'écran. */
+        .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: clamp(1.5rem, 7vh, 4.5rem) var(--edge) 1rem; }
         .qp-grid { display: flex; align-items: stretch; gap: 0; height: 100%; }
         /* Une colonne par phase, sans carte : le titre (numéro à la couleur de la phase + nom) est posé sur le fond,
            puis les groupes en lignes plates, séparées par l'espace seul. */
@@ -517,7 +518,7 @@
         .qp-phase:last-child { padding-right: 0; }
         /* Séparation des phases : un trait vertical fin qui s'efface en bas. */
         .qp-phase + .qp-phase { border-left: 1px solid; border-image: linear-gradient(to bottom, var(--line) 0, var(--line) 60%, transparent 100%) 1; }
-        .qp-phase-head { flex: none; display: flex; align-items: center; gap: .8rem; padding: 0 .4rem 1rem; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+        .qp-phase-head { flex: none; display: flex; align-items: center; gap: .8rem; padding: 0 .4rem 1.6rem; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
         .qp-num { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: 1.15rem; font-weight: 800; }
         .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; padding: 0 0 .5rem; }
         /* Toute la ligne est la zone de toucher ; fond seulement à l'appui. */
