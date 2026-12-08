@@ -844,17 +844,20 @@
     /* Pictogrammes 2.5D dans les sphères (même dessin que ceux des protocoles, repère 80 × 80) :
      * --s1 blanc (face éclairée), --s2 blanc teinté de la couleur de la sphère, --s3 couleur assombrie (ombre). */
     const SPHERE_PICTOS = {
-        // Localisation : silhouette, une épingle qui se pose sur le bas du dos, onde au point touché.
+        // Localisation : silhouette en volume ; les articulations s'allument tour à tour (cou, épaule, poignet, bas du dos, genou, cheville).
         zone: () =>
-            '<ellipse cx="40" cy="73" rx="14" ry="3" fill="var(--s3)" opacity=".45"/>'
-            + '<circle cx="40" cy="15" r="8" fill="var(--s2)"/><path d="M36 9a8 8 0 0 1 8.5-1.5A8 8 0 0 0 33 17a8 8 0 0 1 3-8z" fill="var(--s1)"/>'
-            + '<path d="M27 27q13-5 26 0l2 26q-15 4-30 0z" fill="var(--s2)"/><path d="M27 27q5-2 9-3l-1 31q-5-1-10-2z" fill="var(--s1)"/>'
-            + '<path d="M53 27l2 26q-3 1-6 1.5l-1-29q3 .5 5 1.5z" fill="var(--s3)" opacity=".55"/>'
-            + '<path d="M27 28l-7 20M53 28l7 20" stroke="var(--s2)" stroke-width="6" stroke-linecap="round"/>'
-            + '<path d="M33 54l-2 17M47 54l2 17" stroke="var(--s2)" stroke-width="7" stroke-linecap="round"/>'
-            + '<ellipse class="sp-ring" cx="40" cy="45" rx="5" ry="1.8" fill="none" stroke="var(--s3)" stroke-width="1.6"/>'
-            + '<g class="sp-pin"><path d="M40 45c-6-8-9-11.5-9-16a9 9 0 0 1 18 0c0 4.5-3 8-9 16z" fill="var(--s3)"/>'
-            + '<path d="M40 45c-6-8-9-11.5-9-16a9 9 0 0 1 9-9v25z" fill="var(--s1)" opacity=".35"/><circle cx="40" cy="29" r="3.6" fill="var(--s1)"/></g>',
+            '<ellipse cx="40" cy="74" rx="15" ry="3" fill="var(--s3)" opacity=".45"/>'
+            + '<g stroke-linecap="round" fill="none"><path d="M29.5 26l-6.5 18" stroke="var(--s1)" stroke-width="5.5"/><path d="M50.5 26l6.5 18" stroke="var(--s2)" stroke-width="5.5"/>'
+            + '<path d="M35 52l-1.5 19" stroke="var(--s1)" stroke-width="7"/><path d="M45 52l1.5 19" stroke="var(--s2)" stroke-width="7"/></g>'
+            + '<path d="M28.5 25.5Q33 21.5 40 21.5t11.5 4l-1.8 10.5q-1.6 5 -.4 11Q40 50 30.7 47q1.2-6-.4-11z" fill="var(--s2)"/>'
+            + '<path d="M28.5 25.5Q33 21.5 40 21.5q-6 1.5-7.2 14.5-1 5 .3 12.2-1.4-.4-2.4-1.2 1.2-6-.4-11z" fill="var(--s1)"/>'
+            + '<path d="M30.5 46.5q9.5 2.5 19 0l1 6.5q-10.5 3.5-21 0z" fill="var(--s2)"/>'
+            + '<rect x="37.5" y="17" width="5" height="6" rx="2" fill="var(--s2)"/>'
+            + '<circle cx="40" cy="12" r="7" fill="var(--s2)"/><path d="M35 7a7 7 0 0 1 7.5-1.5A7 7 0 0 0 34 15.5a7 7 0 0 1 1-8.5z" fill="var(--s1)"/>'
+            + '<ellipse cx="33" cy="72" rx="4" ry="1.8" fill="var(--s1)"/><ellipse cx="47.5" cy="72" rx="4" ry="1.8" fill="var(--s2)"/>'
+            + [[40, 20.5], [50.5, 26], [23, 44], [40, 41], [34.2, 61], [46.4, 69]].map(([x, y], k) =>
+                '<g class="sp-joint" style="animation-delay:' + (k * .7) + 's"><circle cx="' + x + '" cy="' + y + '" r="5.5" fill="none" stroke="var(--s3)" stroke-width="1.6"/>'
+                + '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="var(--s3)"/></g>').join(''),
         // Pathologie : planchette de diagnostic, tracé du pouls qui se dessine, croix médicale.
         path_type: () =>
             '<ellipse cx="40" cy="73" rx="17" ry="3" fill="var(--s3)" opacity=".45"/>'
@@ -879,7 +882,9 @@
 
     function spherePicto(id, base) {
         const style = '--s1:#FFFFFF;--s2:' + mixHex('#FFFFFF', base, .72) + ';--s3:' + mixHex(base, '#0E2841', .5);
-        return '<svg class="sp" viewBox="0 0 80 80" style="' + style + '" aria-hidden="true">' + SPHERE_PICTOS[id]() + '</svg>';
+        // La silhouette est plus haute que large : cadrage resserré pour qu'elle remplisse la sphère.
+        const vb = id === 'zone' ? '15 3 50 74' : '0 0 80 80';
+        return '<svg class="sp sp-' + id + '" viewBox="' + vb + '" style="' + style + '" aria-hidden="true">' + SPHERE_PICTOS[id]() + '</svg>';
     }
 
     // Délai de rebond propre à chaque sphère : elles ne sautent jamais ensemble.

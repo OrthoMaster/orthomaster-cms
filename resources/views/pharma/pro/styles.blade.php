@@ -126,10 +126,10 @@
         /* Pictogramme 2.5D (SPHERE_PICTOS) : net, plus grand, posé dans le verre. */
         .qh-orb .core:has(svg.sp) { opacity: 1; }
         .qh-orb .core svg.sp { width: 58%; height: 58%; overflow: visible; filter: drop-shadow(0 .35rem .4rem rgba(2, 10, 20, .22)); }
-        .sp-pin { animation: sp-pin 3s cubic-bezier(.4, 0, .3, 1) infinite; }
-        @keyframes sp-pin { 0%, 100% { transform: translateY(-7px); } 45% { transform: translateY(0); } 52% { transform: translateY(-2px); } 58% { transform: translateY(0); } }
-        .sp-ring { transform-box: fill-box; transform-origin: center; animation: sp-ring 3s ease-out infinite; }
-        @keyframes sp-ring { 0%, 44% { transform: scale(.4); opacity: 0; } 50% { opacity: 1; } 90%, 100% { transform: scale(2.4); opacity: 0; } }
+        /* Localisation : une articulation à la fois s'allume (6 × 0,7 s), anneau qui s'ouvre puis s'efface. */
+        .qh-orb .core svg.sp-zone { width: 70%; height: 70%; }
+        .sp-joint { opacity: 0; transform-box: fill-box; transform-origin: center; animation: sp-joint 4.2s ease-out infinite; }
+        @keyframes sp-joint { 0% { opacity: 0; transform: scale(.4); } 4% { opacity: 1; transform: scale(1.1); } 10% { transform: scale(1); } 17% { opacity: 1; } 24%, 100% { opacity: 0; transform: scale(1); } }
         .sp-pulse { stroke-dasharray: 48; animation: sp-pulse 2.6s ease-in-out infinite; }
         @keyframes sp-pulse { 0% { stroke-dashoffset: 48; } 50%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -48; } }
         .sp-cross { transform-box: fill-box; transform-origin: center; animation: sp-cross 2.6s ease-in-out infinite; }
