@@ -64,7 +64,7 @@ class PharmaScreenController extends Controller
     }
 
     /**
-     * Numéro lisible de la version, pour l'affichage (pied de page des écrans, CMS) : « v0.12 ».
+     * Numéro lisible de la version, pour l'affichage (pied de page des écrans, CMS) : « v0.012 ».
      * Il augmente de 1 chaque fois que version() change, c'est-à-dire à la première requête qui voit
      * les nouveaux fichiers après un déploiement où un fichier Pharma a changé (une seule fois, même avec plusieurs serveurs :
      * la base partagée garde l'empreinte et le numéro). Déployer sans changer de fichier Pharma ne l'augmente pas.
@@ -95,8 +95,9 @@ class PharmaScreenController extends Controller
             }
 
             return [
-                // « v0.N » : version 0 tant que l'application n'est pas sortie officiellement ; N = numéro de mise à jour.
-                'label' => 'v0.' . $setting->screen_build,
+                // « v0.NNN » : version 0 tant que l'application n'est pas sortie officiellement ;
+                // NNN = numéro de mise à jour sur au moins 3 chiffres (v0.001, v0.012, v0.1234).
+                'label' => 'v0.' . str_pad((string) $setting->screen_build, 3, '0', STR_PAD_LEFT),
                 'build' => (int) $setting->screen_build,
                 'date'  => $setting->screen_built_at ? \Illuminate\Support\Carbon::parse($setting->screen_built_at) : null,
             ];
