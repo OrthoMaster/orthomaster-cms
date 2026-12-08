@@ -2604,7 +2604,7 @@
             // route : le chemin choisi, sans les titres de niveaux (Segment, Type de pathologie…).
             { root: 'zone', name: 'Localisation', c: '#36B6FF', t: '#154263', route: true },
             { root: 'path_type', name: 'Pathologie', c: '#FB8D40', t: '#393A41', route: true },
-            { root: 'patient', name: 'Patient', c: '#25C2C4', t: '#124459' },
+            { root: 'patient', name: 'Patient', c: '#25C2C4', t: '#124459', pills: true },
         ];
         let any = false;
         SECTIONS.forEach((sec) => {
@@ -2627,11 +2627,12 @@
             el.style.setProperty('--t', sec.t);
             el.innerHTML = '<h3><i></i><span></span></h3>';
             el.querySelector('h3 span').textContent = sec.name;
-            if (sec.route) {
+            // Localisation, Pathologie : le chemin choisi (›). Patient : les choix seuls, à la suite.
+            if (sec.route || sec.pills) {
                 const route = document.createElement('div');
-                route.className = 'dw-route';
+                route.className = sec.route ? 'dw-route' : 'dw-chips';
                 rows.flatMap((r) => r.labels).forEach((l, i) => {
-                    if (i) route.insertAdjacentHTML('beforeend', '<span class="dw-sep">' + ICON.right + '</span>');
+                    if (i && sec.route) route.insertAdjacentHTML('beforeend', '<span class="dw-sep">' + ICON.right + '</span>');
                     const chip = document.createElement('span');
                     chip.className = 'dw-chip';
                     chip.textContent = l;

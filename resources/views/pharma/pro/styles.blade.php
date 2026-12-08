@@ -571,7 +571,7 @@
         .pt-foot .qc-mode { flex: 1; width: auto; min-height: 3.6rem; margin: 0; }
         .pt-foot .qc-cta { flex: 2; width: auto; min-height: 3.6rem; }
         /* Bouton Patient de l'écran Pathologie : icône et couleur de la sphère Patient, résumé du profil choisi. */
-        .qa-patient { margin-right: auto; display: flex; align-items: center; gap: .7rem; min-width: 0; max-width: 22rem; min-height: 3.8rem; padding: .45rem 1.1rem .45rem .5rem; border: 1.5px solid #25C2C4; border-radius: 999px; background: #124459; color: var(--text); text-align: left; }
+        .qa-patient { margin-right: auto; display: flex; align-items: center; gap: .7rem; min-width: 17rem; max-width: 24rem; min-height: 3.8rem; padding: .45rem 1.1rem .45rem .5rem; border: 1.5px solid #25C2C4; border-radius: 999px; background: #124459; color: var(--text); text-align: left; }
         .qa-patient[hidden] { display: none; }
         .qa-patient .pt-ico { --pt: #25C2C4; }
         .qa-patient:active { transform: scale(.98); }
