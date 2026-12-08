@@ -32,6 +32,16 @@ FREE_DEFAULT = {'mem-inf-gen': ['gen-pos', 'gen-glob']}
 # python3 package.py [scène…] : seules ces scènes sont réencodées ; scenes.json est toujours reconstruit en entier.
 import sys
 ONLY = set(sys.argv[1:])
+# Angle de caméra de chaque scène (az : 0 face, 180 dos, 90 côté droit/latéral, -90 médial) : l'écran s'en sert pour
+# faire tourner l'image quand on passe d'une vue de face à une vue de dos ou de côté.
+import re
+ANGLES = {}
+for sid, az, el in re.findall(r"^    '([a-z0-9-]+)': dict\([^\n]*?\baz=(-?\d+), el=(-?\d+)", open('/home/claude/render/render_all.py').read(), re.M):
+    ANGLES[sid] = (int(az), int(el))
+VIEW_AZ = {'front': 0, 'back': 180, 'lat': 90, 'med': -90}
+for sid, view in re.findall(r"^    '([a-z0-9-]+)': \{\s*'view': '(\w+)'", open('/home/claude/render/render_genou.py').read(), re.M):
+    ANGLES[sid] = (VIEW_AZ[view], 0)
+
 scenes = {}
 total = 0
 for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
@@ -42,6 +52,8 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     encode = not ONLY or sid in ONLY
     encode and Image.open(f'{SRC}/{folder}/{sid}.png').save(f'{DST}/{folder}/{sid}.webp', 'WEBP', quality=82, method=4)
     sc = {'img': f'{folder}/{sid}.webp', 'pills': meta['pills']}
+    if sid in ANGLES:
+        sc['az'], sc['el'] = ANGLES[sid]
     free = meta.get('free') or FREE_DEFAULT.get(sid)
     if free:
         sc['free'] = free

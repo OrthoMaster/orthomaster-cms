@@ -16,7 +16,9 @@
      0.5223,
      0.573
     ]
-   }
+   },
+   "az": 0,
+   "el": 0
   },
   "mem-inf": {
    "img": "corps/mem-inf.webp",
@@ -38,6 +40,8 @@
      0.8269
     ]
    },
+   "az": 20,
+   "el": 0,
    "from": "corps"
   },
   "mem-sup": {
@@ -60,6 +64,8 @@
      0.8444
     ]
    },
+   "az": 20,
+   "el": 0,
    "from": "corps"
   },
   "tronc": {
@@ -82,6 +88,8 @@
      0.7082
     ]
    },
+   "az": 30,
+   "el": 5,
    "from": "corps"
   },
   "gen-ant": {
@@ -104,6 +112,8 @@
      0.4926
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gean-1": "genou/gen-ant__memi-gean-1.webp",
@@ -132,6 +142,8 @@
      0.3842
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gegl-1": "genou/gen-glob__memi-gegl-1.webp",
@@ -160,6 +172,8 @@
      0.4676
     ]
    },
+   "az": 90,
+   "el": 0,
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gela-1": "genou/gen-lat__memi-gela-1.webp",
@@ -188,6 +202,8 @@
      0.5153
     ]
    },
+   "az": -90,
+   "el": 0,
    "from": "mem-inf-gen",
    "overlays": {
     "memi-geme-1": "genou/gen-med__memi-geme-1.webp",
@@ -216,6 +232,8 @@
      0.4527
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gepo-1": "genou/gen-pos__memi-gepo-1.webp",
@@ -248,6 +266,8 @@
      0.9
     ]
    },
+   "az": 0,
+   "el": 0,
    "free": [
     "gen-pos",
     "gen-glob"
@@ -274,6 +294,8 @@
      0.5053
     ]
    },
+   "az": 20,
+   "el": 0,
    "from": "mem-inf-che",
    "overlays": {
     "memi-cheglo-1": "membre-inf/che-glob__memi-cheglo-1.webp",
@@ -302,6 +324,8 @@
      0.47
     ]
    },
+   "az": 45,
+   "el": 0,
    "from": "mem-inf-che",
    "overlays": {
     "memi-cheja-1": "membre-inf/che-jam__memi-cheja-1.webp",
@@ -330,6 +354,8 @@
      0.6809
     ]
    },
+   "az": 90,
+   "el": 0,
    "from": "mem-inf-che",
    "overlays": {
     "memi-chela-1": "membre-inf/che-lat__memi-chela-1.webp",
@@ -358,6 +384,8 @@
      0.5869
     ]
    },
+   "az": -90,
+   "el": 0,
    "from": "mem-inf-che",
    "overlays": {
     "memi-cheme-1": "membre-inf/che-med__memi-cheme-1.webp",
@@ -386,6 +414,8 @@
      0.6719
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-inf-che",
    "overlays": {
     "memi-chepo-1": "membre-inf/che-pos__memi-chepo-1.webp",
@@ -414,6 +444,8 @@
      0.3638
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-inf-cui",
    "overlays": {
     "memi-quad-1": "membre-inf/cui-ant__memi-quad-1.webp",
@@ -442,6 +474,8 @@
      0.6346
     ]
    },
+   "az": 90,
+   "el": 0,
    "from": "mem-inf-cui",
    "overlays": {
     "memi-abd-1": "membre-inf/cui-lat__memi-abd-1.webp",
@@ -470,6 +504,8 @@
      0.1771
     ]
    },
+   "az": -90,
+   "el": 0,
    "from": "mem-inf-cui",
    "overlays": {
     "memi-add-1": "membre-inf/cui-med__memi-add-1.webp",
@@ -498,6 +534,8 @@
      0.2117
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-inf-cui",
    "overlays": {
     "memi-pos-1": "membre-inf/cui-pos__memi-pos-1.webp",
@@ -530,6 +568,8 @@
      0.4136
     ]
    },
+   "az": 30,
+   "el": 0,
    "from": "mem-inf"
   },
   "mem-inf-cui": {
@@ -552,6 +592,8 @@
      0.1
     ]
    },
+   "az": 0,
+   "el": 0,
    "free": [
     "cui-pos"
    ],
@@ -577,6 +619,8 @@
      0.2768
     ]
    },
+   "az": 0,
+   "el": 90,
    "from": "mem-inf"
   },
   "pie-arr": {
@@ -599,6 +643,8 @@
      0.3451
     ]
    },
+   "az": -90,
+   "el": 0,
    "from": "mem-inf-pie",
    "overlays": {
     "memi-piar-1": "membre-inf/pie-arr__memi-piar-1.webp",
@@ -627,6 +673,8 @@
      0.5962
     ]
    },
+   "az": -90,
+   "el": 30,
    "from": "mem-inf-pie",
    "overlays": {
     "memi-piha-1": "membre-inf/pie-hal__memi-piha-1.webp",
@@ -655,6 +703,8 @@
      0.5625
     ]
    },
+   "az": 0,
+   "el": 90,
    "from": "mem-inf-pie",
    "overlays": {
     "memi-pime-1": "membre-inf/pie-med__memi-pime-1.webp",
@@ -683,6 +733,8 @@
      0.3304
     ]
    },
+   "az": 0,
+   "el": 90,
    "from": "mem-inf-pie",
    "overlays": {
     "memi-pior-1": "membre-inf/pie-ort__memi-pior-1.webp",
@@ -707,6 +759,8 @@
      0.5171
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-sup-cou",
    "overlays": {
     "mems-bra-1": "membre-sup/cou-bra__mems-bra-1.webp",
@@ -734,6 +788,8 @@
      0.5971
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-sup-cou",
    "overlays": {
     "mems-cou-1": "membre-sup/cou-cou__mems-cou-1.webp",
@@ -762,6 +818,8 @@
      0.5543
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-sup-doi",
    "overlays": {
     "mems-lng-1": "membre-sup/doi-lng__mems-lng-1.webp",
@@ -790,6 +848,8 @@
      0.6534
     ]
    },
+   "az": 60,
+   "el": 0,
    "from": "mem-sup-doi",
    "overlays": {
     "mems-pou-1": "membre-sup/doi-pou__mems-pou-1.webp",
@@ -818,6 +878,8 @@
      0.4917
     ]
    },
+   "az": 0,
+   "el": 20,
    "from": "mem-sup-epa",
    "overlays": {
     "mems-clav-1": "membre-sup/epa-cla__mems-clav-1.webp",
@@ -846,6 +908,8 @@
      0.5592
     ]
    },
+   "az": 20,
+   "el": -10,
    "from": "mem-sup-epa",
    "overlays": {
     "mems-creu-1": "membre-sup/epa-creu__mems-creu-1.webp",
@@ -874,6 +938,8 @@
      0.3946
     ]
    },
+   "az": 20,
+   "el": 5,
    "from": "mem-sup-epa",
    "overlays": {
     "mems-epa-1": "membre-sup/epa-epa__mems-epa-1.webp",
@@ -902,6 +968,8 @@
      0.2079
     ]
    },
+   "az": 150,
+   "el": 10,
    "from": "mem-sup-epa",
    "overlays": {
     "mems-scap-1": "membre-sup/epa-scap__mems-scap-1.webp",
@@ -922,6 +990,8 @@
      0.6135
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-sup"
   },
   "mem-sup-doi": {
@@ -936,6 +1006,8 @@
      0.7438
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-sup"
   },
   "mem-sup-epa": {
@@ -958,6 +1030,8 @@
      0.3145
     ]
    },
+   "az": 0,
+   "el": 5,
    "from": "mem-sup"
   },
   "mem-sup-poi": {
@@ -976,6 +1050,8 @@
      0.6647
     ]
    },
+   "az": 0,
+   "el": 0,
    "from": "mem-sup"
   },
   "poi-car": {
@@ -998,6 +1074,8 @@
      0.2577
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-sup-poi",
    "overlays": {
     "mems-car-1": "membre-sup/poi-car__mems-car-1.webp",
@@ -1026,6 +1104,8 @@
      0.3472
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "mem-sup-poi",
    "overlays": {
     "mems-met-1": "membre-sup/poi-met__mems-met-1.webp",
@@ -1054,6 +1134,8 @@
      0.5393
     ]
    },
+   "az": 30,
+   "el": 0,
    "from": "mem-sup-poi",
    "overlays": {
     "mems-poi-1": "membre-sup/poi-poi__mems-poi-1.webp",
@@ -1082,6 +1164,8 @@
      0.7121
     ]
    },
+   "az": 0,
+   "el": 5,
    "from": "tronc-abd",
    "overlays": {
     "tronc-abdo-1": "tronc/abd-abd__tronc-abdo-1.webp",
@@ -1098,6 +1182,8 @@
      0.733
     ]
    },
+   "az": 0,
+   "el": 5,
    "from": "tronc-abd",
    "overlays": {
     "tronc-mate-1": "tronc/abd-mat__tronc-mate-1.webp"
@@ -1123,6 +1209,8 @@
      0.6393
     ]
    },
+   "az": 0,
+   "el": 5,
    "from": "tronc-bas",
    "overlays": {
     "tronc-os-1": "tronc/bas-os__tronc-os-1.webp",
@@ -1147,6 +1235,8 @@
      0.4307
     ]
    },
+   "az": 180,
+   "el": 5,
    "from": "tronc-bas",
    "overlays": {
     "tronc-sacc-1": "tronc/bas-sac__tronc-sacc-1.webp",
@@ -1170,6 +1260,8 @@
      0.2135
     ]
    },
+   "az": 90,
+   "el": 0,
    "from": "tronc-rac-bas",
    "overlays": {
     "tronc-doul-1": "tronc/rach-bas-dou__tronc-doul-1.webp",
@@ -1193,6 +1285,8 @@
      0.4248
     ]
    },
+   "az": 180,
+   "el": 10,
    "from": "tronc-rac-bas",
    "overlays": {
     "tronc-rach-1": "tronc/rach-bas-l5__tronc-rach-1.webp",
@@ -1212,6 +1306,8 @@
      0.4401
     ]
    },
+   "az": 180,
+   "el": 5,
    "from": "tronc-rac-bas",
    "overlays": {
     "tronc-lomb-1": "tronc/rach-bas-lomb__tronc-lomb-1.webp",
@@ -1238,6 +1334,8 @@
      0.4532
     ]
    },
+   "az": 90,
+   "el": 0,
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-cerv-1": "tronc/rach-hau-cerv__tronc-cerv-1.webp",
@@ -1266,6 +1364,8 @@
      0.584
     ]
    },
+   "az": 0,
+   "el": 5,
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-clav-1": "tronc/rach-hau-clav__tronc-clav-1.webp",
@@ -1290,6 +1390,8 @@
      0.5135
     ]
    },
+   "az": 45,
+   "el": 5,
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-cote-1": "tronc/rach-hau-cote__tronc-cote-1.webp",
@@ -1313,6 +1415,8 @@
      0.1701
     ]
    },
+   "az": 180,
+   "el": 0,
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-thor-1": "tronc/rach-hau-thor__tronc-thor-1.webp",
@@ -1332,6 +1436,8 @@
      0.8027
     ]
    },
+   "az": 0,
+   "el": 5,
    "from": "tronc"
   },
   "tronc-bas": {
@@ -1346,6 +1452,8 @@
      0.4056
     ]
    },
+   "az": 20,
+   "el": 5,
    "from": "tronc"
   },
   "tronc-rac-bas": {
@@ -1364,6 +1472,8 @@
      0.6069
     ]
    },
+   "az": 180,
+   "el": 5,
    "from": "tronc"
   },
   "tronc-rac-hau": {
@@ -1386,6 +1496,8 @@
      0.5048
     ]
    },
+   "az": 35,
+   "el": 8,
    "from": "tronc"
   }
  }

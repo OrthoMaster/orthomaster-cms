@@ -119,8 +119,8 @@ SCENES = {
     # ===== Coude / avant-bras
     'mem-sup-cou': dict(dir='membre-sup', az=0, el=0, focus=[('Humerus', ('u', 0, .4)), 'Radius', 'Ulna'],
         pills={'cou-cou': [('Humerus', ('u', 0, .08))], 'cou-bra': [('Radius', ('u', .3, .7)), ('Ulna', ('u', .3, .7))]}),
-    # Vue de dos (bras droit) : olécrane et nerf ulnaire sont en arrière. Os et ligaments seuls ; le nerf ulnaire reste (choix).
-    'cou-cou': dict(dir='membre-sup', az=180, el=0, mus=0, focus=[('Humerus', ('u', 0, .25)), ('Ulna', ('u', .7, 1)), ('Radius', ('u', .75, 1))],
+    # Vue de dos (bras droit) : olécrane et nerf ulnaire sont en arrière. Sans muscles ; os, ligaments et nerfs.
+    'cou-cou': dict(dir='membre-sup', az=180, el=0, mus=0, nerves=True, focus=[('Humerus', ('u', 0, .25)), ('Ulna', ('u', .7, 1)), ('Radius', ('u', .75, 1))],
         targets={'mems-cou-1': [('Humerus', ('u', 0, .1), ('m', 0, .4))], 'mems-cou-2': [('Humerus', ('u', 0, .1), ('m', .6, 1))],
                  'mems-cou-3': [('Ulna', ('u', .88, 1)), ('Ulnar nerve', ('z', -.04, .04))],
                  'mems-cou-4': ['Annular ligament of radius', ('Radius', ('u', .9, 1))]}),

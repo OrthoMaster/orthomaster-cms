@@ -234,6 +234,20 @@
         .qa-canvas.deeper .qa-scene .base.ready { transition-duration: .75s, .95s; }
         .qa-scene .ghost.leave { opacity: 0; transform: scale(1.12); }
         .qa-scene .ov { z-index: 2; }
+        /* Changement d'angle de vue : rotation en cube. L'ancienne image part sur le côté (−90°), la nouvelle arrive
+           de l'autre côté (+90° → 0°), toutes deux autour du centre du cube (translateZ ±demi-largeur). */
+        .qa-canvas.turning .qa-scene { perspective: 1800px; }
+        .qa-canvas.turning .qa-scene img { backface-visibility: hidden; }
+        .qa-canvas.turning .qa-scene .ghost {
+            transform: translateZ(calc(var(--qa-half) * -1)) rotateY(0deg) translateZ(var(--qa-half));
+            transition: opacity .7s ease, transform .85s cubic-bezier(.45, .05, .25, 1);
+        }
+        .qa-canvas.turning .qa-scene .ghost.leave { opacity: .1; transform: translateZ(calc(var(--qa-half) * -1)) rotateY(var(--qa-rot-out)) translateZ(var(--qa-half)); }
+        .qa-canvas.turning .qa-scene .base.pre-in { opacity: .3; transform: translateZ(calc(var(--qa-half) * -1)) rotateY(var(--qa-rot-in)) translateZ(var(--qa-half)); }
+        .qa-canvas.turning .qa-scene .base.ready {
+            transform: translateZ(calc(var(--qa-half) * -1)) rotateY(0deg) translateZ(var(--qa-half));
+            transition: opacity .6s ease, transform .85s cubic-bezier(.45, .05, .25, 1);
+        }
         /* Image qui tarde : reflet qui balaie le cadre et libellé discret (pas de roue). */
         .qa-canvas.loading::after {
             content: ''; position: absolute; inset: 0; pointer-events: none;

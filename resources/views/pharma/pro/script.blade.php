@@ -1347,13 +1347,20 @@
         a.credit.classList.toggle('on', !!sc);
         $('qa-canvas').classList.toggle('photo', !!sc);
         if (sid !== a.sceneId) {
+            // Changement d'angle de caméra (face → dos, face → côté…) : l'image tourne au lieu de zoomer.
+            const prev = a.sceneId ? a.scenes[a.sceneId] : null;
+            let turn = 0;
+            if (prev && sc && prev.az != null && sc.az != null) {
+                const d = ((sc.az - prev.az + 540) % 360) - 180;
+                if (Math.abs(d) >= 60) turn = d === -180 || d > 0 ? 1 : -1;
+            }
             a.sceneId = sid;
             ov.classList.remove('on');
             // Sens du mouvement : on s'enfonce (zoom avant) ou on remonte (zoom arrière).
             const depth = anatLevels().filter((n) => (pro.qc.selections[n.id] || []).length).length;
             const deeper = depth >= (a.depth || 0);
             a.depth = depth;
-            if (sc) swapImage(base, ANAT_URL + sc.img, deeper);
+            if (sc) swapImage(base, ANAT_URL + sc.img, deeper, turn);
             else base.classList.remove('ready');
             if (sc) Object.values(a.scenes).forEach((other) => { if (other.from === sid) new Image().src = ANAT_URL + other.img; });
         }
@@ -1377,12 +1384,21 @@
      * Image qui tarde : reflet qui balaie le cadre et « Chargement… » ; les pastilles n'apparaissent qu'une fois l'image là.
      */
     let swapSeq = 0;
-    function swapImage(base, url, deeper) {
+    function swapImage(base, url, deeper, turn) {
         const a = pro.anat;
         const canvas = $('qa-canvas');
         const seq = ++swapSeq;
         const hadImage = base.classList.contains('ready');
         const instant = reducedMotion() || !hadImage;
+        // Vue d'un autre côté du corps : les deux images sont deux faces d'un cube qui pivote autour de l'axe vertical.
+        const turning = !!turn && !instant;
+        canvas.classList.toggle('turning', turning);
+        if (turning) {
+            canvas.style.setProperty('--qa-half', Math.round(Math.min(canvas.clientWidth, canvas.clientHeight) / 2) + 'px');
+            canvas.style.setProperty('--qa-rot-in', (turn * 90) + 'deg');
+            canvas.style.setProperty('--qa-rot-out', (-turn * 90) + 'deg');
+            setTimeout(() => { if (seq === swapSeq) canvas.classList.remove('turning'); }, 1400);
+        }
         canvas.style.setProperty('--qa-out', deeper ? '1.08' : '.92');
         canvas.style.setProperty('--qa-in', deeper ? '.96' : '1.08');
         a.pins.classList.remove('enter');
@@ -1391,13 +1407,13 @@
 
         // Copie de l'image actuelle, posée au-dessus, qui part en grossissant une fois la nouvelle prête.
         let ghost = null;
-        if (deeper && hadImage && !instant) {
+        if ((deeper || turning) && hadImage && !instant) {
             ghost = base.cloneNode();
             ghost.className = 'ghost';
             ghost.removeAttribute('id');
             base.after(ghost);
         }
-        canvas.classList.toggle('deeper', !!ghost);
+        canvas.classList.toggle('deeper', !!ghost && !turning);
         const show = () => {
             if (seq !== swapSeq) return;
             clearTimeout(slow);
@@ -1421,7 +1437,9 @@
                     base.classList.remove('pre-in');
                     base.classList.add('ready');
                     g.classList.add('leave');
-                    revealPins();
+                    // Pendant une rotation, les pastilles attendent que la nouvelle face soit de front.
+                    if (turning) setTimeout(() => { if (seq === swapSeq) revealPins(); }, 720);
+                    else revealPins();
                 }));
                 setTimeout(() => g.remove(), 1100);
             } else {
