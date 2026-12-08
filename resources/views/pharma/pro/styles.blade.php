@@ -871,7 +871,9 @@
         .ph-ball { animation: ph-ball 3.2s ease-in-out infinite; }
         @keyframes ph-ball { 50% { transform: translateY(-5px); } }
         .ph-board { animation: ph-board 4.5s ease-in-out infinite; }
-        @keyframes ph-board { 50% { transform: translateY(-1.5px); } }
+        @keyframes ph-board { 50% { transform: translateY(-4px); } }
+        .ph-shadow { transform-box: fill-box; transform-origin: center; animation: ph-shadow 4.5s ease-in-out infinite; }
+        @keyframes ph-shadow { 50% { transform: scale(.88); opacity: .7; } }
         .ph-lens { animation: ph-lens 5s ease-in-out infinite; }
         @keyframes ph-lens { 0%, 100% { transform: translate(-34px, 8px); } 45%, 55% { transform: translate(26px, -4px); } }
         @media (prefers-reduced-motion: reduce) { .ph * { animation: none !important; } .ph-tick { stroke-dashoffset: 0; } }

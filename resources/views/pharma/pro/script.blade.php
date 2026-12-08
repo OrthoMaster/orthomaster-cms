@@ -270,16 +270,18 @@
     const PRO_ILLUSTRATIONS = {
         // Que choisir ? : planchette de critères qui se cochent l'un après l'autre ; les trois sphères (localisation, pathologie, patient) flottent autour.
         choose: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
-            + isoBox(100, 122, 62, 62, 5)
-            + '<g class="ph-board"><path d="M128 28l7-4v72l-7 4z" fill="var(--i3)"/>'
-            + '<rect x="74" y="28" width="54" height="72" rx="5" fill="var(--i2)"/>'
-            + '<rect x="80" y="38" width="42" height="56" rx="3" fill="#FFFFFF"/>'
-            + '<path d="M91 22h20a3 3 0 0 1 3 3v8H88v-8a3 3 0 0 1 3-3z" fill="var(--i3)"/><circle cx="101" cy="26" r="2" fill="#FFFFFF"/>'
-            + [48, 63, 78].map((y, k) => '<rect x="85" y="' + y + '" width="9" height="9" rx="2.4" fill="none" stroke="var(--i3)" stroke-width="1.8"/>'
-                + '<path class="ph-tick" style="animation-delay:' + (k * .55) + 's" d="M86.8 ' + (y + 4.6) + 'l2.4 2.4 4.6-5.2" fill="none" stroke="var(--i2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
-                + '<rect x="99" y="' + (y + 2.5) + '" width="' + [18, 14, 16][k] + '" height="4" rx="2" fill="var(--i1)"/>').join('')
+            // Pas de socle : la planchette flotte, son ombre au sol respire avec elle.
+            + '<ellipse class="ph-shadow" cx="102" cy="122" rx="30" ry="4.5" fill="rgba(2,10,20,.4)"/>'
+            + '<g class="ph-board"><path d="M131 16l8-4.5v86l-8 4.5z" fill="var(--i3)"/>'
+            + '<rect x="71" y="16" width="60" height="86" rx="6" fill="var(--i2)"/>'
+            + '<path d="M71 22a6 6 0 0 1 6-6h10v86H77a6 6 0 0 1-6-6z" fill="var(--i1)" opacity=".35"/>'
+            + '<rect x="78" y="27" width="46" height="68" rx="3.5" fill="#FFFFFF"/>'
+            + '<path d="M90 9h22a3.5 3.5 0 0 1 3.5 3.5V22h-29v-9.5A3.5 3.5 0 0 1 90 9z" fill="var(--i3)"/><circle cx="101" cy="14" r="2.3" fill="#FFFFFF"/>'
+            + [38, 56, 74].map((y, k) => '<rect x="84" y="' + y + '" width="11" height="11" rx="3" fill="none" stroke="var(--i3)" stroke-width="2"/>'
+                + '<path class="ph-tick" style="animation-delay:' + (k * .55) + 's" d="M86.3 ' + (y + 5.6) + 'l2.9 2.9 5.4-6.2" fill="none" stroke="var(--i2)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+                + '<rect x="100" y="' + (y + 3) + '" width="' + [19, 14, 17][k] + '" height="5" rx="2.5" fill="var(--i1)"/>').join('')
             + '</g>'
-            + miniSphere(48, 54, 11, '#36B6FF', 0) + miniSphere(156, 40, 9, '#FB8D40', .7) + miniSphere(158, 80, 8, '#25C2C4', 1.4)
+            + miniSphere(46, 46, 12, '#36B6FF', 0) + miniSphere(160, 34, 10, '#FB8D40', .7) + miniSphere(158, 84, 9, '#25C2C4', 1.4)
             + '</svg>',
         // Dispositifs médicaux : boîtes sur un plateau, une loupe passe devant.
         find: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
