@@ -129,7 +129,7 @@
         /* Localisation : deux anneaux qui naissent du point de l'épaule, le petit puis le grand, toutes les 2 s. */
         .sp-wave { transform-box: fill-box; transform-origin: center; animation: sp-wave 2s ease-out infinite; }
         .sp-wave-2 { animation-delay: .35s; }
-        @keyframes sp-wave { 0% { transform: scale(.25); opacity: 0; } 12% { opacity: 1; } 45% { opacity: .9; } 75%, 100% { transform: scale(1); opacity: 0; } }
+        @keyframes sp-wave { 0% { transform: scale(.45); opacity: 0; } 12% { opacity: 1; } 45% { opacity: .9; } 75%, 100% { transform: scale(1); opacity: 0; } }
         .sp-pulse { stroke-dasharray: 48; animation: sp-pulse 2.6s ease-in-out infinite; }
         @keyframes sp-pulse { 0% { stroke-dashoffset: 48; } 50%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -48; } }
         .sp-cross { transform-box: fill-box; transform-origin: center; animation: sp-cross 2.6s ease-in-out infinite; }

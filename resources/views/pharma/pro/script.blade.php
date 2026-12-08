@@ -856,8 +856,8 @@
             + '<circle cx="40" cy="12" r="7" fill="var(--s2)"/><path d="M35 7a7 7 0 0 1 7.5-1.5A7 7 0 0 0 34 15.5a7 7 0 0 1 1-8.5z" fill="var(--s1)"/>'
             + '<ellipse cx="33" cy="72" rx="4" ry="1.8" fill="var(--s1)"/><ellipse cx="47.5" cy="72" rx="4" ry="1.8" fill="var(--s2)"/>'
             // Un seul point, sur l'épaule : deux anneaux (petit puis grand) partent du centre en rythme.
-            + '<circle class="sp-wave" cx="50.5" cy="26" r="8" fill="none" stroke="var(--s3)" stroke-width="2.2"/>'
-            + '<circle class="sp-wave sp-wave-2" cx="50.5" cy="26" r="13" fill="none" stroke="var(--s3)" stroke-width="1.8"/>'
+            + '<circle class="sp-wave" cx="50.5" cy="26" r="5.5" fill="none" stroke="var(--s3)" stroke-width="1.8"/>'
+            + '<circle class="sp-wave sp-wave-2" cx="50.5" cy="26" r="8" fill="none" stroke="var(--s3)" stroke-width="1.5"/>'
             + '<circle cx="50.5" cy="26" r="3.4" fill="var(--s3)" stroke="var(--s1)" stroke-width="1.4"/>',
         // Pathologie : planchette de diagnostic, tracé du pouls qui se dessine, croix médicale.
         path_type: () =>
