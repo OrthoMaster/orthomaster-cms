@@ -525,6 +525,9 @@
         .qp-label { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text); }
         .qp-meta { font-size: .85rem; line-height: 1.3; color: var(--text-2); }
         .qp-meta b { color: var(--text); font-weight: 700; }
+        .qp-count { display: inline-flex; align-items: center; gap: .35rem; margin-top: .25rem; padding: .28rem .75rem .28rem .55rem; border: 1.5px solid var(--ph); border-radius: 999px; background: var(--ph-tint); color: var(--text); font-size: .85rem; font-weight: 500; }
+        .qp-count svg { width: 1rem; height: 1rem; color: var(--ph); }
+        .qp-count b { color: var(--ph); font-size: .95rem; }
         .qp-meta .sk { display: inline-block; width: 5.5rem; height: .8rem; border-radius: .4rem; vertical-align: middle; }
         .qp-go { flex: none; display: flex; color: var(--text-2); }
         .qp-go svg { width: 1.3rem; height: 1.3rem; }
@@ -694,7 +697,19 @@
         .md p, .dialog .md p { margin: .3rem 0; font-size: inherit; line-height: inherit; color: inherit; }
         .md ul { margin: .3rem 0; padding-left: 1.3rem; }
         .md li { margin: .2rem 0; }
-        .md .lnk { color: var(--qc-sel); text-decoration: underline; }
+        .md .lnk { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--qc-sel); text-decoration: underline; text-underline-offset: .15em; text-align: left; cursor: pointer; }
+        .link-backdrop { z-index: 80; }
+        .link-dlg { max-width: 34rem; }
+        .link-dlg .dlg-head { display: flex; align-items: flex-start; gap: 1rem; }
+        .link-dlg .dlg-head h3 { flex: 1; margin: 0; }
+        .link-dlg .dlg-head h3 { overflow-wrap: anywhere; }
+        .lq-body { display: flex; align-items: center; gap: 1.4rem; margin-top: 1rem; }
+        .lq-qr { flex: none; width: 11rem; height: 11rem; padding: .6rem; border-radius: 1rem; background: #fff; }
+        .lq-qr svg { display: block; width: 100%; height: 100%; }
+        .lq-txt { min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
+        .lq-kind { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--qc-sel); }
+        .lq-txt b { font-size: 1.05rem; color: var(--text); overflow-wrap: anywhere; }
+        .lq-txt p { margin: .3rem 0 0; font-size: .92rem; line-height: 1.45; color: var(--text-2); }
         .md img.media { display: block; max-width: 100%; max-height: 16rem; margin: .6rem 0; border-radius: .6rem; }
         .md table { width: 100%; margin: .6rem 0; border-collapse: collapse; font-size: .88rem; }
         .md th, .md td { padding: .45rem .55rem; border: 1px solid var(--qc-border); text-align: left; vertical-align: top; }

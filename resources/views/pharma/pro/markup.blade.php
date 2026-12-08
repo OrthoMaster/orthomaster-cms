@@ -248,6 +248,24 @@
     </div>
 </div>
 
+{{-- Lien d'une fiche (document, page) : QR code à scanner ; se ferme seul, sans fermer la fenêtre en dessous. --}}
+<div class="backdrop link-backdrop" id="dlg-link" hidden>
+    <div class="dialog link-dlg">
+        <div class="dlg-head">
+            <h3 id="lq-title"></h3>
+            <button type="button" class="dlg-x" id="lq-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="lq-body">
+            <div class="lq-qr" id="lq-qr"></div>
+            <div class="lq-txt">
+                <span class="lq-kind" id="lq-kind"></span>
+                <b id="lq-host"></b>
+                <p>Scannez le code avec votre téléphone pour l'ouvrir.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="backdrop" id="dlg-confirm" hidden>
     <div class="dialog" style="max-width: 28rem">
         <h3 id="cf-title"></h3>

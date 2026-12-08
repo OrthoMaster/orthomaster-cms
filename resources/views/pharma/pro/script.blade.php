@@ -2069,7 +2069,10 @@
             col.className = 'qp-phase';
             col.innerHTML = '<div class="qp-phase-head"><span class="qp-num"></span><span></span></div><div class="qp-groups"></div>';
             const head = col.querySelector('.qp-phase-head');
-            head.style.setProperty('--ph', PHASE_COLORS[idx % PHASE_COLORS.length]);
+            const phColor = PHASE_COLORS[idx % PHASE_COLORS.length];
+            // Couleur de la phase pour toute la colonne : numéro, pastille « N produits ».
+            col.style.setProperty('--ph', phColor);
+            col.style.setProperty('--ph-tint', mixHex(phColor, '#22405F', .16));
             head.querySelector('.qp-num').textContent = String(idx + 1);
             head.lastChild.textContent = phase.title;
             const groups = col.querySelector('.qp-groups');
@@ -2117,7 +2120,8 @@
             if (n == null) { meta.textContent = 'Voir les produits'; return; }
             b.disabled = n === 0;
             if (n === 0) meta.textContent = 'Aucun produit';
-            else meta.innerHTML = '<b>' + n + '</b> produit' + (n > 1 ? 's' : '');
+            // Pastille contour à la couleur de la phase : icône, nombre, « produit(s) ».
+            else meta.innerHTML = '<span class="qp-count">' + ICON.cube + '<b>' + n + '</b>produit' + (n > 1 ? 's' : '') + '</span>';
         };
         if (filterGroups.length) {
             const fq = filterQuery(flatSelections(selections));
@@ -3033,6 +3037,41 @@
      * Sur l'écran, rien ne mène ailleurs : les liens restent du texte, une vidéo YouTube devient un QR à scanner,
      * un SVG intégré est affiché comme image (jamais injecté tel quel dans la page).
      */
+    /* Lien [texte](url) : la borne ne sort pas sur le web ; toucher le lien ouvre un QR code à scanner avec son téléphone. */
+    function mdLink(text, url) {
+        url = String(url || '').trim();
+        const label = String(text || '').trim() || url;
+        if (!/^https?:\/\//i.test(url)) { const s = document.createElement('span'); s.textContent = label; return s; }
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lnk';
+        b.textContent = label;
+        b.addEventListener('click', (e) => { e.stopPropagation(); showLinkQr(label, url); });
+        return b;
+    }
+
+    function mdImage(url) {
+        const img = document.createElement('img');
+        img.className = 'media';
+        img.alt = '';
+        img.draggable = false;
+        img.addEventListener('error', () => img.remove());
+        img.src = assetUrl(url);
+        return img;
+    }
+
+    function showLinkQr(label, url) {
+        $('lq-title').textContent = label;
+        $('lq-qr').innerHTML = qrSvg(url);
+        let host = url;
+        try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) { /* URL illisible : on l'affiche telle quelle */ }
+        $('lq-host').textContent = host;
+        $('lq-kind').textContent = /\.pdf(\?|#|$)/i.test(url) ? 'Document PDF' : 'Page web';
+        $('dlg-link').hidden = false;
+    }
+    $('lq-x').addEventListener('click', () => { $('dlg-link').hidden = true; });
+    $('dlg-link').addEventListener('click', (e) => { if (e.target === $('dlg-link')) $('dlg-link').hidden = true; });
+
     function renderMarkdown(content) {
         const frag = document.createDocumentFragment();
         const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
@@ -3044,7 +3083,8 @@
         const inline = (el, text) => {
             String(text).split(/(\[[^\]]*\]\([^)]*\)|\*\*[^*]+\*\*|\*[^*]+\*)/g).filter((t) => t !== '').forEach((tok) => {
                 const link = tok.match(/^\[([^\]]*)\]\(([^)]*)\)$/);
-                if (link) { const s = document.createElement('span'); s.className = 'lnk'; s.textContent = link[1] || link[2]; el.appendChild(s); }
+                // Sans texte au milieu d'une ligne : une image aussi.
+                if (link) el.appendChild(!link[1].trim() && !/(youtube\.com\/|youtu\.be\/)/i.test(link[2]) ? mdImage(link[2].trim()) : mdLink(link[1], link[2]));
                 else if (/^\*\*.+\*\*$/.test(tok)) { const b = document.createElement('strong'); b.textContent = tok.slice(2, -2); el.appendChild(b); }
                 else if (/^\*.+\*$/.test(tok)) { const i = document.createElement('em'); i.textContent = tok.slice(1, -1); el.appendChild(i); }
                 else el.appendChild(document.createTextNode(tok));
@@ -3092,15 +3132,12 @@
                 continue;
             }
 
+            // [](url) : sans texte = média (vidéo YouTube, sinon image). [texte](url) = lien, voir mdLink.
             const media = t.match(/^\[\s*\]\(([^)]*)\)$/);
             if (media) {
                 const url = media[1].trim();
-                if (/\.(svg|png|jpe?g|gif|webp|bmp)(\?.*)?$/i.test(url)) {
-                    const img = document.createElement('img');
-                    img.className = 'media';
-                    img.alt = '';
-                    img.src = url;
-                    frag.appendChild(img);
+                if (!/(youtube\.com\/|youtu\.be\/)/i.test(url)) {
+                    frag.appendChild(mdImage(url));
                     continue;
                 }
                 if (/(youtube\.com\/|youtu\.be\/)/i.test(url)) {
