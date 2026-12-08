@@ -135,6 +135,11 @@
             <h1 class="pro-title" id="pl-title">Dispositifs médicaux</h1>
         </div>
         <div class="pro-actions">
+            {{-- « Détails » comme dans l'application : rappel des critères choisis (et du protocole), en volet à droite. --}}
+            <button type="button" class="pro-act" id="pl-details">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>
+                Détails
+            </button>
             <button type="button" class="pro-act" id="pl-labos">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
                 Labos
@@ -142,6 +147,17 @@
         </div>
     </header>
     <div class="pl-full" id="pl-scroll"></div>
+    {{-- Volet « Détails » : glisse depuis la droite (30 % de la largeur), le reste s'assombrit ; toucher dehors ferme. --}}
+    <div class="pd-drawer-back" id="pl-drawer-back" hidden></div>
+    <aside class="pd-drawer" id="pl-drawer" aria-hidden="true">
+        <div class="pd-drawer-head">
+            <h2>Critères sélectionnés</h2>
+            <button type="button" class="dlg-x" id="pl-drawer-x" aria-label="Fermer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <div class="pd-drawer-body" id="pl-drawer-body"></div>
+    </aside>
 </section>
 
 {{-- Que choisir ? — fiche d'un dispositif (/products/{id}), ouverte depuis la grille. --}}

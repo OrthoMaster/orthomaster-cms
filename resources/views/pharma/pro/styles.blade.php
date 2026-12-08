@@ -521,21 +521,54 @@
         /* ===================== PROTOCOLE ===================== */
         .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem var(--edge) 1rem; }
         .qp-grid { display: flex; align-items: flex-start; gap: 1rem; height: 100%; }
-        .qp-phase { flex: 1 1 0; min-width: 16rem; max-width: 30rem; max-height: 100%; display: flex; flex-direction: column; border-radius: 1.1rem; overflow: hidden; background: var(--card); border: 1px solid var(--qc-border); box-shadow: 0 2px 8px var(--qc-shadow); }
-        .qp-phase-head { padding: .9rem 1rem; color: var(--on-color); font-size: 1rem; font-weight: 700; line-height: 1.25; }
-        .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 1rem .5rem; padding: 1rem .7rem; }
-        .qp-group { width: 7rem; display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: 0; border: 0; background: none; text-align: center; }
-        .qp-circle { position: relative; width: 5.5rem; height: 5.5rem; border-radius: 50%; border: 2px solid var(--qc-sel); background: var(--qc-sel-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--qc-sel); }
+        /* Une colonne par phase : en-tête (numéro à la couleur de la phase + titre), puis une ligne par groupe. */
+        .qp-phase { flex: 1 1 0; min-width: 18rem; max-width: 32rem; max-height: 100%; display: flex; flex-direction: column; border-radius: 1.1rem; overflow: hidden; background: var(--card); border: 1px solid var(--qc-border); }
+        .qp-phase-head { flex: none; display: flex; align-items: center; gap: .7rem; padding: .9rem 1rem; border-bottom: 1px solid var(--line); color: var(--text); font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
+        .qp-num { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: .95rem; font-weight: 700; }
+        .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; padding: .8rem; }
+        /* Toute la ligne est la zone de toucher : cercle, nom, ligne d'état ; la flèche reste au même endroit quelle que soit la longueur du nom. */
+        .qp-group { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 5.2rem; padding: .7rem .9rem .7rem .7rem; border: 1px solid transparent; border-radius: 1rem; background: var(--raised); color: var(--text); text-align: left; transition: background-color .15s, transform .1s; }
+        .qp-group:not(:disabled):active { background: var(--line); transform: scale(.99); }
+        .qp-circle { flex: none; position: relative; width: 3.8rem; height: 3.8rem; border-radius: 50%; border: 2px solid var(--qc-sel); background: var(--qc-sel-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--qc-sel); }
         .qp-circle img { width: 100%; height: 100%; object-fit: cover; }
-        .qp-circle svg { width: 2.2rem; height: 2.2rem; }
-        .qp-group.info .qp-circle { border-color: #FACB2F; background: #38453E; color: #FACB2F; }
-        .qp-group:disabled .qp-circle { border-color: var(--line); background: var(--raised); color: var(--muted); }
-        .qp-group:disabled img { opacity: .45; }
-        .qp-label { font-size: .85rem; line-height: 1.25; color: var(--qc-text); }
-        .qp-group:disabled .qp-label { color: var(--qc-muted); }
-        .qp-view { padding: .3rem .7rem; border-radius: 999px; background: var(--text); color: var(--on-color); font-size: .72rem; font-weight: 600; }
-        .qp-group:disabled .qp-view { background: var(--line); color: var(--qc-muted); }
-        .qp-group.info .qp-view { background: #FACB2F; color: var(--on-color); }
+        .qp-circle svg { width: 1.7rem; height: 1.7rem; }
+        .qp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+        .qp-label { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text); }
+        .qp-meta { font-size: .85rem; line-height: 1.3; color: var(--text-2); }
+        .qp-meta b { color: var(--text); font-weight: 700; }
+        .qp-meta .sk { display: inline-block; width: 5.5rem; height: .8rem; border-radius: .4rem; vertical-align: middle; }
+        .qp-go { flex: none; display: flex; color: var(--text-2); }
+        .qp-go svg { width: 1.3rem; height: 1.3rem; }
+        .qp-group.info { background: #38453E; border-color: rgba(250, 203, 47, .35); }
+        .qp-group.info .qp-circle { border-color: #FACB2F; background: rgba(250, 203, 47, .14); color: #FACB2F; }
+        .qp-group.info .qp-go { color: #FACB2F; }
+        /* Groupe sans produit pour ces critères : éteint, non cliquable. */
+        .qp-group:disabled { background: transparent; border-color: var(--line); }
+        .qp-group:disabled .qp-circle { border-color: var(--line); background: var(--card); color: var(--muted); }
+        .qp-group:disabled img { opacity: .4; }
+        .qp-group:disabled .qp-label, .qp-group:disabled .qp-meta { color: var(--muted); }
+        .qp-group:disabled .qp-go { visibility: hidden; }
+
+        /* Volet « Détails » des dispositifs : 30 % de large, depuis la droite. */
+        .pd-drawer-back { position: absolute; inset: 0; z-index: 40; background: rgba(4, 14, 26, .55); opacity: 0; transition: opacity .3s ease; }
+        .pd-drawer-back.on { opacity: 1; }
+        .pd-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 41; width: 30%; min-width: 22rem; display: flex; flex-direction: column; background: var(--raised); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .38s cubic-bezier(.22, .8, .24, 1); visibility: hidden; }
+        .pd-drawer.on { transform: none; visibility: visible; }
+        .pd-drawer-head { flex: none; display: flex; align-items: center; gap: .8rem; padding: 1.1rem 1.1rem 1rem 1.3rem; border-bottom: 1px solid var(--line); }
+        .pd-drawer-head h2 { flex: 1; margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text); }
+        .pd-drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.3rem 1.5rem; }
+        .dw-sec { margin-bottom: 1.4rem; }
+        .dw-sec > h3 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+        .dw-sec > h3 i { width: .65rem; height: .65rem; border-radius: 50%; background: var(--c); }
+        .dw-row { margin-bottom: .7rem; }
+        .dw-row small { display: block; margin-bottom: .3rem; font-size: .8rem; color: var(--muted); }
+        .dw-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .dw-chip { padding: .35rem .8rem; border: 1px solid var(--c); border-radius: 999px; background: var(--t); color: var(--text); font-size: .9rem; font-weight: 500; white-space: pre-line; }
+        .dw-proto { padding: .8rem .9rem; border-radius: .9rem; background: var(--card); border: 1px solid var(--line); }
+        .dw-proto b { display: block; font-size: 1rem; color: var(--text); }
+        .dw-proto span { display: block; margin-top: .25rem; font-size: .88rem; color: var(--text-2); }
+        .dw-empty { color: var(--text-2); font-size: .95rem; }
+        @media (prefers-reduced-motion: reduce) { .pd-drawer, .pd-drawer-back { transition: none; } }
 
         /* ===================== DISPOSITIFS (grille) + FICHE PRODUIT ===================== */
         /* Que choisir : grille pleine largeur, 3 ou 4 colonnes selon la largeur de l'écran. */

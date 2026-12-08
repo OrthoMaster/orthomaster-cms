@@ -2064,53 +2064,77 @@
         protocol.phases.forEach((phase, idx) => {
             const col = document.createElement('div');
             col.className = 'qp-phase';
-            col.innerHTML = '<div class="qp-phase-head"></div><div class="qp-groups"></div>';
-            col.querySelector('.qp-phase-head').style.background = PHASE_COLORS[idx % PHASE_COLORS.length];
-            col.querySelector('.qp-phase-head').textContent = phase.title;
+            col.innerHTML = '<div class="qp-phase-head"><span class="qp-num"></span><span></span></div><div class="qp-groups"></div>';
+            const head = col.querySelector('.qp-phase-head');
+            head.style.setProperty('--ph', PHASE_COLORS[idx % PHASE_COLORS.length]);
+            head.querySelector('.qp-num').textContent = String(idx + 1);
+            head.lastChild.textContent = phase.title;
             const groups = col.querySelector('.qp-groups');
 
             phase.groups.forEach((g) => {
+                const isFilter = g.type === 'filter';
                 const b = document.createElement('button');
                 b.type = 'button';
-                b.className = 'qp-group' + (g.type === 'info' ? ' info' : '');
-                b.innerHTML = '<span class="qp-circle"></span><span class="qp-label"></span><span class="qp-view"></span>';
+                b.className = 'qp-group' + (isFilter ? '' : ' info');
+                b.innerHTML = '<span class="qp-circle"></span><span class="qp-text"><span class="qp-label"></span><span class="qp-meta"></span></span>'
+                    + '<span class="qp-go">' + ICON.right + '</span>';
                 const circle = b.querySelector('.qp-circle');
-                if (g.image) {
+                const icon = isFilter ? ICON.cube : ICON.doc;
+                const src = assetUrl(g.image);
+                if (src) {
                     const img = document.createElement('img');
-                    img.src = g.image;
+                    img.src = src;
                     img.alt = '';
                     img.draggable = false;
                     // Image injoignable : l'icône du type de groupe, pas une image cassée.
-                    img.addEventListener('error', () => { circle.innerHTML = g.type === 'filter' ? ICON.cube : ICON.doc; });
+                    img.addEventListener('error', () => { circle.innerHTML = icon; });
                     circle.appendChild(img);
-                } else circle.innerHTML = g.type === 'filter' ? ICON.cube : ICON.doc;
+                } else circle.innerHTML = icon;
                 b.querySelector('.qp-label').textContent = g.label;
-                b.querySelector('.qp-view').textContent = g.type === 'filter' ? 'Voir les produits' : 'Informations';
+                const meta = b.querySelector('.qp-meta');
+                // Filtre : le nombre de produits arrive après (squelette en attendant) ; info : texte à lire.
+                if (isFilter) meta.innerHTML = '<span class="sk"></span>';
+                else meta.textContent = 'Informations à lire';
                 b.addEventListener('click', () => {
-                    if (g.type === 'filter') openProducts(selections, g.id, g.label);
+                    if (isFilter) openProducts(selections, g.id, g.label, { protocol: protocol.title, phase: phase.title });
                     else showMarkdown(g.label, g.content || '');
                 });
-                if (g.type === 'filter') buttons.set(g.id, b);
+                if (isFilter) buttons.set(g.id, b);
                 groups.appendChild(b);
             });
             grid.appendChild(col);
         });
 
-        // Groupes sans produit pour ces critères : désactivés, pour éviter une liste vide.
+        // Nombre de produits par groupe pour ces critères : affiché sur la ligne ; zéro = ligne éteinte, non cliquable.
+        const setMeta = (b, n) => {
+            const meta = b.querySelector('.qp-meta');
+            if (n == null) { meta.textContent = 'Voir les produits'; return; }
+            b.disabled = n === 0;
+            if (n === 0) meta.textContent = 'Aucun produit';
+            else meta.innerHTML = '<b>' + n + '</b> produit' + (n > 1 ? 's' : '');
+        };
         if (filterGroups.length) {
-            proGet('/products/counts-by-group' + filterQuery(flatSelections(selections)) + (filterQuery(flatSelections(selections)) ? '&' : '?')
-                + 'groups=' + encodeURIComponent(filterGroups.join(',')))
-                .then((counts) => buttons.forEach((b, id) => { if (counts && counts[id] === 0) b.disabled = true; }))
-                .catch(() => {});
+            const fq = filterQuery(flatSelections(selections));
+            proGet('/products/counts-by-group' + fq + (fq ? '&' : '?') + 'groups=' + encodeURIComponent(filterGroups.join(',')))
+                .then((counts) => buttons.forEach((b, id) => setMeta(b, counts && typeof counts[id] === 'number' ? counts[id] : null)))
+                .catch(() => buttons.forEach((b) => setMeta(b, null)));
         }
+    }
+
+    /** Chemin d'image : URL complète telle quelle, sinon chemin du disque (comme les images des fiches mémo). */
+    function assetUrl(v) {
+        v = typeof v === 'string' ? v.trim() : '';
+        if (!v) return '';
+        return /^(https?:)?\/\//.test(v) || v.startsWith('/') ? v : STORAGE_URL + v;
     }
 
     /* =====================================================================
      * ÉTAPE 2 : DISPOSITIFS + FICHE PRODUIT
      * ===================================================================== */
 
-    function openProducts(selections, groupId, groupLabel) {
-        pro.products = { selections, groupId, groupLabel, items: null, openId: null };
+    function openProducts(selections, groupId, groupLabel, from) {
+        pro.products = { selections, groupId, groupLabel, from: from || null, items: null, openId: null };
+        closeDrawer(true);
         proOpen('qc-products');
         $('pl-title').textContent = groupLabel || 'Dispositifs médicaux';
         $('pl-eyebrow').textContent = 'Que choisir ? · Dispositifs';
@@ -2471,6 +2495,87 @@
     /* ---------- Labos prioritaires ---------- */
 
     let labDraft = [];
+    /* ---------- Volet « Détails » : critères choisis, par étape, et le protocole d'où l'on vient ---------- */
+    function openDrawer() {
+        const p = pro.products;
+        if (!p) return;
+        const body = $('pl-drawer-body');
+        body.textContent = '';
+        const sel = p.selections || {};
+        const SECTIONS = [
+            { root: 'zone', name: 'Localisation', c: '#36B6FF', t: '#154263' },
+            { root: 'path_type', name: 'Pathologie', c: '#FB8D40', t: '#393A41' },
+            { root: 'patient', name: 'Patient', c: '#25C2C4', t: '#124459' },
+        ];
+        let any = false;
+        SECTIONS.forEach((sec) => {
+            // Comme le résumé des sphères : on saute les nœuds racine à choix multiple (ce sont des cases « à afficher »,
+            // pas des critères), et l'on range type puis pathologie avant les critères facultatifs.
+            const rank = (n) => (n.id === 'path_type' ? 0 : n.children.some((c) => c.db_id != null) ? 1 : 2);
+            const rows = nodesForStep(sec.root)
+                .filter((n) => !(n.visibilityRule == null && n.selectionType === 'multi'))
+                .sort((x, y) => (sec.root === 'path_type' ? rank(x) - rank(y) : 0))
+                .map((n) => {
+                    const ids = sel[n.id] || [];
+                    const labels = ids.map((id) => (n.children.find((c) => c.id === id) || {}).label).filter(Boolean).map(firstLine);
+                    return labels.length ? { title: n.title, labels } : null;
+                }).filter(Boolean);
+            if (!rows.length) return;
+            any = true;
+            const el = document.createElement('section');
+            el.className = 'dw-sec';
+            el.style.setProperty('--c', sec.c);
+            el.style.setProperty('--t', sec.t);
+            el.innerHTML = '<h3><i></i><span></span></h3>';
+            el.querySelector('h3 span').textContent = sec.name;
+            rows.forEach((r) => {
+                const row = document.createElement('div');
+                row.className = 'dw-row';
+                row.innerHTML = '<small></small><div class="dw-chips"></div>';
+                row.querySelector('small').textContent = r.title;
+                r.labels.forEach((l) => {
+                    const chip = document.createElement('span');
+                    chip.className = 'dw-chip';
+                    chip.textContent = l;
+                    row.lastChild.appendChild(chip);
+                });
+                el.appendChild(row);
+            });
+            body.appendChild(el);
+        });
+        if (p.from && p.groupLabel) {
+            any = true;
+            const el = document.createElement('section');
+            el.className = 'dw-sec';
+            el.style.setProperty('--c', '#CCA2F3');
+            el.innerHTML = '<h3><i></i><span>Protocole</span></h3><div class="dw-proto"><b></b><span></span></div>';
+            el.querySelector('.dw-proto b').textContent = p.groupLabel;
+            el.querySelector('.dw-proto span').textContent = [p.from.protocol, p.from.phase].filter(Boolean).join(' · ');
+            body.appendChild(el);
+        }
+        if (!any) body.innerHTML = '<p class="dw-empty">Aucun critère sélectionné.</p>';
+        const back = $('pl-drawer-back');
+        back.hidden = false;
+        void back.offsetWidth;
+        back.classList.add('on');
+        $('pl-drawer').classList.add('on');
+        $('pl-drawer').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDrawer(instant) {
+        const back = $('pl-drawer-back');
+        const drawer = $('pl-drawer');
+        drawer.classList.remove('on');
+        drawer.setAttribute('aria-hidden', 'true');
+        back.classList.remove('on');
+        if (instant) back.hidden = true;
+        else setTimeout(() => { if (!back.classList.contains('on')) back.hidden = true; }, 320);
+    }
+
+    $('pl-details').addEventListener('click', openDrawer);
+    $('pl-drawer-x').addEventListener('click', () => closeDrawer());
+    $('pl-drawer-back').addEventListener('click', () => closeDrawer());
+
     $('pl-labos').addEventListener('click', () => {
         labDraft = pro.mfgPriority.slice();
         renderLabs();
