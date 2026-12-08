@@ -585,8 +585,9 @@
 </div>
 
 {{-- Générateur de QR déjà utilisé par les écrans congrès ; lecteur de QR pour la carte pharmacien. --}}
-<script src="{{ asset('js/congres/qrcode.js') }}"></script>
-<script src="{{ asset('js/pharma/jsQR.js') }}"></script>
+{{-- ?v= : une nouvelle version de la page charge toujours les nouveaux fichiers, jamais une copie en cache. --}}
+<script src="{{ \App\Http\Controllers\PharmaScreenController::asset('js/congres/qrcode.js') }}"></script>
+<script src="{{ \App\Http\Controllers\PharmaScreenController::asset('js/pharma/jsQR.js') }}"></script>
 <script>
 (function () {
     'use strict';
@@ -596,6 +597,8 @@
     // Logo dans la grille des cartes (visuel provisoire) : version blanche.
     const APP_LOGO = @json($appLogoWhite);
     const STORE_KEY = 'pharma.device';
+    // Version de cette page ; le serveur donne la sienne à chaque signe de vie (voir « Mise à jour »).
+    const PAGE_VERSION = @json($version);
     const HEARTBEAT_MS = 60 * 1000;
     const KEY_PREFIX = @json($keyPrefix);
     const STORAGE_URL = @json($storageUrl);
@@ -656,6 +659,7 @@
         if (state.token) headers['X-Device-Token'] = state.token;
         // Jeton du mode Pro : ouvre les API Que choisir, gardé en mémoire seulement.
         if (state.proToken) headers['X-Pro-Token'] = state.proToken;
+        headers['X-Pharma-Version'] = PAGE_VERSION;
 
         return fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
             .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })));
@@ -1283,13 +1287,68 @@
                 save();
                 renderHome();
                 applySettings();
+                // Nouvelle version sur le serveur, ou « Recharger » demandé depuis le CMS.
+                if (data.reload) markUpdate('reload');
+                else if (data.app_version && data.app_version !== PAGE_VERSION) markUpdate(data.app_version);
+                tryUpdate();
             })
             .catch(() => setOnline(false));
     }
 
     window.addEventListener('online', () => { setOnline(true); heartbeat(); });
     window.addEventListener('offline', () => setOnline(false));
-    setInterval(heartbeat, HEARTBEAT_MS);
+    // Toutes les ~60 s, décalé au hasard de 0 à 10 s par écran : après une coupure ou un déploiement,
+    // les écrans ne rappellent pas le serveur tous dans la même seconde.
+    (function beat() {
+        setTimeout(() => { heartbeat(); beat(); }, HEARTBEAT_MS + Math.random() * 10000);
+    })();
+
+    /* ===================== MISE À JOUR (comme Ctrl + F5) =====================
+     * L'écran tourne des jours sans recharger sa page. À chaque signe de vie, le serveur donne sa version :
+     * si elle diffère (ou si « Recharger » a été demandé dans le CMS), l'écran attend un moment calme —
+     * mode client, accueil ou veille, aucune fenêtre ouverte, personne ne l'a touché depuis 30 s —
+     * puis vide ses caches, met à jour le service worker et recharge la page. Le mode Pro n'est jamais coupé :
+     * la mise à jour se fait à son retour au mode client. Le rattachement (jeton) est gardé dans le stockage local.
+     * Garde-fou : une même version n'est retentée qu'après 10 min (mise à jour qui échoue = pas de boucle).
+     */
+    const UPDATE_IDLE_MS = 30 * 1000;
+    const UPDATE_RETRY_MS = 10 * 60 * 1000;
+    const UPDATE_KEY = 'pharma.update';
+    let pendingUpdate = null;
+    let updating = false;
+
+    function markUpdate(target) {
+        if (target === 'reload') { pendingUpdate = 'reload'; return; }
+        if (pendingUpdate === 'reload') return;
+        try {
+            const last = JSON.parse(localStorage.getItem(UPDATE_KEY) || 'null');
+            if (last && last.v === target && Date.now() - last.at < UPDATE_RETRY_MS) return;
+        } catch (e) { /* stockage illisible : on tente */ }
+        pendingUpdate = target;
+    }
+
+    function calmForUpdate() {
+        if (state.mode !== 'public' || document.hidden) return false;
+        if (Date.now() - lastActivity < UPDATE_IDLE_MS) return false;
+        if (screensaverOn) return true;
+        return currentView === 'home' && !anyDialogOpen();
+    }
+
+    function tryUpdate() {
+        if (!pendingUpdate || updating || !navigator.onLine || !calmForUpdate()) return;
+        updating = true;
+        try { localStorage.setItem(UPDATE_KEY, JSON.stringify({ v: pendingUpdate, at: Date.now() })); } catch (e) { /* idem */ }
+        const steps = [];
+        if ('caches' in window) {
+            steps.push(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pharma-')).map((k) => caches.delete(k)))));
+        }
+        if ('serviceWorker' in navigator) {
+            steps.push(navigator.serviceWorker.getRegistration(BASE + '/sw.js').then((reg) => reg && reg.update()));
+        }
+        // Au plus 8 s de préparation : la page est de toute façon relue sur le réseau (Cache-Control: no-cache).
+        const ready = Promise.race([Promise.allSettled(steps), new Promise((r) => setTimeout(r, 8000))]);
+        ready.then(() => window.location.reload());
+    }
 
     /* ===================== INACTIVITÉ ===================== */
 
@@ -1331,6 +1390,9 @@
             if (idle >= PRIVATE_IDLE_MS) startCountdown();
             return;
         }
+
+        // Mise à jour en attente : faite dès que l'écran est au calme (voir « Mise à jour »).
+        if (pendingUpdate) tryUpdate();
 
         if (screensaverOn) return;
         const cfg = settings();

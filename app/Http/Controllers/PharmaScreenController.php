@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\Pharma\PharmaKioskService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Page des écrans Pharma (PWA au comptoir) : pharma.orthomaster.fr, ou /pharma en local.
@@ -11,8 +12,59 @@ use Illuminate\Http\Request;
  */
 class PharmaScreenController extends Controller
 {
-    /** À changer quand la page change : l'écran remplace alors sa copie hors ligne. */
-    public const VERSION = '2026-12-08.14';
+    /**
+     * Fichiers dont dépend la page des écrans : en changer un change la version.
+     * Les écrans comparent leur version à celle du serveur à chaque signe de vie et se rechargent d'eux-mêmes.
+     */
+    private const VERSION_SOURCES = [
+        'resources/views/pharma',
+        'public/js/pharma',
+        'public/js/congres/qrcode.js',
+        'public/pharma-app',
+        'app/Http/Controllers/PharmaScreenController.php',
+    ];
+
+    /**
+     * Version de la page : PHARMA_VERSION si défini, sinon empreinte du contenu des fichiers de VERSION_SOURCES
+     * (contenu pour les fichiers ≤ 1 Mo, taille au-delà). Basée sur le contenu et non sur les dates :
+     * identique d'un serveur à l'autre et d'un déploiement à l'autre tant que rien n'a changé. Ex. « p-3f9a2c71d0 ».
+     * Gardée une minute : le calcul parcourt quelques centaines de fichiers.
+     */
+    public static function version(): string
+    {
+        $fixed = config('pharma.version');
+        if (is_string($fixed) && $fixed !== '') {
+            return $fixed;
+        }
+
+        return Cache::remember('pharma.screen-version', 60, function () {
+            $root = base_path() . DIRECTORY_SEPARATOR;
+            $parts = [];
+            foreach (self::VERSION_SOURCES as $rel) {
+                $path = base_path($rel);
+                $files = is_dir($path)
+                    ? iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)), false)
+                    : (is_file($path) ? [new \SplFileInfo($path)] : []);
+                foreach ($files as $file) {
+                    if (!$file->isFile()) {
+                        continue;
+                    }
+                    $name = str_replace('\\', '/', substr($file->getPathname(), strlen($root)));
+                    $sig = $file->getSize() <= 1048576 ? md5_file($file->getPathname()) : 's' . $file->getSize();
+                    $parts[] = $name . ':' . $sig;
+                }
+            }
+            sort($parts);
+
+            return 'p-' . substr(md5(implode('|', $parts)), 0, 10);
+        });
+    }
+
+    /** Fichier public avec la version en paramètre (?v=) : changer de version = nouvelle adresse, aucun cache ne sert l'ancien. */
+    public static function asset(string $path): string
+    {
+        return asset($path) . '?v=' . rawurlencode(self::version());
+    }
 
     /**
      * GET /  (sous-domaine) · GET /pharma (ailleurs)
@@ -23,9 +75,9 @@ class PharmaScreenController extends Controller
             ->view('pharma.screen', [
                 'base'       => PharmaKioskService::basePath($request),
                 // Thème sombre : grand logo en dégradé clair, petit logo (pied de page, cartes) en blanc.
-                'appLogoDark'  => asset(PharmaKioskService::APP_LOGO_DARK),
-                'appLogoWhite' => asset(PharmaKioskService::APP_LOGO_WHITE),
-                'version'    => self::VERSION,
+                'appLogoDark'  => self::asset(PharmaKioskService::APP_LOGO_DARK),
+                'appLogoWhite' => self::asset(PharmaKioskService::APP_LOGO_WHITE),
+                'version'    => self::version(),
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
                 'devMode'    => app()->environment('local'),
                 'keyPrefix'  => \App\Models\PharmaSetting::KEY_PREFIX,
@@ -72,14 +124,16 @@ class PharmaScreenController extends Controller
         return response()
             ->view('pharma.sw', [
                 'base'    => $base,
-                'version' => self::VERSION,
-                'assets'  => [
-                    asset(PharmaKioskService::APP_LOGO_DARK),
-                    asset(PharmaKioskService::APP_LOGO_WHITE),
-                    asset('pharma-app/favicon-32.png'),
-                    asset('pharma-app/favicon-64.png'),
-                    asset('js/pharma/jsQR.js'),
-                ],
+                'version' => self::version(),
+                // Mêmes adresses que dans la page (avec ?v=) : une nouvelle version ne réutilise jamais un ancien fichier.
+                'assets'  => array_map(fn ($a) => self::asset($a), [
+                    PharmaKioskService::APP_LOGO_DARK,
+                    PharmaKioskService::APP_LOGO_WHITE,
+                    'pharma-app/favicon-32.png',
+                    'pharma-app/favicon-64.png',
+                    'js/congres/qrcode.js',
+                    'js/pharma/jsQR.js',
+                ]),
             ])
             ->header('Content-Type', 'application/javascript; charset=utf-8')
             // Portée « /pharma » (sans « / ») : la page elle-même est /pharma, hors de la portée par défaut /pharma/.

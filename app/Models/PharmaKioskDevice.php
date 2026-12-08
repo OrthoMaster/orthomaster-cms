@@ -10,14 +10,15 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PharmaKioskDevice extends Model
 {
-    /** Sans signe de vie depuis ce délai, l'écran est affiché hors ligne (il appelle toutes les 60 s). */
-    public const ONLINE_MINUTES = 3;
+    /** Sans signe de vie depuis ce délai, l'écran est affiché hors ligne (il appelle toutes les ~60 s, l'heure est écrite au plus toutes les 2 min). */
+    public const ONLINE_MINUTES = 4;
 
     protected $guarded = ['id'];
 
     protected $casts = [
         'paired_at'    => 'datetime',
         'last_seen_at' => 'datetime',
+        'reload_requested_at' => 'datetime',
     ];
 
     public function kiosk()

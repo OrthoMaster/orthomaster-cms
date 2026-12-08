@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PharmaScreenController;
 use App\Models\PharmaKiosk;
 use App\Models\PharmaKioskDevice;
 use App\Support\Pharma\PharmaKioskService;
@@ -64,12 +65,30 @@ class PharmaDeviceController extends Controller
             return response()->json(['error' => 'Écran non rattaché.'], 401);
         }
 
-        $device->forceFill([
-            'last_seen_at' => now(),
-            'user_agent'   => Str::limit((string) $request->userAgent(), 250, ''),
-        ])->save();
+        // Signe de vie : écrit au plus toutes les 2 min (l'écran appelle toutes les ~60 s ; « en ligne » = vu depuis 4 min),
+        // ou tout de suite si la version de la page a changé. La plupart des appels ne font donc que lire.
+        $pageVersion = Str::limit((string) $request->header('X-Pharma-Version'), 40, '') ?: null;
+        // Colonnes de la migration du 08/12 : ignorées tant qu'elle n'est pas passée (la ligne est lue en entier).
+        $tracked = array_key_exists('app_version', $device->getAttributes());
+        $reload = $tracked && $device->reload_requested_at !== null;
+        $changes = [];
+        if (!$device->last_seen_at || $device->last_seen_at->lt(now()->subMinutes(2))) {
+            $changes['last_seen_at'] = now();
+            $changes['user_agent'] = Str::limit((string) $request->userAgent(), 250, '');
+        }
+        if ($tracked && $pageVersion && $pageVersion !== $device->app_version) {
+            $changes['app_version'] = $pageVersion;
+            $changes['last_seen_at'] = now();
+        }
+        // « Recharger » du CMS : remis à zéro dès qu'il est transmis ; l'écran le garde jusqu'au bon moment.
+        if ($reload) {
+            $changes['reload_requested_at'] = null;
+        }
+        if ($changes) {
+            $device->forceFill($changes)->save();
+        }
 
-        return response()->json($this->state($device, $device->kiosk));
+        return response()->json($this->state($device, $device->kiosk) + ['reload' => $reload]);
     }
 
     /**
@@ -112,6 +131,8 @@ class PharmaDeviceController extends Controller
             ],
             // Relus à chaque signe de vie : un changement dans le CMS arrive sur l'écran en moins d'une minute.
             'settings' => $this->service->screenSettings($kiosk),
+            // Version de la page sur le serveur : différente de celle de l'écran = il se recharge au prochain moment calme.
+            'app_version' => PharmaScreenController::version(),
         ];
     }
 }

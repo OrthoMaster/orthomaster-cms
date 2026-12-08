@@ -228,6 +228,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::post('/{kiosk}/devices', 'attachDevice')->name('.devices.attach');
             Route::put('/{kiosk}/devices/{device}', 'renameDevice')->name('.devices.rename');
             Route::delete('/{kiosk}/devices/{device}', 'detachDevice')->name('.devices.detach');
+            Route::post('/{kiosk}/reload', 'reloadDevices')->name('.reload');
+            Route::post('/{kiosk}/devices/{device}/reload', 'reloadDevice')->name('.devices.reload');
         });
 
     // Events

@@ -38,6 +38,9 @@
         .ph-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
         .ph-dot.on { background: #2E7D32; }
         .ph-dot.off { background: #CFD4DE; }
+        .ph-dot.old { background: #E8A33D; }
+        .ph-reload-all { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -8px 0 16px; }
+        .ph-reload-all code { font-size: 11px; }
         .ph-rename { display: flex; gap: 6px; max-width: 320px; }
         .ph-attach { display: flex; gap: 8px; max-width: 640px; margin-bottom: 20px; }
         .ph-attach .ph-code { flex: 0 0 180px; text-transform: uppercase; letter-spacing: 3px; font-family: monospace; font-weight: 700; }
@@ -240,6 +243,18 @@
                                 placeholder="Comptoir {{ $kiosk->devices->count() + 1 }}" value="{{ old('name') }}">
                             <button type="submit" class="btn btn-primary" style="margin: 0">Rattacher</button>
                         </form>
+                        @if ($kiosk->devices->isNotEmpty())
+                            <form method="POST" action="{{ route('dashboard.pharma.reload', $kiosk) }}" class="ph-reload-all"
+                                onsubmit="return confirm('Recharger tous les écrans de ce kiosque ? Chacun se recharge dans la minute, dès qu\'il est au repos.')">
+                                @csrf
+                                <span class="ph-help">
+                                    Les écrans se mettent à jour d'eux-mêmes après une nouvelle version (version actuelle : <code>{{ $screenVersion }}</code>).
+                                </span>
+                                <button type="submit" class="btn btn-sm btn-default" style="margin: 0">
+                                    <i class="voyager-refresh"></i> Recharger tous les écrans
+                                </button>
+                            </form>
+                        @endif
                         @if ($kiosk->devices->isEmpty())
                             <p>Aucun écran rattaché.</p>
                         @else
@@ -248,6 +263,7 @@
                                     <tr>
                                         <th>Écran</th>
                                         <th>État</th>
+                                        <th>Version</th>
                                         <th>Rattaché par</th>
                                         <th>Appareil</th>
                                         <th></th>
@@ -274,6 +290,19 @@
                                                     @endif
                                                 @endif
                                             </td>
+                                            <td style="white-space: nowrap">
+                                                @if (!$device->app_version)
+                                                    <span class="text-muted">—</span>
+                                                @elseif ($device->app_version === $screenVersion)
+                                                    <span class="ph-dot on"></span> À jour
+                                                @else
+                                                    <span class="ph-dot old"></span> Ancienne
+                                                    <div class="ph-help">mise à jour au prochain repos</div>
+                                                @endif
+                                                @if ($device->reload_requested_at)
+                                                    <div class="ph-help">rechargement demandé</div>
+                                                @endif
+                                            </td>
                                             <td>
                                                 {{ $device->pairedBy->name ?? '—' }}
                                                 @if ($device->paired_at)
@@ -282,6 +311,12 @@
                                             </td>
                                             <td><div class="ph-ua" title="{{ $device->user_agent }}">{{ $device->user_agent }}</div></td>
                                             <td style="white-space: nowrap; text-align: right">
+                                                <form action="{{ route('dashboard.pharma.devices.reload', [$kiosk, $device]) }}" method="POST" style="display: inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-default" title="Recharger la page de cet écran">
+                                                        <i class="voyager-refresh"></i> Recharger
+                                                    </button>
+                                                </form>
                                                 <form action="{{ route('dashboard.pharma.devices.detach', [$kiosk, $device]) }}" method="POST" style="display: inline"
                                                     onsubmit="return confirm('Détacher cet écran ? Il reviendra à l\'écran d\'accueil.')">
                                                     @csrf

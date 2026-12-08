@@ -126,6 +126,8 @@ class DashboardPharmaController extends Controller
             'members'  => $members,
             'accesses' => $accesses,
             'common'   => PharmaSetting::current(),
+            // Version actuelle de la page : comparée à celle que chaque écran fait tourner.
+            'screenVersion' => \App\Http\Controllers\PharmaScreenController::version(),
         ]);
     }
 
@@ -356,5 +358,32 @@ class DashboardPharmaController extends Controller
 
         return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
             ->with(['message' => 'Écran détaché.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * « Recharger » : l'écran recharge sa page au prochain signe de vie (≈ 1 min), dès qu'il est au repos
+     * (mode client, accueil ou veille, personne ne le touche). Pour forcer une mise à jour ou débloquer un écran.
+     * POST /admin/dashboard/pharma/{kiosk}/devices/{device}/reload
+     */
+    public function reloadDevice(PharmaKiosk $kiosk, PharmaKioskDevice $device)
+    {
+        abort_unless((int) $device->pharma_kiosk_id === (int) $kiosk->id, 404);
+
+        $device->forceFill(['reload_requested_at' => now()])->save();
+
+        return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
+            ->with(['message' => 'L\'écran « ' . $device->name . ' » va se recharger dans la minute (dès qu\'il est au repos).', 'alert-type' => 'success']);
+    }
+
+    /**
+     * « Recharger tous les écrans » du kiosque.
+     * POST /admin/dashboard/pharma/{kiosk}/reload
+     */
+    public function reloadDevices(PharmaKiosk $kiosk)
+    {
+        $count = $kiosk->devices()->update(['reload_requested_at' => now()]);
+
+        return redirect()->to(route('dashboard.pharma.edit', $kiosk) . '#devices')
+            ->with(['message' => $count . ' écran' . ($count > 1 ? 's vont' : ' va') . ' se recharger dans la minute (dès qu\'ils sont au repos).', 'alert-type' => 'success']);
     }
 }
