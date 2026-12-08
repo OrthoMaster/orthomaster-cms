@@ -16,6 +16,11 @@ RES = 1000
 MODELS = ['skeletal', 'joints', 'muscular', 'nervous', 'cardiovascular']
 
 # ---------------------------------------------------------------- scènes
+# Zone de la main pendante (main, poignet, bas de l'avant-bras, des deux côtés) : tout ce dont le centre y tombe est
+# retiré, quel que soit son nom (capsules des doigts, ligaments du carpe, branches nerveuses…). Les noms ne suffisent pas.
+HAND_CUT = [n + side for side in ('.r', '.l') for n in ['Distal phalanx of third finger of hand', 'Distal phalanx of first finger of hand',
+            'Capitate bone', 'First metacarpal bone', 'Fifth metacarpal bone']] + \
+           [(n + side, ('u', 0, .35)) for side in ('.r', '.l') for n in ['Radius', 'Ulna']]
 HAND = r'digit|finger|thenar|wrist|thumb|of hand|carpi|pollicis|digitorum superficialis|digitorum profundus|^radius|^ulna|metacarpal|capitate|hamate|lunate bone|scaphoid|trapezium|trapezoid|triquetrum|pisiform|palmar|brachioradialis|pronator|supinator'
 P = lambda *names: list(names)
 ribs = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth']
@@ -482,13 +487,33 @@ for sid in args:
     lo -= mathutils.Vector((margin,) * 3)
     hi += mathutils.Vector((margin,) * 3)
     hide_re = re.compile(sc['hide'], re.I) if sc.get('hide') else None
+    cut = []
+    if sc.get('hide') == HAND:
+        for spec_ in HAND_CUT:
+            name_ = spec_ if isinstance(spec_, str) else spec_[0]
+            if bpy.data.objects.get(name_) is None:
+                continue
+            cp = points([spec_], mathutils.Vector(), axes)
+            cut.append((mathutils.Vector([min(p[i] for p in cp) for i in range(3)]) - mathutils.Vector((.015,) * 3),
+                        mathutils.Vector([max(p[i] for p in cp) for i in range(3)]) + mathutils.Vector((.015,) * 3)))
+        # Une seule boîte par côté : de l'avant-bras au bout des doigts.
+        boxes = {}
+        for lo_, hi_ in cut:
+            k = 'r' if lo_.x + hi_.x < 0 else 'l'
+            if k in boxes:
+                boxes[k] = (mathutils.Vector([min(boxes[k][0][i], lo_[i]) for i in range(3)]), mathutils.Vector([max(boxes[k][1][i], hi_[i]) for i in range(3)]))
+            else:
+                boxes[k] = (lo_, hi_)
+        cut = list(boxes.values())
     for o in bpy.data.objects:
         if o.type != 'MESH':
             continue
         f = o['fam']
         bb = [o.matrix_world @ mathutils.Vector(c) for c in o.bound_box]
         outside = any(max(b[i] for b in bb) < lo[i] or min(b[i] for b in bb) > hi[i] for i in range(3))
-        hide = outside or f == 'hidden' or (o['left'] and not sc.get('both')) or (f == 'mus' and col['mus'][2] == 0) or bool(hide_re and hide_re.search(o.name))
+        ctr = sum(bb, mathutils.Vector()) / 8
+        in_hand = any(all(lo_[i] <= ctr[i] <= hi_[i] for i in range(3)) for lo_, hi_ in cut)
+        hide = outside or in_hand or f == 'hidden' or (o['left'] and not sc.get('both')) or (f == 'mus' and col['mus'][2] == 0) or bool(hide_re and hide_re.search(o.name))
         if f in ('artery', 'vein') and not sc.get('vessels'): hide = True
         if f == 'nerve' and not sc.get('nerves'): hide = True
         if f in ('lig', 'capsule') and sc.get('ligs') is False: hide = True
