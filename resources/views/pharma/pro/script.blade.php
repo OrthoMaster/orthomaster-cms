@@ -1478,22 +1478,74 @@
 
     /** Repère : la silhouette du côté vu, le cadre (quatre coins) sur la zone que montre l'image. */
     const MINI_LABELS = { face: 'Face', dos: 'Dos', droit: 'Profil droit', gauche: 'Profil gauche' };
+    // Angle de chaque silhouette (même repère que az des scènes : 0 face, 90 côté droit, 180 dos, -90 côté gauche).
+    const MINI_AZ = { face: 0, droit: 90, dos: 180, gauche: -90 };
+    const miniAt = (az) => ({ 0: 'face', 90: 'droit', 180: 'dos', '-90': 'gauche' })[((az % 360) + 540) % 360 - 180 === -180 ? 180 : ((az % 360) + 540) % 360 - 180];
+
+    /** Repère d'orientation. Quand la vue change, la silhouette tourne jusqu'à la nouvelle : quart de tour par
+     * quart de tour (face → profil → dos), en basculant vers l'arrière pour la vue de dessus ; le cadre suit ensuite. */
     function paintMini(sc) {
         const m = pro.anat.mini;
         const info = sc && sc.mini;
         m.classList.toggle('on', !!info);
         if (!info) return;
-        m.querySelectorAll('.fig img').forEach((img) => img.classList.toggle('on', img.classList.contains('v-' + info.v)));
-        const [x0, y0, x1, y1] = info.box;
-        // Un cadre trop petit ne se verrait plus : au moins 9 % de large et 5 % de haut, centré sur la zone.
-        const w = Math.max(x1 - x0, .09);
-        const h = Math.max(y1 - y0, .05);
+        const fig = m.querySelector('.fig');
         const box = m.querySelector('.box');
-        box.style.left = ((x0 + x1) / 2 - w / 2) * 100 + '%';
-        box.style.top = ((y0 + y1) / 2 - h / 2) * 100 + '%';
-        box.style.width = w * 100 + '%';
-        box.style.height = h * 100 + '%';
-        m.querySelector('.lab').textContent = info.top ? 'Dessus' : MINI_LABELS[info.v];
+        const lab = m.querySelector('.lab');
+        const show = (v) => fig.querySelectorAll('img').forEach((img) => img.classList.toggle('on', img.classList.contains('v-' + v)));
+        const frame = () => {
+            const [x0, y0, x1, y1] = info.box;
+            // Un cadre trop petit ne se verrait plus : au moins 9 % de large et 5 % de haut, centré sur la zone.
+            const w = Math.max(x1 - x0, .09);
+            const h = Math.max(y1 - y0, .05);
+            box.style.left = ((x0 + x1) / 2 - w / 2) * 100 + '%';
+            box.style.top = ((y0 + y1) / 2 - h / 2) * 100 + '%';
+            box.style.width = w * 100 + '%';
+            box.style.height = h * 100 + '%';
+        };
+        const label = info.top ? 'Dessus' : MINI_LABELS[info.v];
+        const prevV = m.dataset.v;
+        const prevTop = m.dataset.top === '1';
+        m.dataset.v = info.v;
+        m.dataset.top = info.top ? '1' : '';
+        const token = (m._turn = (m._turn || 0) + 1);
+        // Étapes : [axe, sens, silhouette affichée après l'étape].
+        const steps = [];
+        if (prevV && prevV !== info.v) {
+            const d = ((MINI_AZ[info.v] - MINI_AZ[prevV] + 540) % 360) - 180;
+            const sgn = d === -180 || d > 0 ? 1 : -1;
+            for (let k = 1; k <= Math.round(Math.abs(d) / 90); k++) steps.push(['Y', sgn, miniAt(MINI_AZ[prevV] + sgn * 90 * k)]);
+        }
+        if (prevV && prevTop !== !!info.top) steps.push(['X', info.top ? 1 : -1, info.v]);
+        if (!steps.length || reducedMotion() || !fig.animate) {
+            fig.getAnimations && fig.getAnimations().forEach((an) => an.cancel());
+            fig.classList.remove('turning');
+            show(info.v);
+            frame();
+            lab.textContent = label;
+            box.style.opacity = '';
+            return;
+        }
+        fig.classList.add('turning');
+        box.style.opacity = '0';
+        const T = steps.length > 1 ? 190 : 240;
+        const rot = (ax, deg) => 'rotate' + ax + '(' + deg + 'deg)';
+        (async () => {
+            for (const [ax, sgn, v] of steps) {
+                // Rotation Y : même sens que la grande image (az qui augmente → le bord gauche vient vers nous).
+                const out = ax === 'Y' ? -sgn * 90 : sgn * 90;
+                await fig.animate([{ transform: rot(ax, 0) }, { transform: rot(ax, out) }], { duration: T, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+                if (token !== m._turn) return;
+                show(v);
+                await fig.animate([{ transform: rot(ax, -out) }, { transform: rot(ax, 0) }], { duration: T, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+                if (token !== m._turn) return;
+            }
+            fig.getAnimations().forEach((an) => an.cancel());
+            fig.classList.remove('turning');
+            lab.textContent = label;
+            frame();
+            box.style.opacity = '';
+        })();
     }
 
     /** Une pastille par choix du niveau courant, posée sur l'image ou le dessin ; sans position connue, rangée en bas. */
@@ -1580,8 +1632,8 @@
                 if (it.dir === 'left' && !fitsLeft && fitsRight) it.dir = 'right';
                 else if (it.dir === 'right' && !fitsRight && fitsLeft) it.dir = 'left';
                 it.left = it.dir === 'left' ? x - GAP - w : x + GAP;
-                // Structure située derrière (rachis vu de face…) : étiquette rejetée au bord du cadre, hors du corps.
-                if (pos.behind) it.left = it.dir === 'left' ? 12 : W - w - 12;
+                // Structure située derrière (rachis vu de face…) : étiquette un peu plus écartée, hors du corps.
+                if (pos.behind) it.left = Math.max(12, Math.min(W - w - 12, it.dir === 'left' ? x - GAP - 56 - w : x + GAP + 56));
                 groups[it.dir].push(it);
             } else {
                 if (pos.side === 'start') it.left = x;

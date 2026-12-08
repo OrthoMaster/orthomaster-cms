@@ -293,7 +293,9 @@
             opacity: 0; transition: opacity .35s ease;
         }
         .qa-mini.on { opacity: 1; }
-        .qa-mini .fig { position: relative; width: 5.4rem; aspect-ratio: 220 / 520; }
+        .qa-mini { perspective: 420px; }
+        .qa-mini .fig { position: relative; width: 5.4rem; aspect-ratio: 220 / 520; transform-style: preserve-3d; }
+        .qa-mini .fig.turning img { transition: none; }
         .qa-mini .fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; }
         .qa-mini .fig img.on { opacity: 1; }
         .qa-mini .box {
@@ -307,7 +309,7 @@
                 linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--l) no-repeat,
                 linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--t) no-repeat,
                 linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--l) no-repeat;
-            transition: left .55s cubic-bezier(.22, .8, .24, 1), top .55s cubic-bezier(.22, .8, .24, 1), width .55s cubic-bezier(.22, .8, .24, 1), height .55s cubic-bezier(.22, .8, .24, 1);
+            transition: left .55s cubic-bezier(.22, .8, .24, 1), top .55s cubic-bezier(.22, .8, .24, 1), width .55s cubic-bezier(.22, .8, .24, 1), height .55s cubic-bezier(.22, .8, .24, 1), opacity .25s ease;
         }
         .qa-mini .lab { font-size: .72rem; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .8); white-space: nowrap; }
         .qa-canvas.path .qa-mini { opacity: 0; }
