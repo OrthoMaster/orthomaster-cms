@@ -123,6 +123,23 @@
         /* L'icône est dans la sphère : légèrement fondue et grossie par le verre, avec son ombre sur le fond intérieur. */
         .qh-orb .core { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--on-color); opacity: .72; }
         .qh-orb .core svg { width: 36%; height: 36%; filter: blur(.4px) drop-shadow(.25rem .45rem .35rem rgba(0, 0, 0, .18)); }
+        /* Pictogramme 2.5D (SPHERE_PICTOS) : net, plus grand, posé dans le verre. */
+        .qh-orb .core:has(svg.sp) { opacity: 1; }
+        .qh-orb .core svg.sp { width: 58%; height: 58%; overflow: visible; filter: drop-shadow(0 .35rem .4rem rgba(2, 10, 20, .22)); }
+        .sp-pin { animation: sp-pin 3s cubic-bezier(.4, 0, .3, 1) infinite; }
+        @keyframes sp-pin { 0%, 100% { transform: translateY(-7px); } 45% { transform: translateY(0); } 52% { transform: translateY(-2px); } 58% { transform: translateY(0); } }
+        .sp-ring { transform-box: fill-box; transform-origin: center; animation: sp-ring 3s ease-out infinite; }
+        @keyframes sp-ring { 0%, 44% { transform: scale(.4); opacity: 0; } 50% { opacity: 1; } 90%, 100% { transform: scale(2.4); opacity: 0; } }
+        .sp-pulse { stroke-dasharray: 48; animation: sp-pulse 2.6s ease-in-out infinite; }
+        @keyframes sp-pulse { 0% { stroke-dashoffset: 48; } 50%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -48; } }
+        .sp-cross { transform-box: fill-box; transform-origin: center; animation: sp-cross 2.6s ease-in-out infinite; }
+        @keyframes sp-cross { 0%, 40%, 100% { transform: scale(1); } 52% { transform: scale(1.14); } }
+        .sp-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: sp-breathe 3.4s ease-in-out infinite; }
+        @keyframes sp-breathe { 50% { transform: scale(1.04, 1.06); } }
+        .sp-card { animation: sp-card 3.4s ease-in-out infinite; }
+        @keyframes sp-card { 50% { transform: translateY(-3px) rotate(-2deg); } }
+        .qh-col.locked .sp * { animation: none; }
+        @media (prefers-reduced-motion: reduce) { .sp * { animation: none !important; } }
         .qh-name { margin-top: 1.7rem; font-size: 1.6rem; font-weight: 700; color: var(--text); }
         .qh-chip {
             max-width: 22rem; margin-top: .6rem; padding: .45rem 1.1rem; border: 1.5px dashed var(--base); border-radius: 999px;

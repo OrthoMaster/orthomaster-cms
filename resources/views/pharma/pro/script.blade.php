@@ -841,6 +841,47 @@
         person: ICON.person,
         dot: ICON.dot,
     };
+    /* Pictogrammes 2.5D dans les sphères (même dessin que ceux des protocoles, repère 80 × 80) :
+     * --s1 blanc (face éclairée), --s2 blanc teinté de la couleur de la sphère, --s3 couleur assombrie (ombre). */
+    const SPHERE_PICTOS = {
+        // Localisation : silhouette, une épingle qui se pose sur le bas du dos, onde au point touché.
+        zone: () =>
+            '<ellipse cx="40" cy="73" rx="14" ry="3" fill="var(--s3)" opacity=".45"/>'
+            + '<circle cx="40" cy="15" r="8" fill="var(--s2)"/><path d="M36 9a8 8 0 0 1 8.5-1.5A8 8 0 0 0 33 17a8 8 0 0 1 3-8z" fill="var(--s1)"/>'
+            + '<path d="M27 27q13-5 26 0l2 26q-15 4-30 0z" fill="var(--s2)"/><path d="M27 27q5-2 9-3l-1 31q-5-1-10-2z" fill="var(--s1)"/>'
+            + '<path d="M53 27l2 26q-3 1-6 1.5l-1-29q3 .5 5 1.5z" fill="var(--s3)" opacity=".55"/>'
+            + '<path d="M27 28l-7 20M53 28l7 20" stroke="var(--s2)" stroke-width="6" stroke-linecap="round"/>'
+            + '<path d="M33 54l-2 17M47 54l2 17" stroke="var(--s2)" stroke-width="7" stroke-linecap="round"/>'
+            + '<ellipse class="sp-ring" cx="40" cy="45" rx="5" ry="1.8" fill="none" stroke="var(--s3)" stroke-width="1.6"/>'
+            + '<g class="sp-pin"><path d="M40 45c-6-8-9-11.5-9-16a9 9 0 0 1 18 0c0 4.5-3 8-9 16z" fill="var(--s3)"/>'
+            + '<path d="M40 45c-6-8-9-11.5-9-16a9 9 0 0 1 9-9v25z" fill="var(--s1)" opacity=".35"/><circle cx="40" cy="29" r="3.6" fill="var(--s1)"/></g>',
+        // Pathologie : planchette de diagnostic, tracé du pouls qui se dessine, croix médicale.
+        path_type: () =>
+            '<ellipse cx="40" cy="73" rx="17" ry="3" fill="var(--s3)" opacity=".45"/>'
+            + '<path d="M25 14h34a3 3 0 0 1 3 3v50a3 3 0 0 1-3 3H25z" fill="var(--s3)"/>'
+            + '<rect x="19" y="12" width="40" height="58" rx="4" fill="var(--s2)"/>'
+            + '<rect x="24" y="19" width="30" height="45" rx="2" fill="var(--s1)"/>'
+            + '<path d="M31 9h16a2 2 0 0 1 2 2v6H29v-6a2 2 0 0 1 2-2z" fill="var(--s3)"/><circle cx="39" cy="12" r="1.8" fill="var(--s1)"/>'
+            + '<path class="sp-pulse" d="M27 37h6l3-7 4 14 3-7h8" fill="none" stroke="var(--s3)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+            + '<path d="M28 50h20M28 55h14" stroke="var(--s2)" stroke-width="2.4" stroke-linecap="round"/>'
+            + '<g class="sp-cross"><circle cx="58" cy="60" r="9" fill="var(--s3)"/><path d="M58 55.5v9M53.5 60h9" stroke="var(--s1)" stroke-width="3" stroke-linecap="round"/></g>',
+        // Patient : buste en volume qui respire, fiche profil à côté.
+        patient: () =>
+            '<ellipse cx="36" cy="73" rx="19" ry="3" fill="var(--s3)" opacity=".45"/>'
+            + '<g class="sp-breathe"><path d="M14 72c0-15 9-23 22-23s22 8 22 23z" fill="var(--s2)"/>'
+            + '<path d="M14 72c0-15 9-23 22-23-6 3-10 11-10 23z" fill="var(--s1)"/>'
+            + '<path d="M58 72c0-15-9-23-22-23 9 3 13 11 13 23z" fill="var(--s3)" opacity=".5"/></g>'
+            + '<circle cx="36" cy="32" r="12" fill="var(--s2)"/><path d="M30 22a12 12 0 0 1 12-2 12 12 0 0 0-15 18 12 12 0 0 1 3-16z" fill="var(--s1)"/>'
+            + '<path d="M45 25a12 12 0 0 1-2 17 12 12 0 0 0 5-6 12 12 0 0 0-3-11z" fill="var(--s3)" opacity=".45"/>'
+            + '<g class="sp-card"><rect x="52" y="14" width="20" height="25" rx="3" fill="var(--s3)"/><rect x="50" y="12" width="20" height="25" rx="3" fill="var(--s1)"/>'
+            + '<circle cx="56" cy="19" r="2.6" fill="var(--s3)"/><path d="M61 18h6M61 21h4M54 27h12M54 31h9" stroke="var(--s2)" stroke-width="2" stroke-linecap="round"/></g>',
+    };
+
+    function spherePicto(id, base) {
+        const style = '--s1:#FFFFFF;--s2:' + mixHex('#FFFFFF', base, .72) + ';--s3:' + mixHex(base, '#0E2841', .5);
+        return '<svg class="sp" viewBox="0 0 80 80" style="' + style + '" aria-hidden="true">' + SPHERE_PICTOS[id]() + '</svg>';
+    }
+
     // Délai de rebond propre à chaque sphère : elles ne sautent jamais ensemble.
     const SPHERE_DELAYS = [0, .5, 1];
 
@@ -909,7 +950,7 @@
             col.style.setProperty('--ink', cfg.ink);
             cfg.glass.forEach((g, k) => col.style.setProperty('--g' + (k + 1), g));
             col.innerHTML = '<span class="qh-ground"><span class="qh-shadow"></span><span class="qh-orb"><span class="glass"></span>'
-                + '<span class="core">' + (SPHERE_ICONS[cfg.icon] || ICON.dot) + '</span></span></span>'
+                + '<span class="core">' + (SPHERE_PICTOS[step.node.id] ? spherePicto(step.node.id, cfg.base) : (SPHERE_ICONS[cfg.icon] || ICON.dot)) + '</span></span></span>'
                 + '<span class="qh-name"></span><span class="qh-chip"></span>';
             col.querySelector('.qh-name').textContent = cfg.name;
             col.addEventListener('click', () => openSphere(col, step.node.id));
