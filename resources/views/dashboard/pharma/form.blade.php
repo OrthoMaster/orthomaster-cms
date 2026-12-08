@@ -248,7 +248,9 @@
                                 onsubmit="return confirm('Recharger tous les écrans de ce kiosque ? Chacun se recharge dans la minute, dès qu\'il est au repos.')">
                                 @csrf
                                 <span class="ph-help">
-                                    Les écrans se mettent à jour d'eux-mêmes après une nouvelle version (version actuelle : <code>{{ $screenVersion }}</code>).
+                                    Les écrans se mettent à jour d'eux-mêmes après une nouvelle version.
+                                    Version actuelle : <b>{{ $screenRelease['label'] }}</b>@if ($screenRelease['date']) du {{ $screenRelease['date']->locale('fr')->isoFormat('D MMM YYYY à HH:mm') }}@endif
+                                    <code title="Empreinte des fichiers">{{ $screenVersion }}</code>.
                                 </span>
                                 <button type="submit" class="btn btn-sm btn-default" style="margin: 0">
                                     <i class="voyager-refresh"></i> Recharger tous les écrans

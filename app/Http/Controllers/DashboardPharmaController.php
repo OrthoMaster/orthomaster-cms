@@ -128,6 +128,7 @@ class DashboardPharmaController extends Controller
             'common'   => PharmaSetting::current(),
             // Version actuelle de la page : comparée à celle que chaque écran fait tourner.
             'screenVersion' => \App\Http\Controllers\PharmaScreenController::version(),
+            'screenRelease' => \App\Http\Controllers\PharmaScreenController::release(),
         ]);
     }
 

@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Support\Pharma\PharmaKioskService;
 use Illuminate\Http\Request;
+use App\Models\PharmaSetting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Page des écrans Pharma (PWA au comptoir) : pharma.orthomaster.fr, ou /pharma en local.
@@ -60,6 +63,45 @@ class PharmaScreenController extends Controller
         });
     }
 
+    /**
+     * Numéro lisible de la version, pour l'affichage (pied de page des écrans, CMS) : « v12 ».
+     * Il augmente de 1 chaque fois que version() change, c'est-à-dire à la première requête qui voit
+     * les nouveaux fichiers après un déploiement où un fichier Pharma a changé (une seule fois, même avec plusieurs serveurs :
+     * la base partagée garde l'empreinte et le numéro). Déployer sans changer de fichier Pharma ne l'augmente pas.
+     *
+     * @return array{label: string, build: int|null, date: \Illuminate\Support\Carbon|null}
+     */
+    public static function release(): array
+    {
+        $version = self::version();
+
+        return Cache::remember('pharma.screen-release.' . $version, 60, function () use ($version) {
+            // Migration du 08/12 pas encore passée : l'empreinte courte tient lieu de numéro.
+            if (!Schema::hasColumn('pharma_settings', 'screen_build')) {
+                return ['label' => $version, 'build' => null, 'date' => null];
+            }
+            $setting = PharmaSetting::current();
+            if ($setting->screen_version !== $version) {
+                // Atomique : si deux serveurs voient la nouvelle version en même temps, un seul augmente le numéro.
+                DB::table('pharma_settings')
+                    ->where('id', $setting->id)
+                    ->where(fn ($q) => $q->whereNull('screen_version')->orWhere('screen_version', '!=', $version))
+                    ->update([
+                        'screen_version'  => $version,
+                        'screen_build'    => DB::raw('screen_build + 1'),
+                        'screen_built_at' => now(),
+                    ]);
+                $setting->refresh();
+            }
+
+            return [
+                'label' => 'v' . $setting->screen_build,
+                'build' => (int) $setting->screen_build,
+                'date'  => $setting->screen_built_at ? \Illuminate\Support\Carbon::parse($setting->screen_built_at) : null,
+            ];
+        });
+    }
+
     /** Fichier public avec la version en paramètre (?v=) : changer de version = nouvelle adresse, aucun cache ne sert l'ancien. */
     public static function asset(string $path): string
     {
@@ -78,6 +120,7 @@ class PharmaScreenController extends Controller
                 'appLogoDark'  => self::asset(PharmaKioskService::APP_LOGO_DARK),
                 'appLogoWhite' => self::asset(PharmaKioskService::APP_LOGO_WHITE),
                 'version'    => self::version(),
+                'versionLabel' => self::release()['label'],
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
                 'devMode'    => app()->environment('local'),
                 'keyPrefix'  => \App\Models\PharmaSetting::KEY_PREFIX,

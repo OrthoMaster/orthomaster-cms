@@ -226,6 +226,7 @@
             color: var(--muted); font-size: .75rem; pointer-events: none;
         }
         #app-foot > * { pointer-events: auto; }
+        #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
         body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
 
@@ -509,6 +510,8 @@
 <footer id="app-foot">
     <span></span>
     <div class="powered">
+        {{-- Numéro de version de la page (augmente à chaque mise à jour des écrans). --}}
+        <span class="app-ver" title="{{ $version }}">{{ $versionLabel }}</span>
         Proposé par
         <img src="{{ $appLogoWhite }}" alt="" draggable="false">
         <b>OrthoMaster <em>Pharma</em></b>
