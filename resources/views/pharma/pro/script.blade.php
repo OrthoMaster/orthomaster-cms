@@ -125,6 +125,7 @@
     function proOpen(view, enterFn) {
         // Un écran réaffiché rejoue ses animations CSS : la chute des sphères ne doit pas revenir au retour.
         $('view-qc-home').classList.remove('drop');
+        closePatient(true);
         pro.stack.push(view);
         show(view);
         const el = $('view-' + view);
@@ -135,6 +136,8 @@
     }
 
     function proBack() {
+        // Volet Patient ouvert : le retour le ferme d'abord.
+        if ($('pt-drawer').classList.contains('on')) { closePatient(); return; }
         // Pathologie ouverte depuis « Choisir la pathologie » : le retour du bandeau ramène à la localisation.
         if (pro.stack[pro.stack.length - 1] === 'qc-anat' && pro.anat && pro.anat.mode === 'path' && pro.anat.pathFrom === 'loc') {
             exitPath();
@@ -583,6 +586,8 @@
             sec.querySelector('span').textContent = n + ' sélection' + (n > 1 ? 's' : '');
 
             nodesForStep(step.node.id).forEach((node) => {
+                // Racine à choix multiple (Patient : Type, Âge, Activité) : toujours tout cochée, jamais affichée.
+                if (node.visibilityRule == null && node.selectionType === 'multi') return;
                 const gate = nodeGate(node, qc.selections);
                 if (gate.state === 'hidden') return;
                 if (gate.state === 'locked') gate.missing.forEach((nid) => sec.appendChild(lockedCard(node, nid)));
@@ -604,6 +609,7 @@
         const noProtocol = !(protocolId && (pro.protocols || []).some((p) => p.id === protocolId));
         ['qc-mode', 'qh-mode', 'qa-mode'].forEach((id) => { $(id).disabled = noProtocol; });
         paintSpheres();
+        paintPatient();
         if (pro.anat) renderAnat();
         refreshCount();
     }
@@ -970,6 +976,7 @@
             if (stepId === 'zone') openAnat();
             // Pathologie : sur l'écran du corps (image resserrée à gauche), la localisation étant complète.
             else if (stepId === 'path_type' && pro.qc && anatSel('zone')) openAnat('path');
+            else if (stepId === 'patient' && pro.qc) openPatient();
             else openQc(stepId);
         }, reducedMotion() ? 0 : 380);
     }
@@ -1105,16 +1112,11 @@
         up.setAttribute('aria-label', 'Niveau précédent');
         up.innerHTML = ICON.left + '<span>Retour</span>';
         up.addEventListener('click', anatUp);
-        // Pathologie : image de la fiche mémo dans le cadre, et tout le cadre ramène à la localisation.
+        // Pathologie : image de la fiche mémo dans le cadre.
         const photo = document.createElement('div');
         photo.className = 'qa-photo';
         photo.innerHTML = '<img alt="" draggable="false">';
-        const relocate = document.createElement('button');
-        relocate.type = 'button';
-        relocate.className = 'qa-relocate';
-        relocate.innerHTML = '<span>' + ICON.left + 'Modifier la localisation</span>';
-        relocate.addEventListener('click', () => exitPath());
-        canvas.append(scene, pins, credit, up, photo, relocate);
+        canvas.append(scene, pins, credit, up, photo);
         pro.anat = {
             svg: svgEl, parts, scene, pins, credit, up, photo, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
             scenes: {}, sceneId: null, moving: false, mode: 'loc', pathKey: null,
@@ -2499,6 +2501,98 @@
     /* ---------- Labos prioritaires ---------- */
 
     let labDraft = [];
+    /* ---------- Volet Patient : les questions sous la racine Patient (toujours toute cochée, jamais affichée) ---------- */
+    function patientRoot() {
+        return pro.qc && pro.qc.steps.find((s) => s.node.id === 'patient');
+    }
+
+    function patientNodes() {
+        const sel = pro.qc.selections;
+        return nodesForStep('patient')
+            .filter((n) => !(n.visibilityRule == null && n.selectionType === 'multi'))
+            .filter((n) => nodeGate(n, sel).state === 'visible')
+            .map((n) => ({ node: n, children: n.children.filter((c) => isChildVisible(c, sel)) }))
+            .filter((q) => q.children.length);
+    }
+
+    function renderPatient() {
+        const body = $('pt-drawer-body');
+        const sel = pro.qc.selections;
+        body.textContent = '';
+        patientNodes().forEach(({ node, children }) => {
+            const sec = document.createElement('section');
+            sec.className = 'pt-q';
+            sec.innerHTML = '<h3></h3><div class="pt-chips"></div>';
+            sec.querySelector('h3').textContent = node.title;
+            const chips = sec.lastChild;
+            const cur = sel[node.id] || [];
+            children.forEach((c) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'pt-chip' + (cur.includes(c.id) ? ' on' : '');
+                b.setAttribute('aria-pressed', cur.includes(c.id) ? 'true' : 'false');
+                b.textContent = firstLine(c.label);
+                // Toucher le choix actif l'enlève : tout est facultatif.
+                b.addEventListener('click', () => {
+                    pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, node.id, c.id);
+                    renderQc();
+                });
+                chips.appendChild(b);
+            });
+            body.appendChild(sec);
+        });
+        if (!body.childNodes.length) body.innerHTML = '<p class="dw-empty">Aucun critère patient.</p>';
+        $('pt-clear').disabled = stepPicks('patient').length === 0;
+    }
+
+    /** Résumé sur le bouton Patient de l'écran Pathologie, et contenu du volet s'il est ouvert. */
+    function paintPatient() {
+        if (!pro.qc) return;
+        const sum = sphereSummary('patient');
+        $('qa-patient-sum').textContent = sum || 'Facultatif';
+        $('qa-patient').classList.toggle('set', !!sum);
+        $('qa-patient').hidden = !patientRoot();
+        if ($('pt-drawer').classList.contains('on')) renderPatient();
+    }
+
+    function openPatient() {
+        if (!pro.qc) return;
+        const view = document.querySelector('.view.on') || $('view-qc-home');
+        const back = $('pt-drawer-back');
+        const drawer = $('pt-drawer');
+        // Un seul volet, posé dans l'écran courant (sphères ou pathologie).
+        if (back.parentNode !== view) view.append(back, drawer);
+        renderPatient();
+        drawer.querySelector('.pd-drawer-body').scrollTop = 0;
+        back.hidden = false;
+        void back.offsetWidth;
+        back.classList.add('on');
+        drawer.classList.add('on');
+        drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePatient(instant) {
+        const back = $('pt-drawer-back');
+        const drawer = $('pt-drawer');
+        drawer.classList.remove('on');
+        drawer.setAttribute('aria-hidden', 'true');
+        back.classList.remove('on');
+        if (instant) back.hidden = true;
+        else setTimeout(() => { if (!back.classList.contains('on')) back.hidden = true; }, 320);
+    }
+
+    $('qa-patient').addEventListener('click', openPatient);
+    $('pt-drawer-x').addEventListener('click', () => closePatient());
+    $('pt-drawer-back').addEventListener('click', () => closePatient());
+    $('pt-done').addEventListener('click', () => closePatient());
+    $('pt-clear').addEventListener('click', () => {
+        if (!pro.qc) return;
+        const draft = Object.assign({}, pro.qc.selections);
+        nodesForStep('patient').forEach((n) => { if (!(n.visibilityRule == null && n.selectionType === 'multi')) delete draft[n.id]; });
+        pro.qc.selections = draft;
+        renderQc();
+    });
+
     /* ---------- Volet « Détails » : critères choisis, par étape, et le protocole d'où l'on vient ---------- */
     function openDrawer() {
         const p = pro.products;

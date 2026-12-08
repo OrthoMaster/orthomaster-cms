@@ -298,10 +298,6 @@
         .qa-canvas .qa-scene, .qa-canvas .qa-pins { transform-origin: var(--px, 50%) var(--py, 50%); transition: transform .6s cubic-bezier(.22, .8, .24, 1), opacity .25s ease; }
         .qa-canvas.path.zoomed .qa-scene, .qa-canvas.path.zoomed .qa-pins { transform: scale(var(--pz, 1)); }
         /* Toucher le cadre resserré : retour à la localisation. */
-        .qa-relocate { position: absolute; inset: 0; z-index: 5; display: none; align-items: flex-end; justify-content: center; padding: 0 0 .9rem; border: 0; background: none; color: var(--text-2); font-size: .85rem; font-weight: 500; }
-        .qa-relocate span { display: inline-flex; align-items: center; gap: .35rem; padding: .4rem .9rem; border-radius: 999px; background: rgba(14, 40, 65, .86); }
-        .qa-relocate svg { width: 1rem; height: 1rem; }
-        .qa-canvas.path .qa-relocate { display: flex; }
         /* Image de la fiche mémo de la pathologie choisie, posée dans le cadre à la place du corps. */
         .qa-photo { position: absolute; inset: .9rem .9rem 3.6rem; z-index: 4; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.96); transition: opacity .45s ease, transform .55s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
         .qa-photo.on { opacity: 1; transform: none; }
@@ -560,6 +556,29 @@
         .dw-row small { display: block; margin-bottom: .3rem; font-size: .8rem; color: var(--muted); }
         .dw-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
         .dw-chip { padding: .35rem .8rem; border: 1px solid var(--c); border-radius: 999px; background: var(--t); color: var(--text); font-size: .9rem; font-weight: 500; white-space: pre-line; }
+        /* Volet Patient : couleur de la sphère Patient. */
+        .pt-drawer { width: 36%; min-width: 26rem; --pt: #25C2C4; --pt-tint: #124459; }
+        .pt-ico { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--pt, #25C2C4); color: var(--on-color); }
+        .pt-ico svg { width: 1.35rem; height: 1.35rem; }
+        .pt-drawer .pd-drawer-head h2 small { display: block; margin-top: .1rem; font-size: .8rem; font-weight: 500; color: var(--muted); }
+        .pt-q { margin-bottom: 1.5rem; }
+        .pt-q h3 { margin: 0 0 .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+        .pt-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+        .pt-chip { min-height: 3.4rem; padding: .5rem .8rem; border: 1.5px solid var(--pt); border-radius: 1rem; background: var(--card); color: var(--text); font-size: .98rem; font-weight: 500; line-height: 1.25; transition: background-color .15s, color .15s, transform .1s; }
+        .pt-chip:active { transform: scale(.98); }
+        .pt-chip.on { background: var(--pt); color: var(--on-color); font-weight: 700; }
+        .pt-foot { flex: none; display: flex; gap: .7rem; padding: 1rem 1.3rem 1.2rem; border-top: 1px solid var(--line); }
+        .pt-foot .qc-mode { flex: 1; width: auto; min-height: 3.6rem; margin: 0; }
+        .pt-foot .qc-cta { flex: 2; width: auto; min-height: 3.6rem; }
+        /* Bouton Patient de l'écran Pathologie : icône et couleur de la sphère Patient, résumé du profil choisi. */
+        .qa-patient { margin-right: auto; display: flex; align-items: center; gap: .7rem; min-width: 0; max-width: 22rem; min-height: 3.8rem; padding: .45rem 1.1rem .45rem .5rem; border: 1.5px solid #25C2C4; border-radius: 999px; background: #124459; color: var(--text); text-align: left; }
+        .qa-patient[hidden] { display: none; }
+        .qa-patient .pt-ico { --pt: #25C2C4; }
+        .qa-patient:active { transform: scale(.98); }
+        .qa-patient-txt { min-width: 0; display: flex; flex-direction: column; }
+        .qa-patient-txt b { font-size: .95rem; }
+        .qa-patient-txt small { font-size: .8rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .qa-patient.set .qa-patient-txt small { color: #9DE4E4; font-weight: 600; }
         .dw-route { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
         .dw-sep { display: flex; color: var(--muted); }
         .dw-sep svg { width: .9rem; height: .9rem; }

@@ -35,6 +35,25 @@
         <button type="button" class="qc-mode" id="qh-mode" disabled>Mode d'action</button>
         <button type="button" class="qc-cta" id="qh-cta" disabled>Chargement…</button>
     </footer>
+    {{-- Volet Patient : s'ouvre depuis la sphère Patient ou le bouton Patient de l'écran Pathologie
+         (le script le déplace dans l'écran courant). Les choix s'appliquent tout de suite. --}}
+    <div class="pd-drawer-back" id="pt-drawer-back" hidden></div>
+    <aside class="pd-drawer pt-drawer" id="pt-drawer" aria-hidden="true">
+        <div class="pd-drawer-head">
+            <span class="pt-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            </span>
+            <h2>Patient<small>Facultatif</small></h2>
+            <button type="button" class="dlg-x" id="pt-drawer-x" aria-label="Fermer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <div class="pd-drawer-body" id="pt-drawer-body"></div>
+        <div class="pt-foot">
+            <button type="button" class="qc-mode" id="pt-clear">Effacer</button>
+            <button type="button" class="qc-cta" id="pt-done">Valider</button>
+        </div>
+    </aside>
 </section>
 
 {{-- Que choisir ? — localisation sur le corps : on zoome de la silhouette entière jusqu'au segment, puis on précise à droite. --}}
@@ -66,6 +85,13 @@
                 <button type="button" class="qc-cta" id="qa-path">Choisir la pathologie</button>
                 <button type="button" class="qc-mode" id="qa-home">Retour à Que choisir</button>
                 <div class="qa-foot-path">
+                    {{-- Même icône et même couleur que la sphère Patient. --}}
+                    <button type="button" class="qa-patient" id="qa-patient">
+                        <span class="pt-ico">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                        </span>
+                        <span class="qa-patient-txt"><b>Patient</b><small id="qa-patient-sum">Facultatif</small></span>
+                    </button>
                     <button type="button" class="qc-mode" id="qa-mode" disabled>Mode d'action</button>
                     <button type="button" class="qc-cta" id="qa-cta" disabled>Chargement…</button>
                 </div>
