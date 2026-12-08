@@ -29,6 +29,9 @@ def highlight(path):
 # Vue d'ensemble du genou, rendue avant que le script ne note les pastilles libres.
 FREE_DEFAULT = {'mem-inf-gen': ['gen-pos', 'gen-glob']}
 
+# python3 package.py [scène…] : seules ces scènes sont réencodées ; scenes.json est toujours reconstruit en entier.
+import sys
+ONLY = set(sys.argv[1:])
 scenes = {}
 total = 0
 for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
@@ -36,7 +39,8 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     sid = os.path.basename(meta_path)[:-5]
     meta = json.load(open(meta_path))
     os.makedirs(f'{DST}/{folder}', exist_ok=True)
-    Image.open(f'{SRC}/{folder}/{sid}.png').save(f'{DST}/{folder}/{sid}.webp', 'WEBP', quality=82, method=4)
+    encode = not ONLY or sid in ONLY
+    encode and Image.open(f'{SRC}/{folder}/{sid}.png').save(f'{DST}/{folder}/{sid}.webp', 'WEBP', quality=82, method=4)
     sc = {'img': f'{folder}/{sid}.webp', 'pills': meta['pills']}
     free = meta.get('free') or FREE_DEFAULT.get(sid)
     if free:
@@ -45,7 +49,7 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
         sc['from'] = FROM[sid]
     ov = {}
     for cid in meta.get('overlays', []):
-        highlight(f'{SRC}/{folder}/{sid}__{cid}.png').save(f'{DST}/{folder}/{sid}__{cid}.webp', 'WEBP', quality=85, method=4)
+        encode and highlight(f'{SRC}/{folder}/{sid}__{cid}.png').save(f'{DST}/{folder}/{sid}__{cid}.webp', 'WEBP', quality=85, method=4)
         ov[cid] = f'{folder}/{sid}__{cid}.webp'
     if ov:
         sc['overlays'] = ov

@@ -1524,6 +1524,11 @@
                 dot.style.top = y + 'px';
                 dot.hidden = b.hidden;
                 it.dir = x < W / 2 ? 'left' : 'right';
+                // Étiquette longue qui ne tient pas de son côté : elle passe de l'autre, sinon elle couvrirait son propre point.
+                const fitsLeft = x - GAP - w >= 8;
+                const fitsRight = x + GAP + w <= W - 8;
+                if (it.dir === 'left' && !fitsLeft && fitsRight) it.dir = 'right';
+                else if (it.dir === 'right' && !fitsRight && fitsLeft) it.dir = 'left';
                 it.left = it.dir === 'left' ? x - GAP - w : x + GAP;
                 groups[it.dir].push(it);
             } else {
