@@ -31,7 +31,7 @@ SCENES = {
     # ===== Corps entier et zones (les deux côtés du corps)
     'corps': dict(dir='corps', az=0, el=0, both=True, mus=.25, pad=1.12, margin=.05,
         focus=['Vertebra C3', 'Calcaneus', 'Hip bone', 'Clavicle', 'Distal phalanx of third finger of hand'],
-        pills={'tronc': ['Body of sternum'], 'mem-sup': [('Humerus', ('u', .3, .6))], 'mem-inf': [('Femur', ('u', .3, .6))]}),
+        pills={'tronc': ['Body of sternum'], 'mem-sup': [('Humerus', ('u', .3, .6))], 'mem-inf': [('Femur.l', ('u', .3, .6))]}),  # jambe gauche du sujet : fait pendant au membre supérieur (côté droit)
     'tronc': dict(dir='corps', az=30, el=5, both=True, mus=.25, hide=HAND, margin=.1,
         focus=['Vertebra C3', 'Hip bone', 'Clavicle', 'First rib', 'Twelfth rib'],
         pills={'tronc-rac-hau': [('Body of sternum', ('u', .6, 1))], 'tronc-rac-bas': ['Vertebra L3'],

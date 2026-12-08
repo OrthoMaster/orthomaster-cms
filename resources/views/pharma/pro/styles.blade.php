@@ -279,7 +279,10 @@
         /* Trait du point à l'étiquette : même épaisseur (3 px) et même couleur que le point. */
         .qa-lines path { fill: none; stroke: var(--qc-sel); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
         .qa-lines path.on { stroke-width: 3.5; }
+        /* Structure en arrière-plan : trait pointillé (convention des arêtes cachées) et point voilé. */
+        .qa-lines path.behind { stroke-dasharray: 1 7; stroke-width: 3.5; }
         .qa-dot { position: absolute; width: .9rem; height: .9rem; margin: -.45rem 0 0 -.45rem; border-radius: 50%; background: var(--qc-sel); box-shadow: 0 0 0 3px var(--bg); }
+        .qa-dot.behind { background: rgba(14, 40, 65, .55); box-shadow: inset 0 0 0 3px var(--qc-sel); opacity: .9; }
         /* Choix sans position connue sur l'image : rangés en bas du cadre. */
         .qa-pinrow { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
         .qa-pinrow .qa-pin { position: static; }

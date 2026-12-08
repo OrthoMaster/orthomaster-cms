@@ -13,7 +13,7 @@
      0.2201
     ],
     "mem-inf": [
-     0.5223,
+     0.6327,
      0.573
     ]
    },
@@ -126,6 +126,9 @@
      0.6033
     ]
    },
+   "behind": [
+    "tronc-rac-bas"
+   ],
    "from": "corps"
   },
   "gen-ant": {
@@ -2005,6 +2008,9 @@
      0.4332
     ]
    },
+   "behind": [
+    "rach-hau-thor"
+   ],
    "from": "tronc"
   }
  }

@@ -1512,16 +1512,17 @@
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'qa-pin' + ((sel[node.id] || []).includes(c.id) ? ' on' : '');
+            b.dataset.id = c.id;
             b.textContent = firstLine(c.label);
             b.addEventListener('click', () => applyAnat(node.id, c.id));
             let pos = null;
             // free : place choisie à la main (vue de dos, genou entier…), sans point posé sur une structure.
-            if (sc && sc.pills && sc.pills[c.id]) pos = { kind: 'img', at: sc.pills[c.id], side: (sc.free || []).includes(c.id) ? 'middle' : 'dot' };
+            if (sc && sc.pills && sc.pills[c.id]) pos = { kind: 'img', at: sc.pills[c.id], side: (sc.free || []).includes(c.id) ? 'middle' : 'dot', behind: (sc.behind || []).includes(c.id) };
             else if (!sc && ANAT_PIN_POS[c.id]) pos = { kind: 'svg', at: ANAT_PIN_POS[c.id], side: ANAT_PIN_POS[c.id][2] };
             b.style.setProperty('--i', a.pinItems.length + row.children.length);
             if (pos) {
                 const dot = pos.side === 'dot' ? document.createElement('span') : null;
-                if (dot) { dot.className = 'qa-dot' + (b.classList.contains('on') ? ' on' : ''); a.pins.appendChild(dot); }
+                if (dot) { dot.className = 'qa-dot' + (b.classList.contains('on') ? ' on' : '') + (pos.behind ? ' behind' : ''); a.pins.appendChild(dot); }
                 a.pins.appendChild(b);
                 a.pinItems.push({ b, dot, pos });
             } else row.appendChild(b);
@@ -1545,6 +1546,8 @@
         const vb = a.target || a.vb;
         const k = Math.min(W / vb[2], H / vb[3]);
         const GAP = 34;
+        // Écart vertical minimal entre deux étiquettes : assez pour qu'on les lise comme deux choix distincts.
+        const SPACE = 20;
         const groups = { left: [], right: [], free: [] };
         a.pinItems.forEach((it) => {
             const { b, dot, pos } = it;
@@ -1577,6 +1580,8 @@
                 if (it.dir === 'left' && !fitsLeft && fitsRight) it.dir = 'right';
                 else if (it.dir === 'right' && !fitsRight && fitsLeft) it.dir = 'left';
                 it.left = it.dir === 'left' ? x - GAP - w : x + GAP;
+                // Structure située derrière (rachis vu de face…) : étiquette rejetée au bord du cadre, hors du corps.
+                if (pos.behind) it.left = it.dir === 'left' ? 12 : W - w - 12;
                 groups[it.dir].push(it);
             } else {
                 if (pos.side === 'start') it.left = x;
@@ -1593,7 +1598,7 @@
                 for (let j = 0; j < i; j++) {
                     const q = list[j];
                     const overlapX = sameColumn || (p.left < q.left + q.w + 6 && q.left < p.left + p.w + 6);
-                    if (overlapX && p.top < q.top + q.h + 8) p.top = q.top + q.h + 8;
+                    if (overlapX && p.top < q.top + q.h + SPACE) p.top = q.top + q.h + SPACE;
                 }
             });
             if (sameColumn && list.length > 1) {
@@ -1616,13 +1621,13 @@
         const clash = (p, top) => {
             if (top < 8 || top + p.h > H - 8) return true;
             if (dots.some((d) => d !== p && d.x > p.left - R && d.x < p.left + p.w + R && d.y > top - R && d.y < top + p.h + R)) return true;
-            return shown.some((q) => q !== p && p.left < q.left + q.w + 6 && q.left < p.left + p.w + 6 && top < q.top + q.h + 6 && q.top < top + p.h + 6);
+            return shown.some((q) => q !== p && p.left < q.left + q.w + SPACE && q.left < p.left + p.w + SPACE && top < q.top + q.h + SPACE - 2 && q.top < top + p.h + SPACE - 2);
         };
         shown.forEach((p) => {
             if (!clash(p, p.top)) return;
             const tries = [];
             dots.forEach((d) => { if (d !== p) tries.push(d.y - R - p.h, d.y + R); });
-            shown.forEach((q) => { if (q !== p) tries.push(q.top - p.h - 8, q.top + q.h + 8); });
+            shown.forEach((q) => { if (q !== p) tries.push(q.top - p.h - SPACE, q.top + q.h + SPACE); });
             const ok = tries.filter((t) => !clash(p, t)).sort((u, v) => Math.abs(u - p.top) - Math.abs(v - p.top));
             if (ok.length) p.top = ok[0];
         });
@@ -1651,7 +1656,7 @@
             const ex = p.dir === 'left' ? p.left + p.w : p.left;
             const ln = document.createElementNS(SVG_NS, 'path');
             ln.setAttribute('d', 'M' + p.x + ',' + p.y + ' L' + (p.dir === 'left' ? ex + 10 : ex - 10) + ',' + (p.top + p.h / 2) + ' L' + ex + ',' + (p.top + p.h / 2));
-            ln.setAttribute('class', p.b.classList.contains('on') ? 'on' : '');
+            ln.setAttribute('class', (p.b.classList.contains('on') ? 'on' : '') + (p.pos.behind ? ' behind' : ''));
             lines.appendChild(ln);
         });
     }

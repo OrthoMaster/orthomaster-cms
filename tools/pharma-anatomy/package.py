@@ -28,6 +28,8 @@ def highlight(path):
     return fill
 # Vue d'ensemble du genou, rendue avant que le script ne note les pastilles libres.
 FREE_DEFAULT = {'mem-inf-gen': ['gen-pos', 'gen-glob']}
+# Structures vues à travers le corps (rachis derrière le ventre ou les côtes) : point creux, trait pointillé, étiquette au bord.
+BEHIND = {'tronc': ['tronc-rac-bas'], 'tronc-rac-hau': ['rach-hau-thor']}
 
 # python3 package.py [scène…] : seules ces scènes sont réencodées ; scenes.json est toujours reconstruit en entier.
 import sys
@@ -64,6 +66,8 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     free = meta.get('free') or FREE_DEFAULT.get(sid)
     if free:
         sc['free'] = free
+    if sid in BEHIND:
+        sc['behind'] = BEHIND[sid]
     if sid in FROM:
         sc['from'] = FROM[sid]
     ov = {}
