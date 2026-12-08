@@ -381,7 +381,28 @@
         .btn-dev { background: var(--accent-tint); color: var(--accent); border: 2px dashed var(--accent); }
 
         /* --- Compte à rebours avant retour au mode public --- */
-        .count-num { width: 6rem; height: 6rem; margin: .5rem auto 1.25rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.6rem; font-weight: 700; color: var(--accent); background: var(--accent-tint); }
+        /* Compte à rebours de fin du mode Pro. */
+        .cd-dlg { max-width: 36rem; padding: 2.2rem 2.2rem 2rem; text-align: center; }
+        .cd-dlg h3 { margin: 1.4rem 0 .5rem; font-size: 1.5rem; }
+        .cd-dlg p { margin: 0 auto; max-width: 24rem; color: var(--text-2); line-height: 1.5; }
+        .cd-dlg p b { color: var(--text); font-weight: 600; }
+        .cd-ring { position: relative; width: 10rem; height: 10rem; margin: 0 auto; }
+        .cd-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .cd-track { fill: none; stroke: var(--line); stroke-width: 6; }
+        .cd-bar { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 0; transition: stroke .4s; }
+        .cd-ring.run .cd-bar { animation: cd-drain var(--cd-dur, 10s) linear forwards; }
+        @keyframes cd-drain { to { stroke-dashoffset: 339.3; } }
+        .cd-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .count-num { font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+        .count-num.tick { animation: cd-tick .45s cubic-bezier(.22, .8, .24, 1); }
+        @keyframes cd-tick { from { transform: scale(1.25); opacity: .4; } to { transform: none; opacity: 1; } }
+        .cd-center small { margin-top: .3rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+        .cd-ring.urgent .cd-bar { stroke: var(--danger); }
+        .cd-ring.urgent .count-num { color: var(--danger); }
+        .cd-actions { display: flex; gap: .8rem; margin-top: 1.8rem; }
+        .cd-actions .btn { flex: 1; min-height: 3.6rem; white-space: nowrap; }
+        .cd-actions .btn-primary { flex: 1.4; }
+        @media (prefers-reduced-motion: reduce) { .cd-ring.run .cd-bar, .count-num.tick { animation: none; } }
 
         /* ===================== ÉCONOMISEUR ===================== */
         #screensaver { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity 1.2s ease; }
@@ -530,11 +551,24 @@
 </div>
 
 <div class="backdrop" id="dlg-countdown" hidden>
-    <div class="dialog" style="max-width: 26rem; text-align: center">
+    {{-- Fin du mode Pro : anneau qui se vide en continu autour des secondes restantes ; rouge sur les 3 dernières. --}}
+    <div class="dialog cd-dlg">
+        <div class="cd-ring" id="cd-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="cd-track" cx="60" cy="60" r="54"/>
+                <circle class="cd-bar" id="cd-bar" cx="60" cy="60" r="54"/>
+            </svg>
+            <div class="cd-center">
+                <span class="count-num" id="count-num">10</span>
+                <small>secondes</small>
+            </div>
+        </div>
         <h3>Toujours là ?</h3>
-        <p style="margin-bottom: .5rem">L'écran revient au mode client dans</p>
-        <div class="count-num" id="count-num">10</div>
-        <button type="button" class="btn btn-primary btn-block" id="count-stay">Rester en mode Pro</button>
+        <p>Sans action de votre part, l'écran repasse en <b>mode client</b> et la session Pro se ferme.</p>
+        <div class="cd-actions">
+            <button type="button" class="btn btn-ghost" id="count-quit">Quitter maintenant</button>
+            <button type="button" class="btn btn-primary" id="count-stay">Rester en mode Pro</button>
+        </div>
     </div>
 </div>
 
@@ -1281,9 +1315,10 @@
             .some((v) => v.id !== 'scan-video' && !v.paused && !v.ended);
     }
 
-    function activity() {
+    function activity(e) {
         lastActivity = Date.now();
-        if (countdown) stopCountdown();
+        // Dans la fenêtre du compte à rebours, ses boutons décident (« Quitter maintenant » doit rester touchable).
+        if (countdown && !(e && e.target && e.target.closest && e.target.closest('#dlg-countdown .dialog'))) stopCountdown();
     }
     ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, activity, true));
 
@@ -1377,11 +1412,25 @@
     function startCountdown() {
         let left = PRIVATE_COUNTDOWN_S;
         closeDialogs();
-        $('count-num').textContent = left;
+        const ring = $('cd-ring');
+        const num = $('count-num');
+        const paint = () => {
+            num.textContent = Math.max(0, left);
+            num.classList.remove('tick');
+            void num.offsetWidth;
+            num.classList.add('tick');
+            ring.classList.toggle('urgent', left <= 3);
+        };
+        // L'anneau se vide d'un seul mouvement sur toute la durée.
+        ring.style.setProperty('--cd-dur', PRIVATE_COUNTDOWN_S + 's');
+        ring.classList.remove('run');
+        void ring.offsetWidth;
+        ring.classList.add('run');
+        paint();
         openDialog('dlg-countdown');
         countdown = setInterval(() => {
             left -= 1;
-            $('count-num').textContent = Math.max(0, left);
+            paint();
             if (left <= 0) enterPublic();
         }, 1000);
     }
@@ -1391,8 +1440,10 @@
         clearInterval(countdown);
         countdown = null;
         $('dlg-countdown').hidden = true;
+        $('cd-ring').classList.remove('run', 'urgent');
     }
     $('count-stay').addEventListener('click', stopCountdown);
+    $('count-quit').addEventListener('click', enterPublic);
 
     /* ---------- Lecture de la carte QR pharmacien ---------- */
 
