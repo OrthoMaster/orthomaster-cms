@@ -216,7 +216,13 @@ SCENES = {
                  'memi-pime-2': ['Dorsal tarsometatarsal ligaments'] + [(c + ' cuneiform bone', ('f', .7, 1)) for c in ['Medial', 'Intermediate', 'Lateral']],
                  'memi-pime-3': ['Metatarsal interosseous ligaments', ('Third metatarsal bone', ('f', .3, .7))],
                  'memi-pime-4': P('Navicular bone')}),
-    'pie-hal': dict(hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-inf', az=-90, el=30, focus=['First metatarsal bone', 'Distal phalanx of first finger of foot'],
+    'pie-hal': dict(hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens|(second|third|fourth|fifth) finger of foot|interphalangeal joints of foot|interphalangeal ligaments of foot|metatarsophalangeal joints', dir='membre-inf', az=-90, el=10,
+        focus=[('First metatarsal bone', ('f', .3, 1)), 'Distal phalanx of first finger of foot', 'Sesamoid bones of foot'],
+        # Points d'ancrage distincts : sinon IP et phalanges tombent au même endroit.
+        anchors={'memi-piha-1': [('First metatarsal bone', ('f', .9, 1)), ('Proximal phalanx of first finger of foot', ('f', 0, .1))],
+                 'memi-piha-2': ['Sesamoid bones of foot'],
+                 'memi-piha-3': [('Proximal phalanx of first finger of foot', ('f', .9, 1)), ('Distal phalanx of first finger of foot', ('f', 0, .15))],
+                 'memi-piha-4': [('Distal phalanx of first finger of foot', ('f', .5, 1))]},
         targets={'memi-piha-1': [('First metatarsal bone', ('f', .8, 1)), ('Proximal phalanx of first finger of foot', ('f', 0, .2))],
                  'memi-piha-2': P('Sesamoid bones of foot'),
                  'memi-piha-3': [('Proximal phalanx of first finger of foot', ('f', .8, 1)), ('Distal phalanx of first finger of foot', ('f', 0, .3)), 'Articular capsule of interphalangeal joint of great toe'],
@@ -525,7 +531,7 @@ for sid in args:
 
     meta = {'pills': {}, 'overlays': []}
     for cid, parts in targets.items():
-        pts = points(parts, center, axes)
+        pts = points((sc.get('anchors') or {}).get(cid, parts), center, axes)
         c = sum(pts, mathutils.Vector()) / len(pts)
         p = world_to_camera_view(bpy.context.scene, cam, c)
         meta['pills'][cid] = [round(min(.97, max(.03, p.x)), 4), round(min(.97, max(.03, 1 - p.y)), 4)]

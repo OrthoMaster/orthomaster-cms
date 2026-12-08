@@ -1603,15 +1603,34 @@
             }
             const minTop = 8;
             const shift = list.length ? Math.max(0, minTop - Math.min(...list.map((p) => p.top))) : 0;
-            list.forEach((p) => {
-                p.top = Math.min(H - p.h - 8, p.top + shift);
-                p.b.style.left = p.left + 'px';
-                p.b.style.top = p.top + 'px';
-            });
+            list.forEach((p) => { p.top = Math.min(H - p.h - 8, p.top + shift); });
         };
         settle(groups.left, true);
         settle(groups.right, true);
         settle(groups.free, false);
+        // Une étiquette ne doit cacher ni le point d'une autre, ni une autre étiquette : sinon on la monte ou la descend
+        // jusqu'à la place libre la plus proche.
+        const shown = a.pinItems.filter((it) => !it.b.hidden && it.left != null);
+        const dots = shown.filter((it) => it.pos.side === 'dot');
+        const R = 9;
+        const clash = (p, top) => {
+            if (top < 8 || top + p.h > H - 8) return true;
+            if (dots.some((d) => d !== p && d.x > p.left - R && d.x < p.left + p.w + R && d.y > top - R && d.y < top + p.h + R)) return true;
+            return shown.some((q) => q !== p && p.left < q.left + q.w + 6 && q.left < p.left + p.w + 6 && top < q.top + q.h + 6 && q.top < top + p.h + 6);
+        };
+        shown.forEach((p) => {
+            if (!clash(p, p.top)) return;
+            const tries = [];
+            dots.forEach((d) => { if (d !== p) tries.push(d.y - R - p.h, d.y + R); });
+            shown.forEach((q) => { if (q !== p) tries.push(q.top - p.h - 8, q.top + q.h + 8); });
+            const ok = tries.filter((t) => !clash(p, t)).sort((u, v) => Math.abs(u - p.top) - Math.abs(v - p.top));
+            if (ok.length) p.top = ok[0];
+        });
+        a.pinItems.forEach((p) => {
+            if (p.left == null) return;
+            p.b.style.left = p.left + 'px';
+            p.b.style.top = p.top + 'px';
+        });
         // Traits du point à l'étiquette.
         let lines = a.pins.querySelector('.qa-lines');
         if (!lines) {
