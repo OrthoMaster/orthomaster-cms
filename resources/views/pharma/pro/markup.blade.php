@@ -82,7 +82,13 @@
             <div class="qa-list" id="qa-list"></div>
             {{-- Localisation : passer à la pathologie, ou revenir aux sphères. Pathologie : mode d'action et dispositifs. Rien ne part tout seul. --}}
             <div class="qa-foot" id="qa-foot" hidden>
-                <button type="button" class="qc-cta" id="qa-path">Choisir la pathologie</button>
+                {{-- Couleur et icône de la sphère Pathologie. --}}
+                <button type="button" class="qc-cta qa-path-btn" id="qa-path">
+                    <span class="qa-path-ico">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h2M13 3h2M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v2.5a4.5 4.5 0 0 0 9 0V12"/><circle cx="19" cy="10" r="2"/></svg>
+                    </span>
+                    Choisir la pathologie
+                </button>
                 <button type="button" class="qc-mode" id="qa-home">Retour à Que choisir</button>
                 <div class="qa-foot-path">
                     {{-- Même icône et même couleur que la sphère Patient. --}}

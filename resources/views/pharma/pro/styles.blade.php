@@ -574,8 +574,15 @@
         .pt-foot .qc-mode { flex: 1; width: auto; min-height: 3.6rem; margin: 0; }
         .pt-foot .qc-cta { flex: 2; width: auto; min-height: 3.6rem; }
         /* Bouton Patient de l'écran Pathologie : icône et couleur de la sphère Patient, résumé du profil choisi. */
-        .qa-patient { margin-right: auto; display: flex; align-items: center; gap: .7rem; min-width: 17rem; max-width: 24rem; min-height: 3.8rem; padding: .45rem 1.1rem .45rem .5rem; border: 1.5px solid #25C2C4; border-radius: 999px; background: #124459; color: var(--text); text-align: left; }
+        .qa-patient { margin-right: auto; display: flex; align-items: center; gap: .7rem; min-width: 13.6rem; max-width: 24rem; min-height: 3.8rem; padding: .45rem 1.1rem .45rem .5rem; border: 1.5px solid #25C2C4; border-radius: 999px; background: #124459; color: var(--text); text-align: left; }
         .qa-patient[hidden] { display: none; }
+        /* « Choisir la pathologie » : couleur et icône de la sphère Pathologie. */
+        .qc-cta.qa-path-btn { justify-content: center; gap: .8rem; background: #FB8D40; color: var(--on-color); font-weight: 700; }
+        .qc-cta.qa-path-btn:not(:disabled):active { background: #E07A30; }
+        .qc-cta.qa-path-btn:disabled { background: var(--card); color: var(--muted); }
+        .qa-path-ico { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .18); }
+        .qa-path-ico svg { width: 1.4rem; height: 1.4rem; }
+        .qa-path-btn:disabled .qa-path-ico { background: var(--raised); }
         .qa-patient .pt-ico { --pt: #25C2C4; }
         .qa-patient:active { transform: scale(.98); }
         .qa-patient-txt { min-width: 0; display: flex; flex-direction: column; }
