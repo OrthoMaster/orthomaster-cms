@@ -286,6 +286,7 @@
         /* Choix sans position connue sur l'image : rangés en bas du cadre. */
         .qa-pinrow { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
         .qa-pinrow .qa-pin { position: static; }
+        .qa-pin.wrap { white-space: normal; max-width: 13rem; line-height: 1.2; border-radius: 1.2rem; text-align: left; }
         /* Repère d'orientation (bas gauche) : silhouette au trait et cadre à quatre coins sur la zone montrée. */
         .qa-mini {
             position: absolute; left: 1rem; bottom: 1rem; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .35rem;

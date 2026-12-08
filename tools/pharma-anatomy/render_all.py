@@ -125,7 +125,11 @@ SCENES = {
     'mem-sup-cou': dict(dir='membre-sup', az=0, el=0, focus=[('Humerus', ('u', 0, .4)), 'Radius', 'Ulna'],
         pills={'cou-cou': [('Humerus', ('u', 0, .08))], 'cou-bra': [('Radius', ('u', .3, .7)), ('Ulna', ('u', .3, .7))]}),
     # Vue de dos (bras droit) : olécrane et nerf ulnaire sont en arrière. Sans muscles ; os, ligaments et nerfs.
-    'cou-cou': dict(dir='membre-sup', az=180, el=0, mus=0, nerves=True, focus=[('Humerus', ('u', 0, .25)), ('Ulna', ('u', .7, 1)), ('Radius', ('u', .75, 1))],
+    'cou-cou': dict(dir='membre-sup', az=180, el=0, mus=0, nerves=True,
+        # Épicondyle latéral vert d'eau, épitrochlée (médial) lavande, olécrane pêche, tête radiale + ligament annulaire rose.
+        ptint=[(('Humerus', ('u', 0, .1), ('m', 0, .4)), '8FD9B6'), (('Humerus', ('u', 0, .14), ('m', .55, 1)), 'B9A6EA'),
+               (('Ulna', ('u', .85, 1)), 'F3C9A8'), (('Radius', ('u', .92, 1)), 'F29DB4')],
+        tint=[(r'^annular ligament of radius', 'F29DB4', .9)], focus=[('Humerus', ('u', 0, .25)), ('Ulna', ('u', .7, 1)), ('Radius', ('u', .75, 1))],
         targets={'mems-cou-1': [('Humerus', ('u', 0, .1), ('m', 0, .4))], 'mems-cou-2': [('Humerus', ('u', 0, .1), ('m', .6, 1))],
                  'mems-cou-3': [('Ulna', ('u', .88, 1)), ('Ulnar nerve', ('z', -.04, .04))],
                  'mems-cou-4': ['Annular ligament of radius', ('Radius', ('u', .9, 1))]}),
@@ -553,6 +557,31 @@ for sid in args:
         o.hide_render = hide
         o.data.materials.clear()
         o.data.materials.append(next((m for rx, m in tints if rx.search(o.name)), mats[f]))
+    # ptint : [(partie, couleur)] — teinte une partie d'une structure (épicondyle latéral / médial…) par couleur de sommets :
+    # pas de découpe, la teinte se fond sur un ou deux millimètres au bord de la zone.
+    if sc.get('ptint'):
+        by_obj = {}
+        for part, hexc in sc['ptint']:
+            name, filters = spec(part)
+            by_obj.setdefault(obj(name).name, []).append((filters, hexc))
+        for oname, lst in by_obj.items():
+            o = bpy.data.objects[oname]
+            base = COLORS[o['fam']][0]
+            cols = [hx(base)] * len(o.data.vertices)
+            for filters, hexc in lst:
+                c = hx(hexc)
+                cols = [c if k else old for k, old in zip(keep_mask(o, filters, center, axes), cols)]
+            o.data = o.data.copy()
+            attr = o.data.color_attributes.new('tint', 'FLOAT_COLOR', 'POINT')
+            for k, c in enumerate(cols):
+                attr.data[k].color = (*c, 1)
+            m = material(f'{sid}-pt-{oname}', base, .55, 1)
+            nt = m.node_tree
+            at = nt.nodes.new('ShaderNodeAttribute')
+            at.attribute_name = 'tint'
+            nt.links.new(at.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color'])
+            o.data.materials.clear()
+            o.data.materials.append(m)
     SAMPLES = sc.get('samples', 20)  # plus d'échantillons quand beaucoup d'os sont transparents (sinon grain)
     render_cycles(f'{out}/{sid}.png')
 

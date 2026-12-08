@@ -1616,8 +1616,9 @@
                 x = (W - vb[2] * k) / 2 + (pos.at[0] - vb[0]) * k;
                 y = (H - vb[3] * k) / 2 + (pos.at[1] - vb[1]) * k;
             }
-            const w = b.offsetWidth;
-            const h = b.offsetHeight;
+            b.classList.remove('wrap');
+            let w = b.offsetWidth;
+            let h = b.offsetHeight;
             it.x = x;
             it.y = y;
             it.w = w;
@@ -1639,16 +1640,29 @@
                 if (edge && pos.kind === 'img') {
                     const ox = (W - side) / 2;
                     const oy = (H - side) / 2;
-                    const rows = edge.filter((r, k) => r && Math.abs(oy + ((k + .5) / edge.length) * side - y) < h * 1.6);
+                    const rows = edge.filter((r, k) => r && Math.abs(oy + ((k + .5) / edge.length) * side - y) < h * .9 + 10);
                     if (rows.length) {
-                        const bl = ox + Math.min(...rows.map((r) => r[0])) * side - 18 - w;
-                        const br = ox + Math.max(...rows.map((r) => r[1])) * side + 18;
-                        const okL = bl >= 8;
-                        const okR = br + w <= W - 8;
-                        if (it.dir === 'left' && !okL && okR) it.dir = 'right';
-                        else if (it.dir === 'right' && !okR && okL) it.dir = 'left';
-                        if (it.dir === 'left' && okL) it.left = Math.min(it.left, bl);
-                        if (it.dir === 'right' && okR) it.left = Math.max(it.left, br);
+                        const xl = ox + Math.min(...rows.map((r) => r[0])) * side - 14;
+                        const br = ox + Math.max(...rows.map((r) => r[1])) * side + 14;
+                        const fit = () => ({ L: xl - w >= 8, R: br + w <= W - 8 });
+                        let f = fit();
+                        const own = () => (it.dir === 'left' ? f.L : f.R);
+                        // Trop longue pour sortir de son côté : on la passe sur deux lignes et on réessaie.
+                        if (!own()) {
+                            b.classList.add('wrap');
+                            w = b.offsetWidth;
+                            h = b.offsetHeight;
+                            it.w = w;
+                            it.h = h;
+                            it.top = y - h / 2;
+                            f = fit();
+                        }
+                        // Toujours pas : de son côté collée au bord du cadre si elle ne mord que peu sur l'image,
+                        // sinon de l'autre côté si elle y tient dehors.
+                        const over = it.dir === 'left' ? w + 8 - xl : br + w - (W - 8);
+                        if (!own() && over > 48 && (it.dir === 'left' ? f.R : f.L)) it.dir = it.dir === 'left' ? 'right' : 'left';
+                        if (it.dir === 'left') it.left = f.L ? Math.min(x - GAP - w, xl - w) : 8;
+                        else it.left = f.R ? Math.max(x + GAP, br) : W - 8 - w;
                     }
                 }
                 // Structure située derrière (rachis vu de face…) : étiquette un peu plus écartée, hors du corps.

@@ -31,11 +31,13 @@ FREE_DEFAULT = {'mem-inf-gen': ['gen-pos', 'gen-glob']}
 # Structures vues à travers le corps (rachis derrière le ventre ou les côtes) : point creux, trait pointillé, étiquette au bord.
 # Scènes où les étiquettes se posent hors de la silhouette (demande client) : on joint le contour de l'image,
 # bord gauche et droit de la partie opaque sur 40 bandes horizontales (fractions de l'image).
-OUTSIDE = {'mem-inf-che', 'che-glob', 'cui-lat', 'gen-ant', 'gen-glob'}
+OUTSIDE = {'cou-cou', 'mem-inf-che', 'che-glob', 'cui-lat', 'gen-ant', 'gen-glob'}
 
 
 def edges(path, n=40):
-    a = Image.open(path).getchannel('A').resize((200, n * 5))
+    # Ouverture morphologique : les nerfs et vaisseaux fins (quelques pixels) ne comptent pas dans la silhouette.
+    a = Image.open(path).getchannel('A').point(lambda v: 255 if v > 60 else 0)
+    a = a.filter(ImageFilter.MinFilter(17)).filter(ImageFilter.MaxFilter(17)).resize((200, n * 5))
     W_, H_ = a.size
     px = a.load()
     rows = []
