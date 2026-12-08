@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Numéro de version lisible des écrans (« v12 ») : augmente de 1 chaque fois que l'empreinte
+ * Numéro de version lisible des écrans (« v0.12 ») : augmente de 1 chaque fois que l'empreinte
  * des fichiers Pharma change (voir PharmaScreenController::release()).
  */
 return new class extends Migration
