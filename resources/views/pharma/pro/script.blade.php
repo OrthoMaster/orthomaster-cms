@@ -844,7 +844,7 @@
     /* Pictogrammes 2.5D dans les sphères (même dessin que ceux des protocoles, repère 80 × 80) :
      * --s1 blanc (face éclairée), --s2 blanc teinté de la couleur de la sphère, --s3 couleur assombrie (ombre). */
     const SPHERE_PICTOS = {
-        // Localisation : silhouette en volume ; les articulations s'allument tour à tour (cou, épaule, poignet, bas du dos, genou, cheville).
+        // Localisation : silhouette en volume, un point sur l'épaule qui émet des ondes.
         zone: () =>
             '<ellipse cx="40" cy="74" rx="15" ry="3" fill="var(--s3)" opacity=".45"/>'
             + '<g stroke-linecap="round" fill="none"><path d="M29.5 26l-6.5 18" stroke="var(--s1)" stroke-width="5.5"/><path d="M50.5 26l6.5 18" stroke="var(--s2)" stroke-width="5.5"/>'
@@ -855,9 +855,10 @@
             + '<rect x="37.5" y="17" width="5" height="6" rx="2" fill="var(--s2)"/>'
             + '<circle cx="40" cy="12" r="7" fill="var(--s2)"/><path d="M35 7a7 7 0 0 1 7.5-1.5A7 7 0 0 0 34 15.5a7 7 0 0 1 1-8.5z" fill="var(--s1)"/>'
             + '<ellipse cx="33" cy="72" rx="4" ry="1.8" fill="var(--s1)"/><ellipse cx="47.5" cy="72" rx="4" ry="1.8" fill="var(--s2)"/>'
-            + [[40, 20.5], [50.5, 26], [23, 44], [40, 41], [34.2, 61], [46.4, 69]].map(([x, y], k) =>
-                '<g class="sp-joint" style="animation-delay:' + (k * .7) + 's"><circle cx="' + x + '" cy="' + y + '" r="5.5" fill="none" stroke="var(--s3)" stroke-width="1.6"/>'
-                + '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="var(--s3)"/></g>').join(''),
+            // Un seul point, sur l'épaule : deux anneaux (petit puis grand) partent du centre en rythme.
+            + '<circle class="sp-wave" cx="50.5" cy="26" r="8" fill="none" stroke="var(--s3)" stroke-width="2.2"/>'
+            + '<circle class="sp-wave sp-wave-2" cx="50.5" cy="26" r="13" fill="none" stroke="var(--s3)" stroke-width="1.8"/>'
+            + '<circle cx="50.5" cy="26" r="3.4" fill="var(--s3)" stroke="var(--s1)" stroke-width="1.4"/>',
         // Pathologie : planchette de diagnostic, tracé du pouls qui se dessine, croix médicale.
         path_type: () =>
             '<ellipse cx="40" cy="73" rx="17" ry="3" fill="var(--s3)" opacity=".45"/>'
