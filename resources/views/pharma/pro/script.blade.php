@@ -247,30 +247,51 @@
         { id: 'find', title: 'Dispositifs médicaux', sub: 'Tout le catalogue, à parcourir par nom ou par laboratoire', color: '#25C2C4', illo: 'find' },
     ];
 
+    /* Illustrations 2.5D de l'accueil Pro (même style que les pictogrammes des sphères et des protocoles) :
+     * repère 200 × 130, trois tons --i1 (dessus éclairé), --i2 (face gauche), --i3 (face droite, ombre). */
+    // Boîte isométrique : coin avant au sol (ox, oy), largeur a vers la droite, profondeur b vers la gauche, hauteur h.
+    // tones = [dessus, face gauche, face droite] ; band = [bas, haut] d'une bande de couleur autour de la boîte (emballage).
+    function isoBox(ox, oy, a, b, h, tones, band) {
+        const P = (x, y) => x.toFixed(1) + ' ' + y.toFixed(1);
+        const [top, left, right] = tones || ['var(--i1)', 'var(--i2)', 'var(--i3)'];
+        const R = [ox + a, oy - a / 2], L = [ox - b, oy - b / 2], B = [ox + a - b, oy - a / 2 - b / 2];
+        const face = (X, lo, hi, fill) => '<path d="M' + P(ox, oy - lo) + 'L' + P(X[0], X[1] - lo) + 'L' + P(X[0], X[1] - hi) + 'L' + P(ox, oy - hi) + 'z" fill="' + fill + '"/>';
+        return '<g>' + face(L, 0, h, left) + face(R, 0, h, right)
+            + (band ? face(L, band[0], band[1], 'var(--i2)') + face(R, band[0], band[1], 'var(--i3)') : '')
+            + '<path d="M' + P(ox, oy - h) + 'L' + P(R[0], R[1] - h) + 'L' + P(B[0], B[1] - h) + 'L' + P(L[0], L[1] - h) + 'z" fill="' + top + '"/></g>';
+    }
+    const PACK = ['#FFFFFF', '#DDE6EE', '#B4C3D0'];
+    // Petite sphère de verre (couleurs des sphères Que choisir).
+    const miniSphere = (x, y, r, c, k) => '<g class="ph-ball" style="animation-delay:' + k + 's">'
+        + '<ellipse cx="' + x + '" cy="' + (y + r + 7) + '" rx="' + (r * .8) + '" ry="' + (r * .22) + '" fill="rgba(2,10,20,.35)"/>'
+        + '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>'
+        + '<path d="M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 0 0 ' + (2 * r) + ' 0a' + r + ' ' + (r * .55) + ' 0 0 1-' + (2 * r) + ' 0z" fill="#0E2841" opacity=".22"/>'
+        + '<ellipse cx="' + (x - r * .35) + '" cy="' + (y - r * .4) + '" rx="' + (r * .38) + '" ry="' + (r * .26) + '" fill="#FFFFFF" opacity=".75" transform="rotate(-30 ' + (x - r * .35) + ' ' + (y - r * .4) + ')"/></g>';
     const PRO_ILLUSTRATIONS = {
-        // Que choisir ? : le personnage coche une liste de critères.
-        choose: () => svg(
-            '<circle class="i-pm" cx="132" cy="70" r="46" opacity=".45"/>'
-            + '<rect class="i-white" x="108" y="34" width="60" height="96" rx="8"/>'
-            + '<rect class="i-pd" x="124" y="28" width="28" height="12" rx="4"/>'
-            + '<circle class="i-p" cx="122" cy="60" r="6"/><rect class="i-pm" x="133" y="57" width="26" height="6" rx="3"/>'
-            + '<circle class="i-p" cx="122" cy="82" r="6"/><rect class="i-pm" x="133" y="79" width="22" height="6" rx="3"/>'
-            + '<circle class="i-pl" cx="122" cy="104" r="6"/><rect class="i-pm" x="133" y="101" width="18" height="6" rx="3"/>'
-            + '<path class="s-pd" stroke-width="2.4" d="M119 60 l2.2 2.2 l4 -4.4 M119 82 l2.2 2.2 l4 -4.4" style="stroke:#fff"/>'
-            + person({ x: 66, armR: [102, 88], armL: [46, 112] })
-        ),
-        // Trouver un produit : loupe devant une étagère de boîtes.
-        find: () => svg(
-            '<circle class="i-pm" cx="132" cy="66" r="46" opacity=".45"/>'
-            + '<rect class="i-pd" x="104" y="146" width="76" height="5" rx="2"/>'
-            + '<rect class="i-pm" x="108" y="104" width="20" height="42" rx="3"/><rect class="i-white" x="111" y="114" width="14" height="8" rx="2"/>'
-            + '<rect class="i-p" x="131" y="90" width="22" height="56" rx="3"/><rect class="i-white" x="134" y="102" width="16" height="8" rx="2"/>'
-            + '<rect class="i-pm" x="156" y="112" width="20" height="34" rx="3"/><rect class="i-white" x="159" y="120" width="14" height="8" rx="2"/>'
-            + person({ x: 62, bun: true, armR: [92, 86], armL: [44, 112] })
-            + '<path class="s-pd" stroke-width="5" d="M96 92 l-6 8"/>'
-            + '<circle class="i-pd" cx="104" cy="82" r="13"/>'
-            + '<circle class="i-white" cx="104" cy="82" r="9" opacity=".9"/>'
-        ),
+        // Que choisir ? : planchette de critères qui se cochent l'un après l'autre ; les trois sphères (localisation, pathologie, patient) flottent autour.
+        choose: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
+            + isoBox(100, 122, 62, 62, 5)
+            + '<g class="ph-board"><path d="M128 28l7-4v72l-7 4z" fill="var(--i3)"/>'
+            + '<rect x="74" y="28" width="54" height="72" rx="5" fill="var(--i2)"/>'
+            + '<rect x="80" y="38" width="42" height="56" rx="3" fill="#FFFFFF"/>'
+            + '<path d="M91 22h20a3 3 0 0 1 3 3v8H88v-8a3 3 0 0 1 3-3z" fill="var(--i3)"/><circle cx="101" cy="26" r="2" fill="#FFFFFF"/>'
+            + [48, 63, 78].map((y, k) => '<rect x="85" y="' + y + '" width="9" height="9" rx="2.4" fill="none" stroke="var(--i3)" stroke-width="1.8"/>'
+                + '<path class="ph-tick" style="animation-delay:' + (k * .55) + 's" d="M86.8 ' + (y + 4.6) + 'l2.4 2.4 4.6-5.2" fill="none" stroke="var(--i2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+                + '<rect x="99" y="' + (y + 2.5) + '" width="' + [18, 14, 16][k] + '" height="4" rx="2" fill="var(--i1)"/>').join('')
+            + '</g>'
+            + miniSphere(48, 54, 11, '#36B6FF', 0) + miniSphere(156, 40, 9, '#FB8D40', .7) + miniSphere(158, 80, 8, '#25C2C4', 1.4)
+            + '</svg>',
+        // Dispositifs médicaux : boîtes sur un plateau, une loupe passe devant.
+        find: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
+            + isoBox(100, 122, 62, 62, 5)
+            + isoBox(86, 94, 16, 16, 44, PACK, [26, 34])
+            + isoBox(68, 110, 15, 15, 26)
+            + isoBox(118, 108, 17, 17, 32, PACK, [14, 22])
+            + '<g class="ph-lens"><path d="M117 82l15 15" stroke="var(--i3)" stroke-width="8" stroke-linecap="round"/>'
+            + '<circle cx="103" cy="68" r="19" fill="#FFFFFF" fill-opacity=".25" stroke="var(--i3)" stroke-width="5.5"/>'
+            + '<circle cx="103" cy="68" r="19" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity=".6"/>'
+            + '<path d="M92 61a13 13 0 0 1 9-8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".9"/></g>'
+            + '</svg>',
     };
 
     function buildProHome() {
@@ -287,6 +308,12 @@
             card.type = 'button';
             card.className = 'pro-card';
             card.innerHTML = '<div class="art-media">' + PRO_ILLUSTRATIONS[e.illo]() + '</div>';
+            const art = card.querySelector('svg.ph');
+            if (art) {
+                art.style.setProperty('--i1', mixHex('#FFFFFF', e.color, .5));
+                art.style.setProperty('--i2', e.color);
+                art.style.setProperty('--i3', mixHex(e.color, '#0E2841', .55));
+            }
             const h = document.createElement('h2');
             h.textContent = e.title;
             const p = document.createElement('p');

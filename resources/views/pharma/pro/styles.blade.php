@@ -850,6 +850,17 @@
         .dlg-x:active { background: #36587C; }
 
         /* Recherche par mots-clés : fenêtre en haut de l'écran (le clavier occupe le bas), qui descend en s'ouvrant. */
+        /* Illustrations 2.5D de l'accueil Pro. */
+        .pro-card .art-media svg.ph { width: 90%; height: 90%; overflow: visible; }
+        .ph-tick { stroke-dasharray: 12; stroke-dashoffset: 12; animation: ph-tick 4.5s ease-out infinite; }
+        @keyframes ph-tick { 0%, 8% { stroke-dashoffset: 12; } 18%, 80% { stroke-dashoffset: 0; } 90%, 100% { stroke-dashoffset: 12; } }
+        .ph-ball { animation: ph-ball 3.2s ease-in-out infinite; }
+        @keyframes ph-ball { 50% { transform: translateY(-5px); } }
+        .ph-board { animation: ph-board 4.5s ease-in-out infinite; }
+        @keyframes ph-board { 50% { transform: translateY(-1.5px); } }
+        .ph-lens { animation: ph-lens 5s ease-in-out infinite; }
+        @keyframes ph-lens { 0%, 100% { transform: translate(-34px, 8px); } 45%, 55% { transform: translate(26px, -4px); } }
+        @media (prefers-reduced-motion: reduce) { .ph * { animation: none !important; } .ph-tick { stroke-dashoffset: 0; } }
         .backdrop.top { align-items: flex-start; padding-top: 4vh; }
         .backdrop.top:not([hidden]) { animation: fade-in .22s ease both; }
         .dialog.drop { max-height: calc(var(--vvh, 100vh) - 4vh - 1.5rem); }
