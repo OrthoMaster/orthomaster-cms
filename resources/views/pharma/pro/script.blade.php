@@ -2083,8 +2083,9 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'qp-group' + (isFilter ? '' : ' info');
-                b.innerHTML = '<span class="qp-circle"></span><span class="qp-text"><span class="qp-label"></span><span class="qp-meta"></span></span>'
-                    + '<span class="qp-go">' + (isFilter ? ICON.right : ICON.info) + '</span>';
+                // Pas d'icône en bout de ligne ; le groupe d'information porte un ⓘ à côté de son nom.
+                b.innerHTML = '<span class="qp-circle"></span><span class="qp-text"><span class="qp-label"><span></span>'
+                    + (isFilter ? '' : '<i class="qp-info">' + ICON.info + '</i>') + '</span><span class="qp-meta"></span></span>';
                 const circle = b.querySelector('.qp-circle');
                 const icon = isFilter ? ICON.cube : ICON.doc;
                 const src = assetUrl(g.image);
@@ -2097,7 +2098,7 @@
                     img.addEventListener('error', () => { circle.innerHTML = icon; });
                     circle.appendChild(img);
                 } else circle.innerHTML = icon;
-                b.querySelector('.qp-label').textContent = g.label;
+                b.querySelector('.qp-label > span').textContent = g.label;
                 const meta = b.querySelector('.qp-meta');
                 // Filtre : le nombre de produits arrive après (squelette en attendant) ; info : texte à lire.
                 if (isFilter) meta.innerHTML = '<span class="sk"></span>';
