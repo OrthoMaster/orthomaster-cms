@@ -49,6 +49,12 @@ SCENES = {
     },
     'gen-ant': {
         'view': 'front', 'hide': ['capsule', 'artery', 'vein', 'nerve'],
+        # Une teinte douce par choix ; points écartés : ailerons côté latéral, fémoro-patellaire côté médial.
+        'tint': {'Medial patellar retinaculum': ('8FD9B6', .85), 'Lateral patellar retinaculum': ('8FD9B6', .85),
+                 'Patella': ('F3C9A8', 1), 'Femur': ('CDBDEB', 1), 'Infrapatellar fat pad': ('F3D27A', .9)},
+        'anchors': {'memi-gean-1': [('Lateral patellar retinaculum', None)],
+                    'memi-gean-3': [('Medial patellar retinaculum', (.0, .04))], 'memi-gean-4': [('Infrapatellar fat pad', (-.008, -.002))],
+                    'memi-gean-2': [('Patella', (.012, .033))]},
         'targets': {
             'memi-gean-1': [('Medial patellar retinaculum', None), ('Lateral patellar retinaculum', None)],
             'memi-gean-2': [('Patella', None)],
@@ -85,6 +91,11 @@ SCENES = {
     },
     'gen-glob': {
         'view': 'front', 'hide': ['mus', 'tendon', 'artery', 'vein', 'nerve', 'fat'], 'bone_alpha': .3,
+        'tint': {'Anterior cruciate ligament': ('F29DB4', 1), 'Posterior cruciate ligament': ('B9A6EA', 1),
+                 'Medial meniscus': ('8FC8EE', 1), 'Lateral meniscus': ('8FC8EE', 1), 'Suprapatellar bursa': ('F3D27A', .7)},
+        # LCA pris à son attache fémorale (haut, côté latéral), LCP à son attache tibiale (bas) ; cartilage sur l'interligne médial.
+        'anchors': {'memi-gegl-1': [('Anterior cruciate ligament', (.012, .025))], 'memi-gegl-2': [('Posterior cruciate ligament', (-.017, -.008))],
+                    'memi-gegl-3': [('Medial meniscus', None)]},
         'targets': {
             'memi-gegl-1': [('Anterior cruciate ligament', None)],
             'memi-gegl-2': [('Posterior cruciate ligament', None)],
@@ -169,12 +180,16 @@ def clipped_copy(o, band, center):
     return c
 
 
-def setup_camera(view, center):
+def setup_camera(view, center, az=0):
     # Avant du corps : côté de la rotule. Médial : vers la ligne médiane (x = 0).
     pat = sum(world_verts(bpy.data.objects['Patella' + S]), mathutils.Vector()) / len(bpy.data.objects['Patella' + S].data.vertices)
     front = 1 if pat.y > center.y else -1
     med = 1 if center.x < 0 else -1
     d = {'front': (0, front, 0), 'back': (0, -front, 0), 'med': (med, 0, 0), 'lat': (-med, 0, 0)}[view]
+    if az:  # rotation depuis la vue de base, vers le côté latéral pour az > 0
+        a = math.radians(az)
+        lat = mathutils.Vector((-med, 0, 0))
+        d = tuple(mathutils.Vector(d) * math.cos(a) + lat * math.sin(a))
     cam = bpy.data.cameras.new('cam')
     cam.type = 'ORTHO'
     cam.ortho_scale = .30
@@ -244,14 +259,15 @@ for sid in args:
             continue
         o.hide_render = o['grp'] in sc.get('hide', []) or (o['grp'] == 'bursa' and sid != 'gen-glob')
         o.data.materials.clear()
-        o.data.materials.append(mats[o['grp']])
-    cam = setup_camera(sc['view'], center)
+        t = (sc.get('tint') or {}).get(o.name[:-len(S)])
+        o.data.materials.append(material(f'{sid}-t-{o.name}', t[0], .45, t[1]) if t else mats[o['grp']])
+    cam = setup_camera(sc['view'], center, sc.get('az', 0))
     render(f'{OUT}/{sid}.png', 48)
 
     meta = {'pills': {}}
     targets = sc.get('targets') or {k: v for k, v in sc['pills'].items() if isinstance(v, list)}
     for cid, parts in targets.items():
-        meta['pills'][cid] = anchor(parts, center, cam)
+        meta['pills'][cid] = anchor((sc.get('anchors') or {}).get(cid, parts), center, cam)
     for cid, v in (sc.get('pills') or {}).items():
         if v == 'top':
             meta['pills'][cid] = [.5, .1]

@@ -183,6 +183,11 @@ SCENES = {
                  'memi-add-3': [('Iliacus muscle', ('u', 0, .5)), ('Psoas major', ('u', 0, .4))],
                  'memi-add-4': P('Obturator nerve', 'Anterior branch of obturator nerve', 'Posterior branch of obturator nerve')}),
     'cui-lat': dict(hide=HAND, dir='membre-inf', az=90, el=0, focus=['Femur', ('Hip bone', ('u', .3, 1))], mus=.3, nerves=True,
+        tint=[(r'^iliotibial tract|^tensor fasciae latae', '8FD9B6', .85), (r'^vastus lateralis', 'F3B9A0', .6),
+              (r'lateral femoral intermuscular septum', 'B9A6EA', .8)],
+        # Points étagés le long de la cuisse.
+        anchors={'memi-abd-1': [('Iliotibial tract', ('u', .55, .7))], 'memi-abd-2': [('Vastus lateralis muscle', ('u', .35, .5))],
+                 'memi-abd-3': [('Lateral femoral cutaneous nerve', ('u', .75, .9))], 'memi-abd-4': [('Lateral femoral intermuscular septum', ('u', .1, .25))]},
         targets={'memi-abd-1': P('Iliotibial tract', 'Tensor fasciae latae'), 'memi-abd-2': P('Vastus lateralis muscle'),
                  'memi-abd-3': P('Lateral femoral cutaneous nerve'), 'memi-abd-4': P('Lateral femoral intermuscular septum')}),
     'cui-pos': dict(hide=HAND, dir='membre-inf', az=180, el=0, focus=['Femur', ('Hip bone', ('u', 0, .5))], mus=.3, nerves=True,
@@ -199,6 +204,9 @@ SCENES = {
                  'memi-chela-3': [('Fibularis longus muscle', ('z', -.08, .08)), ('Fibularis brevis muscle', ('z', -.08, .08))],
                  'memi-chela-4': [('Fifth metatarsal bone', ('f', 0, .3))]}),
     'che-med': dict(dir='membre-inf', az=-90, el=0, focus=[('Tibia', ('u', 0, .2)), 'Talus', 'Calcaneus', 'Navicular bone'], nerves=True,
+        # LCM vert d'eau, tibia pêche, tibial postérieur lavande, rétinaculum des fléchisseurs rose (nerf tibial reste jaune).
+        tint=[(r'^tibiocalcaneal ligament|^tibionavicular ligament|^anterior tibiotalar|^posterior tibiotalar', '8FD9B6', 1), (r'^tibia\.', 'F3C9A8', 1),
+              (r'^tibialis posterior', 'B9A6EA', .8), (r'flexor retinaculum of ankle', 'F29DB4', .45)],
         targets={'memi-cheme-1': P('Tibiocalcaneal ligament', 'Tibionavicular ligament'),
                  'memi-cheme-2': [('Tibia', ('u', 0, .06))],
                  'memi-cheme-3': [('Tibialis posterior muscle', ('z', -.08, .06))],
@@ -207,6 +215,11 @@ SCENES = {
         targets={'memi-chepo-1': P('Calcaneal tendon'), 'memi-chepo-2': P('Subtendinous calcaneal bursa', 'Subcutaneous calcaneal bursa'),
                  'memi-chepo-3': [('Talus', ('f', 0, .25))], 'memi-chepo-4': [('Flexor hallucis longus', ('z', -.08, .04))]}),
     'che-glob': dict(hide=r'tendon|retinaculum|extensor|flexor|fibularis|tibialis', dir='membre-inf', az=20, el=0, focus=[('Tibia', ('u', 0, .2)), ('Fibula', ('u', 0, .2)), 'Talus', 'Calcaneus'], bone=.35, mus=0,
+        # Les os du choix en plein, chacun sa teinte ; le reste du pied reste transparent.
+        tint=[(r'^tibia\.', 'F3C9A8', .95), (r'^talus', 'B9A6EA', 1), (r'^calcaneus', '8FD9B6', .9),
+              (r'tibiofibular ligament', 'F29DB4', 1), (r'talocalcaneal interosseous', '8FD9B6', 1)], samples=48,
+        # Talo-crurale sur l'interligne côté malléole médiale, dôme talien au sommet du talus : sinon les deux points se confondent.
+        anchors={'memi-cheglo-1': [('Tibia', ('u', 0, .05), ('m', .7, 1))], 'memi-cheglo-4': [('Talus', ('u', .8, 1), ('m', 0, .5))]},
         targets={'memi-cheglo-1': [('Tibia', ('u', 0, .05)), ('Talus', ('u', .6, 1))],
                  'memi-cheglo-2': [('Talus', ('u', 0, .4)), ('Calcaneus', ('u', .6, 1)), 'Talocalcaneal interosseous ligament'],
                  'memi-cheglo-3': P('Anterior tibiofibular ligament', 'Posterior tibiofibular ligament'),

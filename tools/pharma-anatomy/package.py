@@ -29,6 +29,22 @@ def highlight(path):
 # Vue d'ensemble du genou, rendue avant que le script ne note les pastilles libres.
 FREE_DEFAULT = {'mem-inf-gen': ['gen-pos', 'gen-glob']}
 # Structures vues à travers le corps (rachis derrière le ventre ou les côtes) : point creux, trait pointillé, étiquette au bord.
+# Scènes où les étiquettes se posent hors de la silhouette (demande client) : on joint le contour de l'image,
+# bord gauche et droit de la partie opaque sur 40 bandes horizontales (fractions de l'image).
+OUTSIDE = {'mem-inf-che', 'che-glob', 'cui-lat', 'gen-ant', 'gen-glob'}
+
+
+def edges(path, n=40):
+    a = Image.open(path).getchannel('A').resize((200, n * 5))
+    W_, H_ = a.size
+    px = a.load()
+    rows = []
+    for k in range(n):
+        xs = [x for y in range(k * 5, k * 5 + 5) for x in range(W_) if px[x, y] > 60]
+        rows.append([round(min(xs) / W_, 3), round(max(xs) / W_, 3)] if xs else None)
+    return rows
+
+
 BEHIND = {'tronc': ['tronc-rac-bas'], 'tronc-rac-hau': ['rach-hau-thor']}
 
 # python3 package.py [scène…] : seules ces scènes sont réencodées ; scenes.json est toujours reconstruit en entier.
@@ -66,6 +82,8 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     free = meta.get('free') or FREE_DEFAULT.get(sid)
     if free:
         sc['free'] = free
+    if sid in OUTSIDE:
+        sc['edge'] = edges(f'{SRC}/{folder}/{sid}.png')
     if sid in BEHIND:
         sc['behind'] = BEHIND[sid]
     if sid in FROM:

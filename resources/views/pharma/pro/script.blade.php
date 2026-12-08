@@ -1601,6 +1601,8 @@
         // Écart vertical minimal entre deux étiquettes : assez pour qu'on les lise comme deux choix distincts.
         const SPACE = 20;
         const groups = { left: [], right: [], free: [] };
+        const scn = a.scenes && a.sceneId ? a.scenes[a.sceneId] : null;
+        const edge = scn && scn.edge;
         a.pinItems.forEach((it) => {
             const { b, dot, pos } = it;
             let x;
@@ -1632,6 +1634,23 @@
                 if (it.dir === 'left' && !fitsLeft && fitsRight) it.dir = 'right';
                 else if (it.dir === 'right' && !fitsRight && fitsLeft) it.dir = 'left';
                 it.left = it.dir === 'left' ? x - GAP - w : x + GAP;
+                // Scène « edge » : l'étiquette sort de la silhouette (contour de l'image autour de sa hauteur), si la place le permet,
+                // au besoin de l'autre côté.
+                if (edge && pos.kind === 'img') {
+                    const ox = (W - side) / 2;
+                    const oy = (H - side) / 2;
+                    const rows = edge.filter((r, k) => r && Math.abs(oy + ((k + .5) / edge.length) * side - y) < h * 1.6);
+                    if (rows.length) {
+                        const bl = ox + Math.min(...rows.map((r) => r[0])) * side - 18 - w;
+                        const br = ox + Math.max(...rows.map((r) => r[1])) * side + 18;
+                        const okL = bl >= 8;
+                        const okR = br + w <= W - 8;
+                        if (it.dir === 'left' && !okL && okR) it.dir = 'right';
+                        else if (it.dir === 'right' && !okR && okL) it.dir = 'left';
+                        if (it.dir === 'left' && okL) it.left = Math.min(it.left, bl);
+                        if (it.dir === 'right' && okR) it.left = Math.max(it.left, br);
+                    }
+                }
                 // Structure située derrière (rachis vu de face…) : étiquette un peu plus écartée, hors du corps.
                 if (pos.behind) it.left = Math.max(12, Math.min(W - w - 12, it.dir === 'left' ? x - GAP - 56 - w : x + GAP + 56));
                 groups[it.dir].push(it);
