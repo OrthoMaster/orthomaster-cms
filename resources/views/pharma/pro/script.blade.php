@@ -907,13 +907,22 @@
         return out;
     }
 
-    /** Résumé court sous la sphère : les deux derniers niveaux du corps, le type et la pathologie, ou tout le profil patient. */
+    /** Résumé court sous la sphère :
+     *  - Localisation : le dernier niveau choisi seulement ;
+     *  - Pathologie : la pathologie si elle est choisie, sinon le type de pathologie ;
+     *  - Patient : tout le profil. */
     function sphereSummary(rootId) {
         const picks = stepPicks(rootId);
         if (!picks.length) return '';
-        if (rootId === 'path_type') return picks.length > 1 ? picks[0] + ' · ' + picks[picks.length - 1] : picks[0];
         if (rootId === 'patient') return picks.join(' · ');
-        return picks.slice(-2).join(' · ');
+        if (rootId === 'path_type') {
+            const sel = pro.qc.selections;
+            // Nœud pathologie : celui dont les choix ont une fiche (db_id).
+            const pathoNode = nodesForStep('path_type').find((n) => n.children.some((c) => c.db_id != null) && (sel[n.id] || []).length);
+            const pick = (node) => node && (sel[node.id] || []).map((id) => (node.children.find((c) => c.id === id) || {}).label).filter(Boolean).map(firstLine)[0];
+            return pick(pathoNode) || pick(pro.rules.find((n) => n.id === 'path_type')) || picks[0];
+        }
+        return picks[picks.length - 1];
     }
 
     function openQcHome() {
