@@ -1672,13 +1672,14 @@
         const R = 9;
         const clash = (p, top) => {
             if (top < 8 || top + p.h > H - 8) return true;
-            if (dots.some((d) => d !== p && d.x > p.left - R && d.x < p.left + p.w + R && d.y > top - R && d.y < top + p.h + R)) return true;
+            // Aucun point, le sien compris (une étiquette trop longue pour les deux côtés peut sinon le recouvrir).
+            if (dots.some((d) => d.x > p.left - R && d.x < p.left + p.w + R && d.y > top - R && d.y < top + p.h + R)) return true;
             return shown.some((q) => q !== p && p.left < q.left + q.w + SPACE && q.left < p.left + p.w + SPACE && top < q.top + q.h + SPACE - 2 && q.top < top + p.h + SPACE - 2);
         };
         shown.forEach((p) => {
             if (!clash(p, p.top)) return;
             const tries = [];
-            dots.forEach((d) => { if (d !== p) tries.push(d.y - R - p.h, d.y + R); });
+            dots.forEach((d) => tries.push(d.y - R - p.h, d.y + R));
             shown.forEach((q) => { if (q !== p) tries.push(q.top - p.h - SPACE, q.top + q.h + SPACE); });
             const ok = tries.filter((t) => !clash(p, t)).sort((u, v) => Math.abs(u - p.top) - Math.abs(v - p.top));
             if (ok.length) p.top = ok[0];

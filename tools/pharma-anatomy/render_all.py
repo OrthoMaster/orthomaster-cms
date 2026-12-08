@@ -136,10 +136,13 @@ SCENES = {
     # ===== Poignet-main
     'mem-sup-poi': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=0, el=0, focus=[('Radius', ('u', 0, .2)), 'Third metacarpal bone', 'Scaphoid bone', 'Hamate bone'],
         pills={'poi-poi': [('Radius', ('u', 0, .06)), ('Ulna', ('u', 0, .06))], 'poi-car': ['Capitate bone'], 'poi-met': ['Third metacarpal bone']}),
-    'poi-poi': dict(hide=r'aponeurosis|tendon|sheath|digitorum|pollicis|indicis|carpi', dir='membre-sup', az=30, el=0, focus=[('Radius', ('u', 0, .18)), ('Ulna', ('u', 0, .18)), 'Capitate bone', 'Scaphoid bone'],
+    'poi-poi': dict(hide=r'aponeurosis|tendon|sheath|digitorum|pollicis|indicis|carpi', dir='membre-sup', az=30, el=0,
+        # Une teinte douce par choix : radius pêche, ulna + disque lavande, rétinaculum des extenseurs vert d'eau, des fléchisseurs rose.
+        tint=[(r'^radius', 'F3C9A8', 1), (r'^ulna|articular disc of distal radio-ulnar', 'CDBDEB', 1),
+              (r'extensor retinaculum', '8FD9B6', .55), (r'flexor retinaculum', 'F29DB4', .18)], focus=[('Radius', ('u', 0, .18)), ('Ulna', ('u', 0, .18)), 'Capitate bone', 'Scaphoid bone'],
         targets={'mems-poi-1': [('Radius', ('u', 0, .07))], 'mems-poi-2': [('Ulna', ('u', 0, .07)), 'Articular disc of distal radio-ulnar joint'],
                  'mems-poi-3': P('Extensor retinaculum of wrist'), 'mems-poi-4': ['Flexor retinaculum of wrist', ('Median nerve', ('z', -.03, .03))]}),
-    'poi-car': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=180, el=0, focus=['Scaphoid bone', 'Hamate bone', 'Lunate bone', 'Trapezium bone', 'Capitate bone'],
+    'poi-car': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=180, el=0, pad=1.75, focus=['Scaphoid bone', 'Hamate bone', 'Lunate bone', 'Trapezium bone', 'Capitate bone', 'Flexor retinaculum of wrist'],
         targets={'mems-car-1': P('Scaphoid bone'), 'mems-car-2': P('Lunate bone', 'Triquetrum bone'),
                  'mems-car-3': P('Trapezium bone', 'Capitate bone', 'Hamate bone'), 'mems-car-4': P('Flexor retinaculum of wrist')}),
     'poi-met': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=180, el=0, focus=['%s metacarpal bone' % x for x in ['First', 'Second', 'Third', 'Fourth', 'Fifth']],
@@ -150,16 +153,24 @@ SCENES = {
     # ===== Doigts
     'mem-sup-doi': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=0, el=0, focus=['First metacarpal bone', 'Distal phalanx of third finger of hand', 'Distal phalanx of fifth finger of hand', 'Distal phalanx of first finger of hand'],
         pills={'doi-pou': ['Proximal phalanx of first finger of hand'], 'doi-lng': ['Middle phalanx of third finger of hand']}),
-    'doi-pou': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=60, el=0, focus=['Trapezium bone', 'First metacarpal bone', 'Distal phalanx of first finger of hand'],
+    'doi-pou': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=100, el=0, mus=0, bone=.22, samples=64,
+        # Rayon du pouce plein, le reste de la main en transparence.
+        tint=[(r'^trapezium bone|^first metacarpal|of first finger of hand', 'EDE3CF', 1)], focus=['Trapezium bone', 'First metacarpal bone', 'Distal phalanx of first finger of hand'],
         targets={'mems-pou-1': ['Trapezium bone', ('First metacarpal bone', ('u', .8, 1))],
                  'mems-pou-2': [('First metacarpal bone', ('u', 0, .2)), ('Proximal phalanx of first finger of hand', ('u', .8, 1))],
                  'mems-pou-3': [('Proximal phalanx of first finger of hand', ('u', 0, .2)), ('Distal phalanx of first finger of hand', ('u', .75, 1))],
-                 'mems-pou-4': P('Proximal phalanx of first finger of hand', 'Distal phalanx of first finger of hand')}),
+                 'mems-pou-4': P('Proximal phalanx of first finger of hand', 'Distal phalanx of first finger of hand')},
+        anchors={'mems-pou-4': [('Distal phalanx of first finger of hand', ('u', 0, .45))]}),
     'doi-lng': dict(ligs=False, hide=r'retinaculum|aponeurosis|tendon|extensor|flexor|lumbrical|interosse|abductor|adductor|opponens', dir='membre-sup', az=180, el=0, focus=[('%s metacarpal bone' % x, ('u', 0, .3)) for x in ['Second', 'Fifth']] + ['Distal phalanx of third finger of hand'],
         targets={'mems-lng-1': [('%s metacarpal bone' % x.capitalize(), ('u', 0, .2)) for x in fing] + [('Proximal phalanx of %s finger of hand' % x, ('u', .8, 1)) for x in fing],
                  'mems-lng-2': [('Proximal phalanx of %s finger of hand' % x, ('u', 0, .2)) for x in fing] + [('Middle phalanx of %s finger of hand' % x, ('u', .75, 1)) for x in fing],
                  'mems-lng-3': [('Middle phalanx of %s finger of hand' % x, ('u', 0, .25)) for x in fing] + [('Distal phalanx of %s finger of hand' % x, ('u', .7, 1)) for x in fing],
-                 'mems-lng-4': ['%s phalanx of %s finger of hand' % (p, x) for p in ['Proximal', 'Middle', 'Distal'] for x in fing]}),
+                 'mems-lng-4': ['%s phalanx of %s finger of hand' % (p, x) for p in ['Proximal', 'Middle', 'Distal'] for x in fing]},
+        # Points posés chacun sur un doigt (pas entre les doigts) ; la zone surlignée reste sur les quatre.
+        anchors={'mems-lng-1': [('Third metacarpal bone', ('u', 0, .08)), ('Proximal phalanx of third finger of hand', ('u', .92, 1))],
+                 'mems-lng-2': [('Proximal phalanx of second finger of hand', ('u', 0, .08)), ('Middle phalanx of second finger of hand', ('u', .92, 1))],
+                 'mems-lng-3': [('Middle phalanx of fourth finger of hand', ('u', 0, .08)), ('Distal phalanx of fourth finger of hand', ('u', .92, 1))],
+                 'mems-lng-4': [('Middle phalanx of fifth finger of hand', ('u', .3, .7))]}),
     # ===== Cuisse
     'mem-inf-cui': dict(hide=HAND, dir='membre-inf', az=0, el=0, focus=['Femur'], mus=.3,
         pills={'cui-ant': [('Rectus femoris muscle', ('u', .3, .7))], 'cui-med': [('Adductor longus', ('u', .2, .6))],
@@ -434,7 +445,7 @@ def render_cycles(path):
     s.render.engine = 'CYCLES'
     s.cycles.device = 'CPU'
     # Peu de rebonds : surfaces mates, éclairage direct ; le débruitage compense le petit nombre d'échantillons.
-    s.cycles.samples = 20
+    s.cycles.samples = SAMPLES
     s.cycles.use_denoising = True
     s.cycles.max_bounces = 4
     s.cycles.diffuse_bounces = 2
@@ -485,6 +496,8 @@ for sid in args:
     if 'mus' in sc: col['mus'] = (COLORS['mus'][0], .5, sc['mus'])
     if 'bone' in sc: col['bone'] = (COLORS['bone'][0], .6, sc['bone'])
     mats = {f: material(f'{sid}-{f}', *c) for f, c in col.items()}
+    # tint : [(regex, couleur, opacité)] — couleur propre à certaines structures (la première règle qui correspond l'emporte).
+    tints = [(re.compile(rx, re.I), material(f'{sid}-tint{i}', hexc, .45, al)) for i, (rx, hexc, al) in enumerate(sc.get('tint', []))]
     # Ne garder que ce qui touche la boîte autour de la zone visée : rien ne s'interpose devant (vue de dessus du pied…)
     # et le rendu ne traverse pas tout le corps.
     lo = mathutils.Vector([min(p[i] for p in fpts) for i in range(3)])
@@ -526,7 +539,8 @@ for sid in args:
         if o.name in tnames: hide = False
         o.hide_render = hide
         o.data.materials.clear()
-        o.data.materials.append(mats[f])
+        o.data.materials.append(next((m for rx, m in tints if rx.search(o.name)), mats[f]))
+    SAMPLES = sc.get('samples', 20)  # plus d'échantillons quand beaucoup d'os sont transparents (sinon grain)
     render_cycles(f'{out}/{sid}.png')
 
     meta = {'pills': {}, 'overlays': []}
