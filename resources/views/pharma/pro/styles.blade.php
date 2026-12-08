@@ -553,8 +553,10 @@
         /* Volet « Détails » des dispositifs : 30 % de large, depuis la droite. */
         .pd-drawer-back { position: absolute; inset: 0; z-index: 40; background: rgba(4, 14, 26, .55); opacity: 0; transition: opacity .3s ease; }
         .pd-drawer-back.on { opacity: 1; }
-        .pd-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 41; width: 30%; min-width: 22rem; display: flex; flex-direction: column; background: var(--raised); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .38s cubic-bezier(.22, .8, .24, 1); visibility: hidden; }
-        .pd-drawer.on { transform: none; visibility: visible; }
+        .pd-drawer { position: absolute; top: 0; right: 0; bottom: 0; z-index: 41; width: 30%; min-width: 22rem; display: flex; flex-direction: column; background: var(--raised); border-left: 1px solid var(--line); transform: translateX(100%); visibility: hidden;
+            /* Fermeture : glisse vers la droite, puis seulement devient invisible (sinon il disparaît d'un coup). */
+            transition: transform .32s cubic-bezier(.55, 0, .75, .2), visibility 0s linear .32s; }
+        .pd-drawer.on { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.22, .8, .24, 1), visibility 0s; }
         .pd-drawer-head { flex: none; display: flex; align-items: center; gap: .8rem; padding: 1.1rem 1.1rem 1rem 1.3rem; border-bottom: 1px solid var(--line); }
         .pd-drawer-head h2 { flex: 1; margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text); }
         .pd-drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.3rem 1.5rem; }

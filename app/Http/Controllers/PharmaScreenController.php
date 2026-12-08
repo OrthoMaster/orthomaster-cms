@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class PharmaScreenController extends Controller
 {
     /** À changer quand la page change : l'écran remplace alors sa copie hors ligne. */
-    public const VERSION = '2026-12-08.3';
+    public const VERSION = '2026-12-08.4';
 
     /**
      * GET /  (sous-domaine) · GET /pharma (ailleurs)
