@@ -527,11 +527,11 @@
         .qp-num { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: .95rem; font-weight: 700; }
         .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; padding: .8rem; }
         /* Toute la ligne est la zone de toucher : cercle, nom, ligne d'état ; la flèche reste au même endroit quelle que soit la longueur du nom. */
-        .qp-group { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 5.2rem; padding: .7rem .9rem .7rem .7rem; border: 1px solid transparent; border-radius: 1rem; background: var(--raised); color: var(--text); text-align: left; transition: background-color .15s, transform .1s; }
+        .qp-group { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 6.6rem; padding: .7rem .9rem .7rem .7rem; border: 1px solid transparent; border-radius: 1rem; background: var(--raised); color: var(--text); text-align: left; transition: background-color .15s, transform .1s; }
         .qp-group:not(:disabled):active { background: var(--line); transform: scale(.99); }
-        .qp-circle { flex: none; position: relative; width: 3.8rem; height: 3.8rem; border-radius: 50%; border: 2px solid var(--qc-sel); background: var(--qc-sel-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--qc-sel); }
+        .qp-circle { flex: none; position: relative; width: 5.2rem; height: 5.2rem; border-radius: 50%; border: 2px solid var(--qc-sel); background: var(--qc-sel-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--qc-sel); }
         .qp-circle img { width: 100%; height: 100%; object-fit: cover; }
-        .qp-circle svg { width: 1.7rem; height: 1.7rem; }
+        .qp-circle svg { width: 2.1rem; height: 2.1rem; }
         .qp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
         .qp-label { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text); }
         .qp-meta { font-size: .85rem; line-height: 1.3; color: var(--text-2); }
@@ -539,6 +539,7 @@
         .qp-meta .sk { display: inline-block; width: 5.5rem; height: .8rem; border-radius: .4rem; vertical-align: middle; }
         .qp-go { flex: none; display: flex; color: var(--text-2); }
         .qp-go svg { width: 1.3rem; height: 1.3rem; }
+        .qp-group.info .qp-go svg { width: 1.5rem; height: 1.5rem; }
         .qp-group.info { background: #38453E; border-color: rgba(250, 203, 47, .35); }
         .qp-group.info .qp-circle { border-color: #FACB2F; background: rgba(250, 203, 47, .14); color: #FACB2F; }
         .qp-group.info .qp-go { color: #FACB2F; }
@@ -564,9 +565,19 @@
         .dw-row small { display: block; margin-bottom: .3rem; font-size: .8rem; color: var(--muted); }
         .dw-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
         .dw-chip { padding: .35rem .8rem; border: 1px solid var(--c); border-radius: 999px; background: var(--t); color: var(--text); font-size: .9rem; font-weight: 500; white-space: pre-line; }
-        .dw-proto { padding: .8rem .9rem; border-radius: .9rem; background: var(--card); border: 1px solid var(--line); }
-        .dw-proto b { display: block; font-size: 1rem; color: var(--text); }
-        .dw-proto span { display: block; margin-top: .25rem; font-size: .88rem; color: var(--text-2); }
+        .dw-route { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+        .dw-sep { display: flex; color: var(--muted); }
+        .dw-sep svg { width: .9rem; height: .9rem; }
+        .dw-proto { border-radius: .9rem; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+        .dw-phase { display: flex; align-items: center; gap: .8rem; padding: .8rem .9rem; background: var(--pt, var(--card)); border-bottom: 1px solid var(--c); }
+        .dw-pnum { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--c); color: var(--on-color); font-size: 1.15rem; font-weight: 800; }
+        .dw-ptxt { min-width: 0; display: flex; flex-direction: column; }
+        .dw-ptxt small { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+        .dw-ptxt b { font-size: 1.05rem; line-height: 1.25; color: var(--text); }
+        .dw-pgroup { padding: .7rem .9rem 0; }
+        .dw-pgroup small { display: block; font-size: .8rem; color: var(--muted); }
+        .dw-pgroup span { display: block; margin-top: .15rem; font-size: 1rem; font-weight: 600; color: var(--text); }
+        .dw-pname { padding: .35rem .9rem .8rem; font-size: .85rem; color: var(--text-2); }
         .dw-empty { color: var(--text-2); font-size: .95rem; }
         @media (prefers-reduced-motion: reduce) { .pd-drawer, .pd-drawer-back { transition: none; } }
 

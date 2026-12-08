@@ -48,6 +48,7 @@
         check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
         left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
         right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.1"/></svg>',
         search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     };
 
@@ -2077,7 +2078,7 @@
                 b.type = 'button';
                 b.className = 'qp-group' + (isFilter ? '' : ' info');
                 b.innerHTML = '<span class="qp-circle"></span><span class="qp-text"><span class="qp-label"></span><span class="qp-meta"></span></span>'
-                    + '<span class="qp-go">' + ICON.right + '</span>';
+                    + '<span class="qp-go">' + (isFilter ? ICON.right : ICON.info) + '</span>';
                 const circle = b.querySelector('.qp-circle');
                 const icon = isFilter ? ICON.cube : ICON.doc;
                 const src = assetUrl(g.image);
@@ -2096,7 +2097,10 @@
                 if (isFilter) meta.innerHTML = '<span class="sk"></span>';
                 else meta.textContent = 'Informations à lire';
                 b.addEventListener('click', () => {
-                    if (isFilter) openProducts(selections, g.id, g.label, { protocol: protocol.title, phase: phase.title });
+                    if (isFilter) openProducts(selections, g.id, g.label, {
+                        protocol: protocol.title, phase: phase.title, phaseNum: idx + 1, phaseCount: protocol.phases.length,
+                        phaseColor: PHASE_COLORS[idx % PHASE_COLORS.length],
+                    });
                     else showMarkdown(g.label, g.content || '');
                 });
                 if (isFilter) buttons.set(g.id, b);
@@ -2503,8 +2507,9 @@
         body.textContent = '';
         const sel = p.selections || {};
         const SECTIONS = [
-            { root: 'zone', name: 'Localisation', c: '#36B6FF', t: '#154263' },
-            { root: 'path_type', name: 'Pathologie', c: '#FB8D40', t: '#393A41' },
+            // route : le chemin choisi, sans les titres de niveaux (Segment, Type de pathologie…).
+            { root: 'zone', name: 'Localisation', c: '#36B6FF', t: '#154263', route: true },
+            { root: 'path_type', name: 'Pathologie', c: '#FB8D40', t: '#393A41', route: true },
             { root: 'patient', name: 'Patient', c: '#25C2C4', t: '#124459' },
         ];
         let any = false;
@@ -2528,6 +2533,20 @@
             el.style.setProperty('--t', sec.t);
             el.innerHTML = '<h3><i></i><span></span></h3>';
             el.querySelector('h3 span').textContent = sec.name;
+            if (sec.route) {
+                const route = document.createElement('div');
+                route.className = 'dw-route';
+                rows.flatMap((r) => r.labels).forEach((l, i) => {
+                    if (i) route.insertAdjacentHTML('beforeend', '<span class="dw-sep">' + ICON.right + '</span>');
+                    const chip = document.createElement('span');
+                    chip.className = 'dw-chip';
+                    chip.textContent = l;
+                    route.appendChild(chip);
+                });
+                el.appendChild(route);
+                body.appendChild(el);
+                return;
+            }
             rows.forEach((r) => {
                 const row = document.createElement('div');
                 row.className = 'dw-row';
@@ -2547,10 +2566,19 @@
             any = true;
             const el = document.createElement('section');
             el.className = 'dw-sec';
-            el.style.setProperty('--c', '#CCA2F3');
-            el.innerHTML = '<h3><i></i><span>Protocole</span></h3><div class="dw-proto"><b></b><span></span></div>';
-            el.querySelector('.dw-proto b').textContent = p.groupLabel;
-            el.querySelector('.dw-proto span').textContent = [p.from.protocol, p.from.phase].filter(Boolean).join(' · ');
+            const f = p.from;
+            el.style.setProperty('--c', f.phaseColor || '#CCA2F3');
+            el.style.setProperty('--pt', mixHex(f.phaseColor || '#CCA2F3', '#1A3757', .2));
+            // La phase d'abord, bien visible : numéro coloré « Phase 2/3 » + son titre ; puis le groupe et le protocole.
+            el.innerHTML = '<h3><i></i><span>Protocole</span></h3>'
+                + '<div class="dw-proto"><div class="dw-phase"><span class="dw-pnum"></span><span class="dw-ptxt"><small></small><b></b></span></div>'
+                + '<div class="dw-pgroup"><small>Groupe</small><span></span></div><div class="dw-pname"></div></div>';
+            el.querySelector('.dw-pnum').textContent = f.phaseNum || '•';
+            el.querySelector('.dw-ptxt small').textContent = f.phaseNum ? 'Phase ' + f.phaseNum + (f.phaseCount ? ' sur ' + f.phaseCount : '') : 'Phase';
+            // « Phase 1 — Phase aiguë » : le numéro est déjà au-dessus, on ne garde que le titre.
+            el.querySelector('.dw-ptxt b').textContent = (f.phase || '').replace(/^\s*phase\s*\d+\s*[—–:.-]\s*/i, '');
+            el.querySelector('.dw-pgroup span').textContent = p.groupLabel;
+            el.querySelector('.dw-pname').textContent = f.protocol || '';
             body.appendChild(el);
         }
         if (!any) body.innerHTML = '<p class="dw-empty">Aucun critère sélectionné.</p>';
