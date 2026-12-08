@@ -2074,7 +2074,8 @@
             col.style.setProperty('--ph', phColor);
             col.style.setProperty('--ph-tint', mixHex(phColor, '#22405F', .16));
             head.querySelector('.qp-num').textContent = String(idx + 1);
-            head.lastChild.textContent = phase.title;
+            // Le numéro est dans la pastille : « Phase 1 — Phase aiguë » devient « Phase aiguë ».
+            head.lastChild.textContent = (phase.title || '').replace(/^\s*phase\s*\d+\s*[—–:.-]\s*/i, '') || phase.title;
             const groups = col.querySelector('.qp-groups');
 
             phase.groups.forEach((g) => {

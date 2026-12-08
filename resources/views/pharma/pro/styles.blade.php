@@ -509,15 +509,16 @@
 
         /* ===================== PROTOCOLE ===================== */
         .qp-body { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; padding: .3rem var(--edge) 1rem; }
-        .qp-grid { display: flex; align-items: flex-start; gap: 1rem; height: 100%; }
-        /* Une colonne par phase : en-tête (numéro à la couleur de la phase + titre), puis une ligne par groupe. */
-        .qp-phase { flex: 1 1 0; min-width: 18rem; max-width: 32rem; max-height: 100%; display: flex; flex-direction: column; border-radius: 1.1rem; overflow: hidden; background: var(--card); border: 1px solid var(--qc-border); }
-        .qp-phase-head { flex: none; display: flex; align-items: center; gap: .7rem; padding: .9rem 1rem; border-bottom: 1px solid var(--line); color: var(--text); font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
-        .qp-num { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: .95rem; font-weight: 700; }
-        .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; padding: .8rem; }
-        /* Toute la ligne est la zone de toucher : cercle, nom, ligne d'état ; la flèche reste au même endroit quelle que soit la longueur du nom. */
-        .qp-group { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 6.6rem; padding: .7rem .9rem .7rem .7rem; border: 1px solid transparent; border-radius: 1rem; background: var(--raised); color: var(--text); text-align: left; transition: background-color .15s, transform .1s; }
-        .qp-group:not(:disabled):active { background: var(--line); transform: scale(.99); }
+        .qp-grid { display: flex; align-items: flex-start; gap: 2.2rem; height: 100%; }
+        /* Une colonne par phase, sans carte : le titre (numéro à la couleur de la phase + nom) est posé sur le fond,
+           puis les groupes en lignes plates, séparées par l'espace seul. */
+        .qp-phase { flex: 1 1 0; min-width: 18rem; max-width: 32rem; max-height: 100%; display: flex; flex-direction: column; }
+        .qp-phase-head { flex: none; display: flex; align-items: center; gap: .8rem; padding: 0 .4rem 1rem; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+        .qp-num { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: 1.15rem; font-weight: 800; }
+        .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; padding: 0 0 .5rem; }
+        /* Toute la ligne est la zone de toucher ; fond seulement à l'appui. */
+        .qp-group { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 6.4rem; padding: .6rem .6rem .6rem .4rem; border: 0; border-radius: 1.1rem; background: transparent; color: var(--text); text-align: left; transition: background-color .15s, transform .1s; }
+        .qp-group:not(:disabled):active { background: var(--card); transform: scale(.99); }
         .qp-circle { flex: none; position: relative; width: 5.2rem; height: 5.2rem; border-radius: 50%; border: 2px solid var(--qc-sel); background: var(--qc-sel-tint); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--qc-sel); }
         .qp-circle img { width: 100%; height: 100%; object-fit: cover; }
         .qp-circle svg { width: 2.1rem; height: 2.1rem; }
@@ -531,11 +532,9 @@
         .qp-go { flex: none; display: flex; color: var(--text-2); }
         .qp-go svg { width: 1.3rem; height: 1.3rem; }
         .qp-group.info .qp-go svg { width: 1.5rem; height: 1.5rem; }
-        .qp-group.info { background: #38453E; border-color: rgba(250, 203, 47, .35); }
         .qp-group.info .qp-circle { border-color: #FACB2F; background: rgba(250, 203, 47, .14); color: #FACB2F; }
         .qp-group.info .qp-go { color: #FACB2F; }
         /* Groupe sans produit pour ces critères : éteint, non cliquable. */
-        .qp-group:disabled { background: transparent; border-color: var(--line); }
         .qp-group:disabled .qp-circle { border-color: var(--line); background: var(--card); color: var(--muted); }
         .qp-group:disabled img { opacity: .4; }
         .qp-group:disabled .qp-label, .qp-group:disabled .qp-meta { color: var(--muted); }
