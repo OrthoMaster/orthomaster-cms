@@ -2088,8 +2088,13 @@
                     + (isFilter ? '' : '<i class="qp-info">' + ICON.info + '</i>') + '</span><span class="qp-meta"></span></span>';
                 const circle = b.querySelector('.qp-circle');
                 const icon = isFilter ? ICON.cube : ICON.doc;
-                const src = assetUrl(g.image);
-                if (src) {
+                // Image d'exemple (placehold.co) = pas d'image : le pictogramme 2.5D passe avant.
+                const src = /placehold\.co/.test(g.image || '') ? '' : assetUrl(g.image);
+                const pkey = !src || g.icon ? protoIconFor(g) : null;
+                if (pkey) {
+                    circle.classList.add('has-pi');
+                    circle.appendChild(protoIconSvg(pkey, isFilter ? phColor : '#FACB2F'));
+                } else if (src) {
                     const img = document.createElement('img');
                     img.src = src;
                     img.alt = '';
@@ -2131,6 +2136,95 @@
                 .then((counts) => buttons.forEach((b, id) => setMeta(b, counts && typeof counts[id] === 'number' ? counts[id] : null)))
                 .catch(() => buttons.forEach((b) => setMeta(b, null)));
         }
+    }
+
+
+    /* ---------- Pictogrammes 2.5D des groupes de protocole ----------
+     * Dessinés en SVG (repère 80 × 80), trois tons : --i1 face éclairée, --i2 face principale, --i3 face dans l'ombre,
+     * calculés depuis la couleur de la phase (jaune pour les groupes d'information, gris pour un groupe sans produit).
+     * Animations discrètes en boucle (classes pi-*, styles.blade.php). Un groupe choisit son pictogramme par `icon`
+     * (clé de PROTO_ICONS) ; sinon il est deviné d'après son nom (protoIconFor). */
+    const PI_SHADOW = '<ellipse class="pi-shadow" cx="40" cy="68" rx="20" ry="4.5"/>';
+    // Torse stylisé (neutre, coupé par le cercle) autour duquel on pose les ceintures : c'est lui qui dit « dos ».
+    const PI_TORSO = '<ellipse cx="40" cy="40" rx="18.5" ry="6" fill="none" stroke="var(--i3)" stroke-width="5"/>'
+        + '<path d="M16 0C16 20 23 29 23 41S15 62 15 80h50c0-18-8-27-8-39s7-21 7-41z" fill="#9AAABA"/>'
+        + '<path d="M16 0C16 20 23 29 23 41S15 62 15 80h12c0-18 3-27 3-39S28 20 28 0z" fill="#C9D3DC"/>'
+        + '<path d="M64 0C64 20 57 29 57 41s8 21 8 39H55c0-18-3-27-3-39s2-21 2-41z" fill="#7A8B9C"/>'
+        + '<g stroke="#7A8B9C" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M40 6v3M40 15v3M40 24v3M40 58v3M40 67v3"/></g>';
+    // Ceinture posée sur la taille : face avant d'un anneau (rayon 18.5), de y à y + h.
+    const piBand = (y, h, extra) => PI_TORSO + '<g class="pi-float">'
+        + '<path d="M21.5 ' + y + 'v' + h + 'a18.5 6 0 0 0 37 0v-' + h + 'a18.5 6 0 0 1-37 0z" fill="var(--i2)"/>'
+        + '<path d="M21.5 ' + y + 'v' + h + 'a18.5 6 0 0 0 7 4.6V' + (y + 4.6) + 'A18.5 6 0 0 1 21.5 ' + y + 'z" fill="var(--i1)" opacity=".55"/>'
+        + '<path d="M58.5 ' + y + 'v' + h + 'a18.5 6 0 0 1-7 4.6V' + (y + 4.6) + 'A18.5 6 0 0 0 58.5 ' + y + 'z" fill="var(--i3)" opacity=".6"/>'
+        + '<path d="M21.5 ' + y + 'a18.5 6 0 0 0 37 0" fill="none" stroke="var(--i1)" stroke-width="2"/>'
+        + (extra || '') + '</g>';
+    const PROTO_ICONS = {
+        // Contention rigide : corset haut, baleines verticales, laçage au milieu.
+        corset: () => piBand(24, 30,
+            '<g fill="var(--i1)" opacity=".9"><rect x="30.5" y="31" width="2.6" height="28" rx="1.3"/><rect x="46.9" y="31" width="2.6" height="28" rx="1.3"/></g>'
+            + '<path class="pi-lace" d="M36 32l8 5m-8 0 8-5m-8 9 8 5m-8 0 8-5m-8 9 8 5m-8 0 8-5" stroke="var(--i3)" stroke-width="1.8" stroke-linecap="round" fill="none"/>'),
+        // Ceinture lombaire : bande et sangle velcro qui se resserre.
+        belt: () => piBand(32, 16,
+            '<g class="pi-strap"><path d="M30 39h20l1.5 10h-23z" fill="var(--i1)"/><path d="M32 42.5h16M31.5 45.5h17" stroke="var(--i3)" stroke-width="1.2" opacity=".55"/></g>'),
+        // Ceinture souple : bande élastique, mailles qui ondulent.
+        'belt-soft': () => piBand(33, 14,
+            '<path class="pi-wave" d="M23 40q3-3 6 0t6 0 6 0 6 0 6 0 6 0M23 45q3-3 6 0t6 0 6 0 6 0 6 0 6 0" fill="none" stroke="var(--i1)" stroke-width="1.8" stroke-linecap="round"/>'),
+        // Ceinture de maintien : bande large + sangles croisées.
+        'belt-support': () => piBand(29, 20,
+            '<g class="pi-strap"><path d="M25 35l30 17M55 35 25 52" stroke="var(--i1)" stroke-width="4.5" stroke-linecap="round"/>'
+            + '<circle cx="40" cy="43.5" r="4.5" fill="var(--i3)" stroke="var(--i1)" stroke-width="2"/></g>'),
+        // Soutien sport : bande fine avec éclair, traits de vitesse qui défilent.
+        sport: () => '<g class="pi-run">' + piBand(34, 11,
+            '<path d="M42 36.5l-5 6h5l-4 6.5" fill="none" stroke="var(--i1)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>') + '</g>'
+            + '<g class="pi-speed" stroke="var(--i1)" stroke-width="2.6" stroke-linecap="round"><path d="M7 34h7"/><path d="M5 41h9"/><path d="M8 48h6"/></g>',
+        // Aide à la rééducation : élastique tendu entre deux poignées.
+        rehab: () => PI_SHADOW
+            + '<path class="pi-elastic" d="M17 34Q40 46 63 34M17 46Q40 58 63 46" fill="none" stroke="var(--i1)" stroke-width="4" stroke-linecap="round"/>'
+            + '<g class="pi-pull-l"><rect x="8" y="26" width="12" height="28" rx="6" fill="var(--i2)"/><rect x="8" y="26" width="5" height="28" rx="2.5" fill="var(--i1)"/><ellipse cx="14" cy="27" rx="6" ry="2.2" fill="var(--i1)"/></g>'
+            + '<g class="pi-pull-r"><rect x="60" y="26" width="12" height="28" rx="6" fill="var(--i2)"/><rect x="67" y="26" width="5" height="28" rx="2.5" fill="var(--i3)"/><ellipse cx="66" cy="27" rx="6" ry="2.2" fill="var(--i1)"/></g>',
+        // Positions à éviter : charge lourde (cube) qui se soulève à peine, pastille « interdit ».
+        avoid: () => PI_SHADOW + '<g class="pi-lift">'
+            + '<path d="M40 30l18 10-18 10-18-10z" fill="var(--i1)"/><path d="M22 40l18 10v18L22 58z" fill="var(--i2)"/><path d="M58 40 40 50v18l18-10z" fill="var(--i3)"/>'
+            + '<path d="M31 35l18 10" stroke="var(--i3)" stroke-width="2" opacity=".5"/></g>'
+            + '<g class="pi-badge"><circle cx="58" cy="22" r="11" fill="#F66C6D"/><path d="M52.5 16.5l11 11" stroke="#0E2841" stroke-width="3.2" stroke-linecap="round"/></g>',
+        // Mobilisation progressive : marches de plus en plus hautes, une bille qui les gravit.
+        steps: () => PI_SHADOW
+            + '<path d="M14 52l10-5 10 5-10 5z" fill="var(--i1)"/><path d="M14 52v8l10 5v-8z" fill="var(--i2)"/><path d="M34 52v8l-10 5v-8z" fill="var(--i3)"/>'
+            + '<path d="M28 44l10-5 10 5-10 5z" fill="var(--i1)"/><path d="M28 44v16l10 5V49z" fill="var(--i2)"/><path d="M48 44v16l-10 5V49z" fill="var(--i3)"/>'
+            + '<path d="M42 36l10-5 10 5-10 5z" fill="var(--i1)"/><path d="M42 36v24l10 5V41z" fill="var(--i2)"/><path d="M62 36v24l-10 5V41z" fill="var(--i3)"/>'
+            + '<circle class="pi-hop" cx="24" cy="45" r="4" fill="#FFFFFF"/>',
+        // Prévention des récidives : bouclier en relief, reflet qui passe.
+        shield: () => PI_SHADOW + '<g class="pi-float">'
+            + '<path d="M43 15l20 7v15c0 14-9 23-20 28z" fill="var(--i3)"/>'
+            + '<path d="M38 13l20 7v15c0 14-9 23-20 28-11-5-20-14-20-28V20z" fill="var(--i2)"/>'
+            + '<path d="M38 13v50c-11-5-20-14-20-28V20z" fill="var(--i1)" opacity=".55"/>'
+            + '<path d="M29 37l7 7 13-14" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+            + '<clipPath id="pi-sh-clip"><path d="M38 13l20 7v15c0 14-9 23-20 28-11-5-20-14-20-28V20z"/></clipPath>'
+            + '<rect class="pi-gleam" x="6" y="8" width="10" height="64" fill="#FFFFFF" opacity=".35" transform="skewX(-20)" clip-path="url(#pi-sh-clip)"/></g>',
+    };
+
+    /** Pictogramme d'un groupe : `icon` s'il est donné, sinon deviné d'après le nom. */
+    function protoIconFor(g) {
+        if (g.icon && PROTO_ICONS[g.icon]) return g.icon;
+        const t = String(g.label || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        const rules = [
+            [/rigide|corset/, 'corset'], [/souple|elasti/, 'belt-soft'], [/maintien/, 'belt-support'], [/sport/, 'sport'],
+            [/reeduc|exercice|elastique/, 'rehab'], [/ceinture|lombaire/, 'belt'], [/eviter|interdit/, 'avoid'],
+            [/mobilis|progress|reprise/, 'steps'], [/preven|recidiv/, 'shield'],
+        ];
+        const hit = rules.find(([re]) => re.test(t));
+        return hit ? hit[1] : null;
+    }
+
+    function protoIconSvg(key, color) {
+        const svg = '<svg class="pi" viewBox="0 0 80 80" aria-hidden="true">' + PROTO_ICONS[key]() + '</svg>';
+        const wrap = document.createElement('span');
+        wrap.className = 'pi-wrap';
+        wrap.style.setProperty('--i1', mixHex('#FFFFFF', color, .45));
+        wrap.style.setProperty('--i2', color);
+        wrap.style.setProperty('--i3', mixHex(color, '#0E2841', .55));
+        wrap.innerHTML = svg;
+        return wrap;
     }
 
     /** Chemin d'image : URL complète telle quelle, sinon chemin du disque (comme les images des fiches mémo). */

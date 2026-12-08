@@ -527,6 +527,45 @@
         .qp-circle { flex: none; position: relative; width: 5.2rem; height: 5.2rem; border-radius: 50%; border: 2px solid var(--ph, var(--qc-sel)); background: var(--ph-tint, var(--qc-sel-tint)); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ph, var(--qc-sel)); }
         .qp-circle img { width: 100%; height: 100%; object-fit: cover; }
         .qp-circle svg { width: 2.1rem; height: 2.1rem; }
+        /* Pictogrammes 2.5D (PROTO_ICONS) : remplissent le cercle, animations lentes et décalées. */
+        .qp-circle .pi-wrap { display: flex; width: 100%; height: 100%; }
+        .qp-circle svg.pi { width: 100%; height: 100%; overflow: visible; }
+        .pi-shadow { fill: rgba(2, 10, 20, .45); }
+        .pi-float { animation: pi-float 3.2s ease-in-out infinite; }
+        @keyframes pi-float { 50% { transform: translateY(-2.5px); } }
+        .pi-strap { transform-box: fill-box; transform-origin: center; animation: pi-strap 2.6s ease-in-out infinite; }
+        @keyframes pi-strap { 0%, 60%, 100% { transform: scaleX(1); } 75% { transform: scaleX(.9); } }
+        .pi-lace { stroke-dasharray: 60; animation: pi-lace 3.6s ease-in-out infinite; }
+        @keyframes pi-lace { 0% { stroke-dashoffset: 60; } 45%, 100% { stroke-dashoffset: 0; } }
+        .pi-wave { stroke-dasharray: 4 3; animation: pi-wave 1.4s linear infinite; }
+        @keyframes pi-wave { to { stroke-dashoffset: -14; } }
+        .pi-speed path { animation: pi-speed 1.1s linear infinite; }
+        .pi-speed path:nth-child(2) { animation-delay: .35s; }
+        .pi-speed path:nth-child(3) { animation-delay: .7s; }
+        @keyframes pi-speed { from { transform: translateX(6px); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(-6px); opacity: 0; } }
+        .pi-run { animation: pi-run .55s ease-in-out infinite alternate; }
+        @keyframes pi-run { to { transform: translateY(-1.5px); } }
+        .pi-pull-l { animation: pi-pull-l 2.4s ease-in-out infinite; }
+        .pi-pull-r { animation: pi-pull-r 2.4s ease-in-out infinite; }
+        @keyframes pi-pull-l { 50% { transform: translateX(-4px); } }
+        @keyframes pi-pull-r { 50% { transform: translateX(4px); } }
+        .pi-elastic { transform-box: fill-box; transform-origin: center; animation: pi-elastic 2.4s ease-in-out infinite; }
+        @keyframes pi-elastic { 50% { transform: scaleX(1.12); } }
+        .pi-lift { animation: pi-lift 2.8s ease-in-out infinite; }
+        @keyframes pi-lift { 0%, 55%, 100% { transform: none; } 70% { transform: translateY(-4px); } 80% { transform: translateY(0); } 86% { transform: translateY(-1px); } }
+        .pi-badge { transform-box: fill-box; transform-origin: center; animation: pi-badge 2.8s ease-in-out infinite; }
+        @keyframes pi-badge { 0%, 60%, 100% { transform: scale(1); } 72% { transform: scale(1.15); } }
+        .pi-hop { animation: pi-hop 2.6s cubic-bezier(.4, 0, .3, 1) infinite; }
+        @keyframes pi-hop { 0%, 10% { transform: translate(0, 0); } 30% { transform: translate(14px, -8px); } 40% { transform: translate(14px, -8px); }
+            60% { transform: translate(28px, -16px); } 80% { transform: translate(28px, -16px); opacity: 1; } 92% { opacity: 0; transform: translate(28px, -16px); } 93% { transform: translate(0, 0); } 100% { opacity: 1; } }
+        .pi-gleam { animation: pi-gleam 3.6s ease-in-out infinite; }
+        @keyframes pi-gleam { 0%, 55% { transform: skewX(-20deg) translateX(0); } 100% { transform: skewX(-20deg) translateX(70px); } }
+        /* Décalage : les pictogrammes d'une même colonne ne bougent pas ensemble. */
+        .qp-group:nth-child(2) .pi * { animation-delay: .6s; }
+        .qp-group:nth-child(3) .pi * { animation-delay: 1.2s; }
+        .qp-group:disabled .pi * { animation: none; }
+        .qp-group:disabled .pi-wrap { --i1: #4A6382 !important; --i2: #35506F !important; --i3: #22405F !important; }
+        @media (prefers-reduced-motion: reduce) { .pi * { animation: none !important; } }
         .qp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
         .qp-label { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text); }
         .qp-meta { font-size: .85rem; line-height: 1.3; color: var(--text-2); }
