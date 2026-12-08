@@ -1204,9 +1204,15 @@
         const photo = document.createElement('div');
         photo.className = 'qa-photo';
         photo.innerHTML = '<img alt="" draggable="false">';
-        canvas.append(scene, pins, credit, up, photo);
+        // Repère d'orientation, en bas à gauche : silhouette au trait (face, dos, profil) et cadre de la zone affichée.
+        const mini = document.createElement('div');
+        mini.className = 'qa-mini';
+        mini.innerHTML = '<div class="fig">'
+            + ['face', 'dos', 'droit', 'gauche'].map((v) => '<img class="v-' + v + '" alt="" draggable="false" src="' + ANAT_URL + 'mini/' + v + '.png">').join('')
+            + '<span class="box"></span></div><span class="lab"></span>';
+        canvas.append(scene, pins, credit, up, photo, mini);
         pro.anat = {
-            svg: svgEl, parts, scene, pins, credit, up, photo, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
+            svg: svgEl, parts, scene, pins, credit, up, photo, mini, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
             scenes: {}, sceneId: null, moving: false, mode: 'loc', pathKey: null,
         };
         pro.anat.pathFrom = 'sphere';
@@ -1346,6 +1352,7 @@
         const base = a.scene.querySelector('.base');
         const ov = a.scene.querySelector('.ov');
         a.scene.classList.toggle('on', !!sc);
+        paintMini(sc);
         a.credit.classList.toggle('on', !!sc);
         $('qa-canvas').classList.toggle('photo', !!sc);
         if (sid !== a.sceneId) {
@@ -1467,6 +1474,26 @@
             base.classList.add('out');
             setTimeout(load, instant ? 0 : 230);
         }
+    }
+
+    /** Repère : la silhouette du côté vu, le cadre (quatre coins) sur la zone que montre l'image. */
+    const MINI_LABELS = { face: 'Face', dos: 'Dos', droit: 'Profil droit', gauche: 'Profil gauche' };
+    function paintMini(sc) {
+        const m = pro.anat.mini;
+        const info = sc && sc.mini;
+        m.classList.toggle('on', !!info);
+        if (!info) return;
+        m.querySelectorAll('.fig img').forEach((img) => img.classList.toggle('on', img.classList.contains('v-' + info.v)));
+        const [x0, y0, x1, y1] = info.box;
+        // Un cadre trop petit ne se verrait plus : au moins 9 % de large et 5 % de haut, centré sur la zone.
+        const w = Math.max(x1 - x0, .09);
+        const h = Math.max(y1 - y0, .05);
+        const box = m.querySelector('.box');
+        box.style.left = ((x0 + x1) / 2 - w / 2) * 100 + '%';
+        box.style.top = ((y0 + y1) / 2 - h / 2) * 100 + '%';
+        box.style.width = w * 100 + '%';
+        box.style.height = h * 100 + '%';
+        m.querySelector('.lab').textContent = info.top ? 'Dessus' : MINI_LABELS[info.v];
     }
 
     /** Une pastille par choix du niveau courant, posée sur l'image ou le dessin ; sans position connue, rangée en bas. */

@@ -18,7 +18,16 @@
     ]
    },
    "az": 0,
-   "el": 0
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.0743,
+     1,
+     1
+    ]
+   }
   },
   "mem-inf": {
    "img": "corps/mem-inf.webp",
@@ -42,6 +51,15 @@
    },
    "az": 20,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.3704,
+     1,
+     1
+    ]
+   },
    "from": "corps"
   },
   "mem-sup": {
@@ -66,6 +84,15 @@
    },
    "az": 20,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.107,
+     0.9636,
+     0.6614
+    ]
+   },
    "from": "corps"
   },
   "tronc": {
@@ -90,6 +117,15 @@
    },
    "az": 30,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.0537,
+     1,
+     0.6033
+    ]
+   },
    "from": "corps"
   },
   "gen-ant": {
@@ -114,6 +150,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1991,
+     0.6557,
+     0.5999,
+     0.8253
+    ]
+   },
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gean-1": "genou/gen-ant__memi-gean-1.webp",
@@ -144,6 +189,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1991,
+     0.6557,
+     0.5999,
+     0.8253
+    ]
+   },
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gegl-1": "genou/gen-glob__memi-gegl-1.webp",
@@ -174,6 +228,15 @@
    },
    "az": 90,
    "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.2509,
+     0.6557,
+     0.6517,
+     0.8253
+    ]
+   },
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gela-1": "genou/gen-lat__memi-gela-1.webp",
@@ -204,6 +267,15 @@
    },
    "az": -90,
    "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.3483,
+     0.6557,
+     0.7491,
+     0.8253
+    ]
+   },
    "from": "mem-inf-gen",
    "overlays": {
     "memi-geme-1": "genou/gen-med__memi-geme-1.webp",
@@ -234,6 +306,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.4001,
+     0.6557,
+     0.8009,
+     0.8253
+    ]
+   },
    "from": "mem-inf-gen",
    "overlays": {
     "memi-gepo-1": "genou/gen-pos__memi-gepo-1.webp",
@@ -268,6 +349,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1991,
+     0.6557,
+     0.5999,
+     0.8253
+    ]
+   },
    "free": [
     "gen-pos",
     "gen-glob"
@@ -296,6 +386,15 @@
    },
    "az": 20,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2772,
+     0.8882,
+     0.5208,
+     0.9913
+    ]
+   },
    "from": "mem-inf-che",
    "overlays": {
     "memi-cheglo-1": "membre-inf/che-glob__memi-cheglo-1.webp",
@@ -326,6 +425,15 @@
    },
    "az": 45,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0533,
+     0.7022,
+     0.735,
+     0.9906
+    ]
+   },
    "from": "mem-inf-che",
    "overlays": {
     "memi-cheja-1": "membre-inf/che-jam__memi-cheja-1.webp",
@@ -356,6 +464,15 @@
    },
    "az": 90,
    "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.3375,
+     0.8885,
+     0.6103,
+     1
+    ]
+   },
    "from": "mem-inf-che",
    "overlays": {
     "memi-chela-1": "membre-inf/che-lat__memi-chela-1.webp",
@@ -386,6 +503,15 @@
    },
    "az": -90,
    "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.4382,
+     0.8882,
+     0.6818,
+     0.9913
+    ]
+   },
    "from": "mem-inf-che",
    "overlays": {
     "memi-cheme-1": "membre-inf/che-med__memi-cheme-1.webp",
@@ -416,6 +542,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.4644,
+     0.8789,
+     0.7333,
+     0.9927
+    ]
+   },
    "from": "mem-inf-che",
    "overlays": {
     "memi-chepo-1": "membre-inf/che-pos__memi-chepo-1.webp",
@@ -446,6 +581,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.4396,
+     0.7893,
+     0.7864
+    ]
+   },
    "from": "mem-inf-cui",
    "overlays": {
     "memi-quad-1": "membre-inf/cui-ant__memi-quad-1.webp",
@@ -476,6 +620,15 @@
    },
    "az": 90,
    "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0,
+     0.3549,
+     0.9996,
+     0.799
+    ]
+   },
    "from": "mem-inf-cui",
    "overlays": {
     "memi-abd-1": "membre-inf/cui-lat__memi-abd-1.webp",
@@ -506,6 +659,15 @@
    },
    "az": -90,
    "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.0797,
+     0.4263,
+     0.9354,
+     0.7884
+    ]
+   },
    "from": "mem-inf-cui",
    "overlays": {
     "memi-add-1": "membre-inf/cui-med__memi-add-1.webp",
@@ -536,6 +698,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.1733,
+     0.4263,
+     1,
+     0.7884
+    ]
+   },
    "from": "mem-inf-cui",
    "overlays": {
     "memi-pos-1": "membre-inf/cui-pos__memi-pos-1.webp",
@@ -570,6 +741,15 @@
    },
    "az": 30,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0155,
+     0.6978,
+     0.7762,
+     1
+    ]
+   },
    "from": "mem-inf"
   },
   "mem-inf-cui": {
@@ -594,6 +774,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.4396,
+     0.7893,
+     0.7864
+    ]
+   },
    "free": [
     "cui-pos"
    ],
@@ -621,6 +810,16 @@
    },
    "az": 0,
    "el": 90,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.168,
+     0.9273,
+     0.576,
+     0.9877
+    ],
+    "top": true
+   },
    "from": "mem-inf"
   },
   "pie-arr": {
@@ -645,6 +844,15 @@
    },
    "az": -90,
    "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.4944,
+     0.9248,
+     0.6469,
+     0.9893
+    ]
+   },
    "from": "mem-inf-pie",
    "overlays": {
     "memi-piar-1": "membre-inf/pie-arr__memi-piar-1.webp",
@@ -675,6 +883,15 @@
    },
    "az": -90,
    "el": 30,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.2983,
+     0.9218,
+     0.5036,
+     1
+    ]
+   },
    "from": "mem-inf-pie",
    "overlays": {
     "memi-piha-1": "membre-inf/pie-hal__memi-piha-1.webp",
@@ -705,6 +922,16 @@
    },
    "az": 0,
    "el": 90,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2369,
+     0.9374,
+     0.5084,
+     0.9776
+    ],
+    "top": true
+   },
    "from": "mem-inf-pie",
    "overlays": {
     "memi-pime-1": "membre-inf/pie-med__memi-pime-1.webp",
@@ -735,6 +962,16 @@
    },
    "az": 0,
    "el": 90,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2486,
+     0.9562,
+     0.4411,
+     0.9847
+    ],
+    "top": true
+   },
    "from": "mem-inf-pie",
    "overlays": {
     "memi-pior-1": "membre-inf/pie-ort__memi-pior-1.webp",
@@ -761,6 +998,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.3312,
+     0.4018,
+     0.5261
+    ]
+   },
    "from": "mem-sup-cou",
    "overlays": {
     "mems-bra-1": "membre-sup/cou-bra__mems-bra-1.webp",
@@ -790,6 +1036,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.6718,
+     0.3125,
+     0.907,
+     0.4121
+    ]
+   },
    "from": "mem-sup-cou",
    "overlays": {
     "mems-cou-1": "membre-sup/cou-cou__mems-cou-1.webp",
@@ -820,6 +1075,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.7687,
+     0.5242,
+     0.9459,
+     0.5992
+    ]
+   },
    "from": "mem-sup-doi",
    "overlays": {
     "mems-lng-1": "membre-sup/doi-lng__mems-lng-1.webp",
@@ -850,6 +1114,15 @@
    },
    "az": 60,
    "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.4736,
+     0.4914,
+     0.6352,
+     0.5598
+    ]
+   },
    "from": "mem-sup-doi",
    "overlays": {
     "mems-pou-1": "membre-sup/doi-pou__mems-pou-1.webp",
@@ -880,6 +1153,15 @@
    },
    "az": 0,
    "el": 20,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2209,
+     0.1283,
+     0.5852,
+     0.2824
+    ]
+   },
    "from": "mem-sup-epa",
    "overlays": {
     "mems-clav-1": "membre-sup/epa-cla__mems-clav-1.webp",
@@ -910,6 +1192,15 @@
    },
    "az": 20,
    "el": -10,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1659,
+     0.137,
+     0.5429,
+     0.2965
+    ]
+   },
    "from": "mem-sup-epa",
    "overlays": {
     "mems-creu-1": "membre-sup/epa-creu__mems-creu-1.webp",
@@ -940,6 +1231,15 @@
    },
    "az": 20,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2106,
+     0.1653,
+     0.4438,
+     0.264
+    ]
+   },
    "from": "mem-sup-epa",
    "overlays": {
     "mems-epa-1": "membre-sup/epa-epa__mems-epa-1.webp",
@@ -970,6 +1270,15 @@
    },
    "az": 150,
    "el": 10,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.5197,
+     0.1662,
+     0.8197,
+     0.2931
+    ]
+   },
    "from": "mem-sup-epa",
    "overlays": {
     "mems-scap-1": "membre-sup/epa-scap__mems-scap-1.webp",
@@ -992,6 +1301,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.2641,
+     0.5061,
+     0.5361
+    ]
+   },
    "from": "mem-sup"
   },
   "mem-sup-doi": {
@@ -1008,6 +1326,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.4905,
+     0.2599,
+     0.6042
+    ]
+   },
    "from": "mem-sup"
   },
   "mem-sup-epa": {
@@ -1032,6 +1359,15 @@
    },
    "az": 0,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1832,
+     0.1519,
+     0.53,
+     0.2987
+    ]
+   },
    "from": "mem-sup"
   },
   "mem-sup-poi": {
@@ -1052,6 +1388,15 @@
    },
    "az": 0,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0232,
+     0.461,
+     0.2649,
+     0.5632
+    ]
+   },
    "from": "mem-sup"
   },
   "poi-car": {
@@ -1076,6 +1421,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.8149,
+     0.4878,
+     0.8999,
+     0.5237
+    ]
+   },
    "from": "mem-sup-poi",
    "overlays": {
     "mems-car-1": "membre-sup/poi-car__mems-car-1.webp",
@@ -1106,6 +1460,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.7902,
+     0.4949,
+     0.9477,
+     0.5615
+    ]
+   },
    "from": "mem-sup-poi",
    "overlays": {
     "mems-met-1": "membre-sup/poi-met__mems-met-1.webp",
@@ -1136,6 +1499,15 @@
    },
    "az": 30,
    "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0897,
+     0.4708,
+     0.2076,
+     0.5207
+    ]
+   },
    "from": "mem-sup-poi",
    "overlays": {
     "mems-poi-1": "membre-sup/poi-poi__mems-poi-1.webp",
@@ -1166,6 +1538,15 @@
    },
    "az": 0,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0445,
+     0.2432,
+     0.825,
+     0.5734
+    ]
+   },
    "from": "tronc-abd",
    "overlays": {
     "tronc-abdo-1": "tronc/abd-abd__tronc-abdo-1.webp",
@@ -1184,6 +1565,15 @@
    },
    "az": 0,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2587,
+     0.3911,
+     0.6432,
+     0.5538
+    ]
+   },
    "from": "tronc-abd",
    "overlays": {
     "tronc-mate-1": "tronc/abd-mat__tronc-mate-1.webp"
@@ -1211,6 +1601,15 @@
    },
    "az": 0,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2495,
+     0.3911,
+     0.6341,
+     0.5538
+    ]
+   },
    "from": "tronc-bas",
    "overlays": {
     "tronc-os-1": "tronc/bas-os__tronc-os-1.webp",
@@ -1237,6 +1636,15 @@
    },
    "az": 180,
    "el": 5,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.3555,
+     0.3918,
+     0.7427,
+     0.5556
+    ]
+   },
    "from": "tronc-bas",
    "overlays": {
     "tronc-sacc-1": "tronc/bas-sac__tronc-sacc-1.webp",
@@ -1262,6 +1670,15 @@
    },
    "az": 90,
    "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.1345,
+     0.3751,
+     0.8148,
+     0.6629
+    ]
+   },
    "from": "tronc-rac-bas",
    "overlays": {
     "tronc-doul-1": "tronc/rach-bas-dou__tronc-doul-1.webp",
@@ -1287,6 +1704,15 @@
    },
    "az": 180,
    "el": 10,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.3402,
+     0.381,
+     0.6599,
+     0.5162
+    ]
+   },
    "from": "tronc-rac-bas",
    "overlays": {
     "tronc-rach-1": "tronc/rach-bas-l5__tronc-rach-1.webp",
@@ -1308,6 +1734,15 @@
    },
    "az": 180,
    "el": 5,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.3417,
+     0.3248,
+     0.6583,
+     0.4588
+    ]
+   },
    "from": "tronc-rac-bas",
    "overlays": {
     "tronc-lomb-1": "tronc/rach-bas-lomb__tronc-lomb-1.webp",
@@ -1336,6 +1771,15 @@
    },
    "az": 90,
    "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.3191,
+     0.0904,
+     0.6178,
+     0.2167
+    ]
+   },
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-cerv-1": "tronc/rach-hau-cerv__tronc-cerv-1.webp",
@@ -1366,6 +1810,15 @@
    },
    "az": 0,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2209,
+     0.1555,
+     0.5852,
+     0.3096
+    ]
+   },
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-clav-1": "tronc/rach-hau-clav__tronc-clav-1.webp",
@@ -1392,6 +1845,15 @@
    },
    "az": 45,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1016,
+     0.1272,
+     0.8098,
+     0.4268
+    ]
+   },
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-cote-1": "tronc/rach-hau-cote__tronc-cote-1.webp",
@@ -1417,6 +1879,15 @@
    },
    "az": 180,
    "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.1472,
+     0.1173,
+     0.8528,
+     0.4159
+    ]
+   },
    "from": "tronc-rac-hau",
    "overlays": {
     "tronc-thor-1": "tronc/rach-hau-thor__tronc-thor-1.webp",
@@ -1438,6 +1909,15 @@
    },
    "az": 0,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0445,
+     0.2432,
+     0.825,
+     0.5734
+    ]
+   },
    "from": "tronc"
   },
   "tronc-bas": {
@@ -1454,6 +1934,15 @@
    },
    "az": 20,
    "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.263,
+     0.392,
+     0.6448,
+     0.5535
+    ]
+   },
    "from": "tronc"
   },
   "tronc-rac-bas": {
@@ -1474,6 +1963,15 @@
    },
    "az": 180,
    "el": 5,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.2439,
+     0.3097,
+     0.8543,
+     0.568
+    ]
+   },
    "from": "tronc"
   },
   "tronc-rac-hau": {
@@ -1498,6 +1996,15 @@
    },
    "az": 35,
    "el": 8,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0335,
+     0.0793,
+     0.8701,
+     0.4332
+    ]
+   },
    "from": "tronc"
   }
  }

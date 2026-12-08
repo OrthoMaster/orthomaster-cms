@@ -42,10 +42,15 @@ VIEW_AZ = {'front': 0, 'back': 180, 'lat': 90, 'med': -90}
 for sid, view in re.findall(r"^    '([a-z0-9-]+)': \{\s*'view': '(\w+)'", open('/home/claude/render/render_genou.py').read(), re.M):
     ANGLES[sid] = (VIEW_AZ[view], 0)
 
+# Mini-carte : silhouette (face, dos, profil droit ou gauche) et cadre de la scène sur cette silhouette (minimap.py).
+MINI = json.load(open('/home/claude/render/out/mini/frames.json')) if os.path.exists('/home/claude/render/out/mini/frames.json') else {}
+
 scenes = {}
 total = 0
 for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     folder = os.path.basename(os.path.dirname(meta_path))
+    if folder == 'mini':
+        continue
     sid = os.path.basename(meta_path)[:-5]
     meta = json.load(open(meta_path))
     os.makedirs(f'{DST}/{folder}', exist_ok=True)
@@ -54,6 +59,8 @@ for meta_path in sorted(glob.glob(SRC + '/*/*.json')):
     sc = {'img': f'{folder}/{sid}.webp', 'pills': meta['pills']}
     if sid in ANGLES:
         sc['az'], sc['el'] = ANGLES[sid]
+    if sid in MINI:
+        sc['mini'] = MINI[sid]
     free = meta.get('free') or FREE_DEFAULT.get(sid)
     if free:
         sc['free'] = free

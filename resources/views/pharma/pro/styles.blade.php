@@ -283,6 +283,31 @@
         /* Choix sans position connue sur l'image : rangés en bas du cadre. */
         .qa-pinrow { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
         .qa-pinrow .qa-pin { position: static; }
+        /* Repère d'orientation (bas gauche) : silhouette au trait et cadre à quatre coins sur la zone montrée. */
+        .qa-mini {
+            position: absolute; left: 1rem; bottom: 1rem; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .35rem;
+            padding: .55rem .6rem .45rem; border-radius: .9rem; background: rgba(14, 40, 65, .6); pointer-events: none;
+            opacity: 0; transition: opacity .35s ease;
+        }
+        .qa-mini.on { opacity: 1; }
+        .qa-mini .fig { position: relative; width: 5.4rem; aspect-ratio: 220 / 520; }
+        .qa-mini .fig img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; }
+        .qa-mini .fig img.on { opacity: 1; }
+        .qa-mini .box {
+            position: absolute; --c: #36B6FF; --l: .45rem; --t: 2px;
+            background:
+                linear-gradient(var(--c), var(--c)) left top / var(--l) var(--t) no-repeat,
+                linear-gradient(var(--c), var(--c)) left top / var(--t) var(--l) no-repeat,
+                linear-gradient(var(--c), var(--c)) right top / var(--l) var(--t) no-repeat,
+                linear-gradient(var(--c), var(--c)) right top / var(--t) var(--l) no-repeat,
+                linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--t) no-repeat,
+                linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--l) no-repeat,
+                linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--t) no-repeat,
+                linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--l) no-repeat;
+            transition: left .55s cubic-bezier(.22, .8, .24, 1), top .55s cubic-bezier(.22, .8, .24, 1), width .55s cubic-bezier(.22, .8, .24, 1), height .55s cubic-bezier(.22, .8, .24, 1);
+        }
+        .qa-mini .lab { font-size: .72rem; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+        .qa-canvas.path .qa-mini { opacity: 0; }
         .qa-credit { position: absolute; right: .9rem; bottom: .5rem; font-size: .68rem; color: rgba(255, 255, 255, .5); opacity: 0; transition: opacity .4s; pointer-events: none; }
         .qa-credit.on { opacity: 1; }
         .qa-view { font-size: 7px; font-weight: 600; letter-spacing: .08em; fill: rgba(255, 255, 255, .55); pointer-events: none; }
@@ -402,6 +427,7 @@
         @media (prefers-reduced-motion: reduce) {
             .qa-canvas.loading::after, .qa-pins.enter .qa-pin, .qa-pins.enter .qa-dot, .qa-pins.enter .qa-lines { animation: none; }
             .qa-scene img { transition: none; }
+            .qa-mini, .qa-mini .fig img, .qa-mini .box { transition: none; }
             #view-qc-home .qh-orb, #view-qc-home .qh-shadow, #view-qc-home.drop .qh-orb, #view-qc-home.drop .qh-shadow,
             #view-qc-home .qh-col.jump .qh-orb, #view-qc-home .qh-col.jump .qh-shadow,
             #view-qc-home .qh-col.press .qh-orb, #view-qc-home .qh-col.press .qh-shadow { animation: none; }
