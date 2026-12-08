@@ -272,7 +272,7 @@
         choose: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
             // Pas de socle : la planchette flotte, son ombre au sol respire avec elle.
             + '<ellipse class="ph-shadow" cx="102" cy="122" rx="30" ry="4.5" fill="rgba(2,10,20,.4)"/>'
-            + '<g class="ph-board"><path d="M131 16l8-4.5v86l-8 4.5z" fill="var(--i3)"/>'
+            + '<g class="ph-board">'
             + '<rect x="71" y="16" width="60" height="86" rx="6" fill="var(--i2)"/>'
             + '<path d="M71 22a6 6 0 0 1 6-6h10v86H77a6 6 0 0 1-6-6z" fill="var(--i1)" opacity=".35"/>'
             + '<rect x="78" y="27" width="46" height="68" rx="3.5" fill="#FFFFFF"/>'
