@@ -569,7 +569,7 @@
     /* Mode Pro : sans contact pendant 5 min, compte à rebours de 10 s puis retour au mode client. */
     const PRIVATE_IDLE_MS = 5 * 60 * 1000;
     const PRIVATE_COUNTDOWN_S = 10;
-    const PRIVATE_PRESS_MS = 1500;
+    const PRIVATE_PRESS_MS = 1000;
 
     /*
      * Symptômes de l'accueil, dans l'ordre d'affichage : le premier est la grande carte de gauche.

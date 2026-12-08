@@ -134,6 +134,11 @@
     }
 
     function proBack() {
+        // Pathologie ouverte depuis « Choisir la pathologie » : le retour du bandeau ramène à la localisation.
+        if (pro.stack[pro.stack.length - 1] === 'qc-anat' && pro.anat && pro.anat.mode === 'path' && pro.anat.pathFrom === 'loc') {
+            exitPath();
+            return;
+        }
         pro.stack.pop();
         const prev = pro.stack[pro.stack.length - 1];
         if (!prev) {
@@ -915,9 +920,33 @@
             const cfg = SPHERES[id] || SPHERE_FALLBACK;
             const text = sphereSummary(id);
             const chip = col.querySelector('.qh-chip');
+            // Pathologie : verrouillée tant que la localisation n'est pas complète (la liste en dépend).
+            const locked = id === 'path_type' && !text && !locationDone();
+            col.classList.toggle('locked', locked);
             chip.classList.toggle('on', !!text);
-            chip.textContent = text || cfg.empty;
+            chip.textContent = text || (locked ? 'Choisir la localisation d\'abord' : cfg.empty);
         });
+    }
+
+    /** Localisation complète : chaque niveau visible du corps a un choix (jusqu'à la localisation précise). */
+    function locationDone() {
+        if (!pro.qc) return false;
+        const levels = anatLevels();
+        return levels.length > 1 && levels.every((n) => (pro.qc.selections[n.id] || []).length > 0);
+    }
+
+    /** Sphère verrouillée touchée : elle refuse (secousse), la sphère Localisation saute pour montrer où commencer. */
+    function refuseSphere(col) {
+        if (reducedMotion()) return;
+        col.classList.remove('nope');
+        void col.offsetWidth;
+        col.classList.add('nope');
+        setTimeout(() => col.classList.remove('nope'), 600);
+        const chip = col.querySelector('.qh-chip');
+        chip.classList.remove('flash');
+        void chip.offsetWidth;
+        chip.classList.add('flash');
+        setTimeout(() => jumpSphere($('qh-stage').querySelector('[data-step="zone"]')), 380);
     }
 
     function jumpSphere(col) {
@@ -932,12 +961,13 @@
     let sphereBusy = false;
     function openSphere(col, stepId) {
         if (sphereBusy) return;
+        if (col.classList.contains('locked')) { refuseSphere(col); return; }
         sphereBusy = true;
         jumpSphere(col);
         setTimeout(() => {
             sphereBusy = false;
             if (stepId === 'zone') openAnat();
-            // Pathologie : sur l'écran du corps (image resserrée à gauche) dès qu'une zone est choisie.
+            // Pathologie : sur l'écran du corps (image resserrée à gauche), la localisation étant complète.
             else if (stepId === 'path_type' && pro.qc && anatSel('zone')) openAnat('path');
             else openQc(stepId);
         }, reducedMotion() ? 0 : 380);
@@ -1088,6 +1118,7 @@
             svg: svgEl, parts, scene, pins, credit, up, photo, vb: ANAT_VIEWBOX.slice(), anim: null, focus: null,
             scenes: {}, sceneId: null, moving: false, mode: 'loc', pathKey: null,
         };
+        pro.anat.pathFrom = 'sphere';
         setAnatMode(mode === 'path' ? 'path' : 'loc', true);
         loadAnatScenes().then((d) => {
             if (!pro.anat) return;
@@ -1514,7 +1545,8 @@
     /** Le nœud des pathologies visible pour la zone choisie (ses choix portent un db_id : une fiche mémo). */
     function pathologyNode() {
         const sel = pro.qc.selections;
-        return pro.rules.find((n) => n.id !== 'path_type' && n.children.some((c) => c.db_id != null) && isNodeVisible(n, sel)) || null;
+        // Règle du nœud seule (la zone) : ses choix dépendent aussi du type, qu'on n'a pas encore à ce stade.
+        return pro.rules.find((n) => n.id !== 'path_type' && n.children.some((c) => c.db_id != null) && evaluateRule(n.visibilityRule, sel)) || null;
     }
 
     /** Critères facultatifs de « Préciser » : les autres nœuds de l'étape pathologie, visibles. */
@@ -1525,16 +1557,32 @@
             && !n.children.some((c) => c.db_id != null) && isNodeVisible(n, sel) && n.children.some((c) => isChildVisible(c, sel)));
     }
 
-    /** Niveau courant : 'type', 'patho' ou 'refine'. */
+    /**
+     * Toutes les pathologies possibles ici, tous types confondus : un choix est retenu s'il serait visible
+     * avec l'un des types (traumato, rhumato, neuro). On ne choisit plus le type d'abord : il vient avec la pathologie.
+     */
+    function pathChoices() {
+        const sel = pro.qc.selections;
+        const patho = pathologyNode();
+        const tn = pro.rules.find((n) => n.id === 'path_type');
+        if (!patho || !tn) return [];
+        const out = [];
+        tn.children.forEach((t) => {
+            const as = Object.assign({}, sel, { path_type: [t.id] });
+            patho.children.forEach((c) => { if (isChildVisible(c, as)) out.push({ c, t }); });
+        });
+        return out;
+    }
+
+    /** Niveau courant : 'patho' (liste de toutes les pathologies), 'refine' (Préciser), ou 'type' si aucune pathologie n'existe ici. */
     function pathLevel() {
         const sel = pro.qc.selections;
-        if (!(sel.path_type || []).length) return 'type';
         const patho = pathologyNode();
-        const choices = patho ? patho.children.filter((c) => isChildVisible(c, sel)) : [];
-        if (choices.length && !(sel[patho.id] || []).length) return 'patho';
-        return 'refine';
+        if (patho && (sel[patho.id] || []).length) return 'refine';
+        if (pathChoices().length) return 'patho';
+        return (sel.path_type || []).length ? 'refine' : 'type';
     }
-    const PATH_DEPTH = { type: 0, patho: 1, refine: 2 };
+    const PATH_DEPTH = { type: 0, patho: 0, refine: 1 };
 
     function setAnatMode(mode, instant) {
         const a = pro.anat;
@@ -1563,6 +1611,7 @@
 
     function enterPath() {
         if (!pro.anat || pro.anat.mode === 'path') return;
+        pro.anat.pathFrom = 'loc';
         setAnatMode('path');
         renderAnat();
     }
@@ -1573,14 +1622,22 @@
         renderAnat();
     }
 
-    /** Flèche : on retire le choix le plus profond de la pathologie ; au premier niveau, retour à la localisation. */
+    /** Flèche : Préciser → retour à la liste (pathologie et type retirés) ; liste → retour à la localisation. */
     function pathUp() {
         const sel = pro.qc.selections;
-        const level = pathLevel();
-        const patho = pathologyNode();
-        if (level === 'refine' && patho && (sel[patho.id] || []).length) clearAnatFrom(patho.id);
-        else if (level !== 'type') clearAnatFrom('path_type');
+        if (pathLevel() === 'refine' && (sel.path_type || []).length) clearAnatFrom('path_type');
         else exitPath();
+    }
+
+    /** Choisir une pathologie : son type est posé en même temps (la pathologie en dépend). Toucher la pathologie choisie la retire. */
+    function pickPathology(patho, c, t) {
+        const sel = pro.qc.selections;
+        if ((sel[patho.id] || []).includes(c.id)) { clearAnatFrom('path_type'); return; }
+        let next = sel;
+        if (!(next.path_type || []).includes(t.id)) next = toggleSelection(pro.rules, next, 'path_type', t.id);
+        next = toggleSelection(pro.rules, next, patho.id, c.id);
+        pro.qc.selections = next;
+        renderQc();
     }
 
     /** Toucher un choix : sélection ; toucher à nouveau : on le retire (et ce qui en dépend). */
@@ -1619,14 +1676,15 @@
         }).filter(Boolean);
         // Seulement les deux derniers niveaux du corps : le fil reste sur une ligne ou deux.
         locs.slice(-2).forEach(({ n, c }) => crumb(firstLine(c.label), 'loc', () => { exitPath(); clearAnatFrom(n.id); }));
-        if (typeId) {
+        // La pathologie choisie, à la couleur de son type (le type n'a plus de niveau à lui) ; sinon le type seul, s'il y en a un.
+        const pid = patho && (sel[patho.id] || [])[0];
+        const pc = pid && patho.children.find((x) => x.id === pid);
+        if (pc) crumb(firstLine(pc.label), 'typ', () => clearAnatFrom('path_type'), tc);
+        else if (typeId) {
             const tn = pro.rules.find((n) => n.id === 'path_type');
             const t = tn && tn.children.find((x) => x.id === typeId);
             if (t) crumb(firstLine(t.label), 'typ', () => clearAnatFrom('path_type'), tc);
         }
-        const pid = patho && (sel[patho.id] || [])[0];
-        const pc = pid && patho.children.find((x) => x.id === pid);
-        if (pc) crumb(firstLine(pc.label), 'pat', () => clearAnatFrom(patho.id));
         if (crumbs.children.length > before && before) crumbs.lastElementChild.classList.add('pop');
 
         // Question et choix du niveau courant ; glissé selon le sens (plus profond : de droite).
@@ -1656,7 +1714,7 @@
             });
         } else if (level === 'patho') {
             q.textContent = patho.title || 'Pathologie';
-            patho.children.filter((c) => isChildVisible(c, sel)).forEach((c) => list.appendChild(pathRow(patho, c, tc)));
+            pathChoices().forEach(({ c, t }) => list.appendChild(pathRow(patho, c, t)));
         } else {
             q.innerHTML = 'Préciser <small>facultatif</small>';
             if (!pc && typeId) {
@@ -1712,16 +1770,18 @@
         if (moved) list.scrollTop = 0;
     }
 
-    /** Une pathologie : vignette de sa fiche mémo (sinon la couleur du type), nom, et bouton de la fiche. */
-    function pathRow(patho, c, tc) {
+    /** Une pathologie : vignette de sa fiche mémo (sinon la couleur du type), type au-dessus du nom, liseré à la couleur du type. */
+    function pathRow(patho, c, t) {
         const sel = pro.qc.selections;
+        const tc = typeColor(t.id);
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'qa-opt pat' + ((sel[patho.id] || []).includes(c.id) ? ' on' : '');
         b.style.setProperty('--tc', tc.c);
-        b.innerHTML = '<span class="thumb"><i></i></span><span class="lbl"></span>';
-        b.querySelector('.lbl').textContent = c.label;
-        b.addEventListener('click', () => pickPath(patho.id, c.id));
+        b.innerHTML = '<span class="thumb"><i></i></span><span class="lbl"><small></small><span></span></span>';
+        b.querySelector('.lbl small').textContent = firstLine(t.label);
+        b.querySelector('.lbl > span').textContent = c.label;
+        b.addEventListener('click', () => pickPathology(patho, c, t));
         if (c.db_id != null) {
             Promise.resolve(loadMemo(c.db_id)).then((memo) => {
                 if (!memo) return;
@@ -2173,6 +2233,36 @@
     const DETAIL_AUTOPLAY_MS = 5000;
     let detailTimer = null;
 
+    /**
+     * Glissement horizontal net (≥ 60 px, nettement plus horizontal que vertical) sur el : fn(+1) vers la gauche, fn(-1) vers la droite.
+     * Ignoré quand le doigt part d'un élément qui défile lui-même en largeur (tableau large) ; le clic qui suit est avalé.
+     */
+    function onSwipe(el, fn) {
+        let start = null;
+        const scrollsX = (node) => {
+            for (let n = node; n && n !== el; n = n.parentElement) {
+                if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+            }
+            return false;
+        };
+        el.addEventListener('pointerdown', (e) => {
+            if (e.button > 0 || scrollsX(e.target)) { start = null; return; }
+            start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        });
+        el.addEventListener('pointercancel', () => { start = null; });
+        el.addEventListener('pointerup', (e) => {
+            if (!start || e.pointerId !== start.id) return;
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            start = null;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+            const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+            el.addEventListener('click', swallow, { capture: true, once: true });
+            setTimeout(() => el.removeEventListener('click', swallow, { capture: true }), 400);
+            fn(dx < 0 ? 1 : -1);
+        });
+    }
+
     function renderDetail(panel, product, userFilters, loading) {
         clearInterval(detailTimer);
         detailTimer = null;
@@ -2191,7 +2281,7 @@
         imgArea.innerHTML = '<div class="pd-main"></div>';
         const main = imgArea.firstChild;
         let cur = 0;
-        const showImg = (i) => {
+        const showImg = (i, dir) => {
             if (!images.length) return;
             cur = (i + images.length) % images.length;
             main.querySelectorAll('img').forEach((o) => o.remove());
@@ -2199,6 +2289,7 @@
             img.src = images[cur];
             img.alt = '';
             img.draggable = false;
+            if (dir) img.className = dir > 0 ? 'from-right' : 'from-left';
             main.prepend(img);
             imgArea.querySelectorAll('.pd-thumbs button').forEach((t, k) => t.classList.toggle('on', k === cur));
         };
@@ -2211,7 +2302,9 @@
                 showImg(cur + 1);
             }, DETAIL_AUTOPLAY_MS);
         };
-        const go = (i) => { showImg(i); restartAutoplay(); };
+        const go = (i, dir) => { showImg(i, dir); restartAutoplay(); };
+        // Glisser sur la photo : suivante (vers la gauche) ou précédente (vers la droite), comme les chevrons.
+        if (images.length > 1) onSwipe(main, (dir) => go(cur + dir, dir));
         if (images.length > 1) {
             [[-1, ICON.left, 'Photo précédente'], [1, ICON.right, 'Photo suivante']].forEach(([dir, html, label]) => {
                 const b = document.createElement('button');
@@ -2219,7 +2312,7 @@
                 b.className = 'tc-nav big ' + (dir < 0 ? 'prev' : 'next');
                 b.setAttribute('aria-label', label);
                 b.innerHTML = html;
-                b.addEventListener('click', () => go(cur + dir));
+                b.addEventListener('click', () => go(cur + dir, dir));
                 main.appendChild(b);
             });
         }
@@ -2261,24 +2354,35 @@
         tabBar.className = 'pd-tabs';
         const body = document.createElement('div');
         body.className = 'pd-body';
-        const showTab = (i) => {
+        let curTab = 0;
+        const showTab = (i, dir) => {
+            curTab = i;
             tabBar.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
+            const btn = tabBar.children[i];
+            if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
             body.textContent = '';
             body.scrollTop = 0;
             const t = tabs[i];
-            if (t.kind === 'sizes') body.appendChild(sizesTable(t.options, userFilters));
+            let el;
+            if (t.kind === 'sizes') el = sizesTable(t.options, userFilters);
             else {
-                const md = document.createElement('div');
-                md.className = 'md';
-                md.appendChild(renderMarkdown(t.content));
-                body.appendChild(md);
+                el = document.createElement('div');
+                el.className = 'md';
+                el.appendChild(renderMarkdown(t.content));
             }
+            if (dir) el.classList.add(dir > 0 ? 'from-right' : 'from-left');
+            body.appendChild(el);
         };
+        // Glisser sur le texte : onglet suivant / précédent (sans boucler), comme toucher l'onglet.
+        onSwipe(body, (dir) => {
+            const next = curTab + dir;
+            if (tabs.length > 1 && next >= 0 && next < tabs.length) showTab(next, dir);
+        });
         tabs.forEach((t, i) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.textContent = t.title;
-            b.addEventListener('click', () => showTab(i));
+            b.addEventListener('click', () => { if (i !== curTab) showTab(i, i > curTab ? 1 : -1); });
             tabBar.appendChild(b);
         });
 

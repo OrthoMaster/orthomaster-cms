@@ -135,6 +135,13 @@
             max-width: 22rem; margin-top: .6rem; padding: .45rem 1.1rem; border: 1.5px dashed var(--base); border-radius: 999px;
             color: var(--text-2); font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
+        /* Pathologie verrouillée tant que la localisation n'est pas faite : sphère éteinte, refus en secousse. */
+        .qh-col.locked .qh-orb, .qh-col.locked .qh-name { opacity: .45; filter: saturate(.55); }
+        .qh-col.locked .qh-chip { border-style: dashed; border-color: var(--line); color: var(--muted); }
+        .qh-col.nope .qh-ground { animation: sphere-nope .55s cubic-bezier(.36, .07, .19, .97); }
+        @keyframes sphere-nope { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-1.1rem); } 30% { transform: translateX(.9rem); } 45% { transform: translateX(-.7rem); } 60% { transform: translateX(.5rem); } 75% { transform: translateX(-.25rem); } }
+        .qh-chip.flash { animation: chip-flash .9s ease; }
+        @keyframes chip-flash { 0%, 100% { color: var(--muted); border-color: var(--line); } 20%, 60% { color: var(--text); border-color: var(--danger); } }
         .qh-chip.on { border-style: solid; border-color: var(--base); background: var(--base); color: var(--on-color); font-weight: 600; }
         /* Doigt posé, pas encore levé : la sphère s'écrase sur le sol et « respire » sous la pression, son ombre s'élargit.
            Au lâcher, le saut (.jump) part de cette forme écrasée. */
@@ -329,7 +336,14 @@
         .qa-opt.typ.on { background: var(--tc); border-color: var(--tc); color: var(--on-color); }
         .qa-opt.typ.on .dot { background: var(--on-color); }
         /* Pathologies : vignette de la fiche mémo quand elle existe, sinon la couleur du type. */
-        .qa-opt.pat { gap: .9rem; padding: .5rem .8rem .5rem .5rem; }
+        .qa-opt.pat { gap: .9rem; padding: .5rem .8rem .5rem .5rem; border-color: var(--tc); }
+        .qa-opt.pat.on { background: var(--tc); border-color: var(--tc); color: var(--on-color); }
+        /* Type au-dessus du nom : petit, gris clair, précédé d'un point à sa couleur (texte coloré illisible sur carte). */
+        .qa-opt.pat .lbl small { display: flex; align-items: center; gap: .4rem; margin-bottom: .15rem; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+        .qa-opt.pat .lbl small::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--tc); }
+        .qa-opt.pat .lbl > span { display: block; }
+        .qa-opt.pat.on .lbl small { color: var(--on-color); }
+        .qa-opt.pat.on .lbl small::before { background: var(--on-color); }
         .qa-opt .thumb { flex: none; width: 3.6rem; height: 3.6rem; border-radius: .7rem; overflow: hidden; background: var(--raised); display: flex; align-items: center; justify-content: center; }
         .qa-opt .thumb i { width: .8rem; height: .8rem; border-radius: 50%; background: var(--tc); }
         .qa-opt .thumb.img { background: #fff; }
@@ -564,6 +578,12 @@
         .pd-full .pd-img { background: #fff; }
         .pd-full .pd-main { position: relative; padding: 0; }
         .pd-full .pd-main > img { width: 100%; height: 100%; animation: fade-in .35s ease both; }
+        /* Glisser à gauche / à droite : photo suivante / précédente, onglet suivant / précédent. Le défilement vertical reste au navigateur. */
+        .pd-main, .pd-body { touch-action: pan-y; }
+        .pd-main > img.from-right { animation: lvl-right .35s cubic-bezier(.22, .8, .24, 1) both; }
+        .pd-main > img.from-left { animation: lvl-left .35s cubic-bezier(.22, .8, .24, 1) both; }
+        .pd-body > .from-right { animation: lvl-right .35s cubic-bezier(.22, .8, .24, 1) both; }
+        .pd-body > .from-left { animation: lvl-left .35s cubic-bezier(.22, .8, .24, 1) both; }
         .pd-full .pd-thumbs { justify-content: center; padding-bottom: 1rem; }
         .pd-full .pd-thumbs button { width: 3.6rem; height: 3.6rem; }
         .pd-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
