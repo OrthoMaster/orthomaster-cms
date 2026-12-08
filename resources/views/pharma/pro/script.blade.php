@@ -937,6 +937,7 @@
         initQc().then(() => {
             buildSpheres();
             renderQc(true);
+            prefetchAnat();
         }).catch((e) => {
             if (e.message === 'pro-auth') return;
             $('qh-stage').innerHTML = '<div class="pl-empty"><b>Chargement impossible</b>Vérifiez la connexion puis réessayez.</div>';
@@ -1128,6 +1129,8 @@
         proOpen('qc-anat');
         const canvas = $('qa-canvas');
         canvas.textContent = '';
+        // Tant que scenes.json n'est pas là, rien du dessin schématique (ancien croquis face / dos) : il ne sert que de secours.
+        canvas.classList.add('booting');
         const svgEl = document.createElementNS(SVG_NS, 'svg');
         svgEl.setAttribute('viewBox', ANAT_VIEWBOX.join(' '));
         svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
@@ -1184,8 +1187,17 @@
             pro.anat.scenes = (d && d.scenes) || {};
             credit.textContent = (d && d.credit) || '';
             renderAnat();
+            canvas.classList.remove('booting');
         });
         renderAnat();
+    }
+
+    /** Dès l'écran des sphères : scenes.json et l'image du corps entier, pour que la localisation s'ouvre sans attente. */
+    function prefetchAnat() {
+        loadAnatScenes().then((d) => {
+            const sc = d && d.scenes && d.scenes.corps;
+            if (sc) new Image().src = ANAT_URL + sc.img;
+        });
     }
 
     const anatSel = (nodeId) => ((pro.qc.selections[nodeId] || [])[0] || null);
@@ -2125,6 +2137,8 @@
             col.className = 'qp-phase';
             col.innerHTML = '<div class="qp-phase-head"><span class="qp-num"></span><span></span></div><div class="qp-groups"></div>';
             const head = col.querySelector('.qp-phase-head');
+            // Entrée : colonne après colonne, puis ligne après ligne (voir .qp-in).
+            col.style.setProperty('--d', (idx * .12) + 's');
             const phColor = PHASE_COLORS[idx % PHASE_COLORS.length];
             // Couleur de la phase pour toute la colonne : numéro, pastille « N produits ».
             col.style.setProperty('--ph', phColor);
@@ -2139,6 +2153,7 @@
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'qp-group' + (isFilter ? '' : ' info');
+                b.style.setProperty('--d', (idx * .12 + .18 + phase.groups.indexOf(g) * .08) + 's');
                 // Pas d'icône en bout de ligne ; le groupe d'information porte un ⓘ à côté de son nom.
                 b.innerHTML = '<span class="qp-circle"></span><span class="qp-text"><span class="qp-label"><span></span>'
                     + (isFilter ? '' : '<i class="qp-info">' + ICON.info + '</i>') + '</span><span class="qp-meta"></span></span>';
@@ -3219,10 +3234,9 @@
         try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) { /* URL illisible : on l'affiche telle quelle */ }
         $('lq-host').textContent = host;
         $('lq-kind').textContent = /\.pdf(\?|#|$)/i.test(url) ? 'Document PDF' : 'Page web';
-        $('dlg-link').hidden = false;
+        openDialog('dlg-link');
     }
-    $('lq-x').addEventListener('click', () => { $('dlg-link').hidden = true; });
-    $('dlg-link').addEventListener('click', (e) => { if (e.target === $('dlg-link')) $('dlg-link').hidden = true; });
+    $('lq-x').addEventListener('click', () => hideDialog($('dlg-link')));
 
     function renderMarkdown(content) {
         const frag = document.createDocumentFragment();

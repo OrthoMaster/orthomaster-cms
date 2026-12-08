@@ -212,7 +212,8 @@
         .qa-part.dim { opacity: .35; }
         .qa-part.pick:active { filter: brightness(.94); }
         .qa-canvas > svg { transition: opacity .4s ease; }
-        .qa-canvas.photo > svg { opacity: 0; pointer-events: none; }
+        .qa-canvas.photo > svg, .qa-canvas.booting > svg { opacity: 0; pointer-events: none; }
+        .qa-canvas.booting > svg { transition: none; }
         /* Rendu anatomique : image carrée entière dans le cadre ; le calque bleu de la structure choisie par-dessus. */
         .qa-scene { position: absolute; inset: 0; pointer-events: none; }
         .qa-scene img {
@@ -541,6 +542,14 @@
         /* Toute la ligne est la zone de toucher ; fond seulement à l'appui. */
         .qp-group { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 6.4rem; padding: .6rem .8rem .6rem .4rem; border: 0; border-radius: 1.1rem; background: transparent; color: var(--text); text-align: left; transition: background-color .15s, transform .1s; }
         .qp-group:not(:disabled):active { background: var(--card); transform: scale(.99); }
+        /* Entrée de l'écran Protocole : titres de phase, traits et lignes apparaissent en cascade (--d posé par le script). */
+        .qp-phase-head { animation: qp-head .5s cubic-bezier(.22, .8, .24, 1) both; animation-delay: var(--d, 0s); }
+        .qp-group { animation: qp-row .46s cubic-bezier(.22, .8, .24, 1) both; animation-delay: var(--d, 0s); }
+        .qp-group .qp-circle { animation: qp-pop .5s cubic-bezier(.34, 1.4, .5, 1) both; animation-delay: inherit; }
+        @keyframes qp-head { from { opacity: 0; transform: translateY(-.8rem); } }
+        @keyframes qp-row { from { opacity: 0; transform: translateY(1rem); } }
+        @keyframes qp-pop { from { transform: scale(.6); } }
+        @media (prefers-reduced-motion: reduce) { .qp-phase-head, .qp-group, .qp-group .qp-circle { animation: none; } }
         .qp-circle { flex: none; position: relative; width: 5.2rem; height: 5.2rem; border-radius: 50%; border: 2px solid var(--ph, var(--qc-sel)); background: var(--ph-tint, var(--qc-sel-tint)); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ph, var(--qc-sel)); }
         .qp-circle img { width: 100%; height: 100%; object-fit: cover; }
         .qp-circle svg { width: 2.1rem; height: 2.1rem; }

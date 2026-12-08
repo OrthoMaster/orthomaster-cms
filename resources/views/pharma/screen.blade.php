@@ -243,6 +243,16 @@
 
         .backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(4, 14, 26, .72); }
         .dialog { width: 100%; max-width: 30rem; padding: 2rem; border-radius: 1.5rem; background: var(--raised); border: 1px solid var(--line); }
+        /* Entrée / sortie des fenêtres (openDialog / hideDialog). */
+        .backdrop:not([hidden]) { animation: bd-in .22s ease both; }
+        .backdrop:not([hidden]) > .dialog { animation: dlg-in .34s cubic-bezier(.22, .8, .24, 1) both; }
+        .backdrop.out { animation: bd-out .2s ease both !important; pointer-events: none; }
+        .backdrop.out .dialog { animation: dlg-out .2s ease both !important; }
+        @keyframes bd-in { from { opacity: 0; } }
+        @keyframes bd-out { to { opacity: 0; } }
+        @keyframes dlg-in { from { opacity: 0; transform: translateY(1.2rem) scale(.96); } }
+        @keyframes dlg-out { to { opacity: 0; transform: translateY(.6rem) scale(.97); } }
+        @media (prefers-reduced-motion: reduce) { .backdrop, .backdrop > .dialog { animation: none !important; } }
         .dialog h3 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 700; color: var(--text); }
         .dialog p { margin: 0 0 1.5rem; font-size: 1.1rem; line-height: 1.55; color: var(--text-2); }
 
@@ -731,16 +741,32 @@
 
     /* ===================== DIALOGUES (jamais alert/confirm : ils peuvent bloquer l'écran) ===================== */
 
-    function openDialog(id) { $(id).hidden = false; }
+    /* Fenêtres : entrée (fond qui s'assombrit, fenêtre qui monte) et sortie (l'inverse, 0,2 s) ; voir .backdrop.out. */
+    const DIALOG_OUT_MS = 200;
+    function openDialog(id) {
+        const d = $(id);
+        clearTimeout(d._outTimer);
+        d.classList.remove('out');
+        d.hidden = false;
+    }
+    function hideDialog(d) {
+        if (d.hidden || d.classList.contains('out')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { d.hidden = true; return; }
+        d.classList.add('out');
+        d._outTimer = setTimeout(() => { d.hidden = true; d.classList.remove('out'); }, DIALOG_OUT_MS);
+    }
     function closeDialogs() {
-        document.querySelectorAll('.backdrop').forEach((d) => { d.hidden = true; });
+        document.querySelectorAll('.backdrop').forEach(hideDialog);
         // Caméra coupée dès que sa fenêtre se ferme, quelle qu'en soit la raison.
         if (typeof stopScan === 'function') stopScan();
     }
 
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDialogs));
+    // Toucher le fond ferme cette fenêtre seulement (une fenêtre ouverte par-dessus une autre laisse la première).
     document.querySelectorAll('.backdrop').forEach((d) => d.addEventListener('click', (e) => {
-        if (e.target === d) closeDialogs();
+        if (e.target !== d) return;
+        hideDialog(d);
+        if (d.id === 'dlg-scan' && typeof stopScan === 'function') stopScan();
     }));
 
     function info(title, text) {
@@ -1504,7 +1530,7 @@
         if (!countdown) return;
         clearInterval(countdown);
         countdown = null;
-        $('dlg-countdown').hidden = true;
+        hideDialog($('dlg-countdown'));
         $('cd-ring').classList.remove('run', 'urgent');
     }
     $('count-stay').addEventListener('click', stopCountdown);
