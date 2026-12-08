@@ -107,7 +107,7 @@
            - corps : clair et presque transparent côté lumière, plus dense et plus sombre vers le bord opposé ;
            - lumière renvoyée par le sol au bas de la sphère ;
            - lumière qui traverse le verre et se concentre en lueur diffuse du côté opposé à la source ;
-           - bord plus foncé (épaisseur de verre vue de biais) et liseré clair. */
+           - bord plus foncé (épaisseur de verre vue de biais). Pas de reflet blanc en haut à gauche. */
         .qh-orb .glass {
             position: absolute; inset: 0; border-radius: 50%;
             background:
@@ -118,18 +118,11 @@
             box-shadow:
                 inset 0 0 .35rem .15rem var(--g5),
                 inset -1.4rem -1.8rem 3rem var(--g4),
-                inset 1rem 1.2rem 2.2rem rgba(255, 255, 255, .16);
+                inset 1rem 1.2rem 2.2rem rgba(255, 255, 255, .08);
         }
         /* L'icône est dans la sphère : légèrement fondue et grossie par le verre, avec son ombre sur le fond intérieur. */
         .qh-orb .core { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--on-color); opacity: .72; }
         .qh-orb .core svg { width: 36%; height: 36%; filter: blur(.4px) drop-shadow(.25rem .45rem .35rem rgba(0, 0, 0, .18)); }
-        /* Un seul reflet, en haut à gauche : halo doux autour d'un point plus vif. */
-        .qh-orb .hl {
-            position: absolute; left: 15%; top: 9%; width: 40%; height: 25%; border-radius: 50%; transform: rotate(-30deg);
-            background:
-                radial-gradient(ellipse 34% 38% at 44% 46%, rgba(255, 255, 255, .98) 0, rgba(255, 255, 255, .9) 62%, rgba(255, 255, 255, 0) 100%),
-                radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, .45) 0, rgba(255, 255, 255, .18) 70%, rgba(255, 255, 255, 0) 100%);
-        }
         .qh-name { margin-top: 1.7rem; font-size: 1.6rem; font-weight: 700; color: var(--text); }
         .qh-chip {
             max-width: 22rem; margin-top: .6rem; padding: .45rem 1.1rem; border: 1.5px dashed var(--base); border-radius: 999px;
@@ -652,7 +645,15 @@
         .pd-tabs button { flex: none; min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 999px; background: var(--raised); color: var(--qc-text2); font-size: .92rem; font-weight: 500; transition: background-color .15s, color .15s; }
         .pd-tabs button:active { background: var(--line); }
         .pd-tabs button.on { background: var(--text); color: var(--on-color); font-weight: 600; }
-        .pd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.2rem 1.4rem; }
+        /* Jamais de défilement horizontal : le contenu se plie à la largeur (le glisser latéral sert à changer d'onglet). */
+        .pd-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 1rem 1.2rem 1.4rem; }
+        .pd-body .md, .pd-body .sz-table { max-width: 100%; overflow-wrap: anywhere; }
+        .pd-body .md table, .pd-body .sz-table { table-layout: fixed; }
+        .pd-body .md th, .pd-body .md td { overflow-wrap: anywhere; hyphens: auto; }
+        .pd-body .md img, .pd-body .md video, .pd-body .md iframe { max-width: 100%; height: auto; }
+        .pd-body .md pre { white-space: pre-wrap; }
+        .pd-body .md .yt { min-width: 0; }
+        .pd-body .md .yt img { flex: none; max-width: 40%; }
 
         /* Tailles : colonne « Taille » + mesures, lignes compatibles avec les mesures choisies surlignées. */
         .sz-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .7rem; }

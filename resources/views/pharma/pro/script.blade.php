@@ -903,7 +903,7 @@
             col.style.setProperty('--ink', cfg.ink);
             cfg.glass.forEach((g, k) => col.style.setProperty('--g' + (k + 1), g));
             col.innerHTML = '<span class="qh-ground"><span class="qh-shadow"></span><span class="qh-orb"><span class="glass"></span>'
-                + '<span class="core">' + (SPHERE_ICONS[cfg.icon] || ICON.dot) + '</span><span class="hl"></span></span></span>'
+                + '<span class="core">' + (SPHERE_ICONS[cfg.icon] || ICON.dot) + '</span></span></span>'
                 + '<span class="qh-name"></span><span class="qh-chip"></span>';
             col.querySelector('.qh-name').textContent = cfg.name;
             col.addEventListener('click', () => openSphere(col, step.node.id));
