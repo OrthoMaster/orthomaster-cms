@@ -68,7 +68,11 @@
         button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
         [hidden] { display: none !important; }
 
-        .view { position: fixed; inset: 0; display: none; }
+        /* Application posée sur l'écran d'accueil (iPad) : la barre d'état (heure, batterie) est translucide et
+           passe par-dessus la page (viewport-fit=cover + black-translucent). --sat vaut sa hauteur, 0 dans Safari.
+           Bordure transparente plutôt que padding : chaque vue garde son propre padding, et son fond passe dessous. */
+        :root { --sat: env(safe-area-inset-top, 0px); }
+        .view { position: fixed; inset: 0; display: none; border-top: var(--sat) solid transparent; }
         .view.on { display: flex; }
 
         /* --- Boutons --- */
@@ -237,7 +241,7 @@
 
         /* ===================== SUPERPOSITIONS ===================== */
         #offline {
-            position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 40;
+            position: fixed; top: calc(1rem + var(--sat)); left: 50%; transform: translateX(-50%); z-index: 40;
             padding: .45rem 1.1rem; border-radius: 999px; background: var(--danger); color: var(--on-color); font-size: .9rem; font-weight: 600;
         }
 
