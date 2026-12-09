@@ -909,9 +909,9 @@
         .ph-lens { animation: ph-lens 5s ease-in-out infinite; }
         @keyframes ph-lens { 0%, 100% { transform: translate(-34px, 8px); } 45%, 55% { transform: translate(26px, -4px); } }
         @media (prefers-reduced-motion: reduce) { .ph * { animation: none !important; } .ph-tick { stroke-dashoffset: 0; } }
-        .backdrop.top { align-items: flex-start; padding-top: 4vh; }
+        .backdrop.top { align-items: flex-start; padding-top: calc(4vh + var(--sat)); }
         .backdrop.top:not([hidden]) { animation: fade-in .22s ease both; }
-        .dialog.drop { max-height: calc(var(--vvh, 100vh) - 4vh - 1.5rem); }
+        .dialog.drop { max-height: calc(var(--vvh, 100vh) - 4vh - var(--sat) - 1.5rem); }
         .backdrop.top:not([hidden]) .dialog.drop { animation: dlg-drop .38s cubic-bezier(.22, .8, .24, 1) both; }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes dlg-drop { from { opacity: 0; transform: translateY(-1.5rem) scale(.97); } to { opacity: 1; transform: none; } }
