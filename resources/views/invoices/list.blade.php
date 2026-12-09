@@ -142,6 +142,13 @@
                                             @if ($invoice->replaced_by_id)
                                                 <span class="invoice-org invoice-org-replaced" title="Ancienne facture remplacée : à supprimer dans Odoo">Remplacée</span>
                                             @endif
+                                            @if ($invoice->replaced_by_id && $invoice->replaced_by_no)
+                                                <a class="invoice-replace-link" href="{{ route('invoices.list', ['q' => $invoice->replaced_by_no]) }}"
+                                                   title="Voir la nouvelle facture">par {{ $invoice->replaced_by_no }}</a>
+                                            @elseif ($invoice->replaces_no)
+                                                <a class="invoice-replace-link" href="{{ route('invoices.list', ['q' => $invoice->replaces_no]) }}"
+                                                   title="Voir l’ancienne facture, à supprimer dans Odoo">remplace {{ $invoice->replaces_no }}</a>
+                                            @endif
                                             @if ($originLabel)
                                                 <span class="invoice-org invoice-org-{{ \Illuminate\Support\Str::slug($originLabel) }}">{{ $originLabel }}</span>
                                             @endif
@@ -616,6 +623,14 @@
             color: #a94442;
         }
 
+        .invoice-replace-link {
+            display: block;
+            margin-top: 2px;
+            font-size: 12px;
+            font-weight: 400;
+            color: #a94442;
+        }
+
         .section-sub {
             font-size: 13px;
             color: #76838f;
@@ -729,6 +744,10 @@
         $(document).ready(function () {
 
             /* ---------- Déploiement du détail ---------- */
+            $('.invoice-replace-link').on('click', function (e) {
+                e.stopPropagation();
+            });
+
             $('.invoice-row').on('click', function () {
                 var $block = $(this).closest('.invoice-block'),
                     open = !$block.hasClass('is-open');
