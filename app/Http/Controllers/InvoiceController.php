@@ -111,10 +111,14 @@ class InvoiceController extends Controller
                 'i.sent_cnt',
                 'u.email as user_email',
                 'i.booking_id',
+                'i.replaced_by_id',
                 'c.no as contract_no',
                 'c.organization as contract_organization'
             )
             ->selectRaw('EXISTS (SELECT 1 FROM carts k WHERE k.invoice_id = i.id) as is_direct')
+            // Remplacement des factures OPCO de décembre : numéro de la nouvelle / de l'ancienne facture
+            ->selectRaw('(SELECT n.no FROM invoices n WHERE n.id = i.replaced_by_id) as replaced_by_no')
+            ->selectRaw('(SELECT o.no FROM invoices o WHERE o.replaced_by_id = i.id ORDER BY o.id DESC LIMIT 1) as replaces_no')
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
                     $sub->where('i.no', 'like', '%' . $search . '%')

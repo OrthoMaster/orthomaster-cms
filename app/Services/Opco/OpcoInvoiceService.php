@@ -155,7 +155,7 @@ class OpcoInvoiceService
     private function processContract(Contract $contract, bool $dryRun, bool $sendEmails): array
     {
         $signedAt = $this->signedAt($contract);
-        $end = $signedAt->copy()->addMonth()->startOfDay();
+        $end = self::trainingEnd($signedAt);
         $row = [
             'contract' => $contract->no,
             'company'  => '',
@@ -238,7 +238,7 @@ class OpcoInvoiceService
     {
         $dossier = $this->dossier($contract);
         $signedAt = $this->signedAt($contract);
-        $plannedDate = $signedAt->copy()->addMonth()->startOfDay();
+        $plannedDate = self::trainingEnd($signedAt);
         $invoiceDate = $this->invoiceDate($contract, now());
         $dueDate = $invoiceDate;
 
@@ -248,7 +248,7 @@ class OpcoInvoiceService
                 return $existing;
             }
 
-            $odooInvoice = $this->findOdooInvoice($contract->no) ?: $this->odooInvoices()->createInvoice([
+            $odooInvoice = $this->findOdooInvoice($contract->no, $invoiceDate->format('Y-m-d')) ?: $this->odooInvoices()->createInvoice([
                 'partner_id'       => self::ODOO_PARTNER_ID,
                 'invoice_date'     => $invoiceDate->format('Y-m-d'),
                 'invoice_date_due' => $dueDate->format('Y-m-d'),
@@ -517,7 +517,7 @@ class OpcoInvoiceService
             : '—';
 
         $hours = $dossier['minutes'] / 60;
-        $endDate = $signedAt->copy()->addMonth()->startOfDay();
+        $endDate = self::trainingEnd($signedAt);
         // Signé au plus tôt le jour de fin de formation : le plus tardif entre fin de formation et création du fichier.
         $signedOn = today()->greaterThan($endDate) ? today() : $endDate;
 
@@ -624,6 +624,23 @@ class OpcoInvoiceService
         ];
     }
 
+    /**
+     * Fin de formation d'une convention OPCO-EP (= date de la facture, de l'attestation, période du devis) :
+     * signature + 1 mois ; MAIS signée en décembre jusqu'au 30 → le 30 décembre de la même année,
+     * pour que la facture reste sur l'année de la signature. Signée le 31 décembre → + 1 mois (année suivante).
+     * Jour calculé à l'heure de Paris (la base est en UTC).
+     */
+    public static function trainingEnd(Carbon $signedAt): Carbon
+    {
+        $local = $signedAt->copy()->setTimezone('Europe/Paris');
+
+        if ((int) $local->month === 12 && (int) $local->day <= 30) {
+            return Carbon::create($local->year, 12, 30, 0, 0, 0, 'Europe/Paris');
+        }
+
+        return $local->copy()->addMonth()->startOfDay();
+    }
+
     /** Date de signature de la convention (now pour une convention non enregistrée sans date). */
     public function signedAt(Contract $contract): Carbon
     {
@@ -638,7 +655,7 @@ class OpcoInvoiceService
      */
     public function invoiceDate(Contract $contract, $issuedAt = null): Carbon
     {
-        $planned = $this->signedAt($contract)->copy()->addMonth()->startOfDay();
+        $planned = self::trainingEnd($this->signedAt($contract));
         $issued = Carbon::parse($issuedAt ?? now())->startOfDay();
 
         return $issued->greaterThan($planned) ? $issued : $planned;
@@ -735,10 +752,13 @@ class OpcoInvoiceService
     }
 
     /** Pièce déjà créée lors d'un essai interrompu : on la reprend au lieu d'en créer une autre. */
-    private function findOdooInvoice(string $ref): ?array
+    private function findOdooInvoice(string $ref, string $invoiceDate): ?array
     {
+        // Même date exigée : une ancienne facture de la convention (remplacée, pas encore supprimée dans Odoo)
+        // ne doit pas être reprise.
         $found = $this->odoo->searchRead('account.move', [
             ['ref', '=', $ref],
+            ['invoice_date', '=', $invoiceDate],
             ['partner_id', '=', self::ODOO_PARTNER_ID],
             ['move_type', '=', 'out_invoice'],
             ['state', '=', 'posted'],

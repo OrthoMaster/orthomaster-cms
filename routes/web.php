@@ -303,6 +303,17 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
 
 
     // Reports
+    // OPCO-EP : correction des conventions de décembre (fin au 30/12), une par une (admin)
+    Route::prefix('dashboard/opco-decembre')->name('opco-decembre.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\OpcoDecemberFixController::class, 'index'])->name('index');
+        Route::get('/{contractId}/apercu', [\App\Http\Controllers\OpcoDecemberFixController::class, 'preview'])
+            ->whereNumber('contractId')->name('preview');
+        Route::post('/{contractId}/devis', [\App\Http\Controllers\OpcoDecemberFixController::class, 'replaceDevis'])
+            ->whereNumber('contractId')->name('devis');
+        Route::post('/{contractId}/facture', [\App\Http\Controllers\OpcoDecemberFixController::class, 'reissueInvoice'])
+            ->whereNumber('contractId')->name('facture');
+    });
+
     // Processus FIFPL / OPCO-EP (schémas, tous les utilisateurs du CMS)
     Route::view('dashboard/processus', 'dashboard.processus.index')->name('dashboard.processus');
 

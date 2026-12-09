@@ -26,6 +26,7 @@
                     <div class="panel-body">
                         <div class="section-head">
                             <h3 class="section-title-main">Factures OPCO-EP</h3>
+                            <a href="{{ route('opco-decembre.index') }}" class="section-link">Conventions de décembre à corriger</a>
                             <span class="section-sub">
                                 @if ($opcoPending->isNotEmpty())
                                     {{ $opcoPending->count() }} convention(s) signée(s) sans facture
@@ -138,6 +139,16 @@
 
                                         <div class="invoice-no">
                                             {{ $invoice->no ?: '—' }}
+                                            @if ($invoice->replaced_by_id)
+                                                <span class="invoice-org invoice-org-replaced" title="Ancienne facture remplacée : à supprimer dans Odoo">Remplacée</span>
+                                            @endif
+                                            @if ($invoice->replaced_by_id && $invoice->replaced_by_no)
+                                                <a class="invoice-replace-link" href="{{ route('invoices.list', ['q' => $invoice->replaced_by_no]) }}"
+                                                   title="Voir la nouvelle facture">par {{ $invoice->replaced_by_no }}</a>
+                                            @elseif ($invoice->replaces_no)
+                                                <a class="invoice-replace-link" href="{{ route('invoices.list', ['q' => $invoice->replaces_no]) }}"
+                                                   title="Voir l’ancienne facture, à supprimer dans Odoo">remplace {{ $invoice->replaces_no }}</a>
+                                            @endif
                                             @if ($originLabel)
                                                 <span class="invoice-org invoice-org-{{ \Illuminate\Support\Str::slug($originLabel) }}">{{ $originLabel }}</span>
                                             @endif
@@ -602,6 +613,24 @@
             color: #2b3a4a;
         }
 
+        .section-link {
+            margin-left: auto;
+            font-size: 13px;
+        }
+
+        .invoice-org-replaced {
+            background: #fbeaea;
+            color: #a94442;
+        }
+
+        .invoice-replace-link {
+            display: block;
+            margin-top: 2px;
+            font-size: 12px;
+            font-weight: 400;
+            color: #a94442;
+        }
+
         .section-sub {
             font-size: 13px;
             color: #76838f;
@@ -715,6 +744,10 @@
         $(document).ready(function () {
 
             /* ---------- Déploiement du détail ---------- */
+            $('.invoice-replace-link').on('click', function (e) {
+                e.stopPropagation();
+            });
+
             $('.invoice-row').on('click', function () {
                 var $block = $(this).closest('.invoice-block'),
                     open = !$block.hasClass('is-open');
