@@ -23,15 +23,6 @@
         .ph-key { font-family: monospace; font-size: 12px; color: #5B6270; word-break: break-all; }
         .ph-video { display: block; width: 360px; max-width: 100%; border-radius: 10px; background: #000; margin-bottom: 8px; }
 
-        /* --- Impression : seulement la carte --- */
-        @media print {
-            body * { visibility: hidden; }
-            #ph-card, #ph-card * { visibility: visible; }
-            #ph-card { position: absolute; left: 0; top: 0; width: 8.5cm; padding: .5cm; border: 1px dashed #999; text-align: center; font-family: sans-serif; }
-            #ph-card .ph-qr { width: 6cm; height: 6cm; margin: 0 auto; border: 0; }
-        }
-        #ph-card .ph-card-title { font-weight: 700; color: #14224A; margin-top: 8px; }
-        #ph-card .ph-card-sub { font-size: 12px; color: #5B6270; }
     </style>
 @stop
 
@@ -52,18 +43,17 @@
             <div class="panel-heading"><h3 class="panel-title">QR pharmacien (mode privé)</h3></div>
             <div class="panel-body">
                 <div class="ph-qr-wrap">
-                    <div id="ph-card">
-                        <div class="ph-qr" id="ph-qr"></div>
-                        <div class="ph-card-title">OrthoMaster Pharma</div>
-                        <div class="ph-card-sub">Carte pharmacien — ne pas laisser au comptoir</div>
-                    </div>
+                    <div class="ph-qr" id="ph-qr"></div>
                     <div style="flex: 1; min-width: 260px">
                         <p>
                             Le même QR pour toutes les pharmacies. Sur l'écran, un appui long sur le logo et le nom de la pharmacie
                             ouvre la caméra ; ce QR présenté devant elle fait passer l'écran en mode pharmacien.
                         </p>
                         <p class="ph-key">Contenu : {{ $settings->qrContent() }}</p>
-                        <button type="button" class="btn btn-primary" id="ph-print">Imprimer la carte</button>
+                        {{-- Image PNG du QR seul (noir sur blanc, marge blanche réglementaire), à imprimer ou à envoyer. --}}
+                        <button type="button" class="btn btn-primary" id="ph-download">
+                            <i class="voyager-download"></i> Télécharger le QR (PNG)
+                        </button>
                     </div>
                 </div>
             </div>
@@ -126,7 +116,29 @@
             }
             $('#ph-qr').html('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + (size + 4) + ' ' + (size + 4) + '" shape-rendering="crispEdges"><path fill="#14224A" d="' + path + '"/></svg>');
 
-            $('#ph-print').on('click', function () { window.print(); });
+            // PNG : 4 modules de marge blanche (zone de silence), 20 px par module, noir sur blanc.
+            $('#ph-download').on('click', function () {
+                const scale = 20, quiet = 4, px = (size + quiet * 2) * scale;
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = px;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, px, px);
+                ctx.fillStyle = '#000000';
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+                    }
+                }
+                canvas.toBlob(function (blob) {
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'qr-pharmacien-orthomaster.png';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+                }, 'image/png');
+            });
         });
     </script>
 @stop
