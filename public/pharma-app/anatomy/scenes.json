@@ -1,0 +1,2965 @@
+{
+ "credit": "Anatomie : BodyParts3D © DBCLS (CC BY-SA 2.1 JP) · Z-Anatomy (CC BY-SA 4.0)",
+ "scenes": {
+  "corps": {
+   "img": "corps/corps.webp",
+   "pills": {
+    "tronc": [
+     0.5775,
+     0.186
+    ],
+    "mem-sup": [
+     0.4561,
+     0.2201
+    ],
+    "mem-inf": [
+     0.6327,
+     0.573
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.0743,
+     1,
+     1
+    ]
+   }
+  },
+  "mem-inf": {
+   "img": "corps/mem-inf.webp",
+   "pills": {
+    "mem-inf-cui": [
+     0.4767,
+     0.3203
+    ],
+    "mem-inf-gen": [
+     0.4905,
+     0.5196
+    ],
+    "mem-inf-che": [
+     0.4882,
+     0.8046
+    ],
+    "mem-inf-pie": [
+     0.4959,
+     0.8269
+    ]
+   },
+   "az": 20,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.3704,
+     1,
+     1
+    ]
+   },
+   "from": "corps"
+  },
+  "mem-sup": {
+   "img": "corps/mem-sup.webp",
+   "pills": {
+    "mem-sup-epa": [
+     0.4713,
+     0.1731
+    ],
+    "mem-sup-cou": [
+     0.4142,
+     0.46
+    ],
+    "mem-sup-poi": [
+     0.3887,
+     0.7227
+    ],
+    "mem-sup-doi": [
+     0.3889,
+     0.8444
+    ]
+   },
+   "az": 20,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.107,
+     0.9636,
+     0.6614
+    ]
+   },
+   "from": "corps"
+  },
+  "tronc": {
+   "img": "corps/tronc.webp",
+   "pills": {
+    "tronc-rac-hau": [
+     0.6104,
+     0.3236
+    ],
+    "tronc-rac-bas": [
+     0.5534,
+     0.615
+    ],
+    "tronc-abd": [
+     0.5791,
+     0.6269
+    ],
+    "tronc-bas": [
+     0.4833,
+     0.7082
+    ]
+   },
+   "az": 30,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.0537,
+     1,
+     0.6033
+    ]
+   },
+   "behind": [
+    "tronc-rac-bas"
+   ],
+   "from": "corps"
+  },
+  "gen-ant": {
+   "img": "genou/gen-ant.webp",
+   "pills": {
+    "memi-gean-1": [
+     0.3822,
+     0.4424
+    ],
+    "memi-gean-2": [
+     0.459,
+     0.4243
+    ],
+    "memi-gean-3": [
+     0.6124,
+     0.4391
+    ],
+    "memi-gean-4": [
+     0.4737,
+     0.516
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1991,
+     0.6557,
+     0.5999,
+     0.8253
+    ]
+   },
+   "edge": [
+    [
+     0.245,
+     0.695
+    ],
+    [
+     0.25,
+     0.69
+    ],
+    [
+     0.255,
+     0.69
+    ],
+    [
+     0.26,
+     0.685
+    ],
+    [
+     0.265,
+     0.685
+    ],
+    [
+     0.27,
+     0.68
+    ],
+    [
+     0.28,
+     0.68
+    ],
+    [
+     0.29,
+     0.68
+    ],
+    [
+     0.295,
+     0.675
+    ],
+    [
+     0.305,
+     0.675
+    ],
+    [
+     0.315,
+     0.675
+    ],
+    [
+     0.32,
+     0.675
+    ],
+    [
+     0.325,
+     0.675
+    ],
+    [
+     0.335,
+     0.675
+    ],
+    [
+     0.34,
+     0.67
+    ],
+    [
+     0.34,
+     0.67
+    ],
+    [
+     0.34,
+     0.665
+    ],
+    [
+     0.34,
+     0.66
+    ],
+    [
+     0.34,
+     0.66
+    ],
+    [
+     0.34,
+     0.655
+    ],
+    [
+     0.34,
+     0.65
+    ],
+    [
+     0.34,
+     0.645
+    ],
+    [
+     0.34,
+     0.635
+    ],
+    [
+     0.335,
+     0.625
+    ],
+    [
+     0.335,
+     0.615
+    ],
+    [
+     0.34,
+     0.605
+    ],
+    [
+     0.355,
+     0.595
+    ],
+    [
+     0.36,
+     0.585
+    ],
+    [
+     0.36,
+     0.575
+    ],
+    [
+     0.36,
+     0.565
+    ],
+    [
+     0.36,
+     0.555
+    ],
+    [
+     0.36,
+     0.545
+    ],
+    [
+     0.36,
+     0.53
+    ],
+    [
+     0.365,
+     0.525
+    ],
+    [
+     0.365,
+     0.57
+    ],
+    [
+     0.365,
+     0.57
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.37,
+     0.52
+    ]
+   ],
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gean-1": "genou/gen-ant__memi-gean-1.webp",
+    "memi-gean-2": "genou/gen-ant__memi-gean-2.webp",
+    "memi-gean-3": "genou/gen-ant__memi-gean-3.webp",
+    "memi-gean-4": "genou/gen-ant__memi-gean-4.webp"
+   }
+  },
+  "gen-glob": {
+   "img": "genou/gen-glob.webp",
+   "pills": {
+    "memi-gegl-1": [
+     0.4784,
+     0.4433
+    ],
+    "memi-gegl-2": [
+     0.4835,
+     0.5425
+    ],
+    "memi-gegl-3": [
+     0.5742,
+     0.5153
+    ],
+    "memi-gegl-4": [
+     0.4865,
+     0.3842
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1991,
+     0.6557,
+     0.5999,
+     0.8253
+    ]
+   },
+   "edge": [
+    [
+     0.245,
+     0.5
+    ],
+    [
+     0.25,
+     0.505
+    ],
+    [
+     0.255,
+     0.51
+    ],
+    [
+     0.26,
+     0.515
+    ],
+    [
+     0.265,
+     0.52
+    ],
+    [
+     0.27,
+     0.525
+    ],
+    [
+     0.28,
+     0.53
+    ],
+    [
+     0.29,
+     0.535
+    ],
+    [
+     0.295,
+     0.54
+    ],
+    [
+     0.305,
+     0.55
+    ],
+    [
+     0.315,
+     0.56
+    ],
+    [
+     0.32,
+     0.575
+    ],
+    [
+     0.325,
+     0.59
+    ],
+    [
+     0.335,
+     0.625
+    ],
+    [
+     0.34,
+     0.635
+    ],
+    [
+     0.34,
+     0.64
+    ],
+    [
+     0.345,
+     0.64
+    ],
+    [
+     0.345,
+     0.64
+    ],
+    [
+     0.35,
+     0.64
+    ],
+    [
+     0.35,
+     0.635
+    ],
+    [
+     0.35,
+     0.62
+    ],
+    [
+     0.355,
+     0.62
+    ],
+    [
+     0.345,
+     0.62
+    ],
+    [
+     0.335,
+     0.615
+    ],
+    [
+     0.335,
+     0.6
+    ],
+    [
+     0.34,
+     0.585
+    ],
+    [
+     0.355,
+     0.57
+    ],
+    [
+     0.36,
+     0.56
+    ],
+    [
+     0.36,
+     0.55
+    ],
+    [
+     0.36,
+     0.545
+    ],
+    [
+     0.36,
+     0.535
+    ],
+    [
+     0.36,
+     0.53
+    ],
+    [
+     0.365,
+     0.525
+    ],
+    [
+     0.365,
+     0.525
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.365,
+     0.52
+    ],
+    [
+     0.37,
+     0.52
+    ]
+   ],
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gegl-1": "genou/gen-glob__memi-gegl-1.webp",
+    "memi-gegl-2": "genou/gen-glob__memi-gegl-2.webp",
+    "memi-gegl-3": "genou/gen-glob__memi-gegl-3.webp",
+    "memi-gegl-4": "genou/gen-glob__memi-gegl-4.webp"
+   }
+  },
+  "gen-lat": {
+   "img": "genou/gen-lat.webp",
+   "pills": {
+    "memi-gela-1": [
+     0.4743,
+     0.4923
+    ],
+    "memi-gela-2": [
+     0.4422,
+     0.5095
+    ],
+    "memi-gela-3": [
+     0.5789,
+     0.494
+    ],
+    "memi-gela-4": [
+     0.4542,
+     0.4676
+    ]
+   },
+   "az": 90,
+   "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.2509,
+     0.6557,
+     0.6517,
+     0.8253
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gela-1": "genou/gen-lat__memi-gela-1.webp",
+    "memi-gela-2": "genou/gen-lat__memi-gela-2.webp",
+    "memi-gela-3": "genou/gen-lat__memi-gela-3.webp",
+    "memi-gela-4": "genou/gen-lat__memi-gela-4.webp"
+   }
+  },
+  "gen-med": {
+   "img": "genou/gen-med.webp",
+   "pills": {
+    "memi-geme-1": [
+     0.4774,
+     0.5236
+    ],
+    "memi-geme-2": [
+     0.5386,
+     0.4286
+    ],
+    "memi-geme-3": [
+     0.4588,
+     0.67
+    ],
+    "memi-geme-4": [
+     0.5177,
+     0.5153
+    ]
+   },
+   "az": -90,
+   "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.3483,
+     0.6557,
+     0.7491,
+     0.8253
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-geme-1": "genou/gen-med__memi-geme-1.webp",
+    "memi-geme-2": "genou/gen-med__memi-geme-2.webp",
+    "memi-geme-3": "genou/gen-med__memi-geme-3.webp",
+    "memi-geme-4": "genou/gen-med__memi-geme-4.webp"
+   }
+  },
+  "gen-pos": {
+   "img": "genou/gen-pos.webp",
+   "pills": {
+    "memi-gepo-1": [
+     0.5366,
+     0.5994
+    ],
+    "memi-gepo-2": [
+     0.5134,
+     0.4881
+    ],
+    "memi-gepo-3": [
+     0.5186,
+     0.4815
+    ],
+    "memi-gepo-4": [
+     0.5617,
+     0.4527
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.4001,
+     0.6557,
+     0.8009,
+     0.8253
+    ]
+   },
+   "from": "mem-inf-gen",
+   "overlays": {
+    "memi-gepo-1": "genou/gen-pos__memi-gepo-1.webp",
+    "memi-gepo-2": "genou/gen-pos__memi-gepo-2.webp",
+    "memi-gepo-3": "genou/gen-pos__memi-gepo-3.webp",
+    "memi-gepo-4": "genou/gen-pos__memi-gepo-4.webp"
+   }
+  },
+  "mem-inf-gen": {
+   "img": "genou/mem-inf-gen.webp",
+   "pills": {
+    "gen-ant": [
+     0.463,
+     0.4592
+    ],
+    "gen-med": [
+     0.6081,
+     0.5207
+    ],
+    "gen-lat": [
+     0.3632,
+     0.4923
+    ],
+    "gen-pos": [
+     0.5,
+     0.1
+    ],
+    "gen-glob": [
+     0.5,
+     0.9
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1991,
+     0.6557,
+     0.5999,
+     0.8253
+    ]
+   },
+   "free": [
+    "gen-pos",
+    "gen-glob"
+   ],
+   "from": "mem-inf"
+  },
+  "che-glob": {
+   "img": "membre-inf/che-glob.webp",
+   "pills": {
+    "memi-cheglo-1": [
+     0.6418,
+     0.4835
+    ],
+    "memi-cheglo-2": [
+     0.5153,
+     0.6275
+    ],
+    "memi-cheglo-3": [
+     0.398,
+     0.4304
+    ],
+    "memi-cheglo-4": [
+     0.4766,
+     0.486
+    ]
+   },
+   "az": 20,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2772,
+     0.8882,
+     0.5208,
+     0.9913
+    ]
+   },
+   "edge": [
+    [
+     0.33,
+     0.575
+    ],
+    [
+     0.335,
+     0.575
+    ],
+    [
+     0.335,
+     0.58
+    ],
+    [
+     0.335,
+     0.58
+    ],
+    [
+     0.34,
+     0.585
+    ],
+    [
+     0.34,
+     0.585
+    ],
+    [
+     0.34,
+     0.59
+    ],
+    [
+     0.34,
+     0.595
+    ],
+    [
+     0.345,
+     0.595
+    ],
+    [
+     0.345,
+     0.6
+    ],
+    [
+     0.345,
+     0.605
+    ],
+    [
+     0.345,
+     0.615
+    ],
+    [
+     0.345,
+     0.625
+    ],
+    [
+     0.345,
+     0.635
+    ],
+    [
+     0.345,
+     0.645
+    ],
+    [
+     0.34,
+     0.655
+    ],
+    [
+     0.34,
+     0.67
+    ],
+    [
+     0.34,
+     0.675
+    ],
+    [
+     0.335,
+     0.675
+    ],
+    [
+     0.33,
+     0.675
+    ],
+    [
+     0.325,
+     0.665
+    ],
+    [
+     0.32,
+     0.66
+    ],
+    [
+     0.32,
+     0.67
+    ],
+    [
+     0.32,
+     0.69
+    ],
+    [
+     0.325,
+     0.705
+    ],
+    [
+     0.345,
+     0.725
+    ],
+    [
+     0.39,
+     0.73
+    ],
+    [
+     0.38,
+     0.745
+    ],
+    [
+     0.38,
+     0.755
+    ],
+    [
+     0.375,
+     0.775
+    ],
+    [
+     0.36,
+     0.805
+    ],
+    [
+     0.355,
+     0.815
+    ],
+    [
+     0.36,
+     0.815
+    ],
+    [
+     0.365,
+     0.81
+    ],
+    [
+     0.375,
+     0.77
+    ],
+    [
+     0.405,
+     0.685
+    ],
+    null,
+    null,
+    null,
+    null
+   ],
+   "from": "mem-inf-che",
+   "overlays": {
+    "memi-cheglo-1": "membre-inf/che-glob__memi-cheglo-1.webp",
+    "memi-cheglo-2": "membre-inf/che-glob__memi-cheglo-2.webp",
+    "memi-cheglo-3": "membre-inf/che-glob__memi-cheglo-3.webp",
+    "memi-cheglo-4": "membre-inf/che-glob__memi-cheglo-4.webp"
+   }
+  },
+  "che-jam": {
+   "img": "membre-inf/che-jam.webp",
+   "pills": {
+    "memi-cheja-1": [
+     0.4985,
+     0.4948
+    ],
+    "memi-cheja-2": [
+     0.4495,
+     0.6171
+    ],
+    "memi-cheja-3": [
+     0.4583,
+     0.3155
+    ],
+    "memi-cheja-4": [
+     0.4832,
+     0.47
+    ]
+   },
+   "az": 45,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0533,
+     0.7022,
+     0.735,
+     0.9906
+    ]
+   },
+   "from": "mem-inf-che",
+   "overlays": {
+    "memi-cheja-1": "membre-inf/che-jam__memi-cheja-1.webp",
+    "memi-cheja-2": "membre-inf/che-jam__memi-cheja-2.webp",
+    "memi-cheja-3": "membre-inf/che-jam__memi-cheja-3.webp",
+    "memi-cheja-4": "membre-inf/che-jam__memi-cheja-4.webp"
+   }
+  },
+  "che-lat": {
+   "img": "membre-inf/che-lat.webp",
+   "pills": {
+    "memi-chela-1": [
+     0.295,
+     0.4121
+    ],
+    "memi-chela-2": [
+     0.335,
+     0.5088
+    ],
+    "memi-chela-3": [
+     0.4093,
+     0.5062
+    ],
+    "memi-chela-4": [
+     0.5612,
+     0.6809
+    ]
+   },
+   "az": 90,
+   "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.3375,
+     0.8885,
+     0.6103,
+     1
+    ]
+   },
+   "from": "mem-inf-che",
+   "overlays": {
+    "memi-chela-1": "membre-inf/che-lat__memi-chela-1.webp",
+    "memi-chela-2": "membre-inf/che-lat__memi-chela-2.webp",
+    "memi-chela-3": "membre-inf/che-lat__memi-chela-3.webp",
+    "memi-chela-4": "membre-inf/che-lat__memi-chela-4.webp"
+   }
+  },
+  "che-med": {
+   "img": "membre-inf/che-med.webp",
+   "pills": {
+    "memi-cheme-1": [
+     0.4242,
+     0.5559
+    ],
+    "memi-cheme-2": [
+     0.487,
+     0.464
+    ],
+    "memi-cheme-3": [
+     0.3421,
+     0.6237
+    ],
+    "memi-cheme-4": [
+     0.6216,
+     0.5869
+    ]
+   },
+   "az": -90,
+   "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.4382,
+     0.8882,
+     0.6818,
+     0.9913
+    ]
+   },
+   "from": "mem-inf-che",
+   "overlays": {
+    "memi-cheme-1": "membre-inf/che-med__memi-cheme-1.webp",
+    "memi-cheme-2": "membre-inf/che-med__memi-cheme-2.webp",
+    "memi-cheme-3": "membre-inf/che-med__memi-cheme-3.webp",
+    "memi-cheme-4": "membre-inf/che-med__memi-cheme-4.webp"
+   }
+  },
+  "che-pos": {
+   "img": "membre-inf/che-pos.webp",
+   "pills": {
+    "memi-chepo-1": [
+     0.518,
+     0.1098
+    ],
+    "memi-chepo-2": [
+     0.4872,
+     0.6553
+    ],
+    "memi-chepo-3": [
+     0.4994,
+     0.609
+    ],
+    "memi-chepo-4": [
+     0.489,
+     0.6719
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.4644,
+     0.8789,
+     0.7333,
+     0.9927
+    ]
+   },
+   "from": "mem-inf-che",
+   "overlays": {
+    "memi-chepo-1": "membre-inf/che-pos__memi-chepo-1.webp",
+    "memi-chepo-2": "membre-inf/che-pos__memi-chepo-2.webp",
+    "memi-chepo-3": "membre-inf/che-pos__memi-chepo-3.webp",
+    "memi-chepo-4": "membre-inf/che-pos__memi-chepo-4.webp"
+   }
+  },
+  "cui-ant": {
+   "img": "membre-inf/cui-ant.webp",
+   "pills": {
+    "memi-quad-1": [
+     0.4777,
+     0.4991
+    ],
+    "memi-quad-2": [
+     0.4438,
+     0.5818
+    ],
+    "memi-quad-3": [
+     0.5325,
+     0.6215
+    ],
+    "memi-quad-4": [
+     0.5063,
+     0.3638
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.4396,
+     0.7893,
+     0.7864
+    ]
+   },
+   "from": "mem-inf-cui",
+   "overlays": {
+    "memi-quad-1": "membre-inf/cui-ant__memi-quad-1.webp",
+    "memi-quad-2": "membre-inf/cui-ant__memi-quad-2.webp",
+    "memi-quad-3": "membre-inf/cui-ant__memi-quad-3.webp",
+    "memi-quad-4": "membre-inf/cui-ant__memi-quad-4.webp"
+   }
+  },
+  "cui-lat": {
+   "img": "membre-inf/cui-lat.webp",
+   "pills": {
+    "memi-abd-1": [
+     0.5045,
+     0.4245
+    ],
+    "memi-abd-2": [
+     0.527,
+     0.6797
+    ],
+    "memi-abd-3": [
+     0.5723,
+     0.1603
+    ],
+    "memi-abd-4": [
+     0.4877,
+     0.7446
+    ]
+   },
+   "az": 90,
+   "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0,
+     0.3549,
+     0.9996,
+     0.799
+    ]
+   },
+   "edge": [
+    [
+     0.395,
+     0.67
+    ],
+    [
+     0.4,
+     0.665
+    ],
+    [
+     0.41,
+     0.665
+    ],
+    [
+     0.41,
+     0.66
+    ],
+    [
+     0.415,
+     0.65
+    ],
+    [
+     0.415,
+     0.65
+    ],
+    [
+     0.415,
+     0.65
+    ],
+    [
+     0.41,
+     0.65
+    ],
+    [
+     0.405,
+     0.645
+    ],
+    [
+     0.39,
+     0.635
+    ],
+    [
+     0.38,
+     0.625
+    ],
+    [
+     0.38,
+     0.615
+    ],
+    [
+     0.375,
+     0.605
+    ],
+    [
+     0.375,
+     0.595
+    ],
+    [
+     0.38,
+     0.585
+    ],
+    [
+     0.39,
+     0.58
+    ],
+    [
+     0.4,
+     0.575
+    ],
+    [
+     0.42,
+     0.575
+    ],
+    [
+     0.435,
+     0.585
+    ],
+    [
+     0.435,
+     0.59
+    ],
+    [
+     0.43,
+     0.59
+    ],
+    [
+     0.425,
+     0.59
+    ],
+    [
+     0.425,
+     0.59
+    ],
+    [
+     0.42,
+     0.59
+    ],
+    [
+     0.42,
+     0.59
+    ],
+    [
+     0.42,
+     0.585
+    ],
+    [
+     0.42,
+     0.585
+    ],
+    [
+     0.425,
+     0.58
+    ],
+    [
+     0.425,
+     0.575
+    ],
+    [
+     0.425,
+     0.565
+    ],
+    [
+     0.425,
+     0.56
+    ],
+    [
+     0.425,
+     0.555
+    ],
+    [
+     0.43,
+     0.545
+    ],
+    [
+     0.42,
+     0.54
+    ],
+    [
+     0.41,
+     0.54
+    ],
+    [
+     0.4,
+     0.525
+    ],
+    [
+     0.39,
+     0.525
+    ],
+    [
+     0.39,
+     0.525
+    ],
+    [
+     0.385,
+     0.52
+    ],
+    [
+     0.385,
+     0.52
+    ]
+   ],
+   "from": "mem-inf-cui",
+   "overlays": {
+    "memi-abd-1": "membre-inf/cui-lat__memi-abd-1.webp",
+    "memi-abd-2": "membre-inf/cui-lat__memi-abd-2.webp",
+    "memi-abd-3": "membre-inf/cui-lat__memi-abd-3.webp",
+    "memi-abd-4": "membre-inf/cui-lat__memi-abd-4.webp"
+   }
+  },
+  "cui-med": {
+   "img": "membre-inf/cui-med.webp",
+   "pills": {
+    "memi-add-1": [
+     0.5012,
+     0.4701
+    ],
+    "memi-add-2": [
+     0.5041,
+     0.5496
+    ],
+    "memi-add-3": [
+     0.4808,
+     0.2259
+    ],
+    "memi-add-4": [
+     0.4954,
+     0.1771
+    ]
+   },
+   "az": -90,
+   "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.0797,
+     0.4263,
+     0.9354,
+     0.7884
+    ]
+   },
+   "from": "mem-inf-cui",
+   "overlays": {
+    "memi-add-1": "membre-inf/cui-med__memi-add-1.webp",
+    "memi-add-2": "membre-inf/cui-med__memi-add-2.webp",
+    "memi-add-3": "membre-inf/cui-med__memi-add-3.webp",
+    "memi-add-4": "membre-inf/cui-med__memi-add-4.webp"
+   }
+  },
+  "cui-pos": {
+   "img": "membre-inf/cui-pos.webp",
+   "pills": {
+    "memi-pos-1": [
+     0.5349,
+     0.617
+    ],
+    "memi-pos-2": [
+     0.4548,
+     0.6209
+    ],
+    "memi-pos-3": [
+     0.4667,
+     0.266
+    ],
+    "memi-pos-4": [
+     0.4566,
+     0.2117
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.1733,
+     0.4263,
+     1,
+     0.7884
+    ]
+   },
+   "from": "mem-inf-cui",
+   "overlays": {
+    "memi-pos-1": "membre-inf/cui-pos__memi-pos-1.webp",
+    "memi-pos-2": "membre-inf/cui-pos__memi-pos-2.webp",
+    "memi-pos-3": "membre-inf/cui-pos__memi-pos-3.webp",
+    "memi-pos-4": "membre-inf/cui-pos__memi-pos-4.webp"
+   }
+  },
+  "mem-inf-che": {
+   "img": "membre-inf/mem-inf-che.webp",
+   "pills": {
+    "che-lat": [
+     0.4619,
+     0.7726
+    ],
+    "che-med": [
+     0.5147,
+     0.7402
+    ],
+    "che-glob": [
+     0.514,
+     0.7747
+    ],
+    "che-pos": [
+     0.4705,
+     0.6015
+    ],
+    "che-jam": [
+     0.514,
+     0.4136
+    ]
+   },
+   "az": 30,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0155,
+     0.6978,
+     0.7762,
+     1
+    ]
+   },
+   "edge": [
+    [
+     0.44,
+     0.605
+    ],
+    [
+     0.435,
+     0.6
+    ],
+    [
+     0.43,
+     0.59
+    ],
+    [
+     0.42,
+     0.585
+    ],
+    [
+     0.415,
+     0.58
+    ],
+    [
+     0.415,
+     0.575
+    ],
+    [
+     0.415,
+     0.575
+    ],
+    [
+     0.42,
+     0.575
+    ],
+    [
+     0.42,
+     0.565
+    ],
+    [
+     0.41,
+     0.55
+    ],
+    [
+     0.405,
+     0.55
+    ],
+    [
+     0.405,
+     0.54
+    ],
+    [
+     0.4,
+     0.535
+    ],
+    [
+     0.4,
+     0.54
+    ],
+    [
+     0.4,
+     0.545
+    ],
+    [
+     0.4,
+     0.545
+    ],
+    [
+     0.405,
+     0.545
+    ],
+    [
+     0.405,
+     0.54
+    ],
+    [
+     0.41,
+     0.535
+    ],
+    [
+     0.415,
+     0.525
+    ],
+    [
+     0.42,
+     0.525
+    ],
+    [
+     0.425,
+     0.525
+    ],
+    [
+     0.43,
+     0.525
+    ],
+    [
+     0.435,
+     0.525
+    ],
+    [
+     0.445,
+     0.525
+    ],
+    [
+     0.445,
+     0.53
+    ],
+    [
+     0.45,
+     0.53
+    ],
+    [
+     0.45,
+     0.54
+    ],
+    [
+     0.45,
+     0.55
+    ],
+    [
+     0.445,
+     0.555
+    ],
+    [
+     0.44,
+     0.57
+    ],
+    [
+     0.44,
+     0.59
+    ],
+    [
+     0.45,
+     0.61
+    ],
+    [
+     0.45,
+     0.635
+    ],
+    [
+     0.455,
+     0.64
+    ],
+    [
+     0.505,
+     0.565
+    ],
+    null,
+    null,
+    null,
+    null
+   ],
+   "from": "mem-inf"
+  },
+  "mem-inf-cui": {
+   "img": "membre-inf/mem-inf-cui.webp",
+   "pills": {
+    "cui-ant": [
+     0.4684,
+     0.5102
+    ],
+    "cui-med": [
+     0.5374,
+     0.4635
+    ],
+    "cui-lat": [
+     0.4059,
+     0.5019
+    ],
+    "cui-pos": [
+     0.5,
+     0.1
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.4396,
+     0.7893,
+     0.7864
+    ]
+   },
+   "free": [
+    "cui-pos"
+   ],
+   "from": "mem-inf"
+  },
+  "mem-inf-pie": {
+   "img": "membre-inf/mem-inf-pie.webp",
+   "pills": {
+    "pie-arr": [
+     0.4463,
+     0.7255
+    ],
+    "pie-med": [
+     0.4326,
+     0.5821
+    ],
+    "pie-hal": [
+     0.4313,
+     0.2527
+    ],
+    "pie-ort": [
+     0.5497,
+     0.2768
+    ]
+   },
+   "az": 0,
+   "el": 90,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.168,
+     0.9273,
+     0.576,
+     0.9877
+    ],
+    "top": true
+   },
+   "from": "mem-inf"
+  },
+  "pie-arr": {
+   "img": "membre-inf/pie-arr.webp",
+   "pills": {
+    "memi-piar-1": [
+     0.4827,
+     0.5543
+    ],
+    "memi-piar-2": [
+     0.4376,
+     0.7981
+    ],
+    "memi-piar-3": [
+     0.619,
+     0.7693
+    ],
+    "memi-piar-4": [
+     0.7305,
+     0.3451
+    ]
+   },
+   "az": -90,
+   "el": 0,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.4944,
+     0.9248,
+     0.6469,
+     0.9893
+    ]
+   },
+   "from": "mem-inf-pie",
+   "overlays": {
+    "memi-piar-1": "membre-inf/pie-arr__memi-piar-1.webp",
+    "memi-piar-2": "membre-inf/pie-arr__memi-piar-2.webp",
+    "memi-piar-3": "membre-inf/pie-arr__memi-piar-3.webp",
+    "memi-piar-4": "membre-inf/pie-arr__memi-piar-4.webp"
+   }
+  },
+  "pie-hal": {
+   "img": "membre-inf/pie-hal.webp",
+   "pills": {
+    "memi-piha-1": [
+     0.5482,
+     0.5718
+    ],
+    "memi-piha-2": [
+     0.6351,
+     0.6207
+    ],
+    "memi-piha-3": [
+     0.3151,
+     0.6097
+    ],
+    "memi-piha-4": [
+     0.1622,
+     0.6222
+    ]
+   },
+   "az": -90,
+   "el": 10,
+   "mini": {
+    "v": "gauche",
+    "box": [
+     0.3028,
+     0.931,
+     0.4735,
+     1
+    ]
+   },
+   "from": "mem-inf-pie",
+   "overlays": {
+    "memi-piha-1": "membre-inf/pie-hal__memi-piha-1.webp",
+    "memi-piha-2": "membre-inf/pie-hal__memi-piha-2.webp",
+    "memi-piha-3": "membre-inf/pie-hal__memi-piha-3.webp",
+    "memi-piha-4": "membre-inf/pie-hal__memi-piha-4.webp"
+   }
+  },
+  "pie-med": {
+   "img": "membre-inf/pie-med.webp",
+   "pills": {
+    "memi-pime-1": [
+     0.4472,
+     0.6104
+    ],
+    "memi-pime-2": [
+     0.4666,
+     0.4503
+    ],
+    "memi-pime-3": [
+     0.5278,
+     0.3843
+    ],
+    "memi-pime-4": [
+     0.4011,
+     0.5625
+    ]
+   },
+   "az": 0,
+   "el": 90,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2369,
+     0.9374,
+     0.5084,
+     0.9776
+    ],
+    "top": true
+   },
+   "from": "mem-inf-pie",
+   "overlays": {
+    "memi-pime-1": "membre-inf/pie-med__memi-pime-1.webp",
+    "memi-pime-2": "membre-inf/pie-med__memi-pime-2.webp",
+    "memi-pime-3": "membre-inf/pie-med__memi-pime-3.webp",
+    "memi-pime-4": "membre-inf/pie-med__memi-pime-4.webp"
+   }
+  },
+  "pie-ort": {
+   "img": "membre-inf/pie-ort.webp",
+   "pills": {
+    "memi-pior-1": [
+     0.4867,
+     0.5935
+    ],
+    "memi-pior-2": [
+     0.5268,
+     0.3726
+    ],
+    "memi-pior-3": [
+     0.5265,
+     0.4048
+    ],
+    "memi-pior-4": [
+     0.5409,
+     0.3304
+    ]
+   },
+   "az": 0,
+   "el": 90,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2486,
+     0.9562,
+     0.4411,
+     0.9847
+    ],
+    "top": true
+   },
+   "from": "mem-inf-pie",
+   "overlays": {
+    "memi-pior-1": "membre-inf/pie-ort__memi-pior-1.webp",
+    "memi-pior-2": "membre-inf/pie-ort__memi-pior-2.webp",
+    "memi-pior-3": "membre-inf/pie-ort__memi-pior-3.webp",
+    "memi-pior-4": "membre-inf/pie-ort__memi-pior-4.webp"
+   }
+  },
+  "cou-bra": {
+   "img": "membre-sup/cou-bra.webp",
+   "pills": {
+    "mems-bra-1": [
+     0.5333,
+     0.6636
+    ],
+    "mems-bra-2": [
+     0.4589,
+     0.5997
+    ],
+    "mems-bra-3": [
+     0.501,
+     0.5171
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.3312,
+     0.4018,
+     0.5261
+    ]
+   },
+   "from": "mem-sup-cou",
+   "overlays": {
+    "mems-bra-1": "membre-sup/cou-bra__mems-bra-1.webp",
+    "mems-bra-2": "membre-sup/cou-bra__mems-bra-2.webp",
+    "mems-bra-3": "membre-sup/cou-bra__mems-bra-3.webp"
+   }
+  },
+  "cou-cou": {
+   "img": "membre-sup/cou-cou.webp",
+   "pills": {
+    "mems-cou-1": [
+     0.5699,
+     0.4703
+    ],
+    "mems-cou-2": [
+     0.3188,
+     0.4647
+    ],
+    "mems-cou-3": [
+     0.4178,
+     0.5329
+    ],
+    "mems-cou-4": [
+     0.6304,
+     0.5971
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.6718,
+     0.3125,
+     0.907,
+     0.4121
+    ]
+   },
+   "edge": [
+    [
+     0.39,
+     0.525
+    ],
+    [
+     0.39,
+     0.53
+    ],
+    [
+     0.395,
+     0.54
+    ],
+    [
+     0.395,
+     0.545
+    ],
+    [
+     0.4,
+     0.555
+    ],
+    [
+     0.4,
+     0.565
+    ],
+    [
+     0.4,
+     0.57
+    ],
+    [
+     0.405,
+     0.58
+    ],
+    [
+     0.405,
+     0.59
+    ],
+    [
+     0.405,
+     0.6
+    ],
+    [
+     0.4,
+     0.615
+    ],
+    [
+     0.4,
+     0.625
+    ],
+    [
+     0.39,
+     0.635
+    ],
+    [
+     0.38,
+     0.645
+    ],
+    [
+     0.37,
+     0.655
+    ],
+    [
+     0.35,
+     0.665
+    ],
+    [
+     0.325,
+     0.68
+    ],
+    [
+     0.305,
+     0.68
+    ],
+    [
+     0.305,
+     0.68
+    ],
+    [
+     0.305,
+     0.685
+    ],
+    [
+     0.31,
+     0.685
+    ],
+    [
+     0.355,
+     0.69
+    ],
+    [
+     0.375,
+     0.69
+    ],
+    [
+     0.395,
+     0.685
+    ],
+    [
+     0.425,
+     0.68
+    ],
+    [
+     0.435,
+     0.665
+    ],
+    [
+     0.46,
+     0.67
+    ],
+    [
+     0.475,
+     0.68
+    ],
+    [
+     0.485,
+     0.68
+    ],
+    [
+     0.49,
+     0.685
+    ],
+    [
+     0.495,
+     0.69
+    ],
+    [
+     0.505,
+     0.695
+    ],
+    [
+     0.51,
+     0.7
+    ],
+    [
+     0.515,
+     0.705
+    ],
+    [
+     0.52,
+     0.71
+    ],
+    [
+     0.52,
+     0.715
+    ],
+    [
+     0.52,
+     0.72
+    ],
+    [
+     0.535,
+     0.725
+    ],
+    [
+     0.54,
+     0.73
+    ],
+    [
+     0.54,
+     0.73
+    ]
+   ],
+   "from": "mem-sup-cou",
+   "overlays": {
+    "mems-cou-1": "membre-sup/cou-cou__mems-cou-1.webp",
+    "mems-cou-2": "membre-sup/cou-cou__mems-cou-2.webp",
+    "mems-cou-3": "membre-sup/cou-cou__mems-cou-3.webp",
+    "mems-cou-4": "membre-sup/cou-cou__mems-cou-4.webp"
+   }
+  },
+  "doi-lng": {
+   "img": "membre-sup/doi-lng.webp",
+   "pills": {
+    "mems-lng-1": [
+     0.5503,
+     0.3236
+    ],
+    "mems-lng-2": [
+     0.8101,
+     0.5978
+    ],
+    "mems-lng-3": [
+     0.4279,
+     0.7308
+    ],
+    "mems-lng-4": [
+     0.2326,
+     0.5233
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.7687,
+     0.5242,
+     0.9459,
+     0.5992
+    ]
+   },
+   "from": "mem-sup-doi",
+   "overlays": {
+    "mems-lng-1": "membre-sup/doi-lng__mems-lng-1.webp",
+    "mems-lng-2": "membre-sup/doi-lng__mems-lng-2.webp",
+    "mems-lng-3": "membre-sup/doi-lng__mems-lng-3.webp",
+    "mems-lng-4": "membre-sup/doi-lng__mems-lng-4.webp"
+   }
+  },
+  "doi-pou": {
+   "img": "membre-sup/doi-pou.webp",
+   "pills": {
+    "mems-pou-1": [
+     0.3217,
+     0.213
+    ],
+    "mems-pou-2": [
+     0.5061,
+     0.4844
+    ],
+    "mems-pou-3": [
+     0.6493,
+     0.6949
+    ],
+    "mems-pou-4": [
+     0.7411,
+     0.8341
+    ]
+   },
+   "az": 100,
+   "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.4764,
+     0.4914,
+     0.6381,
+     0.5598
+    ]
+   },
+   "from": "mem-sup-doi",
+   "overlays": {
+    "mems-pou-1": "membre-sup/doi-pou__mems-pou-1.webp",
+    "mems-pou-2": "membre-sup/doi-pou__mems-pou-2.webp",
+    "mems-pou-3": "membre-sup/doi-pou__mems-pou-3.webp",
+    "mems-pou-4": "membre-sup/doi-pou__mems-pou-4.webp"
+   }
+  },
+  "epa-cla": {
+   "img": "membre-sup/epa-cla.webp",
+   "pills": {
+    "mems-clav-1": [
+     0.2654,
+     0.3322
+    ],
+    "mems-clav-2": [
+     0.4423,
+     0.4014
+    ],
+    "mems-clav-3": [
+     0.6727,
+     0.4726
+    ],
+    "mems-clav-4": [
+     0.6967,
+     0.4917
+    ]
+   },
+   "az": 0,
+   "el": 20,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2209,
+     0.1283,
+     0.5852,
+     0.2824
+    ]
+   },
+   "from": "mem-sup-epa",
+   "overlays": {
+    "mems-clav-1": "membre-sup/epa-cla__mems-clav-1.webp",
+    "mems-clav-2": "membre-sup/epa-cla__mems-clav-2.webp",
+    "mems-clav-3": "membre-sup/epa-cla__mems-clav-3.webp",
+    "mems-clav-4": "membre-sup/epa-cla__mems-clav-4.webp"
+   }
+  },
+  "epa-creu": {
+   "img": "membre-sup/epa-creu.webp",
+   "pills": {
+    "mems-creu-1": [
+     0.5685,
+     0.3083
+    ],
+    "mems-creu-2": [
+     0.4594,
+     0.4413
+    ],
+    "mems-creu-3": [
+     0.7272,
+     0.2537
+    ],
+    "mems-creu-4": [
+     0.5488,
+     0.5592
+    ]
+   },
+   "az": 20,
+   "el": -10,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1659,
+     0.137,
+     0.5429,
+     0.2965
+    ]
+   },
+   "from": "mem-sup-epa",
+   "overlays": {
+    "mems-creu-1": "membre-sup/epa-creu__mems-creu-1.webp",
+    "mems-creu-2": "membre-sup/epa-creu__mems-creu-2.webp",
+    "mems-creu-3": "membre-sup/epa-creu__mems-creu-3.webp",
+    "mems-creu-4": "membre-sup/epa-creu__mems-creu-4.webp"
+   }
+  },
+  "epa-epa": {
+   "img": "membre-sup/epa-epa.webp",
+   "pills": {
+    "mems-epa-1": [
+     0.3544,
+     0.3933
+    ],
+    "mems-epa-2": [
+     0.3927,
+     0.1858
+    ],
+    "mems-epa-3": [
+     0.4427,
+     0.4839
+    ],
+    "mems-epa-4": [
+     0.3046,
+     0.3946
+    ]
+   },
+   "az": 20,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2106,
+     0.1653,
+     0.4438,
+     0.264
+    ]
+   },
+   "from": "mem-sup-epa",
+   "overlays": {
+    "mems-epa-1": "membre-sup/epa-epa__mems-epa-1.webp",
+    "mems-epa-2": "membre-sup/epa-epa__mems-epa-2.webp",
+    "mems-epa-3": "membre-sup/epa-epa__mems-epa-3.webp",
+    "mems-epa-4": "membre-sup/epa-epa__mems-epa-4.webp"
+   }
+  },
+  "epa-scap": {
+   "img": "membre-sup/epa-scap.webp",
+   "pills": {
+    "mems-scap-1": [
+     0.6378,
+     0.3031
+    ],
+    "mems-scap-2": [
+     0.3838,
+     0.5667
+    ],
+    "mems-scap-3": [
+     0.6346,
+     0.1974
+    ],
+    "mems-scap-4": [
+     0.6539,
+     0.2079
+    ]
+   },
+   "az": 150,
+   "el": 10,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.5197,
+     0.1662,
+     0.8197,
+     0.2931
+    ]
+   },
+   "from": "mem-sup-epa",
+   "overlays": {
+    "mems-scap-1": "membre-sup/epa-scap__mems-scap-1.webp",
+    "mems-scap-2": "membre-sup/epa-scap__mems-scap-2.webp",
+    "mems-scap-3": "membre-sup/epa-scap__mems-scap-3.webp",
+    "mems-scap-4": "membre-sup/epa-scap__mems-scap-4.webp"
+   }
+  },
+  "mem-sup-cou": {
+   "img": "membre-sup/mem-sup-cou.webp",
+   "pills": {
+    "cou-cou": [
+     0.5369,
+     0.3601
+    ],
+    "cou-bra": [
+     0.4759,
+     0.6135
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.2641,
+     0.5061,
+     0.5361
+    ]
+   },
+   "from": "mem-sup"
+  },
+  "mem-sup-doi": {
+   "img": "membre-sup/mem-sup-doi.webp",
+   "pills": {
+    "doi-pou": [
+     0.3072,
+     0.3663
+    ],
+    "doi-lng": [
+     0.489,
+     0.7438
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0,
+     0.4905,
+     0.2599,
+     0.6042
+    ]
+   },
+   "from": "mem-sup"
+  },
+  "mem-sup-epa": {
+   "img": "membre-sup/mem-sup-epa.webp",
+   "pills": {
+    "epa-cla": [
+     0.5974,
+     0.2544
+    ],
+    "epa-epa": [
+     0.2927,
+     0.3492
+    ],
+    "epa-scap": [
+     0.5263,
+     0.6334
+    ],
+    "epa-creu": [
+     0.5008,
+     0.3145
+    ]
+   },
+   "az": 0,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1832,
+     0.1519,
+     0.53,
+     0.2987
+    ]
+   },
+   "from": "mem-sup"
+  },
+  "mem-sup-poi": {
+   "img": "membre-sup/mem-sup-poi.webp",
+   "pills": {
+    "poi-poi": [
+     0.515,
+     0.3496
+    ],
+    "poi-car": [
+     0.5095,
+     0.456
+    ],
+    "poi-met": [
+     0.4794,
+     0.6647
+    ]
+   },
+   "az": 0,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0232,
+     0.461,
+     0.2649,
+     0.5632
+    ]
+   },
+   "from": "mem-sup"
+  },
+  "poi-car": {
+   "img": "membre-sup/poi-car.webp",
+   "pills": {
+    "mems-car-1": [
+     0.5701,
+     0.4986
+    ],
+    "mems-car-2": [
+     0.3901,
+     0.519
+    ],
+    "mems-car-3": [
+     0.5227,
+     0.6086
+    ],
+    "mems-car-4": [
+     0.4811,
+     0.4287
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.7818,
+     0.4714,
+     0.923,
+     0.5312
+    ]
+   },
+   "from": "mem-sup-poi",
+   "overlays": {
+    "mems-car-1": "membre-sup/poi-car__mems-car-1.webp",
+    "mems-car-2": "membre-sup/poi-car__mems-car-2.webp",
+    "mems-car-3": "membre-sup/poi-car__mems-car-3.webp",
+    "mems-car-4": "membre-sup/poi-car__mems-car-4.webp"
+   }
+  },
+  "poi-met": {
+   "img": "membre-sup/poi-met.webp",
+   "pills": {
+    "mems-met-1": [
+     0.4,
+     0.2984
+    ],
+    "mems-met-2": [
+     0.4233,
+     0.5263
+    ],
+    "mems-met-3": [
+     0.4297,
+     0.7385
+    ],
+    "mems-met-4": [
+     0.7299,
+     0.3472
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.7902,
+     0.4949,
+     0.9477,
+     0.5615
+    ]
+   },
+   "from": "mem-sup-poi",
+   "overlays": {
+    "mems-met-1": "membre-sup/poi-met__mems-met-1.webp",
+    "mems-met-2": "membre-sup/poi-met__mems-met-2.webp",
+    "mems-met-3": "membre-sup/poi-met__mems-met-3.webp",
+    "mems-met-4": "membre-sup/poi-met__mems-met-4.webp"
+   }
+  },
+  "poi-poi": {
+   "img": "membre-sup/poi-poi.webp",
+   "pills": {
+    "mems-poi-1": [
+     0.4245,
+     0.5081
+    ],
+    "mems-poi-2": [
+     0.664,
+     0.5196
+    ],
+    "mems-poi-3": [
+     0.462,
+     0.5854
+    ],
+    "mems-poi-4": [
+     0.607,
+     0.5393
+    ]
+   },
+   "az": 30,
+   "el": 0,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0897,
+     0.4708,
+     0.2076,
+     0.5207
+    ]
+   },
+   "from": "mem-sup-poi",
+   "overlays": {
+    "mems-poi-1": "membre-sup/poi-poi__mems-poi-1.webp",
+    "mems-poi-2": "membre-sup/poi-poi__mems-poi-2.webp",
+    "mems-poi-3": "membre-sup/poi-poi__mems-poi-3.webp",
+    "mems-poi-4": "membre-sup/poi-poi__mems-poi-4.webp"
+   }
+  },
+  "abd-abd": {
+   "img": "tronc/abd-abd.webp",
+   "pills": {
+    "tronc-abdo-1": [
+     0.5859,
+     0.4064
+    ],
+    "tronc-abdo-2": [
+     0.5094,
+     0.213
+    ],
+    "tronc-abdo-3": [
+     0.5135,
+     0.4584
+    ],
+    "tronc-abdo-4": [
+     0.4508,
+     0.7121
+    ]
+   },
+   "az": 0,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0445,
+     0.2432,
+     0.825,
+     0.5734
+    ]
+   },
+   "from": "tronc-abd",
+   "overlays": {
+    "tronc-abdo-1": "tronc/abd-abd__tronc-abdo-1.webp",
+    "tronc-abdo-2": "tronc/abd-abd__tronc-abdo-2.webp",
+    "tronc-abdo-3": "tronc/abd-abd__tronc-abdo-3.webp",
+    "tronc-abdo-4": "tronc/abd-abd__tronc-abdo-4.webp"
+   }
+  },
+  "abd-mat": {
+   "img": "tronc/abd-mat.webp",
+   "pills": {
+    "tronc-mate-1": [
+     0.6276,
+     0.733
+    ]
+   },
+   "az": 0,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2587,
+     0.3911,
+     0.6432,
+     0.5538
+    ]
+   },
+   "from": "tronc-abd",
+   "overlays": {
+    "tronc-mate-1": "tronc/abd-mat__tronc-mate-1.webp"
+   }
+  },
+  "bas-os": {
+   "img": "tronc/bas-os.webp",
+   "pills": {
+    "tronc-os-1": [
+     0.482,
+     0.37
+    ],
+    "tronc-os-2": [
+     0.6513,
+     0.733
+    ],
+    "tronc-os-3": [
+     0.5364,
+     0.7349
+    ],
+    "tronc-os-4": [
+     0.4479,
+     0.6393
+    ]
+   },
+   "az": 0,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2495,
+     0.3911,
+     0.6341,
+     0.5538
+    ]
+   },
+   "from": "tronc-bas",
+   "overlays": {
+    "tronc-os-1": "tronc/bas-os__tronc-os-1.webp",
+    "tronc-os-2": "tronc/bas-os__tronc-os-2.webp",
+    "tronc-os-3": "tronc/bas-os__tronc-os-3.webp",
+    "tronc-os-4": "tronc/bas-os__tronc-os-4.webp"
+   }
+  },
+  "bas-sac": {
+   "img": "tronc/bas-sac.webp",
+   "pills": {
+    "tronc-sacc-1": [
+     0.4862,
+     0.4283
+    ],
+    "tronc-sacc-2": [
+     0.3732,
+     0.7173
+    ],
+    "tronc-sacc-3": [
+     0.3734,
+     0.4307
+    ]
+   },
+   "az": 180,
+   "el": 5,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.3555,
+     0.3918,
+     0.7427,
+     0.5556
+    ]
+   },
+   "from": "tronc-bas",
+   "overlays": {
+    "tronc-sacc-1": "tronc/bas-sac__tronc-sacc-1.webp",
+    "tronc-sacc-2": "tronc/bas-sac__tronc-sacc-2.webp",
+    "tronc-sacc-3": "tronc/bas-sac__tronc-sacc-3.webp"
+   }
+  },
+  "rach-bas-dou": {
+   "img": "tronc/rach-bas-dou.webp",
+   "pills": {
+    "tronc-doul-1": [
+     0.4502,
+     0.4442
+    ],
+    "tronc-doul-2": [
+     0.5154,
+     0.4458
+    ],
+    "tronc-doul-3": [
+     0.52,
+     0.2135
+    ]
+   },
+   "az": 90,
+   "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.1345,
+     0.3751,
+     0.8148,
+     0.6629
+    ]
+   },
+   "from": "tronc-rac-bas",
+   "overlays": {
+    "tronc-doul-1": "tronc/rach-bas-dou__tronc-doul-1.webp",
+    "tronc-doul-2": "tronc/rach-bas-dou__tronc-doul-2.webp",
+    "tronc-doul-3": "tronc/rach-bas-dou__tronc-doul-3.webp"
+   }
+  },
+  "rach-bas-l5": {
+   "img": "tronc/rach-bas-l5.webp",
+   "pills": {
+    "tronc-rach-1": [
+     0.4999,
+     0.3767
+    ],
+    "tronc-rach-2": [
+     0.5975,
+     0.0307
+    ],
+    "tronc-rach-3": [
+     0.4998,
+     0.4248
+    ]
+   },
+   "az": 180,
+   "el": 10,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.3402,
+     0.381,
+     0.6599,
+     0.5162
+    ]
+   },
+   "from": "tronc-rac-bas",
+   "overlays": {
+    "tronc-rach-1": "tronc/rach-bas-l5__tronc-rach-1.webp",
+    "tronc-rach-2": "tronc/rach-bas-l5__tronc-rach-2.webp",
+    "tronc-rach-3": "tronc/rach-bas-l5__tronc-rach-3.webp"
+   }
+  },
+  "rach-bas-lomb": {
+   "img": "tronc/rach-bas-lomb.webp",
+   "pills": {
+    "tronc-lomb-1": [
+     0.5,
+     0.5344
+    ],
+    "tronc-lomb-2": [
+     0.6987,
+     0.4401
+    ]
+   },
+   "az": 180,
+   "el": 5,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.3417,
+     0.3248,
+     0.6583,
+     0.4588
+    ]
+   },
+   "from": "tronc-rac-bas",
+   "overlays": {
+    "tronc-lomb-1": "tronc/rach-bas-lomb__tronc-lomb-1.webp",
+    "tronc-lomb-2": "tronc/rach-bas-lomb__tronc-lomb-2.webp"
+   }
+  },
+  "rach-hau-cerv": {
+   "img": "tronc/rach-hau-cerv.webp",
+   "pills": {
+    "tronc-cerv-1": [
+     0.5084,
+     0.5675
+    ],
+    "tronc-cerv-2": [
+     0.5979,
+     0.5217
+    ],
+    "tronc-cerv-3": [
+     0.5056,
+     0.2142
+    ],
+    "tronc-cerv-4": [
+     0.4897,
+     0.4532
+    ]
+   },
+   "az": 90,
+   "el": 0,
+   "mini": {
+    "v": "droit",
+    "box": [
+     0.3191,
+     0.0904,
+     0.6178,
+     0.2167
+    ]
+   },
+   "from": "tronc-rac-hau",
+   "overlays": {
+    "tronc-cerv-1": "tronc/rach-hau-cerv__tronc-cerv-1.webp",
+    "tronc-cerv-2": "tronc/rach-hau-cerv__tronc-cerv-2.webp",
+    "tronc-cerv-3": "tronc/rach-hau-cerv__tronc-cerv-3.webp",
+    "tronc-cerv-4": "tronc/rach-hau-cerv__tronc-cerv-4.webp"
+   }
+  },
+  "rach-hau-clav": {
+   "img": "tronc/rach-hau-clav.webp",
+   "pills": {
+    "tronc-clav-1": [
+     0.4653,
+     0.207
+    ],
+    "tronc-clav-2": [
+     0.2153,
+     0.1654
+    ],
+    "tronc-clav-3": [
+     0.6967,
+     0.2576
+    ],
+    "tronc-clav-4": [
+     0.7654,
+     0.584
+    ]
+   },
+   "az": 0,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.2209,
+     0.1555,
+     0.5852,
+     0.3096
+    ]
+   },
+   "from": "tronc-rac-hau",
+   "overlays": {
+    "tronc-clav-1": "tronc/rach-hau-clav__tronc-clav-1.webp",
+    "tronc-clav-2": "tronc/rach-hau-clav__tronc-clav-2.webp",
+    "tronc-clav-3": "tronc/rach-hau-clav__tronc-clav-3.webp",
+    "tronc-clav-4": "tronc/rach-hau-clav__tronc-clav-4.webp"
+   }
+  },
+  "rach-hau-cote": {
+   "img": "tronc/rach-hau-cote.webp",
+   "pills": {
+    "tronc-cote-1": [
+     0.3896,
+     0.46
+    ],
+    "tronc-cote-2": [
+     0.4571,
+     0.3762
+    ],
+    "tronc-cote-3": [
+     0.6038,
+     0.5135
+    ]
+   },
+   "az": 45,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.1016,
+     0.1272,
+     0.8098,
+     0.4268
+    ]
+   },
+   "from": "tronc-rac-hau",
+   "overlays": {
+    "tronc-cote-1": "tronc/rach-hau-cote__tronc-cote-1.webp",
+    "tronc-cote-2": "tronc/rach-hau-cote__tronc-cote-2.webp",
+    "tronc-cote-3": "tronc/rach-hau-cote__tronc-cote-3.webp"
+   }
+  },
+  "rach-hau-thor": {
+   "img": "tronc/rach-hau-thor.webp",
+   "pills": {
+    "tronc-thor-1": [
+     0.5,
+     0.4501
+    ],
+    "tronc-thor-2": [
+     0.5,
+     0.7723
+    ],
+    "tronc-thor-3": [
+     0.5,
+     0.1701
+    ]
+   },
+   "az": 180,
+   "el": 0,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.1472,
+     0.1173,
+     0.8528,
+     0.4159
+    ]
+   },
+   "from": "tronc-rac-hau",
+   "overlays": {
+    "tronc-thor-1": "tronc/rach-hau-thor__tronc-thor-1.webp",
+    "tronc-thor-2": "tronc/rach-hau-thor__tronc-thor-2.webp",
+    "tronc-thor-3": "tronc/rach-hau-thor__tronc-thor-3.webp"
+   }
+  },
+  "tronc-abd": {
+   "img": "tronc/tronc-abd.webp",
+   "pills": {
+    "abd-abd": [
+     0.5134,
+     0.3648
+    ],
+    "abd-mat": [
+     0.5836,
+     0.8027
+    ]
+   },
+   "az": 0,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0445,
+     0.2432,
+     0.825,
+     0.5734
+    ]
+   },
+   "from": "tronc"
+  },
+  "tronc-bas": {
+   "img": "tronc/tronc-bas.webp",
+   "pills": {
+    "bas-os": [
+     0.3222,
+     0.3051
+    ],
+    "bas-sac": [
+     0.5564,
+     0.4056
+    ]
+   },
+   "az": 20,
+   "el": 5,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.263,
+     0.392,
+     0.6448,
+     0.5535
+    ]
+   },
+   "from": "tronc"
+  },
+  "tronc-rac-bas": {
+   "img": "tronc/tronc-rac-bas.webp",
+   "pills": {
+    "rach-bas-lomb": [
+     0.4196,
+     0.3293
+    ],
+    "rach-bas-l5": [
+     0.4196,
+     0.5079
+    ],
+    "rach-bas-dou": [
+     0.5045,
+     0.6069
+    ]
+   },
+   "az": 180,
+   "el": 5,
+   "mini": {
+    "v": "dos",
+    "box": [
+     0.2439,
+     0.3097,
+     0.8543,
+     0.568
+    ]
+   },
+   "from": "tronc"
+  },
+  "tronc-rac-hau": {
+   "img": "tronc/tronc-rac-hau.webp",
+   "pills": {
+    "rach-hau-cerv": [
+     0.5521,
+     0.1945
+    ],
+    "rach-hau-thor": [
+     0.5042,
+     0.48
+    ],
+    "rach-hau-cote": [
+     0.4373,
+     0.5083
+    ],
+    "rach-hau-clav": [
+     0.6564,
+     0.5048
+    ]
+   },
+   "az": 35,
+   "el": 8,
+   "mini": {
+    "v": "face",
+    "box": [
+     0.0335,
+     0.0793,
+     0.8701,
+     0.4332
+    ]
+   },
+   "behind": [
+    "rach-hau-thor"
+   ],
+   "from": "tronc"
+  }
+ }
+}

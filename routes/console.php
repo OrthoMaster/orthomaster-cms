@@ -89,3 +89,5 @@ Schedule::command('booking:expire-requests')->everyFiveMinutes()->withoutOverlap
 Schedule::command('booking:meet-sweep')->everyTenMinutes()->withoutOverlapping();
 // Rappels 24 h avant les rendez-vous acceptés (e-mail aux deux parties).
 Schedule::command('booking:send-reminders')->everyTenMinutes()->withoutOverlapping();
+// Écrans Pharma : droits des utilisateurs sortis de l'entreprise (déjà sans effet, voir PharmaKioskService).
+Schedule::command('pharma:prune-access')->hourly()->withoutOverlapping();

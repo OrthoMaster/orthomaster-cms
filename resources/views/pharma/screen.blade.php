@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    {{-- Pas de zoom : tout est dimensionné pour le toucher dès la conception. --}}
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0E2841">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pharma">
+    <title>OrthoMaster Pharma</title>
+    <link rel="manifest" href="{{ $base }}/manifest.webmanifest">
+    {{-- Onglet : logo bleu sans fond. L'icône d'écran d'accueil (apple-touch-icon) garde son fond, iOS l'exige opaque. --}}
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('pharma-app/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('pharma-app/favicon-64.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('pharma-app/apple-touch-icon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Base : unité calée sur la largeur (1280 px ≈ 16 px), le clavier ne change donc pas la mise en page.
+               Plancher à 14 px : sur un iPad 1024 px, le texte reste lisible à distance de comptoir. --- */
+        /*
+         * Thème sombre Pharma (règle du 07/12/2026, claude/pharma-dark-palette.md) : fond #0E2841, les couches
+         * s'éclaircissent en montant (carte → carte levée), pas d'ombre colorée ni de halo. Toutes les couleurs
+         * d'accent sont les versions corrigées (≥ 4.5:1 sur le fond) ; sur un aplat de couleur, le texte est #0E2841.
+         */
+        :root {
+            --bg: #0E2841;          /* fond */
+            --card: #1A3757;        /* cartes */
+            --raised: #22405F;      /* carte levée, appui, fenêtres */
+            --line: #2B4A6B;        /* bordures, filets */
+            --text: #FFFFFF;        /* texte principal, titres */
+            --text-2: #C3CBD0;      /* texte secondaire */
+            --muted: #9AA9B7;       /* légendes, métadonnées */
+            --accent: #FCAB1A;      /* Cadre : marque seulement (badge Mode Pro, focus, anneau) */
+            --accent-tint: #39403A;
+            --brand: #88BAFF;       /* « Pharma » de la marque */
+            --danger: #F66C6D;      /* Traumato */
+            --danger-tint: #383449;
+            --ok: #73CF4B;          /* Arthrose */
+            --on-color: #0E2841;    /* texte posé sur un aplat de couleur */
+            /* Anciens noms, gardés pour les règles du mode Pro. */
+            --navy: var(--text);
+            --ink: var(--text);
+            --blue: var(--accent);
+            --blue-soft: var(--accent-tint);
+            --edge: 2.5rem;
+        }
+        html { font-size: clamp(14px, 1.25vw, 20px); }
+        html, body {
+            margin: 0; height: 100%; overflow: hidden;
+            overscroll-behavior: none;
+            background: var(--bg); color: var(--text);
+            font-family: Poppins, system-ui, -apple-system, sans-serif;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            -webkit-user-select: none; user-select: none;
+            -webkit-touch-callout: none;
+            /* Glisser dans les deux sens, sans zoom à deux doigts ni double-toucher. */
+            touch-action: pan-x pan-y;
+        }
+        input { -webkit-user-select: text; user-select: text; font-family: inherit; }
+        img { -webkit-user-drag: none; user-drag: none; }
+        button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+        [hidden] { display: none !important; }
+
+        .view { position: fixed; inset: 0; display: none; }
+        .view.on { display: flex; }
+
+        /* --- Boutons --- */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+            min-height: 3.5rem; padding: 0 1.75rem; border-radius: 1rem; border: 0;
+            font-size: 1.1rem; font-weight: 600;
+            transition: transform .1s, background-color .12s;
+        }
+        /* Boutons à plat : l'appui se lit par une légère réduction et une teinte plus sombre. */
+        .btn:active { transform: scale(.98); }
+        /* Principal : aplat blanc, texte du fond (le contraste le plus fort sur fond sombre). */
+        .btn-primary { background: var(--text); color: var(--on-color); }
+        .btn-primary:active { background: var(--text-2); }
+        .btn-primary:disabled { background: var(--line); color: var(--muted); }
+        .btn-danger { background: var(--danger); color: var(--on-color); }
+        .btn-danger:active { background: #E25B5C; }
+        .btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
+        .btn-ghost:active { background: var(--raised); }
+        .btn-block { width: 100%; }
+
+        /* Barres de défilement : verticales fines et arrondies, horizontales jamais affichées. */
+        ::-webkit-scrollbar { width: 12px; height: 0; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 999px; background: rgba(255, 255, 255, .2); background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:active { background-color: rgba(255, 255, 255, .34); }
+        ::-webkit-scrollbar-corner { background: transparent; }
+
+        .error { min-height: 1.4rem; margin: 0 0 .75rem; color: var(--danger); font-size: .95rem; font-weight: 500; }
+
+        /* --- Marques --- */
+        /* « Proposé par [logo] OrthoMaster Pharma » : seule marque OrthoMaster, en pied de page. */
+        .powered { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .75rem; }
+        .powered img { width: 1.4rem; height: 1.4rem; }
+        .powered b { color: var(--text); font-weight: 600; font-size: .85rem; }
+        .powered b em { font-style: normal; color: var(--brand); }
+
+        /* ===================== ÉCRAN VIERGE ===================== */
+        #view-lock { flex-direction: row; }
+        .lock-brand {
+            position: relative; flex: 0 0 46%; display: flex; flex-direction: column;
+            padding: var(--edge) calc(var(--edge) + .5rem);
+            color: var(--text); overflow: hidden;
+        }
+        /* Grand logo en dégradé clair : seul grand format de la marque sur fond sombre. */
+        .lock-logo { width: 6.5rem; height: 6.5rem; margin-bottom: 2rem; display: block; }
+        .lock-copy { margin: auto 0; max-width: 30rem; position: relative; z-index: 1; }
+        .lock-copy h1 { margin: 0 0 1rem; font-size: 2.6rem; line-height: 1.15; font-weight: 700; }
+        .lock-copy p { margin: 0; font-size: 1.15rem; line-height: 1.55; color: var(--text-2); }
+        .lock-foot { position: relative; z-index: 1; }
+
+        .lock-panel { flex: 1; display: flex; justify-content: center; align-items: center; padding: var(--edge); }
+        .card {
+            width: 100%; max-width: 30rem; padding: 2.25rem; text-align: center;
+            background: var(--card); border-radius: 1.5rem; border: 1px solid var(--line);
+        }
+        .card h2 { margin: 0 0 .5rem; font-size: 1.6rem; font-weight: 700; color: var(--text); }
+        .card .lead { margin: 0 0 1.5rem; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
+        .card .lead b { color: var(--text); font-weight: 600; }
+        /* Le QR garde son fond blanc : les lecteurs attendent des modules sombres sur fond clair. */
+        .claim-qr { width: 15rem; height: 15rem; margin: 0 auto; border-radius: 1rem; background: #fff; padding: .6rem; display: flex; align-items: center; justify-content: center; }
+        .claim-qr svg { display: block; width: 100%; height: 100%; }
+        .claim-qr .wait { color: #5B6270; font-size: .95rem; }
+        .claim-code { margin: 1.25rem 0 .25rem; font-size: 2.6rem; line-height: 1.1; font-weight: 700; letter-spacing: .35em; padding-left: .35em; color: var(--text); }
+        .claim-meta { color: var(--muted); font-size: .9rem; }
+        .claim-bar { height: .3rem; margin-top: 1rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .claim-bar i { display: block; height: 100%; width: 100%; background: var(--brand); transform-origin: left; transition: transform 1s linear; }
+        .kiosk-logo {
+            flex: none; width: 3rem; height: 3rem; border-radius: .75rem; object-fit: contain;
+            background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+            color: var(--text-2); font-weight: 600; font-size: 1.2rem;
+        }
+
+        /* ===================== ACCUEIL ===================== */
+        #view-home {
+            flex-direction: column; padding: calc(var(--edge) - .75rem) 0 0;
+            background: var(--bg);
+        }
+        /* En-tête de l'accueil : logo et nom de la pharmacie, centrés, à taille mesurée. */
+        .topbar { display: flex; align-items: center; justify-content: center; flex: none; padding: 0 var(--edge); }
+        .kiosk-id { display: flex; align-items: center; gap: .8rem; min-width: 0; max-width: 100%; }
+        .kiosk-id .kiosk-logo { width: 2.75rem; height: 2.75rem; border-radius: .75rem; font-size: 1.05rem; }
+        /* Avec un logo : le cadre épouse l'image, qui remplit la hauteur (ou la largeur si elle est très large) ; l'arrondi est sur l'image elle-même. */
+        .kiosk-logo.has-img { width: auto; height: auto; background: none; border: 0; border-radius: 0; }
+        .kiosk-logo.has-img img { display: block; border-radius: .75rem; }
+        .kiosk-id .name { font-size: 1.25rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .home-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.25rem; }
+
+        /*
+         * --- Accueil en mosaïque : les six symptômes visibles d'un coup, sans geste.
+         * Le premier (mis en avant) occupe la colonne de gauche sur toute la hauteur ; à droite,
+         * deux cartes en haut et trois en bas (grille de 30 colonnes : 12 | 9 + 9 | 6 + 6 + 6).
+         */
+        .mosaic {
+            flex: 1; min-height: 0; display: grid; gap: 1.1rem;
+            grid-template-columns: repeat(30, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.08fr) minmax(0, 1fr);
+            padding: .4rem var(--edge) 1.1rem;
+        }
+        .tile {
+            position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0; border: 0;
+            border-radius: 1.6rem; background: var(--c1); text-align: left; overflow: hidden; isolation: isolate;
+            transition: transform .15s ease;
+            /* Thème sombre : cartes à plat, sans ombre (la couleur suffit à les détacher du fond). */
+        }
+        .tile:active { transform: scale(.985); }
+        .tile.t0 { grid-column: 1 / 13; grid-row: 1 / 3; }
+        .tile.t1 { grid-column: 13 / 22; grid-row: 1; }
+        .tile.t2 { grid-column: 22 / 31; grid-row: 1; }
+        .tile.t3 { grid-column: 13 / 19; grid-row: 2; }
+        .tile.t4 { grid-column: 19 / 25; grid-row: 2; }
+        .tile.t5 { grid-column: 25 / 31; grid-row: 2; }
+        /* clip-path en plus d'overflow : Chrome laisse parfois dépasser une image zoomée pendant une transformation. */
+        .art { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; clip-path: inset(0); }
+        .art-media { position: absolute; inset: 0; }
+        /* Visuels détourés (sans fond) posés sur la couleur de la carte, entiers et centrés. */
+        .art-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .tile .art-media { inset: 1.2rem 1.2rem 0; }
+        .tile.t0 .art-media { inset: 2rem 2rem 0; }
+        /* Plusieurs images : elles se relaient en fondu ; un GIF s'anime tout seul. */
+        .art-media .frame { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+        .art-media .frame.on { opacity: 1; }
+        .art-media .frame.on img { animation: slow-zoom 9s ease-out both; }
+        @keyframes slow-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+        /* Titre seul, sur une ligne : les images d'une même rangée gardent la même hauteur. */
+        .tile-cap { flex: none; padding: .85rem 1.15rem 1rem; }
+        .tile-cap h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; font-weight: 600; color: var(--on-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tile.t0 .tile-cap { padding: 1.2rem 1.6rem 1.4rem; }
+        .tile.t0 .tile-cap h2 { font-size: 2.1rem; }
+
+        /* Entrée en cascade, puis, sans contact, un reflet de lumière passe en biais sur une carte à la fois.
+           Noms d'animation propres à l'accueil : « breathe » existe déjà pour l'économiseur. */
+        #view-home.intro .tile { animation: tile-in .7s cubic-bezier(.22, .8, .24, 1) both; animation-delay: calc(var(--k) * 90ms + 80ms); }
+        @keyframes tile-in { from { opacity: 0; transform: translateY(1.2rem) scale(.98); } to { opacity: 1; transform: none; } }
+        .tile::after {
+            content: ''; position: absolute; inset: -20% auto -20% 0; z-index: 2; width: 45%; pointer-events: none;
+            background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .07) 30%, rgba(255, 255, 255, .26) 50%, rgba(255, 255, 255, .07) 70%, rgba(255, 255, 255, 0) 100%);
+            transform: translateX(-120%) skewX(-18deg); opacity: 0;
+        }
+        .tile.shine::after { animation: tile-shine 1.6s cubic-bezier(.4, 0, .2, 1); }
+        @keyframes tile-shine {
+            0% { transform: translateX(-120%) skewX(-18deg); opacity: 1; }
+            100% { transform: translateX(var(--shine-to, 360%)) skewX(-18deg); opacity: 1; }
+        }
+
+        /* Visuel provisoire en attendant les visuels du CMS : la marque Pharma en blanc (logo dans la grille), au centre. */
+        .art-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+        .art-ph img { width: 42%; max-height: 62%; object-fit: contain; }
+
+        /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
+        :root { --foot-h: 3.4rem; }
+        #app-foot {
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--foot-h);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 var(--edge) .4rem;
+            color: var(--muted); font-size: .75rem; pointer-events: none;
+        }
+        #app-foot > * { pointer-events: auto; }
+        #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+        body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
+        #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
+
+        @media (prefers-reduced-motion: reduce) {
+            #view-home.intro .tile, .tile.shine::after, .art-media .frame.on img { animation: none; }
+            .art-media .frame { transition: none; }
+        }
+
+        /* ===================== SUPERPOSITIONS ===================== */
+        #offline {
+            position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 40;
+            padding: .45rem 1.1rem; border-radius: 999px; background: var(--danger); color: var(--on-color); font-size: .9rem; font-weight: 600;
+        }
+
+        .backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(4, 14, 26, .72); }
+        .dialog { width: 100%; max-width: 30rem; padding: 2rem; border-radius: 1.5rem; background: var(--raised); border: 1px solid var(--line); }
+        /* Entrée / sortie des fenêtres (openDialog / hideDialog). */
+        .backdrop:not([hidden]) { animation: bd-in .22s ease both; }
+        .backdrop:not([hidden]) > .dialog { animation: dlg-in .34s cubic-bezier(.22, .8, .24, 1) both; }
+        .backdrop.out { animation: bd-out .2s ease both !important; pointer-events: none; }
+        .backdrop.out .dialog { animation: dlg-out .2s ease both !important; }
+        @keyframes bd-in { from { opacity: 0; } }
+        @keyframes bd-out { to { opacity: 0; } }
+        @keyframes dlg-in { from { opacity: 0; transform: translateY(1.2rem) scale(.96); } }
+        @keyframes dlg-out { to { opacity: 0; transform: translateY(.6rem) scale(.97); } }
+        @media (prefers-reduced-motion: reduce) { .backdrop, .backdrop > .dialog { animation: none !important; } }
+        .dialog h3 { margin: 0 0 .6rem; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+        .dialog p { margin: 0 0 1.5rem; font-size: 1.1rem; line-height: 1.55; color: var(--text-2); }
+
+        .dialog .error { text-align: center; color: var(--danger); margin: 0 0 .75rem; font-size: .95rem; }
+
+
+        /* Anneau d'appui long : n'apparaît qu'après une seconde, pour ne rien suggérer aux clients. */
+        /* ===================== FICHE SYMPTÔME ===================== */
+        /* --p : couleur du symptôme ; --pl : sa teinte à 18 % sur le fond (fond des illustrations) ;
+           --pm, --pd : variantes claire et foncée pour les détails des illustrations. Les textes restent blancs / gris. */
+        #view-symptom { flex-direction: column; background: var(--bg); }
+        .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
+        .sy-back {
+            flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem 0 .9rem;
+            border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600;
+        }
+        .sy-back:active { background: var(--raised); }
+        .sy-back svg { width: 1.3rem; height: 1.3rem; }
+        .sy-head { min-width: 0; }
+        .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--text); }
+        /* Repère de couleur du symptôme devant le titre (le titre reste blanc). */
+        .sy-head h1::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin: 0 .65rem .18rem 0; border-radius: 50%; background: var(--p); vertical-align: middle; }
+        .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--text-2); }
+
+        /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
+        .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
+        .sy-grid { display: grid; grid-template-columns: repeat(2, 30rem); grid-auto-rows: 13.5rem; gap: 1.5rem; }
+        .sy-cat {
+            display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
+            border: 1px solid var(--line); border-radius: 1.6rem; background: var(--card); text-align: left; color: var(--text);
+        }
+
+        /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
+           Délais : retour (0 s) → titre (.12 s) → sous-titre (.22 s) → rubriques (.35 s, puis +.12 s chacune) ;
+           dans une rubrique, l'illustration puis le texte suivent la carte. */
+        .sy-back, .sy-head h1, .sy-head p, .sy-cat, .sy-illo > *, .sy-txt {
+            opacity: 0;
+            transition: opacity .55s ease, transform .75s cubic-bezier(.22, .8, .24, 1);
+        }
+        .sy-back { transform: translateX(-1.5rem); }
+        .sy-head h1, .sy-head p { transform: translateY(.6rem); }
+        .sy-cat { transform: translateY(2.25rem) scale(.95); }
+        .sy-illo > * { transform: scale(.88); transform-origin: 50% 100%; }
+        .sy-txt { transform: translateX(-.6rem); }
+
+        #view-symptom.open .sy-back, #view-symptom.open .sy-head h1, #view-symptom.open .sy-head p,
+        #view-symptom.open .sy-cat, #view-symptom.open .sy-illo > *, #view-symptom.open .sy-txt { opacity: 1; transform: none; }
+        #view-symptom.open .sy-head h1 { transition-delay: .12s; }
+        #view-symptom.open .sy-head p { transition-delay: .22s; }
+        #view-symptom.open .sy-cat { --d: .35s; transition-delay: var(--d); }
+        #view-symptom.open .sy-cat:nth-child(2) { --d: .47s; }
+        #view-symptom.open .sy-cat:nth-child(3) { --d: .59s; }
+        #view-symptom.open .sy-cat:nth-child(4) { --d: .71s; }
+        #view-symptom.open .sy-illo > * { transition-delay: calc(var(--d) + .18s); }
+        #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .28s); }
+        #view-symptom.open .sy-cat:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
+
+        /* Sortie : le contenu de la fiche s'efface vite (le fond reste : la carte va s'en détacher). */
+        #view-symptom.leaving .sy-top, #view-symptom.leaving .sy-stage { opacity: 0; transition: opacity .25s ease; }
+        #view-symptom.leaving-all { opacity: 0; transition: opacity .28s ease; }
+        .view.enter { animation: view-in .45s ease both; }
+        @keyframes view-in { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Retour à l'accueil : le fond de la fiche se replie en carte (#sy-zoom.back), puis le reste de l'accueil revient. */
+        #sy-zoom.back .art-media { transition: opacity .7s ease .3s; }
+        #view-home.returning .topbar { animation: drop-in .6s cubic-bezier(.22, .8, .24, 1) .45s both; }
+        #view-home.returning .tile:not(.back-target) { animation: view-in .7s ease .65s both; }
+        @keyframes drop-in { from { opacity: 0; transform: translateY(-1rem); } to { opacity: 1; transform: none; } }
+
+        /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
+        #sy-zoom {
+            position: fixed; z-index: 20; border-radius: 2rem; overflow: hidden; transform-origin: center center;
+            transition: transform 1.1s cubic-bezier(.4, 0, .2, 1), border-radius 1.1s ease, background-color 1.1s ease;
+        }
+        #sy-zoom .art-media { transition: opacity .8s ease; transform: none; }
+        #sy-zoom.go .art-media { opacity: 0; }
+
+        /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
+        .sy-illo { flex: none; width: 12.5rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+        .sy-illo svg { width: 100%; height: 100%; display: block; }
+        .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
+        .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
+        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 600; color: var(--text); }
+        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--text-2); }
+
+
+        /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
+        .i-p { fill: var(--p); } .i-pd { fill: var(--pd); } .i-pl { fill: var(--pl); } .i-pm { fill: var(--pm); }
+        .i-skin { fill: #F3C29C; } .i-hair { fill: #3A2B2B; } .i-pants { fill: #5A6FA6; } .i-shoe { fill: #3B4A78; }
+        .i-sole { fill: #FFFFFF; } .i-eye { fill: #1F2747; } .i-cheek { fill: #F59AA8; } .i-white { fill: #FFFFFF; }
+        .i-shadow { fill: rgba(0, 0, 0, .2); } .i-sun { fill: #F7C948; } .i-leaf { fill: #5DBB7A; } .i-leafd { fill: #3E9A5C; }
+        .i-g1 { fill: #5DBB7A; } .i-g2 { fill: #B8D45A; } .i-g3 { fill: #F2C94C; } .i-g4 { fill: #F29B4C; } .i-g5 { fill: #E5615C; }
+        .s-skin { stroke: #F3C29C; } .s-pants { stroke: #5A6FA6; } .s-pd { stroke: var(--pd); } .s-leaf { stroke: #3E9A5C; }
+        .sy-illo svg [class^="s-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+        @media (prefers-reduced-motion: reduce) {
+            #sy-zoom, #sy-zoom .art-media, .sy-cat, .sy-back, .sy-head h1, .sy-head p, .sy-illo > *, .sy-txt,
+            #view-symptom.leaving .sy-top, #view-symptom.leaving .sy-stage, #view-symptom.leaving-all {
+                transition-duration: .01s !important; transition-delay: 0s !important;
+            }
+            .view.enter, #view-home.returning .topbar, #view-home.returning .tile { animation: none; }
+        }
+
+        /* ===================== MODE PHARMACIEN ===================== */
+        #private-target { cursor: default; }
+@include('pharma.pro.styles')
+
+        /* --- Fenêtre de scan du QR pharmacien --- */
+        .dialog.scan { max-width: 38rem; padding: 1.5rem; }
+        .scan-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.1rem; }
+        .scan-badge { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: .9rem; background: var(--accent-tint); color: var(--accent); }
+        .scan-badge svg { width: 1.6rem; height: 1.6rem; }
+        .scan-title { flex: 1; min-width: 0; }
+        .dialog .scan-title h3 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
+        .dialog .scan-title p { margin: .15rem 0 0; font-size: .95rem; line-height: 1.4; }
+        .scan-head .dlg-x { flex: none; display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: var(--line); color: var(--text); }
+        .scan-head .dlg-x svg { width: 1.3rem; height: 1.3rem; }
+        .scan-head .dlg-x:active { background: #36587C; }
+        .scan-view { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 1.25rem; overflow: hidden; background: #07182A; }
+        /* Aperçu en miroir : le pharmacien se voit comme dans une glace, le geste est naturel. */
+        .scan-view video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        /* Cadre de visée : quatre coins blancs, l'extérieur assombri. */
+        .scan-frame { position: absolute; left: 50%; top: 47%; width: 52%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 1.4rem; box-shadow: 0 0 0 100vmax rgba(14, 22, 48, .45); }
+        .scan-frame i { position: absolute; width: 22%; height: 22%; border: 0 solid #fff; }
+        .scan-frame i:nth-child(1) { left: 0; top: 0; border-width: 4px 0 0 4px; border-top-left-radius: 1.4rem; }
+        .scan-frame i:nth-child(2) { right: 0; top: 0; border-width: 4px 4px 0 0; border-top-right-radius: 1.4rem; }
+        .scan-frame i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 4px 4px; border-bottom-left-radius: 1.4rem; }
+        .scan-frame i:nth-child(4) { right: 0; bottom: 0; border-width: 0 4px 4px 0; border-bottom-right-radius: 1.4rem; }
+        .scan-frame::after { content: ''; position: absolute; left: 8%; right: 8%; top: 10%; height: 2px; background: linear-gradient(90deg, transparent, #5EE0A1, transparent); animation: scanline 2.2s ease-in-out infinite; }
+        @keyframes scanline { 0%, 100% { top: 10%; } 50% { top: 88%; } }
+        .scan-msg { position: absolute; left: 50%; bottom: .9rem; transform: translateX(-50%); max-width: calc(100% - 2rem); padding: .45rem 1rem; border-radius: 999px; background: rgba(14, 22, 48, .72); color: #fff; font-size: .9rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .scan-msg:empty { display: none; }
+        .dialog.scan .error { margin: .8rem 0 0; min-height: 0; }
+        .dialog.scan .error:empty { display: none; }
+        .scan-actions { display: flex; margin-top: 1rem; }
+        .scan-actions .btn { flex: 1; }
+        .btn-dev { background: var(--accent-tint); color: var(--accent); border: 2px dashed var(--accent); }
+
+        /* --- Compte à rebours avant retour au mode public --- */
+        /* Compte à rebours de fin du mode Pro. */
+        .cd-dlg { max-width: 36rem; padding: 2.2rem 2.2rem 2rem; text-align: center; }
+        .cd-dlg h3 { margin: 1.4rem 0 .5rem; font-size: 1.5rem; }
+        .cd-dlg p { margin: 0 auto; max-width: 24rem; color: var(--text-2); line-height: 1.5; }
+        .cd-dlg p b { color: var(--text); font-weight: 600; }
+        .cd-ring { position: relative; width: 10rem; height: 10rem; margin: 0 auto; }
+        .cd-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .cd-track { fill: none; stroke: var(--line); stroke-width: 6; }
+        .cd-bar { fill: none; stroke: var(--brand); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 339.3; stroke-dashoffset: 0; transition: stroke .4s; }
+        .cd-ring.run .cd-bar { animation: cd-drain var(--cd-dur, 10s) linear forwards; }
+        @keyframes cd-drain { to { stroke-dashoffset: 339.3; } }
+        .cd-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .count-num { font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+        .count-num.tick { animation: cd-tick .45s cubic-bezier(.22, .8, .24, 1); }
+        @keyframes cd-tick { from { transform: scale(1.25); opacity: .4; } to { transform: none; opacity: 1; } }
+        .cd-center small { margin-top: .3rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+        .cd-ring.urgent .cd-bar { stroke: var(--danger); }
+        .cd-ring.urgent .count-num { color: var(--danger); }
+        .cd-actions { display: flex; gap: .8rem; margin-top: 1.8rem; }
+        .cd-actions .btn { flex: 1; min-height: 3.6rem; white-space: nowrap; }
+        .cd-actions .btn-primary { flex: 1.4; }
+        @media (prefers-reduced-motion: reduce) { .cd-ring.run .cd-bar, .count-num.tick { animation: none; } }
+
+        /* ===================== ÉCONOMISEUR ===================== */
+        #screensaver { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity 1.2s ease; }
+        #screensaver.on { opacity: 1; }
+        #screensaver video { width: 100%; height: 100%; object-fit: cover; }
+        #screensaver .ss-hint {
+            position: absolute; left: 50%; bottom: 2.5rem; transform: translateX(-50%);
+            padding: .7rem 1.4rem; border-radius: 999px; background: rgba(0, 0, 0, .6);
+            color: #fff; font-size: 1rem; font-weight: 500; animation: breathe 3s ease-in-out infinite;
+        }
+        @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+        #press-ring { position: fixed; z-index: 45; width: 5rem; height: 5rem; margin: -2.5rem 0 0 -2.5rem; pointer-events: none; }
+        #press-ring circle { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+
+        #rotate {
+            position: fixed; inset: 0; z-index: 100; display: none;
+            flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
+            background: var(--bg); color: var(--text); text-align: center; font-size: 1.6rem; font-weight: 600;
+        }
+        #rotate svg { width: 5rem; height: 5rem; }
+        @media (orientation: portrait) {
+            html { font-size: clamp(12px, 2.4vw, 20px); }
+            #rotate { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+{{-- ===================== ÉCRAN VIERGE : à rattacher par un membre habilité ===================== --}}
+<section class="view" id="view-lock">
+    <div class="lock-brand">
+        <div class="lock-copy">
+            <img class="lock-logo" src="{{ $appLogoDark }}" alt="" draggable="false">
+            <h1>Cet écran n'est pas encore configuré</h1>
+            <p>Un membre de l'équipe disposant du droit de déverrouillage le rattache à votre pharmacie depuis l'application OrthoMaster.</p>
+        </div>
+        <div class="lock-foot">
+            <div class="powered">
+                Proposé par
+                <img src="{{ $appLogoWhite }}" alt="" draggable="false">
+                <b>OrthoMaster <em>Pharma</em></b>
+            </div>
+        </div>
+    </div>
+
+    {{-- Aucune saisie sur l'écran : le code est scanné ou saisi depuis l'application OrthoMaster. --}}
+    <div class="lock-panel">
+        <div class="card">
+            <h2>Rattacher cet écran</h2>
+            <p class="lead">Dans l'application OrthoMaster, ouvrez <b>Pharma › Rattacher un écran</b>, puis scannez ce QR ou saisissez le code.</p>
+            <div class="claim-qr" id="claim-qr"><span class="wait">Chargement…</span></div>
+            <div class="claim-code" id="claim-code">······</div>
+            <div class="claim-meta">Nouveau code toutes les 10 minutes</div>
+            <div class="claim-bar"><i id="claim-bar"></i></div>
+        </div>
+    </div>
+</section>
+
+{{-- ===================== ACCUEIL : premier écran après le rattachement ===================== --}}
+<section class="view" id="view-home">
+    <header class="topbar">
+        {{-- Appui long : caméra pour la carte QR pharmacien (mode Pro). --}}
+        <div class="kiosk-id" id="private-target">
+            <div class="kiosk-logo" id="home-kiosk-logo" data-logo-h="2.75"></div>
+            <div style="min-width: 0">
+                <div class="name" id="home-kiosk-name"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="home-main">
+        {{-- Les six symptômes d'un coup d'œil : le premier en grand, les autres autour. --}}
+        <div class="mosaic" id="mosaic"></div>
+    </main>
+</section>
+
+{{-- ===================== MODE PRO (pharmacien) : accueil Pro, Que choisir ?, Trouver un produit ===================== --}}
+@include('pharma.pro.markup')
+
+{{-- ===================== FICHE SYMPTÔME : quatre rubriques au centre, fond à la couleur du symptôme ===================== --}}
+<section class="view" id="view-symptom">
+    <header class="sy-top">
+        <button type="button" class="sy-back" id="sy-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="sy-head">
+            <h1 id="sy-title"></h1>
+            <p id="sy-sub"></p>
+        </div>
+    </header>
+    <main class="sy-stage">
+        <div class="sy-grid">
+            <button type="button" class="sy-cat" data-cat="eval"></button>
+            <button type="button" class="sy-cat" data-cat="solutions"></button>
+            <button type="button" class="sy-cat" data-cat="what"></button>
+            <button type="button" class="sy-cat" data-cat="daily"></button>
+        </div>
+    </main>
+</section>
+
+{{-- Pied de page commun à l'accueil, à la fiche et au mode Pro. --}}
+<footer id="app-foot">
+    <span></span>
+    <div class="powered">
+        {{-- Numéro de version de la page (augmente à chaque mise à jour des écrans). --}}
+        <span class="app-ver" title="{{ $version }}">{{ $versionLabel }}</span>
+        Proposé par
+        <img src="{{ $appLogoWhite }}" alt="" draggable="false">
+        <b>OrthoMaster <em>Pharma</em></b>
+    </div>
+</footer>
+
+{{-- ===================== SUPERPOSITIONS ===================== --}}
+<div id="offline" hidden>Hors ligne</div>
+
+<div class="backdrop" id="dlg-info" hidden>
+    <div class="dialog">
+        <h3 id="info-title"></h3>
+        <p id="info-text"></p>
+        <button type="button" class="btn btn-primary btn-block" data-close>Fermer</button>
+    </div>
+</div>
+
+<div class="backdrop" id="dlg-scan" hidden>
+    <div class="dialog scan">
+        <div class="scan-head">
+            <span class="scan-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg></span>
+            <div class="scan-title">
+                <h3>Mode Pro</h3>
+                <p>Présentez votre carte QR pharmacien devant la caméra.</p>
+            </div>
+            <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="scan-view">
+            <video id="scan-video" playsinline muted autoplay></video>
+            <div class="scan-frame"><i></i><i></i><i></i><i></i></div>
+            <div class="scan-msg" id="scan-msg"></div>
+        </div>
+        <p class="error" id="scan-error"></p>
+        @if ($devMode)
+            <div class="scan-actions">
+                <button type="button" class="btn btn-dev" id="scan-dev">Passer sans scanner (local)</button>
+            </div>
+        @endif
+    </div>
+</div>
+
+<div class="backdrop" id="dlg-countdown" hidden>
+    {{-- Fin du mode Pro : anneau qui se vide en continu autour des secondes restantes ; rouge sur les 3 dernières. --}}
+    <div class="dialog cd-dlg">
+        <div class="cd-ring" id="cd-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="cd-track" cx="60" cy="60" r="54"/>
+                <circle class="cd-bar" id="cd-bar" cx="60" cy="60" r="54"/>
+            </svg>
+            <div class="cd-center">
+                <span class="count-num" id="count-num">10</span>
+                <small>secondes</small>
+            </div>
+        </div>
+        <h3>Toujours là ?</h3>
+        <p>Sans action de votre part, l'écran repasse en <b>mode client</b> et la session Pro se ferme.</p>
+        <div class="cd-actions">
+            <button type="button" class="btn btn-ghost" id="count-quit">Quitter maintenant</button>
+            <button type="button" class="btn btn-primary" id="count-stay">Rester en mode Pro</button>
+        </div>
+    </div>
+</div>
+
+<div id="screensaver" hidden>
+    <video id="ss-video" muted loop playsinline preload="auto"></video>
+    <div class="ss-hint">Touchez l'écran pour découvrir nos conseils</div>
+</div>
+
+<svg id="press-ring" viewBox="0 0 80 80" hidden><circle cx="40" cy="40" r="34" id="press-arc"/></svg>
+
+<div id="rotate">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M16 3h2a3 3 0 0 1 3 3"/><path d="m19 1 2 2-2 2"/></svg>
+    Tournez l'écran
+</div>
+
+{{-- Générateur de QR déjà utilisé par les écrans congrès ; lecteur de QR pour la carte pharmacien. --}}
+{{-- ?v= : une nouvelle version de la page charge toujours les nouveaux fichiers, jamais une copie en cache. --}}
+<script src="{{ \App\Http\Controllers\PharmaScreenController::asset('js/congres/qrcode.js') }}"></script>
+<script src="{{ \App\Http\Controllers\PharmaScreenController::asset('js/pharma/jsQR.js') }}"></script>
+<script>
+(function () {
+    'use strict';
+
+    const API = '/api/pharma';
+    const BASE = @json($base);
+    // Logo dans la grille des cartes (visuel provisoire) : version blanche.
+    const APP_LOGO = @json($appLogoWhite);
+    const STORE_KEY = 'pharma.device';
+    // Version de cette page ; le serveur donne la sienne à chaque signe de vie (voir « Mise à jour »).
+    const PAGE_VERSION = @json($version);
+    const HEARTBEAT_MS = 60 * 1000;
+    const KEY_PREFIX = @json($keyPrefix);
+    const STORAGE_URL = @json($storageUrl);
+    const DEFAULT_SETTINGS = { screensaver_url: null, screensaver_minutes: 3, home_return_minutes: 3 };
+    /* Mode Pro : sans contact pendant 5 min, compte à rebours de 10 s puis retour au mode client. */
+    const PRIVATE_IDLE_MS = 5 * 60 * 1000;
+    const PRIVATE_COUNTDOWN_S = 10;
+    const PRIVATE_PRESS_MS = 1000;
+
+    /*
+     * Symptômes de l'accueil, dans l'ordre d'affichage : le premier est la grande carte de gauche.
+     * media : liste d'images ou de GIF (URL). Une seule : affichée telle quelle (un GIF s'anime) ;
+     * plusieurs : elles se relaient en fondu. Vide : aplat de la couleur c1 avec la marque Pharma,
+     * en attendant les visuels du CMS.
+     * sub : sous-titre de la fiche (pas des cartes). evaluate / solutions (+ …Sub) : titres des deux premières rubriques.
+     */
+    const SYMPTOMS = [
+        {
+            title: 'Mal de dos', sub: 'Lombalgie, sciatique, tour de reins', c1: '#FACB2F', media: [],
+            evaluate: 'J\'évalue mon mal de dos', evaluateSub: 'Où, depuis quand, dans quels mouvements',
+            solutions: 'Les solutions du mal de dos', solutionsSub: 'Ceintures lombaires et bonnes postures',
+        },
+        {
+            title: 'Tendinites', sub: 'Coude, épaule, poignet, tendon d\'Achille', c1: '#25C2C4', media: [],
+            evaluate: 'J\'évalue ma tendinite', evaluateSub: 'Quelle articulation, quels gestes réveillent la douleur',
+            solutions: 'Les solutions des tendinites', solutionsSub: 'Bracelets, attelles et bandes de maintien',
+        },
+        {
+            title: 'Arthrose', sub: 'Genou, hanche, mains : bouger plus facilement', c1: '#73CF4B', media: [],
+            evaluate: 'J\'évalue mon arthrose', evaluateSub: 'Raideur, douleur, gêne au quotidien',
+            solutions: 'Les solutions de l\'arthrose', solutionsSub: 'Genouillères, orthèses de main et aides au quotidien',
+        },
+        {
+            title: 'Hallux valgus', sub: 'Oignon du pied : soulager et protéger', c1: '#C372DB', media: [],
+            evaluate: 'J\'évalue mon hallux valgus', evaluateSub: 'Douleur, frottement, gêne dans la chaussure',
+            solutions: 'Les solutions de l\'hallux valgus', solutionsSub: 'Orthèses d\'orteil, protections et chaussage',
+        },
+        {
+            title: 'Entorse', sub: 'Cheville, genou, poignet', c1: '#FB8D40', media: [],
+            evaluate: 'J\'évalue mon entorse', evaluateSub: 'Gonflement, appui, circonstances de la blessure',
+            solutions: 'Les solutions des entorses', solutionsSub: 'Chevillères, attelles et strapping',
+        },
+        {
+            title: 'Retour veineux', sub: 'Jambes lourdes, chevilles gonflées, longs trajets', c1: '#36B6FF', media: [],
+            evaluate: 'J\'évalue mon retour veineux', evaluateSub: 'Jambes lourdes, gonflement, varices',
+            solutions: 'Les solutions du retour veineux', solutionsSub: 'Bas, chaussettes et collants de contention',
+        },
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };
+
+    /* ===================== OUTILS ===================== */
+
+    function api(method, path, body) {
+        const headers = { 'Accept': 'application/json' };
+        if (body) headers['Content-Type'] = 'application/json';
+        if (state.token) headers['X-Device-Token'] = state.token;
+        // Jeton du mode Pro : ouvre les API Que choisir, gardé en mémoire seulement.
+        if (state.proToken) headers['X-Pro-Token'] = state.proToken;
+        headers['X-Pharma-Version'] = PAGE_VERSION;
+
+        return fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+            .then((res) => res.json().catch(() => ({})).then((data) => ({ status: res.status, data })));
+    }
+
+    function firstError(data, fallback) {
+        if (data && data.error) return data.error;
+        if (data && data.errors) return Object.values(data.errors)[0][0];
+        if (data && data.message) return data.message;
+        return fallback;
+    }
+
+    function save() {
+        try {
+            if (state.token) {
+                localStorage.setItem(STORE_KEY, JSON.stringify({ token: state.token, device: state.device, kiosk: state.kiosk, settings: state.settings }));
+            } else {
+                localStorage.removeItem(STORE_KEY);
+            }
+        } catch (e) { /* stockage indisponible : l'écran redemandera le rattachement au prochain lancement */ }
+    }
+
+    function load() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+            if (raw && raw.token) Object.assign(state, raw);
+        } catch (e) { /* idem */ }
+    }
+
+    function initials(name) {
+        return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+    }
+
+    function fillLogo(el, kiosk) {
+        el.textContent = '';
+        if (kiosk && kiosk.logo_url) {
+            const img = document.createElement('img');
+            img.src = kiosk.logo_url;
+            img.alt = '';
+            img.draggable = false;
+            // Remplit la hauteur du cadre ; un logo très large remplit plutôt la largeur maximale.
+            img.onload = () => {
+                const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+                // Hauteur du cadre (data-logo-h, en rem) : 4 par défaut, plus petite dans l'en-tête de l'accueil.
+                const h = (parseFloat(el.dataset.logoH) || 4) * rem, maxW = h * 3.5;
+                const ratio = img.naturalWidth / img.naturalHeight || 1;
+                img.style.height = (h * ratio > maxW ? maxW / ratio : h) + 'px';
+                img.style.width = (h * ratio > maxW ? maxW : h * ratio) + 'px';
+            };
+            // Logo injoignable (hors ligne, sans copie) : initiales plutôt qu'une image cassée.
+            img.onerror = () => { el.classList.remove('has-img'); el.textContent = initials(kiosk.name); };
+            el.classList.add('has-img');
+            el.appendChild(img);
+        } else {
+            el.classList.remove('has-img');
+            el.textContent = initials(kiosk && kiosk.name);
+        }
+    }
+
+    let currentView = null;
+    function show(view) {
+        currentView = view;
+        document.body.dataset.view = view;
+        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
+    }
+
+    /* ===================== DIALOGUES (jamais alert/confirm : ils peuvent bloquer l'écran) ===================== */
+
+    /* Fenêtres : entrée (fond qui s'assombrit, fenêtre qui monte) et sortie (l'inverse, 0,2 s) ; voir .backdrop.out. */
+    const DIALOG_OUT_MS = 200;
+    function openDialog(id) {
+        const d = $(id);
+        clearTimeout(d._outTimer);
+        d.classList.remove('out');
+        d.hidden = false;
+    }
+    function hideDialog(d) {
+        if (d.hidden || d.classList.contains('out')) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { d.hidden = true; return; }
+        d.classList.add('out');
+        d._outTimer = setTimeout(() => { d.hidden = true; d.classList.remove('out'); }, DIALOG_OUT_MS);
+    }
+    function closeDialogs() {
+        document.querySelectorAll('.backdrop').forEach(hideDialog);
+        // Caméra coupée dès que sa fenêtre se ferme, quelle qu'en soit la raison.
+        if (typeof stopScan === 'function') stopScan();
+    }
+
+    document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeDialogs));
+    // Toucher le fond ferme cette fenêtre seulement (une fenêtre ouverte par-dessus une autre laisse la première).
+    document.querySelectorAll('.backdrop').forEach((d) => d.addEventListener('click', (e) => {
+        if (e.target !== d) return;
+        hideDialog(d);
+        if (d.id === 'dlg-scan' && typeof stopScan === 'function') stopScan();
+    }));
+
+    function info(title, text) {
+        $('info-title').textContent = title;
+        $('info-text').textContent = text;
+        openDialog('dlg-info');
+    }
+
+    /* ===================== ÉCRAN VIERGE : code + QR, en attente du rattachement ===================== */
+
+    const CLAIM_POLL_MS = 3000;
+    let claim = null;
+    let claimTimer = null;
+    let claimBusy = false;
+
+    function drawQr(text) {
+        const qr = qrcode(0, 'M');
+        qr.addData(text);
+        qr.make();
+        const size = qr.getModuleCount();
+        let path = '';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
+            }
+        }
+        $('claim-qr').innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + (size + 4) + ' ' + (size + 4) + '" shape-rendering="crispEdges"><path fill="#14224A" d="' + path + '"/></svg>';
+    }
+
+    function newClaim() {
+        claim = null;
+        return api('POST', '/claim').then(({ status, data }) => {
+            if (status !== 200) throw new Error('claim');
+            setOnline(true);
+            claim = { code: data.code, secret: data.secret, ttl: data.expires_in * 1000, until: Date.now() + data.expires_in * 1000 };
+            $('claim-code').textContent = data.code;
+            drawQr(data.qr);
+        });
+    }
+
+    function renderClaimBar() {
+        if (!claim) return;
+        $('claim-bar').style.transform = 'scaleX(' + Math.max(0, claim.until - Date.now()) / claim.ttl + ')';
+    }
+
+    function pollClaim() {
+        if (state.token || claimBusy) return;
+        claimBusy = true;
+
+        // Code renouvelé un peu avant l'échéance : jamais de code mort à l'écran.
+        const step = !claim || claim.until - Date.now() < 5000
+            ? newClaim()
+            : fetch(API + '/claim/' + encodeURIComponent(claim.code), {
+                headers: { 'Accept': 'application/json', 'X-Claim-Secret': claim.secret }, cache: 'no-store',
+            })
+                .then((res) => res.json())
+                .then((data) => {
+                    setOnline(true);
+                    if (data.status === 'expired') return newClaim();
+                    if (data.status === 'paired') {
+                        state.token = data.token;
+                        state.device = data.device;
+                        state.kiosk = data.kiosk;
+                        state.settings = data.settings || null;
+                        state.lastSeen = new Date();
+                        save();
+                        applySettings();
+                        enterHome();
+                    }
+                });
+
+        step.catch(() => setOnline(false)).finally(() => { claimBusy = false; renderClaimBar(); });
+    }
+
+    function enterLock() {
+        clearInterval(mediaTimer);
+        clearInterval(breatheTimer);
+        hideScreensaver();
+        state.mode = 'public';
+        state.token = null;
+        state.device = null;
+        state.kiosk = null;
+        state.settings = null;
+        save();
+        closeDialogs();
+        show('lock');
+        clearInterval(claimTimer);
+        claimTimer = setInterval(pollClaim, CLAIM_POLL_MS);
+        pollClaim();
+    }
+
+    /* ===================== ACCUEIL ===================== */
+
+    function renderHome() {
+        fillLogo($('home-kiosk-logo'), state.kiosk);
+        $('home-kiosk-name').textContent = state.kiosk ? state.kiosk.name : '';
+    }
+
+    /* ---------- Carrousel ---------- */
+
+    const MEDIA_EVERY_MS = 4500;   // relais des images d'une carte qui en a plusieurs
+    const BREATHE_AFTER_MS = 8000; // sans contact depuis 8 s…
+    const BREATHE_EVERY_MS = 4000; // …une carte respire toutes les 4 s, chacune son tour
+
+    const mosaic = $('mosaic');
+    const tiles = [];
+    const tileFrame = [];          // image affichée par carte
+    let lastTouch = Date.now();
+    let mediaTimer = null;
+    let breatheTimer = null;
+    let breatheNext = 0;
+    let mediaTick = 0;
+
+    const mediaOf = (sym) => (Array.isArray(sym.media) && sym.media.length ? sym.media : (sym.img ? [sym.img] : []));
+
+    /** Visuel d'un symptôme (ses images, sinon aplat de sa couleur et marque Pharma) : accueil et fiche. frame : image de départ. */
+    function symptomMedia(sym, frame) {
+        const media = document.createElement('div');
+        media.className = 'art-media';
+        const list = mediaOf(sym);
+
+        if (list.length) {
+            list.forEach((src, k) => {
+                const f = document.createElement('div');
+                f.className = 'frame' + (k === (frame || 0) ? ' on' : '');
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = '';
+                img.draggable = false;
+                f.appendChild(img);
+                media.appendChild(f);
+            });
+        } else {
+            const ph = document.createElement('div');
+            ph.className = 'art-ph';
+            ph.style.setProperty('--c1', sym.c1);
+            ph.innerHTML = '<img src="' + APP_LOGO + '" alt="" draggable="false">';
+            media.appendChild(ph);
+        }
+
+        return media;
+    }
+
+    function buildMosaic() {
+        SYMPTOMS.slice(0, 6).forEach((sym, i) => {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'tile t' + i;
+            tile.style.setProperty('--k', i);
+            tile.style.setProperty('--c1', sym.c1);
+            const art = document.createElement('div');
+            art.className = 'art';
+            art.appendChild(symptomMedia(sym, 0));
+            const cap = document.createElement('div');
+            cap.className = 'tile-cap';
+            cap.innerHTML = '<h2></h2>';
+            cap.querySelector('h2').textContent = sym.title;
+            tile.append(art, cap);
+            tile.addEventListener('click', () => { touched(); openSymptom(i); });
+            mosaic.appendChild(tile);
+            tiles.push(tile);
+            tileFrame.push(0);
+        });
+    }
+
+    /** Cartes à plusieurs images : chacune passe à la suivante à son tour, décalées pour ne pas changer toutes ensemble. */
+    function rotateMedia() {
+        if (currentView !== 'home' || screensaverOn || document.hidden) return;
+        const multi = tiles.map((t, i) => i).filter((i) => mediaOf(SYMPTOMS[i]).length > 1);
+        if (!multi.length) return;
+        const i = multi[mediaTick++ % multi.length];
+        const frames = tiles[i].querySelectorAll('.art-media .frame');
+        tileFrame[i] = (tileFrame[i] + 1) % frames.length;
+        frames.forEach((f, k) => f.classList.toggle('on', k === tileFrame[i]));
+    }
+
+    /** Sans contact depuis un moment : un reflet traverse une carte, l'une après l'autre. */
+    function breathe() {
+        if (!state.token || state.mode !== 'public' || currentView !== 'home' || screensaverOn || document.hidden || anyDialogOpen()) return;
+        if (Date.now() - lastTouch < BREATHE_AFTER_MS || reducedMotion()) return;
+        const tile = tiles[breatheNext++ % tiles.length];
+        tile.classList.remove('shine');
+        void tile.offsetWidth;
+        tile.classList.add('shine');
+        setTimeout(() => tile.classList.remove('shine'), 1700);
+    }
+
+    function startHomeMotion() {
+        clearInterval(mediaTimer);
+        clearInterval(breatheTimer);
+        // Une carte à la fois : avec n cartes à images multiples, chacune change toutes les n × 4,5 s / n.
+        mediaTimer = setInterval(rotateMedia, Math.round(MEDIA_EVERY_MS / Math.max(1, tiles.filter((t, i) => mediaOf(SYMPTOMS[i]).length > 1).length)));
+        breatheTimer = setInterval(breathe, BREATHE_EVERY_MS);
+    }
+
+    function playIntro() {
+        const home = $('view-home');
+        home.classList.remove('intro');
+        void home.offsetWidth;
+        home.classList.add('intro');
+        setTimeout(() => home.classList.remove('intro'), 1400);
+    }
+
+    /** Visuel d'une carte de l'accueil pour l'agrandissement : même image, posée au même endroit que sur la carte. */
+    function tileMedia(i) {
+        const m = symptomMedia(SYMPTOMS[i], tileFrame[i] || 0);
+        const t = tiles[i].getBoundingClientRect();
+        const a = tiles[i].querySelector('.art-media').getBoundingClientRect();
+        m.style.inset = (a.top - t.top) + 'px ' + (t.right - a.right) + 'px ' + (t.bottom - a.bottom) + 'px ' + (a.left - t.left) + 'px';
+        return m;
+    }
+
+    function openSymptom(i) {
+        openDetail(i, tiles[i], 'home');
+    }
+
+    /* ---------- Fiche symptôme ---------- */
+
+    /* Rubriques de la fiche. img : photo du CMS plus tard ; sans photo, l'illustration dessinée ci-dessous. */
+    const CATEGORIES = {
+        eval:      { title: (s) => s.evaluate, sub: (s) => s.evaluateSub, img: null,
+                     soon: 'Le questionnaire d\'évaluation arrive bientôt sur cet écran.' },
+        solutions: { title: (s) => s.solutions, sub: (s) => s.solutionsSub, img: null,
+                     soon: 'La sélection de solutions arrive bientôt sur cet écran.' },
+        what:      { title: () => 'C\'est quoi ?', sub: () => 'Ce qui se passe dans le corps, en quelques mots', img: null,
+                     soon: 'Cette explication arrive bientôt sur cet écran.' },
+        daily:     { title: () => 'Conseils au quotidien', sub: () => 'Gestes simples à la maison et au travail', img: null,
+                     soon: 'Ces conseils arrivent bientôt sur cet écran.' },
+    };
+
+    let detail = null;
+
+    /** Mélange de deux couleurs hexadécimales : t = part de la première (teinte 18 % = mixHex(c, BG, .18)). */
+    const BG = '#0E2841';
+    function mixHex(a, b, t) {
+        const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+        const ch = (sh) => Math.round(((x >> sh) & 255) * t + ((y >> sh) & 255) * (1 - t));
+        return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+    }
+
+    /** Teinte d'une couleur hexadécimale vers le blanc (t > 0) ou le noir (t < 0). */
+    function shade(hex, t) {
+        const n = parseInt(hex.slice(1), 16);
+        const mix = (c) => Math.round(t > 0 ? c + (255 - c) * t : c * (1 + t));
+        const r = mix(n >> 16), g = mix((n >> 8) & 255), b = mix(n & 255);
+        return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+    }
+
+    function openDetail(i, fromEl, from) {
+        // Double toucher pendant l'agrandissement : une seule ouverture.
+        if ($('sy-zoom')) return;
+        const sym = SYMPTOMS[i];
+        const view = $('view-symptom');
+        detail = { i, from };
+
+        view.style.setProperty('--p', sym.c1);
+        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pm', shade(sym.c1, .6));
+        view.style.setProperty('--pd', shade(sym.c1, -.35));
+        $('sy-title').textContent = sym.title;
+        $('sy-sub').textContent = sym.sub;
+
+        view.querySelectorAll('.sy-cat').forEach((btn) => {
+            const cat = CATEGORIES[btn.dataset.cat];
+            btn.innerHTML = '<div class="sy-illo"></div><div class="sy-txt"><b></b><span></span></div>';
+            const slot = btn.querySelector('.sy-illo');
+            if (cat.img) {
+                slot.innerHTML = '<img alt="" draggable="false">';
+                slot.firstChild.src = cat.img;
+            } else {
+                slot.innerHTML = ILLUSTRATIONS[btn.dataset.cat]();
+            }
+            btn.querySelector('b').textContent = cat.title(sym);
+            btn.querySelector('span').textContent = cat.sub(sym);
+        });
+
+        view.classList.remove('open', 'leaving');
+        const reveal = () => {
+            show('symptom');
+            // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
+            requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
+        };
+
+        if (!fromEl || reducedMotion()) { reveal(); return; }
+
+        zoomCover(fromEl, sym.c1, BG, from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
+    }
+
+    /**
+     * Copie de la carte posée exactement sur elle, puis agrandie jusqu'à couvrir l'écran ; son contenu s'efface
+     * et sa couleur glisse vers celle de l'écran suivant, qui apparaît dessous sans rupture (onCovered).
+     */
+    function zoomCover(fromEl, fromColor, toColor, content, onCovered) {
+        const r = fromEl.getBoundingClientRect();
+        const zoom = document.createElement('div');
+        zoom.id = 'sy-zoom';
+        // Mêmes coins que la carte d'origine.
+        const radius = getComputedStyle(fromEl).borderRadius;
+        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:' + radius + ';background-color:' + fromColor;
+        if (content) zoom.appendChild(content);
+        document.body.appendChild(zoom);
+
+        const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+        const dy = window.innerHeight / 2 - (r.top + r.height / 2);
+        const k = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.08;
+        void zoom.offsetWidth;
+        zoom.classList.add('go');
+        zoom.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+        zoom.style.borderRadius = '0';
+        zoom.style.backgroundColor = toColor;
+
+        setTimeout(() => {
+            onCovered();
+            // L'écran suivant a le même fond : la copie disparaît sans qu'on la voie partir.
+            setTimeout(() => zoom.remove(), 60);
+        }, 1100);
+    }
+
+    function reducedMotion() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function closeDetail(instant) {
+        if (!detail) return;
+        const back = detail.from;
+        const target = back === 'private' && state.mode === 'private' ? 'private' : 'home';
+        const view = $('view-symptom');
+        const index = detail.i;
+        detail = null;
+        const zoom = $('sy-zoom');
+        if (zoom) zoom.remove();
+
+        const finish = () => {
+            view.classList.remove('open', 'leaving', 'leaving-all');
+            show(target);
+        };
+
+        if (instant || reducedMotion()) { finish(); return; }
+
+        if (target !== 'home') {
+            // Vers le mode Pro : simple fondu.
+            view.classList.add('leaving-all');
+            setTimeout(() => {
+                finish();
+                const next = $('view-' + target);
+                next.classList.remove('enter');
+                void next.offsetWidth;
+                next.classList.add('enter');
+            }, 280);
+            return;
+        }
+
+        view.classList.add('leaving');
+        setTimeout(() => returnHome(index, finish), 260);
+    }
+
+    /**
+     * Inverse de l'ouverture : une copie plein écran, à la couleur claire de la fiche, se replie exactement
+     * sur la carte active en reprenant sa couleur et son image ; en-tête, cartes voisines et points reviennent ensuite.
+     */
+    function returnHome(index, finish) {
+        const sym = SYMPTOMS[index];
+        const home = $('view-home');
+
+        finish();
+        tiles.forEach((t, k) => t.classList.toggle('back-target', k === index));
+        home.classList.remove('returning');
+        void home.offsetWidth;
+        home.classList.add('returning');
+
+        const r = tiles[index].getBoundingClientRect();
+        const dx = window.innerWidth / 2 - (r.left + r.width / 2);
+        const dy = window.innerHeight / 2 - (r.top + r.height / 2);
+        const k = Math.max(window.innerWidth / r.width, window.innerHeight / r.height) * 1.08;
+
+        const zoom = document.createElement('div');
+        zoom.id = 'sy-zoom';
+        zoom.className = 'back go';
+        zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
+            + 'border-radius:0;background-color:' + BG + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+        zoom.appendChild(tileMedia(index));
+        document.body.appendChild(zoom);
+
+        void zoom.offsetWidth;
+        zoom.classList.remove('go');
+        zoom.style.transform = 'none';
+        zoom.style.borderRadius = '1.6rem';
+        zoom.style.backgroundColor = sym.c1;
+
+        setTimeout(() => zoom.remove(), 1150);
+        setTimeout(() => { home.classList.remove('returning'); tiles[index].classList.remove('back-target'); }, 1600);
+    }
+
+    $('sy-back').addEventListener('click', () => closeDetail(false));
+    document.querySelectorAll('.sy-cat').forEach((btn) => btn.addEventListener('click', () => {
+        const cat = CATEGORIES[btn.dataset.cat];
+        info(btn.querySelector('b').textContent, cat.soon);
+    }));
+
+    /*
+     * Illustrations des rubriques : aplats sans contour, personnage stylisé (petite tête, yeux en points,
+     * joues roses, membres longs, grandes chaussures). Dessin sur 200 × 160, sol à y = 150, cadré en 172 × 140.
+     */
+    function person(o) {
+        const x = o.x;
+        const armL = o.armL || [x - 22, 112];
+        const armR = o.armR || [x + 22, 112];
+        const legs = o.walk
+            ? '<path class="s-pants" stroke-width="8" d="M' + (x - 4) + ' 106 L' + (x - 14) + ' 144"/>'
+              + '<path class="s-pants" stroke-width="8" d="M' + (x + 4) + ' 106 L' + (x + 14) + ' 144"/>'
+              + '<ellipse class="i-shoe" cx="' + (x - 18) + '" cy="147" rx="10" ry="5"/>'
+              + '<ellipse class="i-shoe" cx="' + (x + 19) + '" cy="147" rx="10" ry="5"/>'
+              + '<rect class="i-sole" x="' + (x - 27) + '" y="149" width="17" height="2" rx="1"/>'
+              + '<rect class="i-sole" x="' + (x + 11) + '" y="149" width="17" height="2" rx="1"/>'
+            : '<path class="s-pants" stroke-width="8" d="M' + (x - 5) + ' 106 L' + (x - 7) + ' 144"/>'
+              + '<path class="s-pants" stroke-width="8" d="M' + (x + 5) + ' 106 L' + (x + 7) + ' 144"/>'
+              + '<ellipse class="i-shoe" cx="' + (x - 12) + '" cy="147" rx="10" ry="5"/>'
+              + '<ellipse class="i-shoe" cx="' + (x + 12) + '" cy="147" rx="10" ry="5"/>'
+              + '<rect class="i-sole" x="' + (x - 21) + '" y="149" width="17" height="2" rx="1"/>'
+              + '<rect class="i-sole" x="' + (x + 4) + '" y="149" width="17" height="2" rx="1"/>';
+
+        return '<ellipse class="i-shadow" cx="' + x + '" cy="151" rx="30" ry="4"/>'
+            + legs
+            + '<path class="s-skin" stroke-width="6" d="M' + (x - 11) + ' 74 L' + armL[0] + ' ' + armL[1] + '"/>'
+            + '<path class="s-skin" stroke-width="6" d="M' + (x + 11) + ' 74 L' + armR[0] + ' ' + armR[1] + '"/>'
+            + '<rect class="i-p" x="' + (x - 14) + '" y="68" width="28" height="42" rx="11"/>'
+            + '<rect class="i-pd" x="' + (x - 14) + '" y="100" width="28" height="10" rx="4"/>'
+            + '<rect class="i-skin" x="' + (x - 3) + '" y="60" width="6" height="10" rx="2"/>'
+            + '<circle class="i-skin" cx="' + x + '" cy="50" r="12"/>'
+            + (o.bun
+                // Variante : chignon et mèches sur les côtés, pour ne pas répéter le même personnage.
+                ? '<circle class="i-hair" cx="' + x + '" cy="35" r="6.5"/>'
+                  + '<path class="i-hair" d="M' + (x - 13) + ' 52 a13 13 0 0 1 26 0 v6 q-2 0 -3 -2 v-6 q-6 -5 -10 -5 q-4 0 -10 5 v6 q-1 2 -3 2 z"/>'
+                : '<path class="i-hair" d="M' + (x - 12.5) + ' 49 a12.5 12.5 0 0 1 25 0 q-3 -4 -8 -4.5 q-3 3.5 -10 3.5 q-4 0 -7 1 z"/>')
+            + '<circle class="i-eye" cx="' + (x - 4.5) + '" cy="51.5" r="1.5"/>'
+            + '<circle class="i-eye" cx="' + (x + 4.5) + '" cy="51.5" r="1.5"/>'
+            + '<circle class="i-cheek" cx="' + (x - 7.5) + '" cy="56" r="2.3"/>'
+            + '<circle class="i-cheek" cx="' + (x + 7.5) + '" cy="56" r="2.3"/>';
+    }
+
+    function svg(body) {
+        return '<svg viewBox="14 16 172 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
+    }
+
+    const ILLUSTRATIONS = {
+        // J'évalue : le personnage montre une échelle de douleur.
+        eval: () => svg(
+            '<circle class="i-pm" cx="140" cy="62" r="44" opacity=".45"/>'
+            + '<rect class="i-white" x="122" y="30" width="36" height="104" rx="10"/>'
+            + '<rect class="i-g5" x="130" y="40" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g4" x="130" y="58" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g3" x="130" y="76" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g2" x="130" y="94" width="20" height="14" rx="4"/>'
+            + '<rect class="i-g1" x="130" y="112" width="20" height="14" rx="4"/>'
+            + '<path class="i-pd" d="M160 76 l10 -6 v12 z"/>'
+            + person({ x: 72, armR: [104, 80], armL: [56, 110] })
+        ),
+        // Les solutions : sac de pharmacie et boîte d'orthèse.
+        solutions: () => svg(
+            '<circle class="i-pm" cx="70" cy="70" r="44" opacity=".45"/>'
+            + '<rect class="i-pm" x="132" y="100" width="44" height="48" rx="6"/>'
+            + '<rect class="i-p" x="132" y="116" width="44" height="12"/>'
+            + '<rect class="i-white" x="140" y="88" width="28" height="14" rx="5"/>'
+            + person({ x: 74, bun: true, armR: [100, 104], armL: [54, 112] })
+            + '<path class="s-pd" stroke-width="3.5" d="M99 96 q9 -14 18 0"/>'
+            + '<rect class="i-pd" x="94" y="96" width="28" height="34" rx="5"/>'
+            + '<rect class="i-white" x="105.5" y="104" width="5" height="17" rx="1.5"/>'
+            + '<rect class="i-white" x="99.5" y="110" width="17" height="5" rx="1.5"/>'
+        ),
+        // C'est quoi ? : loupe sur un os, grand point d'interrogation.
+        what: () => svg(
+            '<circle class="i-pm" cx="132" cy="64" r="42" opacity=".45"/>'
+            + '<path class="i-p" d="M120 52 a20 20 0 1 1 30 17 c-6 4 -8 7 -8 13 v4 h-14 v-6 c0 -9 4 -14 11 -19 c4 -3 5 -5 5 -8 a6 6 0 0 0 -12 1 z"/>'
+            + '<circle class="i-p" cx="135" cy="98" r="7.5"/>'
+            + '<rect class="i-white" x="110" y="128" width="54" height="10" rx="5"/>'
+            + '<circle class="i-white" cx="110" cy="128" r="7"/><circle class="i-white" cx="110" cy="138" r="7"/>'
+            + '<circle class="i-white" cx="164" cy="128" r="7"/><circle class="i-white" cx="164" cy="138" r="7"/>'
+            + person({ x: 62, armR: [92, 92], armL: [44, 112] })
+            + '<path class="s-pd" stroke-width="5" d="M95 95 l-6 8"/>'
+            + '<circle class="i-pd" cx="102" cy="86" r="13"/>'
+            + '<circle class="i-white" cx="102" cy="86" r="9" opacity=".9"/>'
+        ),
+        // Conseils au quotidien : marche au soleil, gourde, plante.
+        daily: () => svg(
+            '<circle class="i-sun" cx="160" cy="34" r="16"/>'
+            + '<circle class="i-pm" cx="80" cy="76" r="44" opacity=".45"/>'
+            + '<path class="s-leaf" stroke-width="3" d="M164 134 v-22"/>'
+            + '<ellipse class="i-leaf" cx="156" cy="114" rx="9" ry="5" transform="rotate(-30 156 114)"/>'
+            + '<ellipse class="i-leafd" cx="172" cy="110" rx="9" ry="5" transform="rotate(30 172 110)"/>'
+            + '<ellipse class="i-leaf" cx="164" cy="102" rx="5" ry="9"/>'
+            + '<path class="i-pd" d="M150 132 h28 l-4 18 h-20 z"/>'
+            + person({ x: 82, walk: true, bun: true, armL: [62, 98], armR: [104, 106] })
+            + '<rect class="i-white" x="102" y="98" width="10" height="20" rx="4"/>'
+            + '<rect class="i-p" x="102" y="106" width="10" height="6"/>'
+        ),
+    };
+
+    /** Un contact arrête net le reflet en cours. */
+    function touched() {
+        lastTouch = Date.now();
+        tiles.forEach((t) => t.classList.remove('shine'));
+    }
+    document.addEventListener('pointerdown', touched, { passive: true });
+
+    function resetHome() {
+        closeDialogs();
+        if (document.activeElement) document.activeElement.blur();
+        if (currentView === 'symptom') closeDetail(true);
+    }
+
+    function enterHome() {
+        clearInterval(claimTimer);
+        claim = null;
+        state.mode = 'public';
+        state.proToken = null;
+        lastActivity = Date.now();
+        renderHome();
+        show('home');
+        resetHome();
+        playIntro();
+        startHomeMotion();
+    }
+
+    /* ===================== SIGNE DE VIE ===================== */
+
+    function setOnline(on) {
+        state.online = on;
+        $('offline').hidden = on;
+    }
+
+    function heartbeat() {
+        if (!state.token) return;
+
+        api('GET', '/device')
+            .then(({ status, data }) => {
+                if (status === 401) {
+                    // Détaché depuis le CMS ou kiosque supprimé.
+                    enterLock();
+                    return;
+                }
+                if (status !== 200) return;
+                setOnline(true);
+                state.lastSeen = new Date();
+                state.device = data.device;
+                state.kiosk = data.kiosk;
+                state.settings = data.settings || state.settings;
+                save();
+                renderHome();
+                applySettings();
+                // Nouvelle version sur le serveur, ou « Recharger » demandé depuis le CMS.
+                if (data.reload) markUpdate('reload');
+                else if (data.app_version && data.app_version !== PAGE_VERSION) markUpdate(data.app_version);
+                tryUpdate();
+            })
+            .catch(() => setOnline(false));
+    }
+
+    window.addEventListener('online', () => { setOnline(true); heartbeat(); });
+    window.addEventListener('offline', () => setOnline(false));
+    // Toutes les ~60 s, décalé au hasard de 0 à 10 s par écran : après une coupure ou un déploiement,
+    // les écrans ne rappellent pas le serveur tous dans la même seconde.
+    (function beat() {
+        setTimeout(() => { heartbeat(); beat(); }, HEARTBEAT_MS + Math.random() * 10000);
+    })();
+
+    /* ===================== MISE À JOUR (comme Ctrl + F5) =====================
+     * L'écran tourne des jours sans recharger sa page. À chaque signe de vie, le serveur donne sa version :
+     * si elle diffère (ou si « Recharger » a été demandé dans le CMS), l'écran attend un moment calme —
+     * mode client, accueil ou veille, aucune fenêtre ouverte, personne ne l'a touché depuis 30 s —
+     * puis vide ses caches, met à jour le service worker et recharge la page. Le mode Pro n'est jamais coupé :
+     * la mise à jour se fait à son retour au mode client. Le rattachement (jeton) est gardé dans le stockage local.
+     * Garde-fou : une même version n'est retentée qu'après 10 min (mise à jour qui échoue = pas de boucle).
+     */
+    const UPDATE_IDLE_MS = 30 * 1000;
+    const UPDATE_RETRY_MS = 10 * 60 * 1000;
+    const UPDATE_KEY = 'pharma.update';
+    let pendingUpdate = null;
+    let updating = false;
+
+    function markUpdate(target) {
+        if (target === 'reload') { pendingUpdate = 'reload'; return; }
+        if (pendingUpdate === 'reload') return;
+        try {
+            const last = JSON.parse(localStorage.getItem(UPDATE_KEY) || 'null');
+            if (last && last.v === target && Date.now() - last.at < UPDATE_RETRY_MS) return;
+        } catch (e) { /* stockage illisible : on tente */ }
+        pendingUpdate = target;
+    }
+
+    function calmForUpdate() {
+        if (state.mode !== 'public' || document.hidden) return false;
+        if (Date.now() - lastActivity < UPDATE_IDLE_MS) return false;
+        if (screensaverOn) return true;
+        return currentView === 'home' && !anyDialogOpen();
+    }
+
+    function tryUpdate() {
+        if (!pendingUpdate || updating || !navigator.onLine || !calmForUpdate()) return;
+        updating = true;
+        try { localStorage.setItem(UPDATE_KEY, JSON.stringify({ v: pendingUpdate, at: Date.now() })); } catch (e) { /* idem */ }
+        const steps = [];
+        if ('caches' in window) {
+            steps.push(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('pharma-')).map((k) => caches.delete(k)))));
+        }
+        if ('serviceWorker' in navigator) {
+            steps.push(navigator.serviceWorker.getRegistration(BASE + '/sw.js').then((reg) => reg && reg.update()));
+        }
+        // Au plus 8 s de préparation : la page est de toute façon relue sur le réseau (Cache-Control: no-cache).
+        const ready = Promise.race([Promise.allSettled(steps), new Promise((r) => setTimeout(r, 8000))]);
+        ready.then(() => window.location.reload());
+    }
+
+    /* ===================== INACTIVITÉ ===================== */
+
+    /*
+     * Mode client (public) :
+     *   - page secondaire (fenêtre ouverte…) sans contact pendant home_return_minutes → retour à l'accueil,
+     *     sauf si une vidéo y est en cours de lecture ;
+     *   - accueil sans contact pendant screensaver_minutes → vidéo plein écran (si une vidéo est définie).
+     * Mode Pro (privé) : 5 min sans contact → compte à rebours 10 s → mode client.
+     * Délais du mode client réglables par pharmacie dans le CMS (sinon réglages communs).
+     */
+    let lastActivity = Date.now();
+    let countdown = null;
+    let screensaverOn = false;
+
+    function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
+    function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
+
+    function onSubPage() { return anyDialogOpen() || currentView === 'symptom'; }
+
+    function watchingVideo() {
+        return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
+            .some((v) => v.id !== 'scan-video' && !v.paused && !v.ended);
+    }
+
+    function activity(e) {
+        lastActivity = Date.now();
+        // Dans la fenêtre du compte à rebours, ses boutons décident (« Quitter maintenant » doit rester touchable).
+        if (countdown && !(e && e.target && e.target.closest && e.target.closest('#dlg-countdown .dialog'))) stopCountdown();
+    }
+    ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, activity, true));
+
+    function idleTick() {
+        if (!state.token || document.hidden) return;
+        const idle = Date.now() - lastActivity;
+
+        if (state.mode === 'private') {
+            if (countdown) return;
+            if (idle >= PRIVATE_IDLE_MS) startCountdown();
+            return;
+        }
+
+        // Mise à jour en attente : faite dès que l'écran est au calme (voir « Mise à jour »).
+        if (pendingUpdate) tryUpdate();
+
+        if (screensaverOn) return;
+        const cfg = settings();
+
+        if (onSubPage()) {
+            if (!watchingVideo() && idle >= cfg.home_return_minutes * 60000) {
+                resetHome();
+                // Le délai de l'économiseur repart de l'arrivée sur l'accueil.
+                lastActivity = Date.now();
+            }
+            return;
+        }
+
+        if (cfg.screensaver_url && idle >= cfg.screensaver_minutes * 60000) showScreensaver();
+    }
+    setInterval(idleTick, 1000);
+
+    /* ---------- Économiseur ---------- */
+
+    function applySettings() {
+        const url = settings().screensaver_url;
+        const video = $('ss-video');
+        // Chargé à l'avance : la vidéo démarre sans attente le moment venu.
+        if (url && video.getAttribute('src') !== url) video.src = url;
+        if (!url) { video.removeAttribute('src'); hideScreensaver(); }
+    }
+
+    function showScreensaver() {
+        const ss = $('screensaver');
+        const video = $('ss-video');
+        if (!video.getAttribute('src')) return;
+        screensaverOn = true;
+        ss.hidden = false;
+        video.currentTime = 0;
+        video.play().then(() => {
+            requestAnimationFrame(() => ss.classList.add('on'));
+        }).catch(() => hideScreensaver());
+    }
+
+    function hideScreensaver() {
+        if (!screensaverOn) return;
+        screensaverOn = false;
+        const ss = $('screensaver');
+        ss.classList.remove('on');
+        $('ss-video').pause();
+        ss.hidden = true;
+    }
+
+    $('ss-video').addEventListener('error', hideScreensaver);
+    $('screensaver').addEventListener('pointerdown', (e) => {
+        // Le toucher qui réveille l'écran ne doit rien déclencher derrière.
+        e.stopPropagation();
+        e.preventDefault();
+        hideScreensaver();
+        lastActivity = Date.now();
+        touched();
+    });
+
+    /* ---------- Mode Pro ---------- */
+
+    function enterPrivate() {
+        stopScan();
+        closeDialogs();
+        hideScreensaver();
+        state.mode = 'private';
+        lastActivity = Date.now();
+        proReset();
+        show('private');
+        proHomeEnter();
+    }
+
+    function enterPublic() {
+        stopCountdown();
+        enterHome();
+    }
+
+    $('pro-quit').addEventListener('click', enterPublic);
+
+    function startCountdown() {
+        let left = PRIVATE_COUNTDOWN_S;
+        closeDialogs();
+        const ring = $('cd-ring');
+        const num = $('count-num');
+        const paint = () => {
+            num.textContent = Math.max(0, left);
+            num.classList.remove('tick');
+            void num.offsetWidth;
+            num.classList.add('tick');
+            ring.classList.toggle('urgent', left <= 3);
+        };
+        // L'anneau se vide d'un seul mouvement sur toute la durée.
+        ring.style.setProperty('--cd-dur', PRIVATE_COUNTDOWN_S + 's');
+        ring.classList.remove('run');
+        void ring.offsetWidth;
+        ring.classList.add('run');
+        paint();
+        openDialog('dlg-countdown');
+        countdown = setInterval(() => {
+            left -= 1;
+            paint();
+            if (left <= 0) enterPublic();
+        }, 1000);
+    }
+
+    function stopCountdown() {
+        if (!countdown) return;
+        clearInterval(countdown);
+        countdown = null;
+        hideDialog($('dlg-countdown'));
+        $('cd-ring').classList.remove('run', 'urgent');
+    }
+    $('count-stay').addEventListener('click', stopCountdown);
+    $('count-quit').addEventListener('click', enterPublic);
+
+    /* ---------- Lecture de la carte QR pharmacien ---------- */
+
+    let scan = null;
+
+    function openScan() {
+        if (state.mode !== 'public') return;
+        closeDialogs();
+        $('scan-error').textContent = '';
+        $('scan-msg').textContent = 'Démarrage de la caméra…';
+        openDialog('dlg-scan');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            $('scan-msg').textContent = '';
+            $('scan-error').textContent = 'Caméra indisponible : la page doit être ouverte en HTTPS.';
+            return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+            .then((stream) => {
+                // Fenêtre refermée pendant la demande d'autorisation.
+                if ($('dlg-scan').hidden) { stream.getTracks().forEach((t) => t.stop()); return; }
+                const video = $('scan-video');
+                video.srcObject = stream;
+                video.play().catch(() => {});
+                scan = { stream, canvas: document.createElement('canvas'), last: '', lastAt: 0, busy: false, raf: 0, nextAt: 0 };
+                scan.detector = 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+                $('scan-msg').textContent = 'Recherche du QR…';
+                scan.raf = requestAnimationFrame(scanFrame);
+            })
+            .catch((err) => {
+                $('scan-msg').textContent = '';
+                $('scan-error').textContent = err && err.name === 'NotAllowedError'
+                    ? 'Accès à la caméra refusé. Autorisez la caméra pour ce site dans les réglages.'
+                    : 'Impossible d\'ouvrir la caméra.';
+            });
+    }
+
+    function stopScan() {
+        if (!scan) return;
+        cancelAnimationFrame(scan.raf);
+        scan.stream.getTracks().forEach((t) => t.stop());
+        $('scan-video').srcObject = null;
+        scan = null;
+    }
+
+    /* ~8 images analysées par seconde : assez pour une lecture immédiate, sans chauffer la tablette. */
+    function scanFrame(now) {
+        if (!scan) return;
+        scan.raf = requestAnimationFrame(scanFrame);
+        const video = $('scan-video');
+        if (scan.busy || now < scan.nextAt || video.readyState < 2) return;
+        scan.nextAt = now + 120;
+        scan.busy = true;
+
+        readQr(video)
+            .then((text) => { if (text) onQr(text); })
+            .catch(() => {})
+            .finally(() => { if (scan) scan.busy = false; });
+    }
+
+    function readQr(video) {
+        if (scan.detector) {
+            return scan.detector.detect(video).then((codes) => (codes[0] ? codes[0].rawValue : null));
+        }
+        const w = 480;
+        const h = Math.round(w * video.videoHeight / video.videoWidth) || 360;
+        const canvas = scan.canvas;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, w, h);
+        const found = window.jsQR ? jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }) : null;
+        return Promise.resolve(found ? found.data : null);
+    }
+
+    function onQr(text) {
+        // Le même QR refusé n'est pas renvoyé en boucle au serveur.
+        if (text === scan.last && Date.now() - scan.lastAt < 3000) return;
+        scan.last = text;
+        scan.lastAt = Date.now();
+
+        if (!text.startsWith(KEY_PREFIX)) {
+            $('scan-error').textContent = 'Ce QR n\'est pas une carte pharmacien.';
+            return;
+        }
+        $('scan-msg').textContent = 'Vérification…';
+        unlockPrivate({ key: text });
+    }
+
+    function unlockPrivate(body) {
+        api('POST', '/device/private', body)
+            .then(({ status, data }) => {
+                if (status === 401) { stopScan(); enterLock(); return; }
+                if (status !== 200) {
+                    $('scan-msg').textContent = 'Recherche du QR…';
+                    $('scan-error').textContent = status === 429 ? 'Trop d\'essais, patientez une minute.' : firstError(data, 'Carte refusée.');
+                    return;
+                }
+                setOnline(true);
+                state.proToken = data.pro_token || null;
+                enterPrivate();
+            })
+            .catch(() => { $('scan-error').textContent = 'Connexion requise pour passer en mode Pro.'; });
+    }
+
+    if ($('scan-dev')) $('scan-dev').addEventListener('click', () => unlockPrivate({ dev: true }));
+
+    /* ===================== MENU DU PERSONNEL : appui long 5 s sur le logo, puis code ===================== */
+
+    const ring = $('press-ring');
+    const arc = $('press-arc');
+    const CIRC = 2 * Math.PI * 34;
+    arc.style.strokeDasharray = CIRC;
+    let press = null;
+
+    function cancelPress() {
+        if (!press) return;
+        cancelAnimationFrame(press.raf);
+        press = null;
+        ring.hidden = true;
+    }
+
+    /**
+     * Appui long sur un élément : l'anneau de progression n'apparaît qu'après `ringAfter` ms,
+     * pour ne rien suggérer aux clients qui touchent par hasard.
+     */
+    function onLongPress(el, duration, ringAfter, callback) {
+        el.addEventListener('pointerdown', (e) => {
+            press = { x: e.clientX, y: e.clientY, start: performance.now(), raf: 0 };
+            ring.style.left = e.clientX + 'px';
+            ring.style.top = e.clientY + 'px';
+
+            const tick = (now) => {
+                if (!press) return;
+                const elapsed = now - press.start;
+                if (elapsed > ringAfter) {
+                    ring.hidden = false;
+                    arc.style.strokeDashoffset = CIRC * (1 - Math.min(1, (elapsed - ringAfter) / (duration - ringAfter)));
+                }
+                if (elapsed >= duration) {
+                    cancelPress();
+                    callback();
+                    return;
+                }
+                press.raf = requestAnimationFrame(tick);
+            };
+            press.raf = requestAnimationFrame(tick);
+        });
+    }
+    document.addEventListener('pointermove', (e) => {
+        if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) cancelPress();
+    });
+    ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, cancelPress));
+
+    onLongPress($('private-target'), PRIVATE_PRESS_MS, 300, () => openScan());
+
+    /* ===================== VERROUS DU NAVIGATEUR ===================== */
+
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+    document.addEventListener('selectstart', (e) => e.preventDefault());
+    // iOS ignore user-scalable=no : on bloque aussi le pincement.
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    // Zoom à deux doigts bloqué en CSS (touch-action sur body) : pas d'écouteur touchmove non passif
+    // sur tout le document, qui obligerait chaque défilement au doigt à attendre le JavaScript.
+
+    // Écran toujours allumé ; le verrou tombe quand la page est masquée, on le redemande à son retour.
+    let wakeLock = null;
+    function keepAwake() {
+        if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        navigator.wakeLock.request('screen').then((lock) => { wakeLock = lock; }).catch(() => {});
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            keepAwake();
+            heartbeat();
+        }
+    });
+    // Certains navigateurs exigent un geste avant d'accorder le verrou.
+    document.addEventListener('pointerdown', () => { if (!wakeLock || wakeLock.released) keepAwake(); });
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register(BASE + '/sw.js', { scope: BASE || '/' }).catch(() => {});
+    }
+
+@include('pharma.pro.script')
+
+    /* ===================== DÉMARRAGE ===================== */
+
+    buildMosaic();
+    buildProHome();
+    load();
+    applySettings();
+    setOnline(navigator.onLine);
+    if (state.token) {
+        // Affiché tout de suite depuis la copie locale (hors ligne aussi), confirmé par le serveur ensuite.
+        enterHome();
+        heartbeat();
+    } else {
+        enterLock();
+    }
+    keepAwake();
+})();
+</script>
+</body>
+</html>

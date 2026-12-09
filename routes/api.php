@@ -5,9 +5,14 @@ use App\Http\Controllers\API\ApplicationTrackingController;
 use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\CartController;
 use App\Http\Controllers\API\ChatbotController;
-use App\Http\Controllers\API\ScatController;
+use App\Http\Controllers\API\FeatureController;
+use App\Http\Controllers\API\Scat6Controller;
+use App\Http\Controllers\API\Scat6RtsController;
+use App\Http\Controllers\API\Scat6SelfBaselineController;
 use App\Http\Controllers\API\CompanyController;
 use App\Http\Controllers\API\CongressController;
+use App\Http\Controllers\API\PharmaAppController;
+use App\Http\Controllers\API\PharmaDeviceController;
 use App\Http\Controllers\API\ContractController;
 use App\Http\Controllers\API\DailyActionController;
 use App\Http\Controllers\API\DocumentController;
@@ -66,15 +71,35 @@ Route::prefix('auth')->group(function () {
     Route::post('/ads/interest', [AuthController::class, 'sendAdsInterest'])->middleware('auth:sanctum');
 });
 
-// SCAT6
-// - OrthoMaster app: get a link that opens SCAT6 already signed in (doctors only)
-Route::post('/scat/handoff', [ScatController::class, 'createHandoff'])->middleware(['auth:sanctum', 'throttle:10,1']);
-// - scat-server only (X-Partner-Key)
-Route::prefix('partner/scat')->middleware(['scat.partner', 'throttle:30,1'])->group(function () {
-    Route::post('/verify-credentials', [ScatController::class, 'verifyCredentials']);
-    Route::post('/handoff/redeem', [ScatController::class, 'redeemHandoff']);
-    Route::get('/rpps/{rpps}', [ScatController::class, 'rpps']);
-    Route::post('/email-lookup', [ScatController::class, 'emailLookup']);
+// Modules activés (Voyager › Paramètres › System : booking, scat6) : affichage dans l'application
+Route::get('/features', [FeatureController::class, 'index'])->middleware('auth:sanctum');
+
+// SCAT6 (Outils, médecins = comptes actifs non étudiants ; module system.scat6 activé)
+Route::prefix('scat')->middleware(['auth:sanctum', 'feature:scat6', 'doctor', 'throttle:120,1'])->group(function () {
+    Route::get('/patients', [Scat6Controller::class, 'patients']);
+    Route::post('/patients', [Scat6Controller::class, 'storePatient']);
+    Route::get('/patients/{id}', [Scat6Controller::class, 'patient'])->whereNumber('id');
+    Route::put('/patients/{id}', [Scat6Controller::class, 'updatePatient'])->whereNumber('id');
+    Route::delete('/patients/{id}', [Scat6Controller::class, 'destroyPatient'])->whereNumber('id');
+    // Baselines envoyées par le patient (QR « SCAT6:2: » scanné ou PDF importé), indicatives.
+    Route::post('/patients/{id}/self-baselines', [Scat6SelfBaselineController::class, 'store'])->whereNumber('id');
+    Route::delete('/self-baselines/{id}', [Scat6SelfBaselineController::class, 'destroy'])->whereNumber('id');
+
+    Route::get('/assessments', [Scat6Controller::class, 'assessments']);
+    Route::get('/assessments/{uuid}', [Scat6Controller::class, 'assessment']);
+    Route::put('/assessments/{uuid}', [Scat6Controller::class, 'saveAssessment']);
+    Route::post('/assessments/{uuid}/complete', [Scat6Controller::class, 'completeAssessment']);
+    Route::delete('/assessments/{uuid}', [Scat6Controller::class, 'destroyAssessment']);
+    Route::get('/assessments/{uuid}/pdf', [Scat6Controller::class, 'pdf']);
+
+    // Retour au sport (6 étapes, certificat de reprise)
+    Route::post('/rts', [Scat6RtsController::class, 'store']);
+    Route::get('/rts/{id}', [Scat6RtsController::class, 'show'])->whereNumber('id');
+    Route::put('/rts/{id}', [Scat6RtsController::class, 'update'])->whereNumber('id');
+    Route::delete('/rts/{id}', [Scat6RtsController::class, 'destroy'])->whereNumber('id');
+    Route::get('/rts/{id}/certificate/{type}', [Scat6RtsController::class, 'certificate'])
+        ->whereNumber('id')
+        ->whereIn('type', ['contact', 'competition']);
 });
 
 // Tracking - Dont use anymore - TODO: delete
@@ -392,4 +417,33 @@ Route::prefix('congres')->controller(CongressController::class)->group(function 
     Route::get('/{code}/status', 'status');
     Route::post('/{code}/join', 'join')->middleware('throttle:congres-join');
     Route::post('/{code}/questions', 'ask')->middleware('throttle:congres-question');
+});
+
+// Écrans Pharma au comptoir (pharma.orthomaster.fr) : sans session, l'écran s'identifie par X-Device-Token.
+// Personne ne se connecte sur l'écran : vierge, il affiche un code que l'application OrthoMaster scanne.
+Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(function () {
+    Route::post('/claim', 'claim')->middleware('throttle:pharma-claim');
+    Route::get('/claim/{code}', 'claimStatus');
+    Route::get('/device', 'show');
+    Route::post('/device/private', 'enterPrivate')->middleware('throttle:pharma-pin');
+});
+// Écran en mode Pro : mêmes API Que choisir que l'application (mêmes méthodes de ProductController),
+// ouvertes par le jeton Pro au lieu d'un compte utilisateur.
+Route::prefix('pharma/pro')->middleware(\App\Http\Middleware\EnsurePharmaPro::class)->group(function () {
+    Route::get('/protocols/products', [ProductController::class, 'getProtocols']);
+    Route::get('/rules/products', [ProductController::class, 'getRules']);
+    Route::get('/rules/pathology-summary/{id}', [ProductController::class, 'getPathologySummary']);
+    Route::prefix('products')->group(function () {
+        // Même liste que l'application, avec toutes les photos de chaque produit (cartes à photos défilantes).
+        Route::get('/', [\App\Http\Controllers\API\PharmaProController::class, 'products']);
+        Route::get('/count', [ProductController::class, 'count']);
+        Route::get('/counts-by-group', [ProductController::class, 'countsByGroup']);
+        Route::get('/{product}', [ProductController::class, 'show']);
+    });
+});
+
+// Côté application OrthoMaster : rattacher un écran à un kiosque.
+Route::prefix('pharma')->middleware('auth:sanctum')->controller(PharmaAppController::class)->group(function () {
+    Route::get('/kiosks', 'kiosks');
+    Route::post('/attach', 'attach')->middleware('throttle:pharma-attach');
 });
