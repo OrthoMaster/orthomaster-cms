@@ -26,6 +26,7 @@
                     <div class="panel-body">
                         <div class="section-head">
                             <h3 class="section-title-main">Factures OPCO-EP</h3>
+                            <a href="{{ route('opco-decembre.index') }}" class="section-link">Conventions de décembre à corriger</a>
                             <span class="section-sub">
                                 @if ($opcoPending->isNotEmpty())
                                     {{ $opcoPending->count() }} convention(s) signée(s) sans facture
@@ -138,6 +139,9 @@
 
                                         <div class="invoice-no">
                                             {{ $invoice->no ?: '—' }}
+                                            @if ($invoice->replaced_by_id)
+                                                <span class="invoice-org invoice-org-replaced" title="Ancienne facture remplacée : à supprimer dans Odoo">Remplacée</span>
+                                            @endif
                                             @if ($originLabel)
                                                 <span class="invoice-org invoice-org-{{ \Illuminate\Support\Str::slug($originLabel) }}">{{ $originLabel }}</span>
                                             @endif
@@ -600,6 +604,16 @@
             font-size: 16px;
             font-weight: 600;
             color: #2b3a4a;
+        }
+
+        .section-link {
+            margin-left: auto;
+            font-size: 13px;
+        }
+
+        .invoice-org-replaced {
+            background: #fbeaea;
+            color: #a94442;
         }
 
         .section-sub {

@@ -111,6 +111,7 @@ class InvoiceController extends Controller
                 'i.sent_cnt',
                 'u.email as user_email',
                 'i.booking_id',
+                'i.replaced_by_id',
                 'c.no as contract_no',
                 'c.organization as contract_organization'
             )

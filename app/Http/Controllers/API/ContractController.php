@@ -218,15 +218,18 @@ class ContractController extends Controller
                 $contractTotal = sizeof($itemGroups);
                 $pdfLinks = [];
 
+                // Fin de formation : signature + 1 mois, ou le 30 décembre si signé en décembre (facture sur l'année)
+                $opcoEnd = \App\Services\Opco\OpcoInvoiceService::trainingEnd(now())->format('d/m/Y');
+
                 foreach ($itemGroups as $key => $group) {
                     $qNo = 'D-' . now()->format('ym') . '-' . $organization->code . '-' . $companyNo . '-' . $cartNo . ($contractTotal > 1 ? '_' . ($key + 1) : '');
                     $pdf = $generatePdfController->quotationTemp(
                         $cart->id,
                         $qNo,
                         now()->format('d/m/Y'),
-                        now()->addMonth()->format('d/m/Y'),
+                        $opcoEnd,
                         $company,
-                        now()->format('d/m/Y') . ' - ' . now()->addMonth()->format('d/m/Y'),
+                        now()->format('d/m/Y') . ' - ' . $opcoEnd,
                         $organization->id,
                         $cart->members,
                         $group,
