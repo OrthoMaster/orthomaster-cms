@@ -521,11 +521,16 @@
         .bl-intro .art { width: 22rem; height: 14rem; border-radius: 1.6rem; background: var(--pl); display: flex; align-items: center; justify-content: center; margin-bottom: 1.6rem; }
         .bl-intro .art svg { width: 88%; height: 88%; overflow: visible; }
         .bl-intro h2 { margin: 0 0 .6rem; font-size: 2rem; font-weight: 700; color: var(--text); }
+        .bl-intro .bl-warn { max-width: 44rem; margin: 0 auto 1.8rem; }
         .bl-intro > p { margin: 0 0 1.4rem; max-width: 34rem; color: var(--text-2); font-size: 1.08rem; line-height: 1.5; }
         .bl-note { display: flex; gap: .9rem; align-items: flex-start; max-width: 40rem; margin: 0 auto 1.8rem; padding: 1rem 1.2rem; border-radius: 1.1rem; background: var(--card);
             color: var(--text-2); font-size: .95rem; line-height: 1.5; text-align: left; }
         .bl-note svg { flex: none; width: 1.5rem; height: 1.5rem; margin-top: .1rem; color: var(--p); }
-        .bl-kicker { margin: 0 0 .4rem; text-align: center; color: var(--p); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .bl-kicker { display: flex; align-items: center; justify-content: center; gap: .9rem; min-height: 2.8rem; margin: 0 0 .2rem; text-align: center; color: var(--p); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .bl-prev { flex: none; width: 2.8rem; height: 2.8rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%;
+            background: var(--card); color: var(--text); transition: background-color .15s, transform .1s; }
+        .bl-prev svg { width: 1.3rem; height: 1.3rem; }
+        .bl-prev:active { background: var(--raised); transform: scale(.94); }
         .bl-sub { margin: -1.3rem 0 1.6rem; text-align: center; color: var(--text-2); font-size: 1rem; }
         .bl-opts { display: grid; gap: 1rem; }
         .bl-o { position: relative; display: flex; align-items: center; justify-content: center; gap: .8rem; min-height: 5.4rem; padding: 1rem 1.3rem; border: 2px solid var(--line);
@@ -557,7 +562,7 @@
         .bl-body .bl-o { justify-content: flex-start; text-align: left; min-height: 4.4rem; }
         .bl-body .bl-o .num { flex: none; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--raised); color: var(--p); font-size: .9rem; font-weight: 800; }
         .bl-body .bl-o.sel .num { background: var(--p); color: var(--on-color); }
-        .bl-nav { display: flex; align-items: center; justify-content: space-between; min-height: 3.4rem; margin-top: 2rem; }
+        .bl-nav { display: flex; align-items: center; justify-content: center; min-height: 3.4rem; margin-top: 2rem; }
         .bl-nav .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 999px;
             background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600; }
         .bl-nav .ghost svg { width: 1.2rem; height: 1.2rem; }
@@ -580,7 +585,7 @@
         .bl-col li::before { content: ''; position: absolute; left: .1rem; top: 1rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--lv); }
         .bl-none { padding: 1.4rem 1.6rem; border-radius: 1.3rem; background: var(--card); color: var(--text-2); font-size: 1.05rem; line-height: 1.5; text-align: center; }
         /* Rappel « pas un diagnostic » : encadré jaune bien visible, titre en gras. */
-        .bl-warn { display: flex; gap: 1rem; align-items: center; margin-top: 1.1rem; padding: 1rem 1.3rem; border: 2px solid #FACB2F; border-radius: 1.2rem; background: rgba(250, 203, 47, .1); }
+        .bl-warn { display: flex; gap: 1rem; align-items: center; margin-top: 1.1rem; text-align: left; padding: 1rem 1.3rem; border: 2px solid #FACB2F; border-radius: 1.2rem; background: rgba(250, 203, 47, .1); }
         .bl-warn .ic { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FACB2F; color: #0E2841; }
         .bl-warn .ic svg { width: 1.5rem; height: 1.5rem; }
         .bl-warn b { display: block; margin-bottom: .15rem; color: var(--text); font-size: 1.05rem; font-weight: 800; }
@@ -2729,6 +2734,8 @@
     const BL_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
     const BL_FLAG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4.5a1 1 0 0 1 .6-.9c2.8-1.2 5-.4 7 .4s3.8 1.4 6 .6a.6.6 0 0 1 .8.6v8.2a1 1 0 0 1-.6.9c-2.6 1-4.6.3-6.6-.5s-3.6-1.3-5.6-.6V21a.8.8 0 0 1-1.6 0z"/></svg>';
     const BL_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+    // Après un choix, le temps de voir sa réponse retenue avant de passer à la question suivante.
+    const BL_NEXT_MS = 1000;
     const BL_LEVELS = [
         { key: 'urgent', title: 'Avis médical sans attendre', c: '#F66C6D', t: 'rgba(246, 108, 109, .16)' },
         { key: 'doctor', title: 'Un avis médical rapide est conseillé', c: '#F66C6D', t: 'rgba(246, 108, 109, .12)' },
@@ -2787,7 +2794,8 @@
         const box = document.createElement('div');
         box.className = 'bl-intro';
         box.innerHTML = '<div class="art"></div><h2>Faisons le point</h2><p></p>'
-            + '<div class="bl-note">' + BL_INFO + '<span>Ce bilan aide à préparer l\'échange avec le pharmacien. Ce n\'est pas un diagnostic et il ne remplace pas l\'avis d\'un professionnel de santé. Vos réponses ne sont pas enregistrées.</span></div>'
+            + '<div class="bl-warn"><span class="ic">' + BL_INFO + '</span><div><b>Ce bilan n\'est pas un diagnostic</b>'
+            + '<span>Il aide à préparer l\'échange avec le pharmacien et ne remplace pas l\'avis d\'un professionnel de santé. Vos réponses ne sont pas enregistrées.</span></div></div>'
             + '<button type="button" class="qz-next">Commencer' + ARROW_R + '</button>';
         box.querySelector('p').textContent = bl.qs.length + ' questions rapides sur votre douleur. Touchez simplement les réponses.';
         const art = box.querySelector('.art');
@@ -2842,9 +2850,21 @@
         bl.cur = i;
         const q = bl.qs[i];
         const inner = blInner();
-        const kick = document.createElement('p');
+        // En tête : retour à la question précédente (rond, sans texte ; absent sur la première), puis « Question n sur N ».
+        const kick = document.createElement('div');
         kick.className = 'bl-kicker';
-        kick.textContent = 'Question ' + (i + 1) + ' sur ' + bl.qs.length;
+        if (i > 0) {
+            const pb = document.createElement('button');
+            pb.type = 'button';
+            pb.className = 'bl-prev';
+            pb.setAttribute('aria-label', 'Question précédente');
+            pb.innerHTML = BL_BACK;
+            pb.addEventListener('click', () => renderBilanQ(i - 1));
+            kick.appendChild(pb);
+        }
+        const kt = document.createElement('span');
+        kt.textContent = 'Question ' + (i + 1) + ' sur ' + bl.qs.length;
+        kick.appendChild(kt);
         const h = document.createElement('h2');
         h.className = 'qz-q';
         h.textContent = q.q;
@@ -2857,7 +2877,7 @@
             bl.ans[q.id] = v;
             paint();
             blStop();
-            bl.timer = setTimeout(() => { if (currentView === 'bilan' && bl.cur === i) next(); }, 380);
+            bl.timer = setTimeout(() => { if (currentView === 'bilan' && bl.cur === i) next(); }, BL_NEXT_MS);
         };
         let validate = null;
 
@@ -2894,7 +2914,7 @@
             const choose = (k) => {
                 if (!multi) { pickAndGo(k, paint); return; }
                 const o = q.options[k];
-                if (o.none) { sel.clear(); sel.add(k); bl.ans[q.id] = [k]; paint(); blStop(); bl.timer = setTimeout(() => { if (currentView === 'bilan' && bl.cur === i) next(); }, 380); return; }
+                if (o.none) { sel.clear(); sel.add(k); bl.ans[q.id] = [k]; paint(); blStop(); bl.timer = setTimeout(() => { if (currentView === 'bilan' && bl.cur === i) next(); }, BL_NEXT_MS); return; }
                 q.options.forEach((x, j) => { if (x.none) sel.delete(j); });
                 if (sel.has(k)) sel.delete(k); else sel.add(k);
                 bl.ans[q.id] = Array.from(sel).sort((a, b) => a - b);
@@ -2921,28 +2941,21 @@
             } else {
                 inner.appendChild(opts);
             }
-            const nav = document.createElement('div');
-            nav.className = 'bl-nav';
-            nav.innerHTML = '<button type="button" class="ghost">' + BL_BACK + 'Précédente</button>';
-            nav.querySelector('.ghost').addEventListener('click', () => { if (i > 0) renderBilanQ(i - 1); else renderBilanIntro(); });
             if (multi) {
+                const nav = document.createElement('div');
+                nav.className = 'bl-nav';
                 validate = document.createElement('button');
                 validate.type = 'button';
                 validate.className = 'qz-next';
                 validate.innerHTML = 'Valider' + ARROW_R;
                 validate.addEventListener('click', next);
                 nav.appendChild(validate);
+                inner.appendChild(nav);
             }
-            inner.appendChild(nav);
             paint();
             paintBilanProg();
             return;
         }
-        const nav = document.createElement('div');
-        nav.className = 'bl-nav';
-        nav.innerHTML = '<button type="button" class="ghost">' + BL_BACK + 'Précédente</button>';
-        nav.querySelector('.ghost').addEventListener('click', () => { if (i > 0) renderBilanQ(i - 1); else renderBilanIntro(); });
-        inner.appendChild(nav);
         paintBilanProg();
     }
 
