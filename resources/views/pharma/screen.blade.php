@@ -929,19 +929,19 @@
         },
     ];
 
-    // TEMPORAIRE — démo de « Mal de dos › Conseils au quotidien » : une liste de vidéos (toutes la même vidéo de test
+    // TEMPORAIRE — démo de « Mal de dos › C'est quoi ? » : une liste de vidéos (toutes la même vidéo de test
     // de 30 s sur S3 ; titres et durées inventés). À retirer quand le contenu des rubriques viendra du CMS (S3).
     // Forme : { type: 'videos', items: [{ title, src, poster?, duration (secondes, saisie à la main), chapters?, spread? }] }
     const DEMO_SRC = 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4';
-    SYMPTOMS[0].content = { daily: { type: 'videos', items: [
-        { title: 'Bien se baisser et porter une charge', src: DEMO_SRC, duration: 30, spread: true,
-          chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'] },
-        { title: 'Bien s\'asseoir au bureau', src: DEMO_SRC, duration: 105, spread: true,
-          chapters: ['Régler la chaise', 'L\'écran à hauteur des yeux', 'Se lever toutes les heures'] },
-        { title: 'Se lever du lit sans forcer', src: DEMO_SRC, duration: 130 },
-        { title: 'Trois étirements du matin pour un dos plus souple', src: DEMO_SRC, duration: 185, spread: true,
-          chapters: ['Le chat', 'Genoux à la poitrine', 'La torsion douce'] },
-        { title: 'Porter un enfant sans se faire mal', src: DEMO_SRC, duration: 80 },
+    SYMPTOMS[0].content = { what: { type: 'videos', items: [
+        { title: 'Comment fonctionne le dos', src: DEMO_SRC, duration: 30, spread: true,
+          chapters: ['Les vertèbres', 'Les disques', 'Les muscles du dos', 'Les nerfs', 'Ce qui fatigue le dos'] },
+        { title: 'Lombalgie : ce qui se passe', src: DEMO_SRC, duration: 105, spread: true,
+          chapters: ['Le blocage', 'Pourquoi ça dure', 'Ce qui aide à guérir'] },
+        { title: 'Sciatique : quand le nerf est irrité', src: DEMO_SRC, duration: 130 },
+        { title: 'Douleur aiguë ou chronique : quelle différence ?', src: DEMO_SRC, duration: 185, spread: true,
+          chapters: ['Aiguë', 'Subaiguë', 'Chronique'] },
+        { title: 'Quand consulter un médecin', src: DEMO_SRC, duration: 80 },
     ] } };
 
     const $ = (id) => document.getElementById(id);
