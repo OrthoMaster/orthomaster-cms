@@ -239,8 +239,9 @@
         }
         #app-foot > * { pointer-events: auto; }
         #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body:not([data-view]) #app-foot { display: none; }
-        #view-home, #view-symptom, .sub-view, .view.pro-page { padding-bottom: var(--foot-h); }
+        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body[data-view="vlist"] #app-foot, body[data-view="faq"] #app-foot,
+        body:not([data-view]) #app-foot { display: none; }
+        #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
 
         @media (prefers-reduced-motion: reduce) {
             #view-home.intro .tile, .tile.shine::after, .art-media .frame.on img { animation: none; }
@@ -301,7 +302,7 @@
         }
 
         /* ===== Liste des vidéos d'une rubrique (#view-vlist) : trois vignettes par ligne (titre + durée) ===== */
-        .vl-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: .6rem var(--edge) 2rem; }
+        .vl-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: .6rem var(--edge) 7rem; }
         .vl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.6rem; max-width: 72rem; margin: 0 auto; }
         .vl-card { display: flex; flex-direction: column; gap: .8rem; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; }
         .vl-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 1.1rem; overflow: hidden; background: var(--raised); }
@@ -320,12 +321,23 @@
         .vl-title { margin: 0 .15rem; font-size: 1.05rem; line-height: 1.35; font-weight: 600;
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-        #view-vlist.open .vl-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
-        #view-vlist.open .vl-card:active .vl-play { transform: scale(1.08); background: var(--p); color: var(--on-color); }
+        .sub-view.open .vl-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
+        .sub-view.open .vl-card:active .vl-play { transform: scale(1.08); background: var(--p); color: var(--on-color); }
+        /* Bouton flottant en bas à droite, seulement si la liste dépasse l'écran : flèche vers le bas (il reste
+           des vidéos dessous, un toucher descend d'un écran), puis vers le haut une fois au bout (retour en haut). */
+        .vl-more { position: absolute; right: var(--edge); bottom: 1.8rem; z-index: 2; width: 4rem; height: 4rem; display: flex; align-items: center; justify-content: center;
+            border: 0; border-radius: 50%; background: var(--p); color: var(--on-color); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .35);
+            opacity: 0; transform: translateY(1rem) scale(.8); pointer-events: none; transition: opacity .3s ease, transform .35s cubic-bezier(.34, 1.4, .5, 1); }
+        .vl-more svg { width: 1.8rem; height: 1.8rem; transition: transform .35s cubic-bezier(.22, .8, .24, 1); }
+        .sub-view.open .vl-more.show { opacity: 1; transform: none; pointer-events: auto; }
+        .sub-view.open .vl-more.show:active { transform: scale(.92); }
+        .vl-more.top svg { transform: rotate(180deg); }
+        .vl-more:not(.top) svg { animation: vl-nudge 1.8s ease-in-out 1s infinite; }
+        @keyframes vl-nudge { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 .3rem; } }
+        @media (prefers-reduced-motion: reduce) { .vl-more svg { animation: none !important; } }
 
         /* ===== Questions-réponses d'une rubrique (#view-faq) =====
-           Questions à gauche (la courante en couleur du symptôme), réponse à droite dans une carte, puis
-           précédente / suivante. Changement de question : l'ancienne réponse glisse dehors, puis la nouvelle entre
+           Questions à gauche (la courante en couleur du symptôme), réponse à droite dans une carte. Changement de question : l'ancienne réponse glisse dehors, puis la nouvelle entre
            du côté où l'on va (un glissement horizontal sur la carte fait de même). */
         .fq-stage { flex: 1; min-height: 0; width: 100%; max-width: 84rem; margin: 0 auto; padding: .4rem var(--edge) 1.2rem;
             display: grid; grid-template-columns: 23rem minmax(0, 1fr); gap: 1.8rem; }
@@ -339,7 +351,7 @@
         .sub-view.open .fq-q { transition: opacity .45s ease, transform .6s cubic-bezier(.22, .8, .24, 1), background-color .2s, color .2s; }
         .sub-view.open .fq-q:active { background: var(--raised); }
 
-        .fq-main { min-height: 0; display: flex; flex-direction: column; gap: 1rem; }
+        .fq-main { min-height: 0; display: flex; flex-direction: column; }
         .fq-card { position: relative; flex: 1; min-height: 0; border-radius: 1.6rem; background: var(--card); overflow: hidden; touch-action: pan-y; }
         .fq-body { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2.2rem 2.4rem 2rem; }
         .fq-body.has-art { padding-right: 19rem; }
@@ -361,24 +373,8 @@
         .fq-tip { margin: 1.3rem 0 0; padding: .95rem 1.2rem; border-left: .25rem solid var(--p); background: var(--pt); color: var(--text); font-size: 1rem; line-height: 1.5; }
         .fq-tip b { display: block; margin-bottom: .2rem; color: var(--p); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
         /* Vidéo liée : pilule cerclée de la couleur du symptôme, rond de lecture plein. */
-        .fq-video { display: inline-flex; align-items: center; gap: .85rem; margin-top: 1.5rem; min-height: 3.6rem; padding: .3rem 1.4rem .3rem .3rem;
-            border: 2px solid var(--p); border-radius: 999px; background: transparent; color: var(--text); text-align: left; transition: transform .12s, background-color .15s; }
-        .fq-video .pi { flex: none; width: 2.8rem; height: 2.8rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--p); color: var(--on-color); }
-        .fq-video .pi svg { width: 1.9rem; height: 1.9rem; }
-        .fq-video b { display: block; font-size: .98rem; font-weight: 600; }
-        .fq-video small { display: block; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
-        .fq-video:active { transform: scale(.97); background: var(--raised); }
-
-        .fq-nav { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-        .fq-nb { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.3rem; border: 1px solid var(--line); border-radius: 999px;
-            background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600; transition: opacity .2s, transform .1s; }
-        .fq-nb svg { width: 1.2rem; height: 1.2rem; }
-        .fq-nb.next { border-color: var(--p); background: var(--p); color: var(--on-color); }
-        .fq-nb:active { transform: scale(.97); }
-        .fq-nb:disabled { opacity: .3; pointer-events: none; }
-        .fq-dots { display: flex; align-items: center; gap: .45rem; }
-        .fq-dots i { width: .5rem; height: .5rem; border-radius: 999px; background: var(--line); transition: width .3s ease, background-color .3s ease; }
-        .fq-dots i.on { width: 1.6rem; background: var(--p); }
+        /* Vidéo liée : la même vignette que dans la liste des vidéos. */
+        .fq-video { width: 22rem; max-width: 100%; margin-top: 1.6rem; }
 
         .fq-body.in-next { animation: fq-in-next .38s cubic-bezier(.22, .8, .24, 1) .15s both; }
         .fq-body.in-prev { animation: fq-in-prev .38s cubic-bezier(.22, .8, .24, 1) .15s both; }
@@ -780,6 +776,9 @@
     <main class="vl-scroll" id="vl-scroll">
         <div class="vl-grid" id="vl-grid"></div>
     </main>
+    <button type="button" class="vl-more" id="vl-more" aria-label="Voir la suite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+    </button>
 </section>
 
 {{-- ===================== QUESTIONS-RÉPONSES D'UNE RUBRIQUE : questions à gauche, réponse à droite ===================== --}}
@@ -798,17 +797,6 @@
         <nav class="fq-list" id="fq-list" aria-label="Questions"></nav>
         <div class="fq-main">
             <article class="fq-card sv-item" id="fq-card" aria-live="polite"></article>
-            <div class="fq-nav sv-item" id="fq-nav">
-                <button type="button" class="fq-nb" id="fq-prev">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-                    Précédente
-                </button>
-                <div class="fq-dots" id="fq-dots"></div>
-                <button type="button" class="fq-nb next" id="fq-next">
-                    Suivante
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </button>
-            </div>
         </div>
     </main>
 </section>
@@ -1044,6 +1032,12 @@
         { title: 'Douleur aiguë ou chronique : quelle différence ?', src: DEMO_SRC, duration: 185, spread: true,
           chapters: ['Aiguë', 'Subaiguë', 'Chronique'] },
         { title: 'Quand consulter un médecin', src: DEMO_SRC, duration: 80 },
+        { title: 'Le nerf sciatique en images', src: DEMO_SRC, duration: 95 },
+        { title: 'Lumbago : pourquoi le dos se bloque', src: DEMO_SRC, duration: 140 },
+        { title: 'La hernie discale expliquée simplement', src: DEMO_SRC, duration: 210 },
+        { title: 'Posture et mal de dos', src: DEMO_SRC, duration: 75 },
+        { title: 'Stress et tensions musculaires', src: DEMO_SRC, duration: 120 },
+        { title: 'Le rôle des abdominaux pour le dos', src: DEMO_SRC, duration: 160 },
     ] };
     // TEMPORAIRE — démo de « Mal de dos › Conseils au quotidien » : questions-réponses.
     // Forme : { type: 'faq', items: [{ question, answer (markdown), tip?, image? (URL), video? ({ title, src, duration, chapters? }) }] }
@@ -1642,7 +1636,7 @@
         if (vd.anim) return;
         vd.fromEl = fromEl || null;
         vd.under = under || 'symptom';
-        vd.radius = vd.under === 'vlist' ? '1.1rem' : vd.under === 'faq' ? '999px' : '1.6rem';
+        vd.radius = vd.under === 'symptom' ? '1.6rem' : '1.1rem';
         view.style.setProperty('--p', sym.c1);
         view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
@@ -1817,30 +1811,38 @@
         renderList(content.items);
         $('vl-scroll').scrollTop = 0;
         subOpen('vlist', vl, fromEl);
+        paintMore();
+    }
+
+    /** Vignette d'une vidéo (image du CMS, lecture, durée, titre) : liste des vidéos et réponses des questions. */
+    function videoCard(item) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'vl-card';
+        card.innerHTML = '<span class="vl-thumb"><span class="vl-play">' + VL_PLAY + '</span><span class="vl-dur"></span></span><span class="vl-title"></span>';
+        const thumb = card.querySelector('.vl-thumb');
+        if (item.poster) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.decoding = 'async';
+            img.src = item.poster;
+            thumb.prepend(img);
+        } else {
+            thumb.classList.add('none');
+        }
+        const dur = card.querySelector('.vl-dur');
+        if (item.duration > 0) dur.textContent = fmtTime(item.duration); else dur.remove();
+        card.querySelector('.vl-title').textContent = item.title || '';
+        return { card, thumb };
     }
 
     function renderList(items) {
         const grid = $('vl-grid');
         grid.textContent = '';
         items.forEach((item, i) => {
-            const card = document.createElement('button');
-            card.type = 'button';
-            card.className = 'vl-card sv-item';
+            const { card, thumb } = videoCard(item);
+            card.classList.add('sv-item');
             card.style.setProperty('--i', Math.min(i, 9));
-            card.innerHTML = '<span class="vl-thumb"><span class="vl-play">' + VL_PLAY + '</span><span class="vl-dur"></span></span><span class="vl-title"></span>';
-            const thumb = card.querySelector('.vl-thumb');
-            if (item.poster) {
-                const img = document.createElement('img');
-                img.alt = '';
-                img.decoding = 'async';
-                img.src = item.poster;
-                thumb.prepend(img);
-            } else {
-                thumb.classList.add('none');
-            }
-            const dur = card.querySelector('.vl-dur');
-            if (item.duration > 0) dur.textContent = fmtTime(item.duration); else dur.remove();
-            card.querySelector('.vl-title').textContent = item.title || '';
             card.addEventListener('click', () => {
                 if (vl.anim || vd.anim || !item.src) return;
                 openVideo(item, vl.sym, vl.label, thumb, 'vlist');
@@ -1849,12 +1851,29 @@
         });
     }
 
+    // Bouton flottant de la liste : visible seulement si elle dépasse l'écran ; descend d'un écran, ou remonte en haut au bout.
+    function paintMore() {
+        const sc = $('vl-scroll'), b = $('vl-more');
+        const scrollable = sc.scrollHeight > sc.clientHeight + 4;
+        const atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 8;
+        b.classList.toggle('show', scrollable);
+        b.classList.toggle('top', scrollable && atEnd);
+        b.setAttribute('aria-label', atEnd ? 'Revenir en haut' : 'Voir la suite');
+    }
+    $('vl-scroll').addEventListener('scroll', paintMore, { passive: true });
+    addEventListener('resize', () => { if (currentView === 'vlist') paintMore(); });
+    $('vl-more').addEventListener('click', () => {
+        const sc = $('vl-scroll');
+        if ($('vl-more').classList.contains('top')) sc.scrollTo({ top: 0, behavior: 'smooth' });
+        else sc.scrollBy({ top: Math.round(sc.clientHeight * .8), behavior: 'smooth' });
+    });
+
     function leaveList() { subLeave('vlist', vl); }
     $('vl-back').addEventListener('click', leaveList);
 
     /* ===================== QUESTIONS-RÉPONSES D'UNE RUBRIQUE =====================
      * Contenu { type: 'faq', items: [{ question, answer (markdown), tip?, image?, video? }] }.
-     * La première question est ouverte d'entrée ; précédente / suivante, toucher une question ou glisser sur la carte.
+     * La première question est ouverte d'entrée ; toucher une question, ou glisser sur la carte, en change.
      */
     const faq = { anim: false, fromEl: null, seq: 0, sym: null, label: '', items: [], cur: 0 };
 
@@ -1888,10 +1907,6 @@
         });
         list.scrollTop = 0;
         $('fq-card').style.setProperty('--i', 2);
-        $('fq-nav').style.setProperty('--i', 4);
-        const dots = $('fq-dots');
-        dots.textContent = '';
-        faq.items.forEach(() => dots.appendChild(document.createElement('i')));
 
         faq.cur = 0;
         $('fq-card').textContent = '';
@@ -1921,13 +1936,10 @@
             body.appendChild(tip);
         }
         if (item.video && item.video.src) {
-            const v = document.createElement('button');
-            v.type = 'button';
-            v.className = 'fq-video';
-            v.innerHTML = '<span class="pi">' + VL_PLAY + '</span><span><b>Voir la vidéo</b><small></small></span>';
-            v.querySelector('small').textContent = (item.video.title || '') + (item.video.duration > 0 ? ' · ' + fmtTime(item.video.duration) : '');
-            v.addEventListener('click', () => { if (!faq.anim && !vd.anim) openVideo(item.video, faq.sym, faq.label, v, 'faq'); });
-            body.appendChild(v);
+            const v = videoCard(item.video);
+            v.card.classList.add('fq-video');
+            v.card.addEventListener('click', () => { if (!faq.anim && !vd.anim) openVideo(item.video, faq.sym, faq.label, v.thumb, 'faq'); });
+            body.appendChild(v.card);
         }
         const img = typeof item.image === 'function' ? item.image() : item.image;
         if (img) {
@@ -1942,11 +1954,8 @@
     }
 
     function faqPaint() {
-        const i = faq.cur, n = faq.items.length;
+        const i = faq.cur;
         $('fq-list').querySelectorAll('.fq-q').forEach((b, k) => b.classList.toggle('on', k === i));
-        $('fq-dots').querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
-        $('fq-prev').disabled = i === 0;
-        $('fq-next').disabled = i === n - 1;
         // La question courante reste visible dans la liste (défilement de la liste seule, jamais de la page).
         const list = $('fq-list'), b = list.children[i];
         if (b) {
@@ -1977,8 +1986,6 @@
         faqPaint();
     }
 
-    $('fq-prev').addEventListener('click', () => faqGo(faq.cur - 1));
-    $('fq-next').addEventListener('click', () => faqGo(faq.cur + 1));
     $('fq-back').addEventListener('click', () => subLeave('faq', faq));
     onSwipe($('fq-card'), (d) => faqGo(faq.cur + d));
 
