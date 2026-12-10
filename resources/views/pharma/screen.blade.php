@@ -380,6 +380,29 @@
         .fq-tip { margin: 1.3rem 0 0; padding: .95rem 1.2rem; border-left: .25rem solid var(--p); background: var(--pt); color: var(--text); font-size: 1rem; line-height: 1.5; }
         .fq-tip b { display: block; margin-bottom: .2rem; color: var(--p); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
         /* Vidéo liée : pilule cerclée de la couleur du symptôme, rond de lecture plein. */
+        /* Réponse en vidéo : la carte tient la question puis un lecteur qui prend toute la place restante (sans chapitres).
+           Commandes seulement en pause ; « Agrandir » ouvre l'écran vidéo plein écran au même moment. */
+        .fq-body.vid { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 2rem; }
+        .fq-body.vid h2 { margin-bottom: 1.2rem; }
+        .fq-player { position: relative; flex: 1; min-height: 0; border-radius: 1.2rem; overflow: hidden; background: #000; }
+        .fq-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .fq-big { position: absolute; left: 50%; top: 50%; z-index: 2; width: 5.4rem; height: 5.4rem; margin: -2.7rem 0 0 -2.7rem; display: flex; align-items: center; justify-content: center;
+            border: 0; border-radius: 50%; background: var(--p); color: var(--on-color); box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .4); transition: opacity .25s, transform .25s; }
+        .fq-big svg { width: 3rem; height: 3rem; }
+        .fq-big:active { transform: scale(.94); }
+        .fq-player.playing .fq-big { opacity: 0; transform: scale(.8); pointer-events: none; }
+        .fq-bar { position: absolute; left: .8rem; right: .8rem; bottom: .8rem; z-index: 2; display: flex; align-items: center; gap: .7rem; padding: .4rem .5rem; border-radius: 999px;
+            background: rgba(14, 40, 65, .88); color: #FFFFFF; transition: opacity .3s, transform .3s; }
+        .fq-player.playing .fq-bar { opacity: 0; transform: translateY(.6rem); pointer-events: none; }
+        .fq-bar button { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: #FFFFFF; }
+        .fq-bar button:active { background: rgba(255, 255, 255, .14); }
+        .fq-bar button svg { width: 1.4rem; height: 1.4rem; }
+        .fq-time { flex: none; min-width: 2.8rem; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+        .fq-track { position: relative; flex: 1; height: 2.6rem; display: flex; align-items: center; touch-action: none; }
+        .fq-track .rail { position: relative; width: 100%; height: .35rem; border-radius: 999px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+        .fq-track .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--p); }
+        .fq-track .knob { position: absolute; top: 50%; left: 0; width: 1.05rem; height: 1.05rem; margin: -.525rem 0 0 -.525rem; border-radius: 50%; background: #FFFFFF; }
+
         /* Vidéo liée : la même vignette que dans la liste des vidéos. */
         .fq-video { width: 22rem; max-width: 100%; margin-top: 1.6rem; }
 
@@ -1409,26 +1432,15 @@
     ] } };
 
     // TEMPORAIRE — démo de « Mal de dos › Conseils au quotidien » : questions-réponses.
-    // Forme : { type: 'faq', items: [{ question, answer (markdown), tip?, image? (URL), video? ({ title, src, duration, chapters? }) }] }
-    // (image peut aussi être une fonction qui rend un SVG : seulement pour la démo, avec les illustrations des rubriques.)
+    // Forme : { type: 'faq', items: [{ question, video: { title, src, poster?, duration } }] } — la réponse est toujours une vidéo
+    // (sans chapitres). L'ancienne forme texte { answer (markdown), tip?, image? } reste lue si un élément n'a pas de vidéo.
     SYMPTOMS[0].content.daily = { type: 'faq', items: [
-        { question: 'Faut-il rester au lit ?', image: () => ILLUSTRATIONS.daily(),
-          answer: 'Non. Le repos complet ralentit la guérison : mieux vaut **rester actif**, en douceur, dès que possible.\n- Marcher un peu, plusieurs fois par jour\n- Reprendre les gestes du quotidien petit à petit\n- Éviter seulement ce qui réveille vraiment la douleur',
-          tip: 'Si la douleur vous empêche de marcher ou de dormir, parlez-en au pharmacien.' },
-        { question: 'Chaud ou froid sur le dos ?',
-          answer: 'Pour un dos bloqué ou contracté, **la chaleur** détend les muscles et soulage le plus souvent.\n- Bouillotte ou patch chauffant, 20 minutes\n- Le froid plutôt après un choc ou une chute, jamais directement sur la peau',
-          tip: 'Si la douleur descend dans la jambe ou dure plus de 3 jours, demandez conseil au pharmacien.',
-          video: { title: 'Chaud ou froid : bien les utiliser', src: DEMO_SRC, duration: 30, spread: true, chapters: ['La chaleur', 'Le froid', 'Les précautions'] } },
-        { question: 'Comment porter une charge sans se faire mal ?', image: () => ILLUSTRATIONS.solutions(),
-          answer: 'Le dos supporte mal d\'être penché en avant avec un poids. **Ce sont les jambes qui doivent travailler.**\n- Plier les genoux, pas le dos\n- Garder la charge collée au corps\n- Se tourner avec les pieds, sans tordre le buste\n\n**Avant de soulever**, on évalue le poids : en cas de doute, on demande de l\'aide ou on partage la charge.\n- Écarter les pieds de la largeur du bassin\n- Bien se placer face à l\'objet, au plus près\n- Contracter légèrement le ventre au moment de se relever\n- Souffler pendant l\'effort\n\n**Pour poser la charge**, on fait le même mouvement à l\'envers : genoux pliés, dos droit, charge près du corps.\n\nAu quotidien, mieux vaut plusieurs petits trajets qu\'un seul très lourd, et un chariot ou un sac à dos plutôt qu\'un sac porté d\'un seul côté.',
-          video: { title: 'Bien se baisser et porter une charge', src: DEMO_SRC, duration: 30, spread: true, chapters: ['Plier les genoux', 'La charge près du corps', 'Se relever'] } },
-        { question: 'Quel matelas choisir ?',
-          answer: 'Ni trop mou ni trop dur : le matelas doit **garder le dos droit** quand on est couché sur le côté.\n\nUn matelas de plus de 10 ans a souvent perdu son maintien.' },
-        { question: 'Puis-je faire du sport avec un mal de dos ?',
-          answer: 'Oui, et c\'est même conseillé une fois la crise passée. Les sports doux renforcent les muscles qui protègent le dos.\n- Marche, natation, vélo\n- Éviter les sauts et les torsions brusques au début',
-          tip: 'Une ceinture lombaire peut aider à reprendre en confiance : le pharmacien vous conseillera.' },
-        { question: 'Combien de temps porter une ceinture lombaire ?',
-          answer: 'Pendant les activités qui sollicitent le dos (port de charges, ménage, jardinage, trajets), **pas en continu** : le dos doit aussi travailler seul.\n\nLa nuit, on l\'enlève.' },
+        { question: 'Faut-il rester au lit ?', video: { title: 'Faut-il rester au lit ?', src: DEMO_SRC, duration: 30 } },
+        { question: 'Chaud ou froid sur le dos ?', video: { title: 'Chaud ou froid sur le dos ?', src: DEMO_SRC, duration: 30 } },
+        { question: 'Comment porter une charge sans se faire mal ?', video: { title: 'Porter une charge', src: DEMO_SRC, duration: 30 } },
+        { question: 'Quel matelas choisir ?', video: { title: 'Quel matelas choisir ?', src: DEMO_SRC, duration: 30 } },
+        { question: 'Puis-je faire du sport avec un mal de dos ?', video: { title: 'Sport et mal de dos', src: DEMO_SRC, duration: 30 } },
+        { question: 'Combien de temps porter une ceinture lombaire ?', video: { title: 'La ceinture lombaire', src: DEMO_SRC, duration: 30 } },
     ] };
 
     const $ = (id) => document.getElementById(id);
@@ -2009,7 +2021,7 @@
         if (vd.anim) return;
         vd.fromEl = fromEl || null;
         vd.under = under || 'symptom';
-        vd.radius = vd.under === 'symptom' ? '1.6rem' : '1.1rem';
+        vd.radius = vd.under === 'symptom' ? '1.6rem' : '1.2rem';
         view.style.setProperty('--p', sym.c1);
         view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
@@ -2291,6 +2303,71 @@
         paintFaqMore();
     }
 
+    const FQ_ICON = {
+        pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
+        replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>',
+        expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    };
+
+    /** Lecteur de la réponse : pas de lecture automatique ; commandes en pause ; glisser sur la barre ne change pas de question. */
+    function faqPlayer(v) {
+        const box = document.createElement('div');
+        box.className = 'fq-player';
+        box.innerHTML = '<video playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>'
+            + '<button type="button" class="fq-big" aria-label="Lecture"></button>'
+            + '<div class="fq-bar"><button type="button" class="pp" aria-label="Lecture / pause"></button><span class="fq-time cur">0:00</span>'
+            + '<div class="fq-track"><div class="rail"><div class="fill"></div></div><div class="knob"></div></div>'
+            + '<span class="fq-time dur"></span><button type="button" class="mute" aria-label="Son"></button>'
+            + '<button type="button" class="exp" aria-label="Agrandir">' + FQ_ICON.expand + '</button></div>';
+        const video = box.querySelector('video'), big = box.querySelector('.fq-big'), pp = box.querySelector('.pp'), mute = box.querySelector('.mute');
+        const track = box.querySelector('.fq-track'), fill = box.querySelector('.fill'), knob = box.querySelector('.knob');
+        if (v.poster) video.poster = v.poster;
+        video.src = v.src;
+        const dur = () => (isFinite(video.duration) && video.duration > 0 ? video.duration : (v.duration || 0));
+        const paint = () => {
+            const playing = !video.paused && !video.ended;
+            box.classList.toggle('playing', playing);
+            big.innerHTML = video.ended ? FQ_ICON.replay : VL_PLAY;
+            pp.innerHTML = playing ? FQ_ICON.pause : VD_ICON.play;
+            mute.innerHTML = video.muted ? VD_ICON.muted : VD_ICON.sound;
+            const d = dur(), r = d ? Math.min(1, video.currentTime / d) : 0;
+            fill.style.width = (r * 100) + '%';
+            knob.style.left = (r * 100) + '%';
+            box.querySelector('.cur').textContent = fmtTime(video.currentTime);
+            box.querySelector('.dur').textContent = fmtTime(d);
+        };
+        const toggle = () => { if (video.paused || video.ended) { if (video.ended) video.currentTime = 0; video.play().catch(paint); } else video.pause(); };
+        ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'volumechange'].forEach((e) => video.addEventListener(e, paint));
+        big.addEventListener('click', toggle);
+        pp.addEventListener('click', toggle);
+        video.addEventListener('click', toggle);
+        mute.addEventListener('click', () => { video.muted = !video.muted; });
+        // Barre : ne pas déclencher le glissement « question suivante » de la carte.
+        box.querySelector('.fq-bar').addEventListener('pointerdown', (e) => e.stopPropagation());
+        let seeking = false;
+        const seekAt = (x) => { const r = track.getBoundingClientRect(), d = dur(); if (d) video.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * d; paint(); };
+        track.addEventListener('pointerdown', (e) => { seeking = true; track.setPointerCapture(e.pointerId); seekAt(e.clientX); });
+        track.addEventListener('pointermove', (e) => { if (seeking) seekAt(e.clientX); });
+        track.addEventListener('pointerup', () => { seeking = false; });
+        track.addEventListener('pointercancel', () => { seeking = false; });
+        box.querySelector('.exp').addEventListener('click', () => {
+            if (faq.anim || vd.anim) return;
+            const t = video.currentTime;
+            video.pause();
+            openVideo({ title: v.title, src: v.src, poster: v.poster }, faq.sym, faq.label, box, 'faq');
+            if (t > 0) {
+                const target = vdVideo;
+                const go = () => { try { target.currentTime = t; } catch (e) {} };
+                if (target.readyState >= 1) go(); else target.addEventListener('loadedmetadata', go, { once: true });
+            }
+        });
+        paint();
+        return box;
+    }
+    function faqStopVideos(root) {
+        (root || $('fq-card')).querySelectorAll('.fq-player video').forEach((v) => { v.pause(); });
+    }
+
     function faqBody(i) {
         const item = faq.items[i];
         const body = document.createElement('div');
@@ -2301,6 +2378,12 @@
         kick.textContent = 'Question ' + (i + 1) + ' sur ' + faq.items.length;
         const h = document.createElement('h2');
         h.textContent = item.question || '';
+        // Réponse en vidéo (le cas normal) : question puis lecteur, sans chapitres.
+        if (item.video && item.video.src && !item.answer) {
+            body.classList.add('vid');
+            body.append(kick, h, faqPlayer(item.video));
+            return body;
+        }
         const text = document.createElement('div');
         text.className = 'fq-text';
         text.appendChild(renderMarkdown(item.answer || ''));
@@ -2349,6 +2432,7 @@
         const card = $('fq-card');
         card.querySelectorAll('.fq-body.out-next, .fq-body.out-prev').forEach((el) => el.remove());
         const old = card.querySelector('.fq-body');
+        if (old) faqStopVideos(old);
         const body = faqBody(i);
         if (!reducedMotion()) body.classList.add('in-' + dir);
         if (old) {
@@ -2364,7 +2448,7 @@
         paintFaqMore();
     }
 
-    $('fq-back').addEventListener('click', () => subLeave('faq', faq));
+    $('fq-back').addEventListener('click', () => { faqStopVideos(); subLeave('faq', faq); });
 
     /* ===================== « J'ÉVALUE » : BILAN PERSONNEL ET QUIZ ===================== */
     const ev = { anim: false, fromEl: null, seq: 0, under: 'symptom', sym: null, content: null };
@@ -3468,7 +3552,7 @@
         if (currentView === 'bilan' || bl.anim) { blStop(); bl.ans = {}; subReset('bilan', bl); show('ehub'); }
         if (currentView === 'ehub' || ev.anim) { subReset('ehub', ev); show('symptom'); }
         if (currentView === 'vlist' || vl.anim) { subReset('vlist', vl); show('symptom'); }
-        if (currentView === 'faq' || faq.anim) { subReset('faq', faq); show('symptom'); }
+        if (currentView === 'faq' || faq.anim) { faqStopVideos(); subReset('faq', faq); show('symptom'); }
         if (currentView === 'symptom') closeDetail(true);
     }
 
