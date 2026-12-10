@@ -842,10 +842,10 @@
         },
     ];
 
-    // TEMPORAIRE — vidéo de test (5 s) sur « Mal de dos › Conseils au quotidien », pour voir l'écran vidéo et ses
+    // TEMPORAIRE — vidéo de test (30 s, S3) sur « Mal de dos › Conseils au quotidien », pour voir l'écran vidéo et ses
     // chapitres (répartis sur la durée de la vidéo). À retirer quand le contenu des rubriques viendra du CMS (S3).
     SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge',
-        src: 'https://samplelib.com/mp4/sample-5s-360p.mp4',
+        src: 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4',
         chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'],
         spread: true } };
 
