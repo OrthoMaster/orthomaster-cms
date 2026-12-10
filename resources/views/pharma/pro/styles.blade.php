@@ -583,6 +583,43 @@
         /* Séparation des phases : un trait vertical fin qui s'efface en bas. */
         .qp-phase + .qp-phase { border-left: 1px solid; border-image: linear-gradient(to bottom, var(--line) 0, var(--line) 60%, transparent 100%) 1; }
         .qp-phase-head { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6rem; padding: 0 .4rem 1.6rem; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+        /* Nom de la phase + bouton ⓘ (informations de la phase). */
+        .qp-phase-title { display: inline-flex; align-items: center; gap: .55rem; }
+        .qp-head-info { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; border: 1.5px solid rgba(250, 203, 47, .55); border-radius: 50%;
+            background: rgba(250, 203, 47, .14); color: #FACB2F; display: flex; align-items: center; justify-content: center; transition: transform .15s, background-color .2s; }
+        .qp-head-info svg { width: 1.35rem; height: 1.35rem; }
+        .qp-head-info:active { transform: scale(.92); background: rgba(250, 203, 47, .28); }
+
+        /* Fenêtre « informations de la phase ». */
+        .pf-dlg { max-width: 58rem; width: min(58rem, 92vw); height: min(31rem, 82vh); padding: 0; display: grid; grid-template-columns: 19rem 1fr; overflow: hidden; }
+        .pf-art { position: relative; display: flex; align-items: center; justify-content: center; background: #2F3F45; border-right: 1px solid var(--line); }
+        .pf-art::after { content: ''; position: absolute; left: 50%; top: calc(50% + 4.6rem); width: 8rem; height: 1.3rem; margin-left: -4rem; border-radius: 50%; background: rgba(2, 10, 20, .35); }
+        .pf-art .pi-wrap { position: relative; z-index: 1; width: 13rem; height: 13rem; display: flex; }
+        .pf-art svg.pi { width: 100%; height: 100%; overflow: visible; }
+        .pf-art .pi-shadow { display: none; }
+        .pf-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.8rem 1.8rem 1.4rem 2rem; }
+        .pf-head { flex: none; display: flex; align-items: flex-start; gap: 1rem; }
+        .pf-titles { flex: 1; min-width: 0; }
+        .pf-titles small { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ph, #FACB2F); }
+        .pf-titles small::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--ph, #FACB2F); }
+        .pf-titles h3 { margin: .35rem 0 0; font-size: 1.6rem; line-height: 1.2; color: var(--text); }
+        .pf-tabs { flex: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+        .pf-tabs[hidden] { display: none; }
+        .pf-tab { min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text-2); font-size: .9rem; font-weight: 600; }
+        .pf-tab[aria-selected="true"] { background: rgba(250, 203, 47, .16); border-color: #FACB2F; color: var(--text); }
+        .pf-body { flex: 1; min-height: 0; margin-top: 1.1rem; padding-right: .4rem; }
+        /* Entrée : pictogramme qui surgit, puis titres et texte qui montent (après l'animation commune de la fenêtre). */
+        .backdrop:not([hidden]):not(.out) .pf-art .pi-wrap { animation: pf-pop .6s cubic-bezier(.34, 1.4, .5, 1) .12s backwards; }
+        .backdrop:not([hidden]):not(.out) .pf-art::after { animation: pf-fade .5s ease .12s backwards; }
+        .backdrop:not([hidden]):not(.out) .pf-titles { animation: pf-rise .5s cubic-bezier(.22, .8, .24, 1) .18s backwards; }
+        .backdrop:not([hidden]):not(.out) .pf-tabs, .backdrop:not([hidden]):not(.out) .pf-body { animation: pf-rise .5s cubic-bezier(.22, .8, .24, 1) .26s backwards; }
+        /* Changement d'onglet : le pictogramme et le texte se renouvellent. */
+        #dlg-pinfo.swap .pf-art .pi-wrap { animation: pf-pop .5s cubic-bezier(.34, 1.4, .5, 1) backwards; }
+        #dlg-pinfo.swap .pf-titles h3, #dlg-pinfo.swap .pf-body { animation: pf-rise .4s cubic-bezier(.22, .8, .24, 1) backwards; }
+        @keyframes pf-pop { from { opacity: 0; transform: scale(.55) translateY(1.5rem); } }
+        @keyframes pf-rise { from { opacity: 0; transform: translateY(1rem); } }
+        @keyframes pf-fade { from { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .pf-art .pi-wrap, .pf-art::after, .pf-titles, .pf-tabs, .pf-body, .pf-titles h3 { animation: none !important; } }
         .qp-num { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: 1.15rem; font-weight: 800; }
         .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; padding: 0 0 .5rem; }
         /* Toute la ligne est la zone de toucher ; fond seulement à l'appui. */

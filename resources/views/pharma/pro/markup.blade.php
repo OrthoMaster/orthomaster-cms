@@ -254,6 +254,24 @@
     </div>
 </div>
 
+{{-- Informations d'une phase de protocole (bouton ⓘ à côté du nom de la phase) : illustration à gauche, texte à droite. --}}
+<div class="backdrop" id="dlg-pinfo" hidden>
+    <div class="dialog pf-dlg">
+        <div class="pf-art" id="pf-art"></div>
+        <div class="pf-main">
+            <div class="pf-head">
+                <div class="pf-titles">
+                    <small id="pf-kicker"></small>
+                    <h3 id="pf-title"></h3>
+                </div>
+                <button type="button" class="dlg-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="pf-tabs" id="pf-tabs" hidden></div>
+            <div class="dlg-scroll md pf-body" id="pf-body"></div>
+        </div>
+    </div>
+</div>
+
 {{-- Lien d'une fiche (document, page) : QR code à scanner ; se ferme seul, sans fermer la fenêtre en dessous. --}}
 <div class="backdrop link-backdrop" id="dlg-link" hidden>
     <div class="dialog link-dlg">
