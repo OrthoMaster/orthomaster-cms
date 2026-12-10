@@ -239,7 +239,7 @@
         }
         #app-foot > * { pointer-events: auto; }
         #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body[data-view="vlist"] #app-foot, body[data-view="faq"] #app-foot, body[data-view="ehub"] #app-foot, body[data-view="quiz"] #app-foot,
+        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body[data-view="vlist"] #app-foot, body[data-view="faq"] #app-foot, body[data-view="ehub"] #app-foot, body[data-view="quiz"] #app-foot, body[data-view="bilan"] #app-foot,
         body:not([data-view]) #app-foot { display: none; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
 
@@ -415,6 +415,7 @@
         .qz-pips i.cur { background: var(--text-2); }
         .qz-pips i.ok { background: var(--ok); }
         .qz-pips i.ko { background: var(--danger); }
+        .qz-pips i.done { background: var(--p); }
         /* Question et réponses à une place fixe (pas de centrage vertical) : l'explication s'ajoute dessous sans rien déplacer. */
         .qz-stage { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; padding: 3.2rem var(--edge) 2rem; }
         .qz-inner { position: relative; width: 100%; max-width: 60rem; }
@@ -511,6 +512,84 @@
         .qz-end .tier { display: inline-block; margin-bottom: .5rem; padding: .3rem .9rem; border-radius: 999px; background: var(--tier); color: #0E2841; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
         .qz-end .score { margin: 0 0 .9rem; color: var(--text-2); font-size: 1.05rem; font-weight: 600; }
         .qz-end .score b { color: var(--text); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+
+        /* ===== Bilan personnel (#view-bilan) =====
+           Introduction (à quoi il sert, ce qu'il n'est pas), puis une question par écran : réponses en grands boutons
+           (passage automatique), plusieurs choix (Valider), échelle 0–10, ou zones à toucher sur une silhouette de dos.
+           À la fin : récapitulatif des réponses et points à signaler (jamais de diagnostic ni de « rien de grave »). */
+        .bl-intro { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .bl-intro .art { width: 22rem; height: 14rem; border-radius: 1.6rem; background: var(--pl); display: flex; align-items: center; justify-content: center; margin-bottom: 1.6rem; }
+        .bl-intro .art svg { width: 88%; height: 88%; overflow: visible; }
+        .bl-intro h2 { margin: 0 0 .6rem; font-size: 2rem; font-weight: 700; color: var(--text); }
+        .bl-intro > p { margin: 0 0 1.4rem; max-width: 34rem; color: var(--text-2); font-size: 1.08rem; line-height: 1.5; }
+        .bl-note { display: flex; gap: .9rem; align-items: flex-start; max-width: 40rem; margin: 0 auto 1.8rem; padding: 1rem 1.2rem; border-radius: 1.1rem; background: var(--card);
+            color: var(--text-2); font-size: .95rem; line-height: 1.5; text-align: left; }
+        .bl-note svg { flex: none; width: 1.5rem; height: 1.5rem; margin-top: .1rem; color: var(--p); }
+        .bl-kicker { margin: 0 0 .4rem; text-align: center; color: var(--p); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .bl-sub { margin: -1.3rem 0 1.6rem; text-align: center; color: var(--text-2); font-size: 1rem; }
+        .bl-opts { display: grid; gap: 1rem; }
+        .bl-o { position: relative; display: flex; align-items: center; justify-content: center; gap: .8rem; min-height: 5.4rem; padding: 1rem 1.3rem; border: 2px solid var(--line);
+            border-radius: 1.3rem; background: var(--card); color: var(--text); font-size: 1.12rem; line-height: 1.3; font-weight: 600; text-align: center;
+            transition: background-color .2s, border-color .2s, transform .12s; animation: qz-a-in .45s cubic-bezier(.22, .8, .24, 1) backwards; animation-delay: calc(.1s + var(--i, 0) * .06s); }
+        .bl-o:active { transform: scale(.98); }
+        .bl-o.sel { border-color: var(--p); background: var(--pt); }
+        .bl-o .bx { flex: none; width: 1.7rem; height: 1.7rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: .5rem; color: transparent; transition: background-color .2s, border-color .2s, color .2s; }
+        .bl-o .bx svg { width: 1.1rem; height: 1.1rem; }
+        .bl-o.sel .bx { border-color: var(--p); background: var(--p); color: var(--on-color); }
+        .bl-opts.multi .bl-o { justify-content: flex-start; text-align: left; }
+        /* Échelle 0–10 : pastilles du vert au rouge. */
+        .bl-scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .55rem; }
+        .bl-scale button { aspect-ratio: 1; border: 3px solid transparent; border-radius: 50%; background: var(--c); color: #0E2841; font-size: 1.3rem; font-weight: 800;
+            transition: transform .15s, border-color .2s, box-shadow .2s; animation: qz-a-in .4s cubic-bezier(.22, .8, .24, 1) backwards; animation-delay: calc(.08s + var(--i, 0) * .035s); }
+        .bl-scale button:active { transform: scale(.94); }
+        .bl-scale button.sel { border-color: #FFFFFF; box-shadow: 0 0 0 .3rem var(--c); transform: scale(1.08); }
+        .bl-scale-lbl { display: flex; justify-content: space-between; margin-top: .9rem; color: var(--text-2); font-size: .95rem; font-weight: 600; }
+        /* Silhouette de dos : zones à toucher en pointillés animés (« touchez ici »), choisie pleine. */
+        .bl-body { display: flex; align-items: center; justify-content: center; gap: 3rem; }
+        .bl-body svg { width: 17rem; height: 25rem; flex: none; overflow: visible; }
+        .bl-body .zone { cursor: pointer; }
+        .bl-body .zone rect { fill: var(--p); fill-opacity: .14; stroke: var(--p); stroke-width: 2.5; stroke-dasharray: 6 5; animation: bl-ants 1s linear infinite; transition: fill-opacity .2s; }
+        .bl-body .zone.sel rect { fill-opacity: .62; stroke-dasharray: none; animation: none; }
+        .bl-body .zone text { fill: var(--p); font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+        .bl-body .zone.sel text { fill: var(--on-color); }
+        @keyframes bl-ants { to { stroke-dashoffset: -22; } }
+        .bl-body .bl-opts { width: 22rem; }
+        .bl-body .bl-o { justify-content: flex-start; text-align: left; min-height: 4.4rem; }
+        .bl-body .bl-o .num { flex: none; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--raised); color: var(--p); font-size: .9rem; font-weight: 800; }
+        .bl-body .bl-o.sel .num { background: var(--p); color: var(--on-color); }
+        .bl-nav { display: flex; align-items: center; justify-content: space-between; min-height: 3.4rem; margin-top: 2rem; }
+        .bl-nav .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 999px;
+            background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600; }
+        .bl-nav .ghost svg { width: 1.2rem; height: 1.2rem; }
+        .bl-nav .ghost:active { background: var(--raised); }
+        .bl-nav .qz-next:disabled { opacity: .35; pointer-events: none; }
+        /* Résultat. */
+        .bl-res-head { text-align: center; margin-bottom: 1.6rem; }
+        .bl-res-head h2 { margin: 0 0 .4rem; font-size: 2rem; font-weight: 700; color: var(--text); }
+        .bl-res-head p { margin: 0; color: var(--text-2); font-size: 1.02rem; }
+        .bl-alert { display: flex; gap: 1rem; align-items: center; margin: 0 0 1.4rem; padding: 1.1rem 1.3rem; border-radius: 1.2rem; background: #F66C6D; color: #2A0A0B; font-size: 1.05rem; line-height: 1.45; font-weight: 600; }
+        .bl-alert svg { flex: none; width: 2rem; height: 2rem; }
+        .bl-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
+        .bl-card { padding: 1.3rem 1.5rem; border-radius: 1.4rem; background: var(--card); animation: qz-up .5s cubic-bezier(.22, .8, .24, 1) backwards; }
+        .bl-card + .bl-card { animation-delay: .12s; }
+        .bl-card h3 { margin: 0 0 .7rem; font-size: 1.1rem; font-weight: 700; color: var(--text); }
+        .bl-row { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-top: 1px solid var(--line); font-size: .98rem; }
+        .bl-row:first-of-type { border-top: 0; }
+        .bl-row span { color: var(--text-2); }
+        .bl-row b { color: var(--text); font-weight: 600; text-align: right; }
+        .bl-flags h4 { display: flex; align-items: center; gap: .55rem; margin: .4rem 0 .6rem; font-size: .95rem; font-weight: 700; color: var(--lv); }
+        .bl-flags h4 svg { width: 1.2rem; height: 1.2rem; }
+        .bl-flags h4 + ul { margin: 0 0 1rem; padding: 0; list-style: none; }
+        .bl-flags li { margin: .4rem 0; padding: .7rem .9rem; border-left: .25rem solid var(--lv); border-radius: 0 .8rem .8rem 0; background: var(--lt); color: var(--text); font-size: .98rem; line-height: 1.4; }
+        .bl-none { margin: 0; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
+        .bl-res-foot { display: flex; flex-direction: column; align-items: center; gap: 1.3rem; margin-top: 1.6rem; }
+        .bl-res-foot .bl-note { margin: 0; }
+        .bl-res-foot .row { display: flex; gap: 1rem; }
+        .bl-res-foot .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: 0 1.4rem; border: 1px solid var(--line); border-radius: 999px;
+            background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; }
+        .bl-res-foot .ghost svg { width: 1.2rem; height: 1.2rem; }
+        .bl-res-foot .ghost:active { background: var(--raised); }
+        @media (prefers-reduced-motion: reduce) { .bl-o, .bl-scale button, .bl-card { animation: none !important; } .bl-body .zone rect { animation: none; } }
 
         /* Illustrations 2.5D de « J'évalue » (même style que l'accueil Pro : --i1 clair, --i2 couleur, --i3 foncé). */
                 .ev-flag { transform-box: fill-box; transform-origin: 0 100%; animation: ev-flag 1.6s ease-in-out infinite; }
@@ -996,6 +1075,27 @@
     </main>
 </section>
 
+{{-- ===================== BILAN PERSONNEL : une question par écran, récapitulatif et points à signaler ===================== --}}
+<section class="view sub-view" id="view-bilan">
+    <header class="sy-top">
+        <button type="button" class="sy-back" id="bl-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="sy-head">
+            <h1 id="bl-title"></h1>
+            <p id="bl-sub"></p>
+        </div>
+        <div class="qz-prog sv-item" id="bl-prog">
+            <span class="qz-count" id="bl-count"></span>
+            <div class="qz-pips" id="bl-pips"></div>
+        </div>
+    </header>
+    <main class="qz-stage" id="bl-stage">
+        <div class="qz-inner" id="bl-inner"></div>
+    </main>
+</section>
+
 {{-- ===================== VIDÉO D'UNE RUBRIQUE : plein écran ; en-tête et commandes en pause ; chapitres en volet à droite ===================== --}}
 <section class="view" id="view-video">
     <main class="vd-stage" id="vd-stage">
@@ -1236,7 +1336,37 @@
     ] };
     // TEMPORAIRE — démo de « Mal de dos › J'évalue » : bilan personnel (à venir) et quiz.
     // Forme du quiz : { questions: [{ q, answers: [4 textes], correct: index, explain }] }
-    SYMPTOMS[0].content.eval = { type: 'eval', quiz: { questions: [
+    // Bilan : { intro?, questions: [{ id, q, short (libellé du récapitulatif), type: 'body' | 'single' | 'multi' | 'scale',
+    //   options: [{ label, flag?: 'warn' | 'doctor' | 'urgent', note? (phrase des points à signaler), none? (« aucun », exclusif) }],
+    //   (scale) flagFrom, flag, note avec {n} }] }. Niveaux : warn = à signaler au pharmacien ; doctor = avis médical rapide ;
+    //   urgent = avis médical sans attendre. Contenu de démonstration : à faire valider par un professionnel de santé.
+    const DEMO_BILAN = { questions: [
+        { id: 'zone', type: 'body', q: 'Où avez-vous mal ?', sub: 'Touchez la zone sur le dos, ou choisissez dans la liste.', short: 'Zone',
+          options: [{ label: 'Nuque' }, { label: 'Haut du dos' }, { label: 'Bas du dos' }] },
+        { id: 'since', type: 'single', q: 'Depuis quand avez-vous mal ?', short: 'Depuis',
+          options: [{ label: 'Moins d\'une semaine' }, { label: '1 à 6 semaines' },
+                    { label: '6 semaines à 3 mois', flag: 'warn', note: 'Douleur présente depuis plus de 6 semaines' },
+                    { label: 'Plus de 3 mois', flag: 'warn', note: 'Douleur présente depuis plus de 3 mois' }] },
+        { id: 'leg', type: 'single', q: 'La douleur descend-elle dans la jambe ?', short: 'Dans la jambe',
+          options: [{ label: 'Non' }, { label: 'Jusqu\'à la fesse ou la cuisse' },
+                    { label: 'En dessous du genou', flag: 'warn', note: 'Douleur qui descend en dessous du genou' }] },
+        { id: 'pain', type: 'scale', q: 'Quelle est l\'intensité de la douleur ?', sub: '0 : pas de douleur · 10 : la pire douleur imaginable', short: 'Intensité',
+          flagFrom: 7, flag: 'warn', note: 'Douleur intense ({n}/10)' },
+        { id: 'start', type: 'single', q: 'Comment la douleur est-elle apparue ?', short: 'Apparition',
+          options: [{ label: 'Après un effort ou un faux mouvement' }, { label: 'Sans raison particulière' },
+                    { label: 'Après une chute ou un choc', flag: 'doctor', note: 'Douleur apparue après une chute ou un choc' }] },
+        { id: 'signs', type: 'multi', q: 'Avez-vous aussi l\'un de ces signes ?', sub: 'Plusieurs réponses possibles.', short: 'Autres signes',
+          options: [{ label: 'Fièvre', flag: 'doctor', note: 'Fièvre associée' },
+                    { label: 'Perte de poids sans raison', flag: 'doctor', note: 'Perte de poids inexpliquée' },
+                    { label: 'Douleur la nuit, même au repos', flag: 'doctor', note: 'Douleur la nuit, même au repos' },
+                    { label: 'Faiblesse ou engourdissement d\'une jambe', flag: 'doctor', note: 'Faiblesse ou engourdissement d\'une jambe' },
+                    { label: 'Difficulté pour uriner, ou engourdissement entre les cuisses', flag: 'urgent', note: 'Difficulté pour uriner, ou engourdissement entre les cuisses' },
+                    { label: 'Aucun de ces signes', none: true }] },
+        { id: 'age', type: 'single', q: 'Quel âge avez-vous ?', short: 'Âge',
+          options: [{ label: 'Moins de 20 ans', flag: 'warn', note: 'Moins de 20 ans' }, { label: '20 à 50 ans' },
+                    { label: 'Plus de 50 ans', flag: 'warn', note: 'Plus de 50 ans' }] },
+    ] };
+    SYMPTOMS[0].content.eval = { type: 'eval', bilan: DEMO_BILAN, quiz: { questions: [
         { q: 'En cas de lumbago, que vaut-il mieux faire ?',
           answers: ['Rester au lit plusieurs jours', 'Rester actif, en douceur', 'Reprendre le sport à fond', 'Porter une ceinture jour et nuit'], correct: 1,
           explain: 'Le repos strict retarde la guérison. Bouger en douceur, en évitant seulement ce qui fait vraiment mal, aide le dos à récupérer plus vite.' },
@@ -2311,7 +2441,8 @@
             card.addEventListener('click', () => {
                 if (ev.anim || qz.anim) return;
                 if (e.key === 'quiz' && n) openQuiz(content.quiz, sym, card);
-                else info(e.title, 'Le bilan personnel arrive bientôt sur cet écran.');
+                else if (e.key === 'bilan' && content.bilan) openBilan(content.bilan, sym, card);
+                else info(e.title, 'Cette rubrique arrive bientôt sur cet écran.');
             });
             grid.appendChild(tile);
         });
@@ -2569,6 +2700,287 @@
         }
     }
     $('qz-back').addEventListener('click', () => { qzStopAuto(); subLeave('quiz', qz); });
+
+    /* ===================== BILAN PERSONNEL =====================
+     * Aide à préparer l'échange avec le pharmacien : récapitulatif des réponses et points à signaler.
+     * Jamais de diagnostic ni de message rassurant (« rien de grave ») ; rien n'est enregistré.
+     */
+    const bl = { anim: false, fromEl: null, seq: 0, under: 'ehub', sym: null, qs: [], cur: -1, ans: {}, timer: null };
+    const BL_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    const BL_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+    const BL_FLAG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 21V4.5a1 1 0 0 1 .6-.9c2.8-1.2 5-.4 7 .4s3.8 1.4 6 .6a.6.6 0 0 1 .8.6v8.2a1 1 0 0 1-.6.9c-2.6 1-4.6.3-6.6-.5s-3.6-1.3-5.6-.6V21a.8.8 0 0 1-1.6 0z"/></svg>';
+    const BL_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+    const BL_LEVELS = [
+        { key: 'urgent', title: 'Avis médical sans attendre', c: '#F66C6D', t: 'rgba(246, 108, 109, .16)' },
+        { key: 'doctor', title: 'Un avis médical rapide est conseillé', c: '#F66C6D', t: 'rgba(246, 108, 109, .12)' },
+        { key: 'warn', title: 'À signaler au pharmacien', c: '#FB8D40', t: 'rgba(251, 141, 64, .13)' },
+    ];
+
+    function openBilan(bilan, sym, fromEl) {
+        bl.sym = sym;
+        bl.qs = bilan.questions;
+        symVars($('view-bilan'), sym);
+        $('view-bilan').style.setProperty('--pt', mixHex(sym.c1, '#1A3757', .16));
+        $('bl-title').textContent = 'Mon bilan personnel';
+        $('bl-sub').textContent = sym.title + ' · ' + bl.qs.length + ' questions';
+        $('bl-prog').style.setProperty('--i', 0);
+        const pips = $('bl-pips');
+        pips.textContent = '';
+        bl.qs.forEach(() => pips.appendChild(document.createElement('i')));
+        bl.ans = {};
+        renderBilanIntro(false);
+        subOpen('bilan', bl, fromEl, 'ehub');
+    }
+
+    function blStop() { clearTimeout(bl.timer); bl.timer = null; }
+
+    function blInner(anim) {
+        blStop();
+        const inner = $('bl-inner');
+        inner.textContent = '';
+        inner.classList.remove('in');
+        if (anim !== false) { void inner.offsetWidth; inner.classList.add('in'); }
+        $('bl-stage').scrollTop = 0;
+        return inner;
+    }
+
+    function paintBilanProg() {
+        const n = bl.qs.length, i = bl.cur;
+        $('bl-count').textContent = i < 0 ? '' : i >= n ? 'Terminé' : 'Question ' + (i + 1) + ' / ' + n;
+        $('bl-prog').style.visibility = i < 0 ? 'hidden' : '';
+        $('bl-pips').querySelectorAll('i').forEach((p, k) => { p.className = k < i ? 'done' : k === i ? 'cur' : ''; });
+    }
+
+    function renderBilanIntro(anim) {
+        bl.cur = -1;
+        const inner = blInner(anim);
+        const box = document.createElement('div');
+        box.className = 'bl-intro';
+        box.innerHTML = '<div class="art"></div><h2>Faisons le point</h2><p></p>'
+            + '<div class="bl-note">' + BL_INFO + '<span>Ce bilan aide à préparer l\'échange avec le pharmacien. Ce n\'est pas un diagnostic et il ne remplace pas l\'avis d\'un professionnel de santé. Vos réponses ne sont pas enregistrées.</span></div>'
+            + '<button type="button" class="qz-next">Commencer' + ARROW_R + '</button>';
+        box.querySelector('p').textContent = bl.qs.length + ' questions rapides sur votre douleur. Touchez simplement les réponses.';
+        const art = box.querySelector('.art');
+        art.innerHTML = EV_ILLUSTRATIONS.bilan();
+        const ph = art.querySelector('svg.ph');
+        ph.style.setProperty('--i1', mixHex('#FFFFFF', bl.sym.c1, .5));
+        ph.style.setProperty('--i2', bl.sym.c1);
+        ph.style.setProperty('--i3', mixHex(bl.sym.c1, '#0E2841', .55));
+        box.querySelector('.qz-next').addEventListener('click', () => renderBilanQ(0));
+        inner.appendChild(box);
+        paintBilanProg();
+    }
+
+    // Silhouette de dos (vue arrière) et ses zones à toucher, dans l'ordre des options.
+    const BL_ZONES = [{ x: 84, y: 56, w: 32, h: 30 }, { x: 64, y: 94, w: 72, h: 50 }, { x: 66, y: 152, w: 68, h: 48 }];
+    function bilanBodySvg() {
+        return '<svg viewBox="0 0 200 300" aria-hidden="true">'
+            + '<ellipse cx="100" cy="294" rx="56" ry="6" fill="rgba(2,10,20,.35)"/>'
+            + '<rect x="58" y="222" width="38" height="70" rx="14" fill="#2F5378"/><rect x="104" y="222" width="38" height="70" rx="14" fill="#294A6C"/>'
+            + '<rect x="30" y="94" width="22" height="112" rx="11" fill="#33597F" transform="rotate(7 41 94)"/>'
+            + '<rect x="148" y="94" width="22" height="112" rx="11" fill="#294A6C" transform="rotate(-7 159 94)"/>'
+            + '<path d="M54 188Q100 204 146 188L148 226Q100 240 52 226z" fill="#2B4D71"/>'
+            + '<path d="M48 96Q50 82 74 78L126 78Q150 82 152 96L144 192Q100 204 56 192z" fill="#3A6290"/>'
+            + '<path d="M100 78L126 78Q150 82 152 96L144 192Q122 199 100 200z" fill="#33597F"/>'
+            + '<rect x="89" y="56" width="22" height="26" rx="8" fill="#33597F"/>'
+            // Tête vue de dos : cheveux, oreilles, nuque.
+            + '<ellipse cx="76.5" cy="42" rx="4.5" ry="7" fill="#3A6290"/><ellipse cx="123.5" cy="42" rx="4.5" ry="7" fill="#33597F"/>'
+            + '<circle cx="100" cy="38" r="24" fill="#1E3A57"/><path d="M80 52q20 8 40 0q-3 7-8 9h-24q-5-2-8-9z" fill="#3A6290"/>'
+            + '<path d="M100 84V196" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>'
+            + BL_ZONES.map((z, k) => '<g class="zone" data-k="' + k + '"><rect x="' + z.x + '" y="' + z.y + '" width="' + z.w + '" height="' + z.h + '" rx="12"/>'
+                + '<text x="' + (z.x + z.w / 2) + '" y="' + (z.y + z.h / 2) + '">' + (k + 1) + '</text></g>').join('')
+            + '</svg>';
+    }
+
+    function renderBilanQ(i) {
+        bl.cur = i;
+        const q = bl.qs[i];
+        const inner = blInner();
+        const kick = document.createElement('p');
+        kick.className = 'bl-kicker';
+        kick.textContent = 'Question ' + (i + 1) + ' sur ' + bl.qs.length;
+        const h = document.createElement('h2');
+        h.className = 'qz-q';
+        h.textContent = q.q;
+        inner.append(kick, h);
+        if (q.sub) { const sb = document.createElement('p'); sb.className = 'bl-sub'; sb.textContent = q.sub; inner.appendChild(sb); }
+
+        const cur = bl.ans[q.id];
+        const next = () => { if (i + 1 < bl.qs.length) renderBilanQ(i + 1); else renderBilanResult(); };
+        const pickAndGo = (v, paint) => {
+            bl.ans[q.id] = v;
+            paint();
+            blStop();
+            bl.timer = setTimeout(() => { if (currentView === 'bilan' && bl.cur === i) next(); }, 380);
+        };
+        let validate = null;
+
+        if (q.type === 'scale') {
+            const row = document.createElement('div');
+            row.className = 'bl-scale';
+            for (let n = 0; n <= 10; n++) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = n;
+                b.style.setProperty('--i', n);
+                b.style.setProperty('--c', 'hsl(' + Math.round(120 - n * 12) + ', 62%, 58%)');
+                if (cur === n) b.classList.add('sel');
+                b.addEventListener('click', () => pickAndGo(n, () => row.querySelectorAll('button').forEach((x, k) => x.classList.toggle('sel', k === n))));
+                row.appendChild(b);
+            }
+            const lbl = document.createElement('div');
+            lbl.className = 'bl-scale-lbl';
+            lbl.innerHTML = '<span>Pas de douleur</span><span>Douleur maximale</span>';
+            inner.append(row, lbl);
+        } else {
+            const multi = q.type === 'multi';
+            const opts = document.createElement('div');
+            opts.className = 'bl-opts' + (multi ? ' multi' : '');
+            const n = q.options.length;
+            if (q.type !== 'body') opts.style.gridTemplateColumns = 'repeat(' + (multi ? 2 : n === 4 ? 2 : n) + ', minmax(0, 1fr))';
+            const sel = multi ? new Set(Array.isArray(cur) ? cur : []) : null;
+            let zones = null;
+            const paint = () => {
+                opts.querySelectorAll('.bl-o').forEach((b, k) => b.classList.toggle('sel', multi ? sel.has(k) : bl.ans[q.id] === k));
+                if (zones) zones.forEach((z) => z.classList.toggle('sel', +z.dataset.k === bl.ans[q.id]));
+                if (validate) validate.disabled = !sel.size;
+            };
+            const choose = (k) => {
+                if (!multi) { pickAndGo(k, paint); return; }
+                const o = q.options[k];
+                if (o.none) { sel.clear(); sel.add(k); bl.ans[q.id] = [k]; paint(); blStop(); bl.timer = setTimeout(() => { if (currentView === 'bilan' && bl.cur === i) next(); }, 380); return; }
+                q.options.forEach((x, j) => { if (x.none) sel.delete(j); });
+                if (sel.has(k)) sel.delete(k); else sel.add(k);
+                bl.ans[q.id] = Array.from(sel).sort((a, b) => a - b);
+                paint();
+            };
+            q.options.forEach((o, k) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'bl-o';
+                b.style.setProperty('--i', k);
+                b.innerHTML = (multi ? '<span class="bx">' + BL_CHECK + '</span>' : q.type === 'body' ? '<span class="num">' + (k + 1) + '</span>' : '') + '<span class="t"></span>';
+                b.querySelector('.t').textContent = o.label;
+                b.addEventListener('click', () => choose(k));
+                opts.appendChild(b);
+            });
+            if (q.type === 'body') {
+                const wrap = document.createElement('div');
+                wrap.className = 'bl-body';
+                wrap.innerHTML = bilanBodySvg();
+                zones = Array.from(wrap.querySelectorAll('.zone'));
+                zones.forEach((z) => z.addEventListener('click', () => choose(+z.dataset.k)));
+                wrap.appendChild(opts);
+                inner.appendChild(wrap);
+            } else {
+                inner.appendChild(opts);
+            }
+            const nav = document.createElement('div');
+            nav.className = 'bl-nav';
+            nav.innerHTML = '<button type="button" class="ghost">' + BL_BACK + 'Précédente</button>';
+            nav.querySelector('.ghost').addEventListener('click', () => { if (i > 0) renderBilanQ(i - 1); else renderBilanIntro(); });
+            if (multi) {
+                validate = document.createElement('button');
+                validate.type = 'button';
+                validate.className = 'qz-next';
+                validate.innerHTML = 'Valider' + ARROW_R;
+                validate.addEventListener('click', next);
+                nav.appendChild(validate);
+            }
+            inner.appendChild(nav);
+            paint();
+            paintBilanProg();
+            return;
+        }
+        const nav = document.createElement('div');
+        nav.className = 'bl-nav';
+        nav.innerHTML = '<button type="button" class="ghost">' + BL_BACK + 'Précédente</button>';
+        nav.querySelector('.ghost').addEventListener('click', () => { if (i > 0) renderBilanQ(i - 1); else renderBilanIntro(); });
+        inner.appendChild(nav);
+        paintBilanProg();
+    }
+
+    function renderBilanResult() {
+        bl.cur = bl.qs.length;
+        const inner = blInner();
+        const flags = { urgent: [], doctor: [], warn: [] };
+        const rows = [];
+        bl.qs.forEach((q) => {
+            const a = bl.ans[q.id];
+            if (a == null) return;
+            if (q.type === 'scale') {
+                rows.push([q.short, a + ' / 10']);
+                if (q.flagFrom != null && a >= q.flagFrom) flags[q.flag].push(q.note.replace('{n}', a));
+                return;
+            }
+            const ks = Array.isArray(a) ? a : [a];
+            rows.push([q.short, ks.map((k) => q.options[k].label).join(', ')]);
+            ks.forEach((k) => { const o = q.options[k]; if (o.flag) flags[o.flag].push(o.note || o.label); });
+        });
+        const head = document.createElement('div');
+        head.className = 'bl-res-head';
+        head.innerHTML = '<h2>Votre bilan</h2><p>À montrer ou à raconter au pharmacien : il pourra vous conseiller.</p>';
+        inner.appendChild(head);
+        if (flags.urgent.length) {
+            const al = document.createElement('div');
+            al.className = 'bl-alert';
+            al.innerHTML = BL_FLAG + '<span>Vous avez indiqué un signe qui demande un avis médical sans attendre. Prévenez le pharmacien dès maintenant.</span>';
+            inner.appendChild(al);
+        }
+        const grid = document.createElement('div');
+        grid.className = 'bl-res';
+        const recap = document.createElement('div');
+        recap.className = 'bl-card';
+        recap.innerHTML = '<h3>Vos réponses</h3>';
+        rows.forEach(([k, v]) => {
+            const r = document.createElement('div');
+            r.className = 'bl-row';
+            r.innerHTML = '<span></span><b></b>';
+            r.querySelector('span').textContent = k;
+            r.querySelector('b').textContent = v;
+            recap.appendChild(r);
+        });
+        const fl = document.createElement('div');
+        fl.className = 'bl-card bl-flags';
+        fl.innerHTML = '<h3>Points à signaler</h3>';
+        let any = false;
+        BL_LEVELS.forEach((lv) => {
+            if (!flags[lv.key].length) return;
+            any = true;
+            const h4 = document.createElement('h4');
+            h4.style.setProperty('--lv', lv.c);
+            h4.innerHTML = BL_FLAG + '<span></span>';
+            h4.querySelector('span').textContent = lv.title;
+            const ul = document.createElement('ul');
+            flags[lv.key].forEach((t) => {
+                const li = document.createElement('li');
+                li.style.setProperty('--lv', lv.c);
+                li.style.setProperty('--lt', lv.t);
+                li.textContent = t;
+                ul.appendChild(li);
+            });
+            fl.append(h4, ul);
+        });
+        if (!any) {
+            const pn = document.createElement('p');
+            pn.className = 'bl-none';
+            pn.textContent = 'Aucun des signes de la liste n\'a été indiqué. Le pharmacien reste là pour répondre à vos questions.';
+            fl.appendChild(pn);
+        }
+        grid.append(recap, fl);
+        inner.appendChild(grid);
+        const foot = document.createElement('div');
+        foot.className = 'bl-res-foot';
+        foot.innerHTML = '<div class="bl-note">' + BL_INFO + '<span>Ce bilan n\'est pas un diagnostic : il reprend seulement vos réponses. Seul un professionnel de santé peut évaluer votre situation. Vos réponses ne sont pas enregistrées.</span></div>'
+            + '<div class="row"><button type="button" class="ghost qz-again-b">' + BL_BACK.replace('M19 12H5M11 6l-6 6 6 6', 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4') + 'Recommencer</button>'
+            + '<button type="button" class="qz-next qz-done-b">Terminer</button></div>';
+        foot.querySelector('.ghost').className = 'ghost';
+        foot.querySelector('.ghost').addEventListener('click', () => { bl.ans = {}; renderBilanIntro(); });
+        foot.querySelector('.qz-done-b').addEventListener('click', () => { bl.ans = {}; subLeave('bilan', bl); });
+        inner.appendChild(foot);
+        paintBilanProg();
+    }
+    $('bl-back').addEventListener('click', () => { blStop(); bl.ans = {}; subLeave('bilan', bl); });
 
     // Bouton flottant de la réponse : visible seulement si elle dépasse la carte ; descend, puis remonte au bout.
     function faqCurBody() { return $('fq-card').querySelector('.fq-body:not(.out-next):not(.out-prev)'); }
@@ -2991,6 +3403,7 @@
             show(vd.under);
         }
         if (currentView === 'quiz' || qz.anim) { qzStopAuto(); subReset('quiz', qz); show('ehub'); }
+        if (currentView === 'bilan' || bl.anim) { blStop(); bl.ans = {}; subReset('bilan', bl); show('ehub'); }
         if (currentView === 'ehub' || ev.anim) { subReset('ehub', ev); show('symptom'); }
         if (currentView === 'vlist' || vl.anim) { subReset('vlist', vl); show('symptom'); }
         if (currentView === 'faq' || faq.anim) { subReset('faq', faq); show('symptom'); }
@@ -3116,7 +3529,7 @@
     function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
     function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
 
-    function onSubPage() { return anyDialogOpen() || ['symptom', 'vlist', 'faq', 'ehub', 'quiz', 'video'].includes(currentView); }
+    function onSubPage() { return anyDialogOpen() || ['symptom', 'vlist', 'faq', 'ehub', 'quiz', 'bilan', 'video'].includes(currentView); }
 
     function watchingVideo() {
         return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
