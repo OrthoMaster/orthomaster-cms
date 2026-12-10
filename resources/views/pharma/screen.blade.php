@@ -78,6 +78,10 @@
            (hauteur de la barre d'état retirée), ce qui laisse une bande sous la vidéo. Les calques plein écran noirs
            prennent donc la hauteur réelle de l'écran, mesurée en JS (--app-h, posée seulement en mode application). */
         html.standalone #view-video, html.standalone #screensaver { bottom: auto; height: var(--app-h, 100%); }
+        /* Filets de sécurité : si un reste de bande subsiste, il est noir (fond de la page) et non bleu,
+           et la vidéo d'accueil déborde sous le bas de l'écran plutôt que de s'arrêter avant. */
+        html:has(#view-video.on), html:has(#view-video.on) body,
+        html:has(#screensaver.on), html:has(#screensaver.on) body { background: #000; }
 
         /* --- Boutons --- */
         .btn {
@@ -546,7 +550,7 @@
         /* ===================== ÉCONOMISEUR ===================== */
         #screensaver { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity 1.2s ease; }
         #screensaver.on { opacity: 1; }
-        #screensaver video { width: 100%; height: 100%; object-fit: cover; }
+        #screensaver video { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + var(--sat) + env(safe-area-inset-bottom, 0px)); object-fit: cover; }
         #screensaver .ss-hint {
             position: absolute; left: 50%; bottom: 2.5rem; transform: translateX(-50%);
             padding: .7rem 1.4rem; border-radius: 999px; background: rgba(0, 0, 0, .6);
