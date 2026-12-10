@@ -569,29 +569,37 @@
         .bl-res-head p { margin: 0; color: var(--text-2); font-size: .95rem; }
         .bl-alert { display: flex; gap: .9rem; align-items: center; margin: 0 0 1rem; padding: .8rem 1.1rem; border-radius: 1.1rem; background: #F66C6D; color: #2A0A0B; font-size: .98rem; line-height: 1.45; font-weight: 600; }
         .bl-alert svg { flex: none; width: 1.6rem; height: 1.6rem; }
-        .bl-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-        .bl-card { padding: 1rem 1.3rem; border-radius: 1.4rem; background: var(--card); animation: qz-up .5s cubic-bezier(.22, .8, .24, 1) backwards; }
-        .bl-card + .bl-card { animation-delay: .12s; }
-        .bl-card h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; color: var(--text); }
-        .bl-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-top: 1px solid var(--line); font-size: .92rem; line-height: 1.35; }
-        .bl-row:first-of-type { border-top: 0; }
-        .bl-row span { color: var(--text-2); }
-        .bl-row b { color: var(--text); font-weight: 600; text-align: right; }
-        .bl-flags h4 { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 .3rem; font-size: .9rem; font-weight: 700; color: var(--lv); }
-        .bl-flags h4 svg { width: 1.2rem; height: 1.2rem; }
-        .bl-flags h4 + ul { margin: 0 0 .5rem; padding: 0; list-style: none; }
-        .bl-flags li { margin: .3rem 0; padding: .45rem .8rem; border-left: .25rem solid var(--lv); border-radius: 0 .7rem .7rem 0; background: var(--lt); color: var(--text); font-size: .92rem; line-height: 1.35; }
-        .bl-none { margin: 0; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
-        .bl-res-foot { display: flex; align-items: center; gap: 1.4rem; margin-top: 1.1rem; }
-        .bl-res-foot .bl-note { flex: 1; max-width: none; margin: 0; padding: .7rem 1rem; font-size: .85rem; line-height: 1.4; }
-        .bl-res-foot .row { flex: none; }
-        .bl-res-foot .row { display: flex; gap: 1rem; }
+        /* Points à signaler : une colonne par niveau (bandeau de couleur en tête, signes dessous). */
+        .bl-cols { display: grid; gap: 1.1rem; align-items: start; }
+        .bl-col { border-radius: 1.3rem; background: var(--card); overflow: hidden; animation: qz-up .5s cubic-bezier(.22, .8, .24, 1) backwards; animation-delay: calc(.05s + var(--i, 0) * .1s); }
+        .bl-col h4 { display: flex; align-items: center; gap: .55rem; margin: 0; padding: .8rem 1.1rem; background: var(--lv); color: #1A0D06; font-size: .95rem; font-weight: 800; line-height: 1.25; }
+        .bl-col h4 svg { flex: none; width: 1.2rem; height: 1.2rem; }
+        .bl-col ul { margin: 0; padding: .5rem 1.1rem .8rem; list-style: none; }
+        .bl-col li { position: relative; padding: .55rem 0 .55rem 1.3rem; border-top: 1px solid var(--line); color: var(--text); font-size: .98rem; line-height: 1.35; }
+        .bl-col li:first-child { border-top: 0; }
+        .bl-col li::before { content: ''; position: absolute; left: .1rem; top: 1rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--lv); }
+        .bl-none { padding: 1.4rem 1.6rem; border-radius: 1.3rem; background: var(--card); color: var(--text-2); font-size: 1.05rem; line-height: 1.5; text-align: center; }
+        /* Rappel « pas un diagnostic » : encadré jaune bien visible, titre en gras. */
+        .bl-warn { display: flex; gap: 1rem; align-items: center; margin-top: 1.1rem; padding: 1rem 1.3rem; border: 2px solid #FACB2F; border-radius: 1.2rem; background: rgba(250, 203, 47, .1); }
+        .bl-warn .ic { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #FACB2F; color: #0E2841; }
+        .bl-warn .ic svg { width: 1.5rem; height: 1.5rem; }
+        .bl-warn b { display: block; margin-bottom: .15rem; color: var(--text); font-size: 1.05rem; font-weight: 800; }
+        .bl-warn span { display: block; color: var(--text-2); font-size: .92rem; line-height: 1.45; }
+        .bl-res-foot { display: flex; justify-content: center; gap: 1rem; margin-top: 1.2rem; }
         .bl-res-foot .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: 0 1.4rem; border: 1px solid var(--line); border-radius: 999px;
             background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; }
         .bl-res-foot .ghost svg { width: 1.2rem; height: 1.2rem; }
         .bl-res-foot .ghost:active { background: var(--raised); }
+        /* Fenêtre « Vos réponses ». */
+        .dialog.bl-ans { max-width: 36rem; }
+        .dialog.bl-ans h3 { margin: 0 0 .8rem; }
+        .bl-ans-list { margin-bottom: 1.4rem; }
+        .bl-row { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--line); font-size: .95rem; line-height: 1.35; }
+        .bl-row:first-child { border-top: 0; }
+        .bl-row span { color: var(--text-2); }
+        .bl-row b { color: var(--text); font-weight: 600; text-align: right; }
         #bl-stage { overflow: hidden; padding-top: 1.6rem; padding-bottom: 1.2rem; }
-        @media (prefers-reduced-motion: reduce) { .bl-o, .bl-scale button, .bl-card { animation: none !important; } .bl-body .zone rect { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .bl-o, .bl-scale button, .bl-col { animation: none !important; } .bl-body .zone rect { animation: none; } }
 
         /* Illustrations 2.5D de « J'évalue » (même style que l'accueil Pro : --i1 clair, --i2 couleur, --i3 foncé). */
                 .ev-flag { transform-box: fill-box; transform-origin: 0 100%; animation: ev-flag 1.6s ease-in-out infinite; }
@@ -1174,6 +1182,15 @@
     <div class="dialog">
         <h3 id="info-title"></h3>
         <p id="info-text"></p>
+        <button type="button" class="btn btn-primary btn-block" data-close>Fermer</button>
+    </div>
+</div>
+
+{{-- Bilan personnel : récapitulatif des réponses, à la demande. --}}
+<div class="backdrop" id="dlg-bl-ans" hidden>
+    <div class="dialog bl-ans">
+        <h3>Vos réponses</h3>
+        <div class="bl-ans-list" id="bl-ans-list"></div>
         <button type="button" class="btn btn-primary btn-block" data-close>Fermer</button>
     </div>
 </div>
@@ -2948,7 +2965,7 @@
         });
         const head = document.createElement('div');
         head.className = 'bl-res-head';
-        head.innerHTML = '<h2>Votre bilan</h2><p>À montrer ou à raconter au pharmacien : il pourra vous conseiller.</p>';
+        head.innerHTML = '<h2>Votre bilan</h2><p>Points à signaler au pharmacien : il pourra vous conseiller.</p>';
         inner.appendChild(head);
         if (flags.urgent.length) {
             const al = document.createElement('div');
@@ -2956,55 +2973,55 @@
             al.innerHTML = BL_FLAG + '<span>Vous avez indiqué un signe qui demande un avis médical sans attendre. Prévenez le pharmacien dès maintenant.</span>';
             inner.appendChild(al);
         }
-        const grid = document.createElement('div');
-        grid.className = 'bl-res';
-        const recap = document.createElement('div');
-        recap.className = 'bl-card';
-        recap.innerHTML = '<h3>Vos réponses</h3>';
-        rows.forEach(([k, v]) => {
-            const r = document.createElement('div');
-            r.className = 'bl-row';
-            r.innerHTML = '<span></span><b></b>';
-            r.querySelector('span').textContent = k;
-            r.querySelector('b').textContent = v;
-            recap.appendChild(r);
-        });
-        const fl = document.createElement('div');
-        fl.className = 'bl-card bl-flags';
-        fl.innerHTML = '<h3>Points à signaler</h3>';
-        let any = false;
-        BL_LEVELS.forEach((lv) => {
-            if (!flags[lv.key].length) return;
-            any = true;
-            const h4 = document.createElement('h4');
-            h4.style.setProperty('--lv', lv.c);
-            h4.innerHTML = BL_FLAG + '<span></span>';
-            h4.querySelector('span').textContent = lv.title;
-            const ul = document.createElement('ul');
-            flags[lv.key].forEach((t) => {
-                const li = document.createElement('li');
-                li.style.setProperty('--lv', lv.c);
-                li.style.setProperty('--lt', lv.t);
-                li.textContent = t;
-                ul.appendChild(li);
+        const groups = BL_LEVELS.filter((lv) => flags[lv.key].length);
+        if (groups.length) {
+            const cols = document.createElement('div');
+            cols.className = 'bl-cols';
+            cols.style.gridTemplateColumns = 'repeat(' + groups.length + ', minmax(0, 1fr))';
+            groups.forEach((lv, gi) => {
+                const col = document.createElement('div');
+                col.className = 'bl-col';
+                col.style.setProperty('--lv', lv.c);
+                col.style.setProperty('--i', gi);
+                const h4 = document.createElement('h4');
+                h4.innerHTML = BL_FLAG + '<span></span>';
+                h4.querySelector('span').textContent = lv.title;
+                const ul = document.createElement('ul');
+                flags[lv.key].forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+                col.append(h4, ul);
+                cols.appendChild(col);
             });
-            fl.append(h4, ul);
-        });
-        if (!any) {
+            inner.appendChild(cols);
+        } else {
             const pn = document.createElement('p');
             pn.className = 'bl-none';
             pn.textContent = 'Aucun des signes de la liste n\'a été indiqué. Le pharmacien reste là pour répondre à vos questions.';
-            fl.appendChild(pn);
+            inner.appendChild(pn);
         }
-        grid.append(recap, fl);
-        inner.appendChild(grid);
+        const warn = document.createElement('div');
+        warn.className = 'bl-warn';
+        warn.innerHTML = '<span class="ic">' + BL_INFO + '</span><div><b>Ce bilan n\'est pas un diagnostic</b>'
+            + '<span>Il reprend seulement vos réponses. Seul un professionnel de santé peut évaluer votre situation. Vos réponses ne sont pas enregistrées.</span></div>';
+        inner.appendChild(warn);
         const foot = document.createElement('div');
         foot.className = 'bl-res-foot';
-        foot.innerHTML = '<div class="bl-note">' + BL_INFO + '<span>Ce bilan n\'est pas un diagnostic : il reprend seulement vos réponses. Seul un professionnel de santé peut évaluer votre situation. Vos réponses ne sont pas enregistrées.</span></div>'
-            + '<div class="row"><button type="button" class="ghost qz-again-b">' + BL_BACK.replace('M19 12H5M11 6l-6 6 6 6', 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4') + 'Recommencer</button>'
-            + '<button type="button" class="qz-next qz-done-b">Terminer</button></div>';
-        foot.querySelector('.ghost').className = 'ghost';
-        foot.querySelector('.ghost').addEventListener('click', () => { bl.ans = {}; renderBilanIntro(); });
+        foot.innerHTML = '<button type="button" class="ghost bl-see"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>Voir mes réponses</button>'
+            + '<button type="button" class="ghost bl-again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Recommencer</button>'
+            + '<button type="button" class="qz-next qz-done-b">Terminer</button>';
+        foot.querySelector('.bl-see').addEventListener('click', () => {
+            const list = $('bl-ans-list');
+            list.textContent = '';
+            rows.forEach(([k, v]) => {
+                const r = document.createElement('div');
+                r.className = 'bl-row';
+                r.innerHTML = '<span></span><b></b>';
+                r.querySelector('span').textContent = k;
+                r.querySelector('b').textContent = v;
+                list.appendChild(r);
+            });
+            openDialog('dlg-bl-ans');
+        });
+        foot.querySelector('.bl-again').addEventListener('click', () => { bl.ans = {}; renderBilanIntro(); });
         foot.querySelector('.qz-done-b').addEventListener('click', () => { bl.ans = {}; subLeave('bilan', bl); });
         inner.appendChild(foot);
         paintBilanProg();
