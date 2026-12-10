@@ -527,10 +527,10 @@
             color: var(--text-2); font-size: .95rem; line-height: 1.5; text-align: left; }
         .bl-note svg { flex: none; width: 1.5rem; height: 1.5rem; margin-top: .1rem; color: var(--p); }
         .bl-kicker { display: flex; align-items: center; justify-content: center; gap: .9rem; min-height: 2.8rem; margin: 0 0 .2rem; text-align: center; color: var(--p); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-        .bl-prev { flex: none; width: 2.8rem; height: 2.8rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%;
-            background: var(--card); color: var(--text); transition: background-color .15s, transform .1s; }
+        .bl-prev { flex: none; width: 2.8rem; height: 2.8rem; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%;
+            background: var(--p); color: var(--on-color); transition: background-color .15s, transform .1s; }
         .bl-prev svg { width: 1.3rem; height: 1.3rem; }
-        .bl-prev:active { background: var(--raised); transform: scale(.94); }
+        .bl-prev:active { background: var(--pd); transform: scale(.94); }
         .bl-sub { margin: -1.3rem 0 1.6rem; text-align: center; color: var(--text-2); font-size: 1rem; }
         .bl-opts { display: grid; gap: 1rem; }
         .bl-o { position: relative; display: flex; align-items: center; justify-content: center; gap: .8rem; min-height: 5.4rem; padding: 1rem 1.3rem; border: 2px solid var(--line);
