@@ -585,10 +585,14 @@
         .qp-phase-head { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6rem; padding: 0 .4rem 1.6rem; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
         /* Nom de la phase + bouton ⓘ (informations de la phase). */
         .qp-phase-title { display: inline-flex; align-items: center; gap: .55rem; }
-        .qp-head-info { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; border: 1.5px solid rgba(250, 203, 47, .55); border-radius: 50%;
-            background: rgba(250, 203, 47, .14); color: #FACB2F; display: flex; align-items: center; justify-content: center; transition: transform .15s, background-color .2s; }
-        .qp-head-info svg { width: 1.35rem; height: 1.35rem; }
-        .qp-head-info:active { transform: scale(.92); background: rgba(250, 203, 47, .28); }
+        /* Pastille pleine, discrète, à la hauteur du texte du titre ; « i » épais au centre. */
+        .qp-head-info { position: relative; flex: none; width: 1.9rem; height: 1.9rem; padding: 0; border: 0; border-radius: 50%;
+            background: rgba(255, 255, 255, .12); color: var(--text); display: flex; align-items: center; justify-content: center;
+            transition: transform .15s, background-color .2s, color .2s; }
+        /* Zone de toucher agrandie (3rem) sans grossir la pastille. */
+        .qp-head-info::before { content: ''; position: absolute; inset: -.55rem; }
+        .qp-head-info svg { width: 1.05rem; height: 1.05rem; }
+        .qp-head-info:active { transform: scale(.9); background: var(--ph); color: var(--on-color); }
 
         /* Fenêtre « informations de la phase » : un seul panneau ; le pictogramme 2.5D est posé dans le coin bas droit
            (le texte lui laisse la place), sans fond à part. */
@@ -957,7 +961,8 @@
         .dlg-scroll { flex: 1; min-height: 0; overflow-y: auto; }
         .srch-row { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.6rem; padding: .6rem .3rem; border: 0; border-bottom: 1px solid var(--qc-border); background: none; text-align: left; }
         .srch-row b { display: block; font-size: 1.05rem; color: var(--qc-text); font-weight: 600; }
-        .srch-row b mark { background: #FACB2F; color: var(--on-color); border-radius: 3px; }
+        /* Passage trouvé : surlignage discret (jaune à 26 %), le texte garde sa couleur. */
+        .srch-row b mark { background: rgba(250, 203, 47, .26); color: inherit; border-radius: .2rem; padding: 0 .08em; box-shadow: inset 0 -2px 0 rgba(250, 203, 47, .55); }
         /* Chemin complet jusqu'à l'option, chaque étape dans la teinte de sa section (Zone, Type de pathologie, Patient). */
         .srch-path { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .4rem; }
         .srch-path .crumb { padding: .15rem .55rem; border: 1px solid var(--strong, var(--line)); border-radius: 999px; background: var(--soft, var(--raised)); color: var(--txt, var(--text)); font-size: .8rem; font-weight: 500; }
