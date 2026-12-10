@@ -812,6 +812,14 @@
         },
     ];
 
+    @if (!empty($demoVideo))
+    // Local seulement (public/pharma-app/demo/video.mp4 présent) : vidéo de démonstration sur
+    // « Mal de dos › Conseils au quotidien », avec des chapitres répartis sur la durée réelle de la vidéo.
+    SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge', src: @json($demoVideo),
+        chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'],
+        spread: true } };
+    @endif
+
     const $ = (id) => document.getElementById(id);
     const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };
 
@@ -1353,8 +1361,10 @@
         $('vd-kicker').textContent = sym.title + ' · ' + label;
         $('vd-title').textContent = content.title || label;
 
-        vd.chapters = (content.chapters || []).filter((c) => c && c.title != null).map((c) => ({ t: Math.max(0, +c.t || 0), title: String(c.title) }))
+        vd.chapters = (content.chapters || []).filter((c) => c && (typeof c === 'string' || c.title != null))
+            .map((c) => typeof c === 'string' ? { t: 0, title: c } : { t: Math.max(0, +c.t || 0), title: String(c.title) })
             .sort((a, b) => a.t - b.t);
+        vd.spread = !!content.spread;
         vd.cur = -1;
         const has = vd.chapters.length > 0;
         $('vd-stage').classList.toggle('no-ch', !has);
@@ -1480,7 +1490,15 @@
     }
 
     vdVideo.addEventListener('timeupdate', paintVideo);
-    vdVideo.addEventListener('loadedmetadata', () => { renderTicks(); paintVideo(); });
+    vdVideo.addEventListener('loadedmetadata', () => {
+        // Démo locale : chapitres sans temps, répartis à parts égales sur la durée de la vidéo.
+        if (vd.spread && isFinite(vdVideo.duration)) {
+            vd.chapters.forEach((c, i) => { c.t = Math.round(vdVideo.duration * i / vd.chapters.length); });
+            renderChapterList();
+        }
+        renderTicks();
+        paintVideo();
+    });
     vdVideo.addEventListener('play', () => { vdPlayer.classList.add('playing'); vdPlayer.classList.remove('ended'); paintVideo(); showUi(); });
     vdVideo.addEventListener('pause', () => { vdPlayer.classList.remove('playing'); vdPlayer.classList.add('ui'); paintVideo(); });
     vdVideo.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
