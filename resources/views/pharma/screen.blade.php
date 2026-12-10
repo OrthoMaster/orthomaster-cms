@@ -291,9 +291,12 @@
         /* Sans vignette (pas encore d'image dans le CMS) : aplat neutre, filet de la couleur du symptôme en bas. */
         .vl-thumb.none { border: 1px solid var(--line); }
         .vl-thumb.none::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .15rem; background: var(--p); opacity: .8; }
-        .vl-play { position: absolute; left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; display: flex; align-items: center; justify-content: center;
-            border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--on-color); transition: transform .2s ease; }
-        .vl-play svg { width: 1.6rem; height: 1.6rem; margin-left: .15rem; }
+        /* Lecture : rond sombre translucide cerclé de la couleur du symptôme, triangle blanc centré à l'œil.
+           À l'appui, le rond se remplit de la couleur du symptôme. */
+        .vl-play { position: absolute; left: 50%; top: 50%; width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--p); border-radius: 50%; background: rgba(14, 40, 65, .55); color: #fff;
+            transition: transform .2s ease, background-color .15s ease, color .15s ease; }
+        .vl-play svg { width: 2.3rem; height: 2.3rem; }
         .vl-dur { position: absolute; right: .6rem; bottom: .6rem; padding: .2rem .65rem; border-radius: 999px; background: rgba(14, 40, 65, .85);
             color: #fff; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
         .vl-title { margin: 0 .15rem; font-size: 1.05rem; line-height: 1.35; font-weight: 600;
@@ -311,7 +314,7 @@
         /* Vignettes dans l'ordre de lecture, 60 ms d'écart (--i posé en JS, plafonné). */
         #view-vlist.open .vl-card { transition-delay: calc(.4s + var(--i, 0) * .06s); }
         #view-vlist.open .vl-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
-        #view-vlist.open .vl-card:active .vl-play { transform: scale(1.08); }
+        #view-vlist.open .vl-card:active .vl-play { transform: scale(1.08); background: var(--p); color: var(--on-color); }
         /* Sortie : tout s'efface vite et d'un bloc, puis l'écran se referme sur la carte. */
         #view-vlist.closing .sy-back, #view-vlist.closing .sy-head h1, #view-vlist.closing .sy-head p, #view-vlist.closing .vl-card {
             opacity: 0; transform: scale(.98); transition: opacity .18s ease, transform .25s ease; transition-delay: 0s; }
@@ -1604,6 +1607,8 @@
      * Toucher une vignette ouvre l'écran vidéo depuis elle ; Retour referme la liste sur la carte de la rubrique.
      */
     const VL_IN_MS = 600, VL_OUT_MS = 460;
+    // Triangle dont le centre de gravité (et non la boîte) est au milieu du rond, comme le bouton du lecteur.
+    const VL_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.2v9.6a.8.8 0 0 0 1.22.68l7.68-4.8a.8.8 0 0 0 0-1.36L10.72 6.52A.8.8 0 0 0 9.5 7.2z"/></svg>';
     const vl = { anim: false, fromEl: null, seq: 0, sym: null, label: '' };
 
     function openList(content, sym, label, fromEl) {
@@ -1655,7 +1660,7 @@
             card.type = 'button';
             card.className = 'vl-card';
             card.style.setProperty('--i', Math.min(i, 9));
-            card.innerHTML = '<span class="vl-thumb"><span class="vl-play">' + VD_ICON.play + '</span><span class="vl-dur"></span></span><span class="vl-title"></span>';
+            card.innerHTML = '<span class="vl-thumb"><span class="vl-play">' + VL_PLAY + '</span><span class="vl-dur"></span></span><span class="vl-title"></span>';
             const thumb = card.querySelector('.vl-thumb');
             if (item.poster) {
                 const img = document.createElement('img');
