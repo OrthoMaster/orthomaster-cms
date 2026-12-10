@@ -262,7 +262,11 @@ class DashboardPharmaController extends Controller
      */
     public function settings()
     {
-        return view('dashboard.pharma.settings', ['settings' => PharmaSetting::current()]);
+        return view('dashboard.pharma.settings', [
+            'settings' => PharmaSetting::current(),
+            'screenVersion' => \App\Http\Controllers\PharmaScreenController::version(),
+            'screenRelease' => \App\Http\Controllers\PharmaScreenController::release(),
+        ]);
     }
 
     /**

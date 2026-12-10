@@ -74,6 +74,14 @@
         :root { --sat: env(safe-area-inset-top, 0px); }
         .view { position: fixed; inset: 0; display: none; border-top: var(--sat) solid transparent; }
         .view.on { display: flex; }
+        /* Application posée sur l'écran d'accueil : iOS arrête parfois les calques fixes avant le bas de l'écran
+           (hauteur de la barre d'état retirée), ce qui laisse une bande sous la vidéo. Les calques plein écran noirs
+           prennent donc la hauteur réelle de l'écran, mesurée en JS (--app-h, posée seulement en mode application). */
+        html.standalone #view-video, html.standalone #screensaver { bottom: auto; height: var(--app-h, 100%); }
+        /* Filets de sécurité : si un reste de bande subsiste, il est noir (fond de la page) et non bleu,
+           et la vidéo d'accueil déborde sous le bas de l'écran plutôt que de s'arrêter avant. */
+        html:has(#view-video.on), html:has(#view-video.on) body,
+        html:has(#screensaver.on), html:has(#screensaver.on) body { background: #000; }
 
         /* --- Boutons --- */
         .btn {
@@ -337,7 +345,7 @@
 
 
         /* Barre de commandes : seulement en pause. */
-        .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
+        .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: calc(1.4rem + env(safe-area-inset-bottom, 0px)); z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
             transition: opacity .3s, transform .3s, right .45s cubic-bezier(.22, .8, .24, 1); }
         /* Fin de vidéo : la barre reste (revenir en arrière, choisir un moment), avec « Revoir » au centre. */
         .vd-player.playing .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
@@ -542,7 +550,7 @@
         /* ===================== ÉCONOMISEUR ===================== */
         #screensaver { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 0; transition: opacity 1.2s ease; }
         #screensaver.on { opacity: 1; }
-        #screensaver video { width: 100%; height: 100%; object-fit: cover; }
+        #screensaver video { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% + var(--sat) + env(safe-area-inset-bottom, 0px)); object-fit: cover; }
         #screensaver .ss-hint {
             position: absolute; left: 50%; bottom: 2.5rem; transform: translateX(-50%);
             padding: .7rem 1.4rem; border-radius: 999px; background: rgba(0, 0, 0, .6);
@@ -785,6 +793,21 @@
 <script>
 (function () {
     'use strict';
+
+    // Mode application (iPad, écran d'accueil) : hauteur réelle de l'écran pour les calques vidéo plein écran.
+    // screen.width/height sont fixes (portrait) sur iOS : on prend la plus petite en paysage, la plus grande en portrait.
+    if (window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) {
+        const root = document.documentElement;
+        root.classList.add('standalone');
+        const fitApp = () => {
+            const a = screen.width, b = screen.height;
+            const full = innerWidth > innerHeight ? Math.min(a, b) : Math.max(a, b);
+            root.style.setProperty('--app-h', Math.max(full, innerHeight) + 'px');
+        };
+        fitApp();
+        addEventListener('resize', fitApp);
+        addEventListener('orientationchange', () => setTimeout(fitApp, 300));
+    }
 
     const API = '/api/pharma';
     const BASE = @json($base);

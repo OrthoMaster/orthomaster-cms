@@ -38,6 +38,24 @@
             </div>
         @endif
 
+        {{-- ===================== VERSION ===================== --}}
+        {{-- À comparer avec la version affichée en bas à droite de chaque écran. --}}
+        <div class="panel panel-bordered">
+            <div class="panel-heading"><h3 class="panel-title">Version des écrans</h3></div>
+            <div class="panel-body">
+                <p style="margin: 0 0 .4rem; font-size: 1.6rem">
+                    Version actuelle : <b>{{ $screenRelease['label'] }}</b>
+                    @if ($screenRelease['date'])
+                        <span class="text-muted" style="font-size: 1.3rem">du {{ $screenRelease['date']->locale('fr')->isoFormat('D MMM YYYY à HH:mm') }}</span>
+                    @endif
+                </p>
+                <p class="text-muted" style="margin: 0">
+                    La même version s'affiche en bas à droite de chaque écran. Les écrans se mettent à jour d'eux-mêmes
+                    dans les minutes qui suivent, dès qu'ils sont au repos. Empreinte : <code>{{ $screenVersion }}</code>
+                </p>
+            </div>
+        </div>
+
         {{-- ===================== QR PHARMACIEN ===================== --}}
         <div class="panel panel-bordered">
             <div class="panel-heading"><h3 class="panel-title">QR pharmacien (mode privé)</h3></div>
