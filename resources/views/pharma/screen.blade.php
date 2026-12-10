@@ -397,18 +397,14 @@
 
         /* ===== « J'évalue » (#view-ehub) : deux entrées, le bilan personnel et le quiz ===== */
         .ev-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge) 3rem; }
-        .ev-grid { display: grid; grid-template-columns: repeat(2, 27rem); gap: 2rem; }
-        .ev-card { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 1.8rem;
-            background: var(--card); color: var(--text); text-align: left; }
-        .ev-art { height: 15rem; border-radius: 1.2rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
-        .ev-art svg { width: 100%; height: 100%; display: block; }
-        .ev-txt { padding: 0 .4rem; }
-        .ev-txt b { display: block; font-size: 1.45rem; line-height: 1.2; font-weight: 700; }
-        .ev-txt span { display: block; margin-top: .4rem; color: var(--text-2); font-size: .95rem; line-height: 1.45; }
-        .ev-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding: 0 .4rem; }
-        .ev-tag { padding: .3rem .85rem; border: 1.5px solid var(--p); border-radius: 999px; color: var(--p); font-size: .8rem; font-weight: 700; }
-        .ev-go { width: 3.1rem; height: 3.1rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--p); color: var(--on-color); }
-        .ev-go svg { width: 1.4rem; height: 1.4rem; }
+        /* Même construction que l'accueil Pro : grande carte illustrée, titre et légende dessous. */
+        .ev-grid { display: flex; align-items: flex-start; justify-content: center; gap: 2.5rem; }
+        .ev-tile { display: flex; flex-direction: column; align-items: center; width: 31rem; }
+        .ev-card { position: relative; width: 100%; height: 21rem; padding: 0; border: 0; border-radius: 2rem; overflow: hidden; background: var(--pl);
+            display: flex; align-items: center; justify-content: center; }
+        .ev-card svg.ph { width: 88%; height: 88%; overflow: visible; }
+        .ev-tile h2 { margin: 1.3rem 0 0; font-size: 1.9rem; line-height: 1.2; font-weight: 700; color: var(--text); text-align: center; }
+        .ev-tile p { margin: .35rem 0 0; max-width: 26rem; font-size: .95rem; color: var(--text-2); text-align: center; }
         .sub-view.open .ev-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
 
         /* ===== Quiz (#view-quiz) : une question, quatre réponses ; après le choix, correction et explication ===== */
@@ -517,8 +513,7 @@
         .qz-end .score b { color: var(--text); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 
         /* Illustrations 2.5D de « J'évalue » (même style que l'accueil Pro : --i1 clair, --i2 couleur, --i3 foncé). */
-        .ev-art svg.ph { width: 92%; height: 92%; overflow: visible; align-self: center; }
-        .ev-flag { transform-box: fill-box; transform-origin: 0 100%; animation: ev-flag 1.6s ease-in-out infinite; }
+                .ev-flag { transform-box: fill-box; transform-origin: 0 100%; animation: ev-flag 1.6s ease-in-out infinite; }
         @keyframes ev-flag { 50% { transform: skewY(-8deg) scaleX(.9); } }
         .ev-pencil { animation: ev-pencil 4.5s ease-in-out infinite; }
         @keyframes ev-pencil { 0%, 100% { transform: translate(0, 0) rotate(0); } 15% { transform: translate(-6px, 18px) rotate(-6deg); } 30% { transform: translate(4px, 18px); }
@@ -2254,13 +2249,13 @@
             + '<path d="M134 62h12l-6 11z" fill="#F3D3B0"/><path d="M138 69.5h4l-2 3.5z" fill="#2B3A4A"/>'
             + '</g></g>'
             + '</svg>',
-        // Quiz : grande bulle « ? », quatre réponses en pastilles, l'une devient verte ; ampoule qui s'illumine.
+        // Quiz : grande bulle de question, quatre réponses en pastilles, l'une devient verte ; ampoule qui s'illumine.
         quiz: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
             + '<ellipse class="ph-shadow" cx="96" cy="122" rx="40" ry="4.5" fill="rgba(2,10,20,.4)"/>'
             + '<g class="ph-board">'
             + '<path d="M58 12h68a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H86l-12 10v-10H58a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="var(--i3)" transform="translate(3 4)"/>'
             + '<path d="M58 12h68a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H86l-12 10v-10H58a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="var(--i2)"/>'
-            + '<path d="M84 30a8 8 0 1 1 12 6.9c-2.4 1.4-3.6 2.6-3.6 5.1v1.3" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="92.4" cy="52" r="3.2" fill="#FFFFFF"/>'
+            + '<rect x="62" y="27" width="60" height="7" rx="3.5" fill="#FFFFFF"/><rect x="62" y="40" width="42" height="7" rx="3.5" fill="#FFFFFF" opacity=".75"/>'
             + [[52, 80], [100, 80], [52, 98], [100, 98]].map((q, k) => {
                 const [x, y] = q, hit = k === 1;
                 return '<rect x="' + (x + 1.5) + '" y="' + (y + 2.5) + '" width="44" height="14" rx="7" fill="var(--i3)" opacity=".55"/>'
@@ -2287,32 +2282,38 @@
         $('ev-sub').textContent = sym.title + ' · faites le point en quelques minutes';
         const n = content.quiz && content.quiz.questions ? content.quiz.questions.length : 0;
         const entries = [
-            { key: 'bilan', title: 'Mon bilan personnel', sub: 'Quelques questions simples sur votre douleur, pour préparer l\'échange avec le pharmacien.', tag: 'Environ 2 min' },
-            { key: 'quiz', title: 'Le quiz du dos', sub: 'Testez vos connaissances et découvrez les bons réflexes au quotidien.', tag: n + ' questions' },
+            { key: 'bilan', title: 'Mon bilan personnel', sub: 'Quelques questions simples sur votre douleur, pour préparer l\'échange avec le pharmacien.' },
+            { key: 'quiz', title: 'Le quiz du dos', sub: 'Testez vos connaissances et découvrez les bons réflexes au quotidien.' },
         ];
         const grid = $('ev-grid');
         grid.textContent = '';
         entries.forEach((e, i) => {
+            const tile = document.createElement('div');
+            tile.className = 'ev-tile';
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'ev-card sv-item';
             card.style.setProperty('--i', i * 2);
-            card.innerHTML = '<span class="ev-art"></span><span class="ev-txt"><b></b><span></span></span><span class="ev-meta"><span class="ev-tag"></span><span class="ev-go">' + ARROW_R + '</span></span>';
-            const art = card.querySelector('.ev-art');
-            art.innerHTML = EV_ILLUSTRATIONS[e.key]();
-            const ph = art.querySelector('svg.ph');
+            card.innerHTML = EV_ILLUSTRATIONS[e.key]();
+            const ph = card.querySelector('svg.ph');
             ph.style.setProperty('--i1', mixHex('#FFFFFF', sym.c1, .5));
             ph.style.setProperty('--i2', sym.c1);
             ph.style.setProperty('--i3', mixHex(sym.c1, '#0E2841', .55));
-            card.querySelector('b').textContent = e.title;
-            card.querySelector('.ev-txt span').textContent = e.sub;
-            card.querySelector('.ev-tag').textContent = e.tag;
+            const h = document.createElement('h2');
+            h.className = 'sv-item';
+            h.style.setProperty('--i', 4 + i);
+            h.textContent = e.title;
+            const ptx = document.createElement('p');
+            ptx.className = 'sv-item';
+            ptx.style.setProperty('--i', 5 + i);
+            ptx.textContent = e.sub;
+            tile.append(card, h, ptx);
             card.addEventListener('click', () => {
                 if (ev.anim || qz.anim) return;
                 if (e.key === 'quiz' && n) openQuiz(content.quiz, sym, card);
                 else info(e.title, 'Le bilan personnel arrive bientôt sur cet écran.');
             });
-            grid.appendChild(card);
+            grid.appendChild(tile);
         });
         subOpen('ehub', ev, fromEl);
     }
@@ -2540,7 +2541,7 @@
         end.innerHTML = '<div class="qz-badge">' + badgeSvg(tier) + '</div>'
             + '<span class="tier"></span><h2></h2><p class="score"><b></b> bonnes réponses</p><p class="msg"></p>'
             + '<div class="row"><button type="button" class="ghost qz-again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Recommencer</button>'
-            + '<button type="button" class="qz-next qz-done"><span>Terminer</span>' + ARROW_R + '</button></div>';
+            + '<button type="button" class="qz-next qz-done"><span>Terminer</span></button></div>';
         end.querySelector('.tier').textContent = 'Badge ' + tier.name;
         end.querySelector('h2').textContent = tier.title;
         end.querySelector('.score b').textContent = score + ' / ' + n;
