@@ -2250,7 +2250,7 @@
             card.addEventListener('click', (e) => {
                 if (car.moved) { e.preventDefault(); return; }
                 if (vl.anim || vd.anim || !item.src) return;
-                if (i !== Math.round(car.pos)) { carouselGo(i); return; }
+                if (i !== carIndex()) { carouselGo(Math.round(car.pos) + carWrap(i - Math.round(car.pos))); return; }
                 openVideo(item, vl.sym, vl.label, thumb, 'vlist');
             });
             sc.appendChild(card);
@@ -2269,12 +2269,25 @@
         const first = $('vl-scroll').firstElementChild;
         return first ? first.offsetWidth * .84 : 1;
     }
+    // Boucle : après la dernière vignette revient la première (et avant la première, la dernière), dès 3 vidéos.
+    function carCount() { return $('vl-scroll').children.length; }
+    function carLoop() { return carCount() >= 3; }
+    function carWrap(d) {
+        const n = carCount();
+        if (!carLoop()) return d;
+        return ((d % n) + n + n / 2) % n - n / 2;
+    }
+    function carIndex() {
+        const n = carCount(), r = Math.round(car.pos);
+        return carLoop() ? ((r % n) + n) % n : Math.max(0, Math.min(n - 1, r));
+    }
     function paintCarousel() {
         const slides = $('vl-scroll').children, step = carStep();
         Array.from(slides).forEach((el, k) => {
-            const d = k - car.pos, ad = Math.abs(d), c = Math.min(ad, 2);
+            const d = carWrap(k - car.pos), ad = Math.abs(d), c = Math.min(ad, 2);
             const x = Math.sign(d) * (c * step + Math.max(0, ad - 2) * step * .3);
-            const rot = -Math.max(-1.4, Math.min(1.4, d)) * 24;
+            // Bord extérieur qui s'éloigne (la vignette regarde vers le centre), comme une pochette qu'on feuillette.
+            const rot = Math.max(-1.4, Math.min(1.4, d)) * 22;
             el.style.transform = 'translateX(' + x.toFixed(1) + 'px) translateZ(' + (-c * 120).toFixed(0) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + (1 - c * .08).toFixed(3) + ')';
             el.style.opacity = ad > 2.4 ? '0' : (1 - Math.min(ad, 1.6) * .42).toFixed(3);
             el.style.zIndex = String(100 - Math.round(ad * 10));
@@ -2282,7 +2295,7 @@
             el.style.setProperty('--d', Math.min(1, ad).toFixed(3));
             el.classList.toggle('cur', ad < .5);
         });
-        vl.cur = Math.round(car.pos);
+        vl.cur = carIndex();
     }
     function carAnimate() {
         cancelAnimationFrame(car.raf);
@@ -2294,15 +2307,21 @@
             const acc = (car.target - car.pos) * 140 - car.vel * 22;
             car.vel += acc * dt;
             car.pos += car.vel * dt;
-            if (Math.abs(car.target - car.pos) < .001 && Math.abs(car.vel) < .01) { car.pos = car.target; car.vel = 0; paintCarousel(); return; }
+            if (Math.abs(car.target - car.pos) < .001 && Math.abs(car.vel) < .01) {
+                // Arrivé : on ramène la position dans [0, n) (rien ne bouge à l'écran, la boucle est la même).
+                car.pos = car.target = carLoop() ? carIndex() : car.target;
+                car.vel = 0;
+                paintCarousel();
+                return;
+            }
             paintCarousel();
             car.raf = requestAnimationFrame(tick);
         };
         car.raf = requestAnimationFrame(tick);
     }
     function carouselGo(i) {
-        const n = $('vl-scroll').children.length;
-        car.target = Math.max(0, Math.min(n - 1, i));
+        const n = carCount();
+        car.target = carLoop() ? i : Math.max(0, Math.min(n - 1, i));
         if (reducedMotion()) { car.pos = car.target; car.vel = 0; paintCarousel(); return; }
         carAnimate();
     }
@@ -2326,7 +2345,7 @@
             const n = sc.children.length, step = carStep();
             let p = d.pos - dx / step;
             // Résistance au-delà de la première et de la dernière vignette.
-            if (p < 0) p *= .35; else if (p > n - 1) p = n - 1 + (p - n + 1) * .35;
+            if (!carLoop()) { if (p < 0) p *= .35; else if (p > n - 1) p = n - 1 + (p - n + 1) * .35; }
             const now = performance.now(), dt = Math.max(1, now - d.lastT);
             d.v = -(e.clientX - d.lastX) / step / (dt / 1000);
             d.lastX = e.clientX;
@@ -2341,7 +2360,8 @@
             if (!car.moved) { carouselGo(Math.round(car.pos)); return; }
             car.vel = Math.max(-12, Math.min(12, d.v));
             const n = sc.children.length;
-            car.target = Math.max(0, Math.min(n - 1, Math.round(car.pos + car.vel * .18)));
+            const t = Math.round(car.pos + car.vel * .18);
+            car.target = carLoop() ? t : Math.max(0, Math.min(n - 1, t));
             carAnimate();
             setTimeout(() => { car.moved = false; }, 60);
         };
@@ -2358,7 +2378,7 @@
             car.vel = 0;
             const n = sc.children.length, step = carStep();
             const px = e.deltaMode === 1 ? delta * 32 : delta;
-            car.pos = Math.max(-.35, Math.min(n - .65, car.pos + px / step));
+            car.pos = carLoop() ? car.pos + px / step : Math.max(-.35, Math.min(n - .65, car.pos + px / step));
             paintCarousel();
             clearTimeout(wheelEnd);
             wheelEnd = setTimeout(() => carouselGo(Math.round(car.pos)), 140);
