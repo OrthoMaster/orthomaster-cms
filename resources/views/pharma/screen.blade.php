@@ -463,23 +463,35 @@
             background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; }
         .qz-end .ghost svg { width: 1.2rem; height: 1.2rem; }
         .qz-end .ghost:active { background: var(--raised); }
-        /* Réaction à chaque réponse : un tampon qui saute au-dessus de la question (bravo, ou encouragement),
-           avec des étincelles (bonne réponse) ou des bulles (mauvaise) ; il s'efface seul. */
-        .qz-burst { position: absolute; left: 50%; top: 2.5rem; z-index: 3; width: 0; height: 0; pointer-events: none; }
-        .qz-burst .st { position: absolute; left: -4.5rem; top: -4.5rem; width: 9rem; height: 9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
-            border-radius: 50%; background: var(--ok); color: var(--on-color); box-shadow: 0 0 0 .5rem rgba(115, 207, 75, .25), 0 1rem 2.5rem rgba(0, 0, 0, .35);
-            animation: qz-stamp 1.25s cubic-bezier(.34, 1.5, .5, 1) both; }
-        .qz-burst.ko .st { background: #FB8D40; box-shadow: 0 0 0 .5rem rgba(251, 141, 64, .25), 0 1rem 2.5rem rgba(0, 0, 0, .35); }
-        .qz-burst .st svg { width: 3.4rem; height: 3.4rem; }
-        .qz-burst .st b { font-size: 1.05rem; font-weight: 800; letter-spacing: .01em; }
-        .qz-burst .pt { position: absolute; left: -.4rem; top: -.4rem; width: .8rem; height: .8rem; opacity: 0; animation: qz-spark .9s cubic-bezier(.2, .7, .3, 1) .12s forwards; }
-        .qz-burst .pt.star { clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 1.3rem; height: 1.3rem; left: -.65rem; top: -.65rem; }
-        .qz-burst .pt.dot { border-radius: 50%; }
-        .qz-burst .bb { position: absolute; width: 1rem; height: 1rem; border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; opacity: 0; animation: qz-bubble 1.1s ease-out forwards; }
-        @keyframes qz-stamp { 0% { opacity: 0; transform: scale(.3) rotate(-18deg); } 22% { opacity: 1; transform: scale(1.08) rotate(4deg); } 34% { transform: scale(1) rotate(0); }
-            78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.85) translateY(-1rem); } }
-        @keyframes qz-spark { 0% { opacity: 1; transform: translate(0, 0) scale(.4) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); } }
-        @keyframes qz-bubble { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--x), -5.5rem) scale(1.1); } }
+        /* Réaction à chaque réponse, au centre de l'écran : voile sombre léger, disque qui rebondit, coche (ou croix)
+           qui se trace, ondes qui s'élargissent ; confettis pour une bonne réponse. Tout s'efface seul
+           (1,4 s) et ne bloque pas les touchers. */
+        .qz-fb { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; pointer-events: none;
+            background: rgba(8, 22, 38, .72); animation: qz-fb-bg 1.4s ease both; }
+        .qz-fb .box { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .qz-fb .disk { position: relative; width: 9.5rem; height: 9.5rem; animation: qz-fb-pop 1.4s cubic-bezier(.34, 1.56, .5, 1) both; }
+        .qz-fb.ko .disk { animation-name: qz-fb-pop-ko; }
+        .qz-fb .disk svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+        .qz-fb .fill { fill: var(--ok); }
+        .qz-fb.ko .fill { fill: #FB8D40; }
+        .qz-fb .mark { fill: none; stroke: #FFFFFF; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 80;
+            animation: qz-fb-draw .35s cubic-bezier(.4, 0, .2, 1) .3s forwards; }
+        .qz-fb .wave { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ok); opacity: 0; animation: qz-fb-wave 1s ease-out .2s forwards; }
+        .qz-fb .wave + .wave { animation-delay: .4s; }
+        .qz-fb.ko .wave { border-color: #FB8D40; }
+        .qz-fb b { color: #FFFFFF; font-size: 2.2rem; font-weight: 800; letter-spacing: .01em; text-shadow: 0 .2rem 1rem rgba(0, 0, 0, .35); animation: qz-fb-txt 1.4s cubic-bezier(.22, .8, .24, 1) both; }
+        .qz-fb small { margin-top: -.6rem; color: rgba(255, 255, 255, .8); font-size: 1rem; font-weight: 600; animation: qz-fb-txt 1.4s cubic-bezier(.22, .8, .24, 1) .05s both; }
+        .qz-fb .cf { position: absolute; left: 50%; top: 4.75rem; width: .7rem; height: 1.1rem; margin: -.55rem 0 0 -.35rem; border-radius: .2rem; opacity: 0;
+            animation: qz-fb-cf 1.15s cubic-bezier(.15, .6, .35, 1) .2s forwards; }
+        .qz-fb .cf.round { width: .8rem; height: .8rem; border-radius: 50%; }
+        @keyframes qz-fb-bg { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes qz-fb-pop { 0% { opacity: 0; transform: scale(.3); } 22% { opacity: 1; transform: scale(1.08); } 32% { transform: scale(1); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
+        @keyframes qz-fb-pop-ko { 0% { opacity: 0; transform: scale(.3); } 22% { opacity: 1; transform: scale(1.05); } 30% { transform: scale(1) rotate(-6deg); } 38% { transform: rotate(5deg); }
+            46% { transform: rotate(-3deg); } 54% { transform: rotate(0); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
+        @keyframes qz-fb-draw { to { stroke-dashoffset: 0; } }
+        @keyframes qz-fb-wave { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+        @keyframes qz-fb-txt { 0% { opacity: 0; transform: translateY(.8rem); } 25%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-.4rem); } }
+        @keyframes qz-fb-cf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
 
         /* Badge final, selon le score : bronze, argent, or, saphir, rubis. Médaille 2.5D à facettes, rubans à la
            couleur du symptôme ; elle tombe en tournant, puis flotte, un reflet la traverse, des étincelles scintillent. */
@@ -512,8 +524,8 @@
         .ev-glow { transform-box: fill-box; transform-origin: center; animation: ev-glow 2.4s ease-in-out infinite; }
         @keyframes ev-glow { 50% { opacity: .25; transform: scale(1.25); } }
         @media (prefers-reduced-motion: reduce) {
-            .qz-burst, .bd-medal, .bd-shadow, .bd-shine, .bd-spark, .ev-flag, .ev-pencil, .ev-chip, .ev-chipdot, .ev-glow { animation: none !important; }
-            .qz-burst { display: none; } .bd-spark { opacity: 1; }
+            .bd-medal, .bd-shadow, .bd-shine, .bd-spark, .ev-flag, .ev-pencil, .ev-chip, .ev-chipdot, .ev-glow { animation: none !important; }
+            .bd-spark { opacity: 1; }
         }
 
         .qz-confetti { position: absolute; left: 50%; top: 6rem; width: 0; height: 0; pointer-events: none; }
@@ -525,7 +537,7 @@
         @keyframes qz-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-.5rem); } 40% { transform: translateX(.45rem); } 60% { transform: translateX(-.3rem); } 80% { transform: translateX(.15rem); } }
         @keyframes qz-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
         @media (prefers-reduced-motion: reduce) {
-            .qz-inner.in, .qz-a, .qz-explain, .qz-burst .st, .qz-answers.done .qz-a.ok.picked, .qz-answers.done .qz-a.ko, .qz-confetti i { animation: none !important; }
+            .qz-inner.in, .qz-a, .qz-explain, .qz-answers.done .qz-a.ok.picked, .qz-answers.done .qz-a.ko, .qz-confetti i { animation: none !important; }
         }
 
         /* ===== Vidéo d'une rubrique (#view-video) =====
@@ -2399,40 +2411,33 @@
         });
     }
 
-    const QZ_BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
     function quizBurst(ok) {
         if (reducedMotion()) return;
-        $('qz-inner').querySelectorAll('.qz-burst').forEach((el) => el.remove());
-        const bx = document.createElement('div');
-        bx.className = 'qz-burst' + (ok ? '' : ' ko');
+        document.querySelectorAll('.qz-fb').forEach((el) => el.remove());
+        const fb = document.createElement('div');
+        fb.className = 'qz-fb' + (ok ? '' : ' ko');
         const pick = (a) => a[Math.floor(Math.random() * a.length)];
-        bx.innerHTML = '<span class="st">' + (ok ? QZ_OK : QZ_BULB) + '<b></b></span>';
-        bx.querySelector('b').textContent = ok ? pick(['Bravo !', 'Excellent !', 'Super !', 'Exact !']) : pick(['Presque !', 'Bien essayé !', 'Pas grave !']);
+        fb.innerHTML = '<div class="box"><div class="disk"><span class="wave"></span><span class="wave"></span>'
+            + '<svg viewBox="0 0 120 120"><circle class="fill" cx="60" cy="60" r="56"/>'
+            + '<path class="mark" d="' + (ok ? 'M38 62l15 15 30-33' : 'M44 44l32 32M76 44L44 76') + '"/></svg></div><b></b><small></small></div>';
+        fb.querySelector('b').textContent = ok ? pick(['Bravo !', 'Excellent !', 'Bien vu !', 'Exact !']) : pick(['Presque !', 'Bien essayé !', 'Pas tout à fait…']);
+        fb.querySelector('small').textContent = ok ? 'Bonne réponse' : 'La bonne réponse est en vert';
         if (ok) {
-            const colors = ['#73CF4B', qz.sym.c1, '#FFFFFF', '#36B6FF', '#FACB2F'];
-            for (let k = 0; k < 18; k++) {
-                const t = document.createElement('i');
-                t.className = 'pt ' + (k % 3 ? 'dot' : 'star');
-                const a = (Math.PI * 2 * k) / 18 + Math.random() * .25, d = 95 + Math.random() * 70;
-                t.style.background = colors[k % colors.length];
-                t.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px');
-                t.style.setProperty('--y', Math.round(Math.sin(a) * d) + 'px');
-                t.style.setProperty('--r', Math.round(Math.random() * 360) + 'deg');
-                bx.appendChild(t);
-            }
-        } else {
-            for (let k = 0; k < 6; k++) {
-                const b = document.createElement('i');
-                b.className = 'bb';
-                b.style.left = Math.round(-60 + k * 24) + 'px';
-                b.style.top = '30px';
-                b.style.setProperty('--x', Math.round(Math.random() * 30 - 15) + 'px');
-                b.style.animationDelay = (.15 + k * .08).toFixed(2) + 's';
-                bx.appendChild(b);
+            const box = fb.querySelector('.box');
+            const colors = ['#73CF4B', qz.sym.c1, '#FFFFFF', '#36B6FF', '#CCA2F3', '#FB8D40'];
+            for (let k = 0; k < 26; k++) {
+                const c = document.createElement('i');
+                c.className = 'cf' + (k % 3 === 0 ? ' round' : '');
+                const a = (Math.PI * 2 * k) / 26 + Math.random() * .2, d = 150 + Math.random() * 110;
+                c.style.background = colors[k % colors.length];
+                c.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px');
+                c.style.setProperty('--y', Math.round(Math.sin(a) * d * .8 + 60) + 'px');
+                c.style.setProperty('--r', Math.round(Math.random() * 540 - 270) + 'deg');
+                box.appendChild(c);
             }
         }
-        $('qz-inner').appendChild(bx);
-        setTimeout(() => bx.remove(), 1500);
+        $('view-quiz').appendChild(fb);
+        setTimeout(() => fb.remove(), 1500);
     }
 
     /* Badge selon la part de bonnes réponses (5 niveaux, comme les plaques de chaîne vidéo). */
