@@ -546,11 +546,11 @@
         .bl-scale-lbl { display: flex; justify-content: space-between; margin-top: .9rem; color: var(--text-2); font-size: .95rem; font-weight: 600; }
         /* Silhouette de dos : zones à toucher en pointillés animés (« touchez ici »), choisie pleine. */
         .bl-body { display: flex; align-items: center; justify-content: center; gap: 3rem; }
-        .bl-body svg { width: 17rem; height: 25rem; flex: none; overflow: visible; }
+        .bl-body svg { width: 15rem; height: 22.5rem; flex: none; overflow: visible; }
         .bl-body .zone { cursor: pointer; }
-        .bl-body .zone rect { fill: var(--p); fill-opacity: .14; stroke: var(--p); stroke-width: 2.5; stroke-dasharray: 6 5; animation: bl-ants 1s linear infinite; transition: fill-opacity .2s; }
-        .bl-body .zone.sel rect { fill-opacity: .62; stroke-dasharray: none; animation: none; }
-        .bl-body .zone text { fill: var(--p); font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+        .bl-body .zone rect { fill: var(--p); fill-opacity: .3; stroke: var(--pd); stroke-width: 2.5; stroke-dasharray: 6 5; animation: bl-ants 1s linear infinite; transition: fill-opacity .2s; }
+        .bl-body .zone.sel rect { fill-opacity: .9; stroke-dasharray: none; animation: none; }
+        .bl-body .zone text { fill: var(--pd); font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
         .bl-body .zone.sel text { fill: var(--on-color); }
         @keyframes bl-ants { to { stroke-dashoffset: -22; } }
         .bl-body .bl-opts { width: 22rem; }
@@ -564,31 +564,33 @@
         .bl-nav .ghost:active { background: var(--raised); }
         .bl-nav .qz-next:disabled { opacity: .35; pointer-events: none; }
         /* Résultat. */
-        .bl-res-head { text-align: center; margin-bottom: 1.6rem; }
-        .bl-res-head h2 { margin: 0 0 .4rem; font-size: 2rem; font-weight: 700; color: var(--text); }
-        .bl-res-head p { margin: 0; color: var(--text-2); font-size: 1.02rem; }
-        .bl-alert { display: flex; gap: 1rem; align-items: center; margin: 0 0 1.4rem; padding: 1.1rem 1.3rem; border-radius: 1.2rem; background: #F66C6D; color: #2A0A0B; font-size: 1.05rem; line-height: 1.45; font-weight: 600; }
-        .bl-alert svg { flex: none; width: 2rem; height: 2rem; }
-        .bl-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; align-items: start; }
-        .bl-card { padding: 1.3rem 1.5rem; border-radius: 1.4rem; background: var(--card); animation: qz-up .5s cubic-bezier(.22, .8, .24, 1) backwards; }
+        .bl-res-head { text-align: center; margin-bottom: 1rem; }
+        .bl-res-head h2 { margin: 0 0 .25rem; font-size: 1.7rem; font-weight: 700; color: var(--text); }
+        .bl-res-head p { margin: 0; color: var(--text-2); font-size: .95rem; }
+        .bl-alert { display: flex; gap: .9rem; align-items: center; margin: 0 0 1rem; padding: .8rem 1.1rem; border-radius: 1.1rem; background: #F66C6D; color: #2A0A0B; font-size: .98rem; line-height: 1.45; font-weight: 600; }
+        .bl-alert svg { flex: none; width: 1.6rem; height: 1.6rem; }
+        .bl-res { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+        .bl-card { padding: 1rem 1.3rem; border-radius: 1.4rem; background: var(--card); animation: qz-up .5s cubic-bezier(.22, .8, .24, 1) backwards; }
         .bl-card + .bl-card { animation-delay: .12s; }
-        .bl-card h3 { margin: 0 0 .7rem; font-size: 1.1rem; font-weight: 700; color: var(--text); }
-        .bl-row { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-top: 1px solid var(--line); font-size: .98rem; }
+        .bl-card h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+        .bl-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-top: 1px solid var(--line); font-size: .92rem; line-height: 1.35; }
         .bl-row:first-of-type { border-top: 0; }
         .bl-row span { color: var(--text-2); }
         .bl-row b { color: var(--text); font-weight: 600; text-align: right; }
-        .bl-flags h4 { display: flex; align-items: center; gap: .55rem; margin: .4rem 0 .6rem; font-size: .95rem; font-weight: 700; color: var(--lv); }
+        .bl-flags h4 { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 .3rem; font-size: .9rem; font-weight: 700; color: var(--lv); }
         .bl-flags h4 svg { width: 1.2rem; height: 1.2rem; }
-        .bl-flags h4 + ul { margin: 0 0 1rem; padding: 0; list-style: none; }
-        .bl-flags li { margin: .4rem 0; padding: .7rem .9rem; border-left: .25rem solid var(--lv); border-radius: 0 .8rem .8rem 0; background: var(--lt); color: var(--text); font-size: .98rem; line-height: 1.4; }
+        .bl-flags h4 + ul { margin: 0 0 .5rem; padding: 0; list-style: none; }
+        .bl-flags li { margin: .3rem 0; padding: .45rem .8rem; border-left: .25rem solid var(--lv); border-radius: 0 .7rem .7rem 0; background: var(--lt); color: var(--text); font-size: .92rem; line-height: 1.35; }
         .bl-none { margin: 0; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
-        .bl-res-foot { display: flex; flex-direction: column; align-items: center; gap: 1.3rem; margin-top: 1.6rem; }
-        .bl-res-foot .bl-note { margin: 0; }
+        .bl-res-foot { display: flex; align-items: center; gap: 1.4rem; margin-top: 1.1rem; }
+        .bl-res-foot .bl-note { flex: 1; max-width: none; margin: 0; padding: .7rem 1rem; font-size: .85rem; line-height: 1.4; }
+        .bl-res-foot .row { flex: none; }
         .bl-res-foot .row { display: flex; gap: 1rem; }
         .bl-res-foot .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: 0 1.4rem; border: 1px solid var(--line); border-radius: 999px;
             background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; }
         .bl-res-foot .ghost svg { width: 1.2rem; height: 1.2rem; }
         .bl-res-foot .ghost:active { background: var(--raised); }
+        #bl-stage { overflow: hidden; padding-top: 1.6rem; padding-bottom: 1.2rem; }
         @media (prefers-reduced-motion: reduce) { .bl-o, .bl-scale button, .bl-card { animation: none !important; } .bl-body .zone rect { animation: none; } }
 
         /* Illustrations 2.5D de « J'évalue » (même style que l'accueil Pro : --i1 clair, --i2 couleur, --i3 foncé). */
@@ -2744,7 +2746,18 @@
         return inner;
     }
 
+    // Tout le bilan tient dans un écran, sans défilement : si un contenu dépasse la hauteur disponible, il est réduit.
+    function fitBilan() {
+        const st = $('bl-stage'), inner = $('bl-inner');
+        inner.style.zoom = '';
+        const cs = getComputedStyle(st);
+        const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const need = inner.offsetHeight;
+        if (need > room) inner.style.zoom = String(Math.max(.6, room / need));
+    }
+
     function paintBilanProg() {
+        requestAnimationFrame(fitBilan);
         const n = bl.qs.length, i = bl.cur;
         $('bl-count').textContent = i < 0 ? '' : i >= n ? 'Terminé' : 'Question ' + (i + 1) + ' / ' + n;
         $('bl-prog').style.visibility = i < 0 ? 'hidden' : '';
@@ -2772,21 +2785,37 @@
     }
 
     // Silhouette de dos (vue arrière) et ses zones à toucher, dans l'ordre des options.
-    const BL_ZONES = [{ x: 84, y: 56, w: 32, h: 30 }, { x: 64, y: 94, w: 72, h: 50 }, { x: 66, y: 152, w: 68, h: 48 }];
+    const BL_ZONES = [{ x: 85, y: 56, w: 30, h: 30 }, { x: 66, y: 94, w: 68, h: 50 }, { x: 68, y: 150, w: 64, h: 48 }];
     function bilanBodySvg() {
+        // Personnage de dos, même famille que les illustrations des rubriques (peau, cheveux, pantalon), t-shirt clair
+        // pour que les zones ressortent ; côté droit plus foncé (lumière venant de la gauche).
+        const SK = '#F3C29C', SKD = '#E2A97F', TS = '#EEF3F8', TSD = '#D3DEE9', PA = '#5A6FA6', PAD = '#4A5D93';
         return '<svg viewBox="0 0 200 300" aria-hidden="true">'
-            + '<ellipse cx="100" cy="294" rx="56" ry="6" fill="rgba(2,10,20,.35)"/>'
-            + '<rect x="58" y="222" width="38" height="70" rx="14" fill="#2F5378"/><rect x="104" y="222" width="38" height="70" rx="14" fill="#294A6C"/>'
-            + '<rect x="30" y="94" width="22" height="112" rx="11" fill="#33597F" transform="rotate(7 41 94)"/>'
-            + '<rect x="148" y="94" width="22" height="112" rx="11" fill="#294A6C" transform="rotate(-7 159 94)"/>'
-            + '<path d="M54 188Q100 204 146 188L148 226Q100 240 52 226z" fill="#2B4D71"/>'
-            + '<path d="M48 96Q50 82 74 78L126 78Q150 82 152 96L144 192Q100 204 56 192z" fill="#3A6290"/>'
-            + '<path d="M100 78L126 78Q150 82 152 96L144 192Q122 199 100 200z" fill="#33597F"/>'
-            + '<rect x="89" y="56" width="22" height="26" rx="8" fill="#33597F"/>'
-            // Tête vue de dos : cheveux, oreilles, nuque.
-            + '<ellipse cx="76.5" cy="42" rx="4.5" ry="7" fill="#3A6290"/><ellipse cx="123.5" cy="42" rx="4.5" ry="7" fill="#33597F"/>'
-            + '<circle cx="100" cy="38" r="24" fill="#1E3A57"/><path d="M80 52q20 8 40 0q-3 7-8 9h-24q-5-2-8-9z" fill="#3A6290"/>'
-            + '<path d="M100 84V196" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>'
+            + '<ellipse cx="100" cy="292" rx="54" ry="6" fill="rgba(2,10,20,.38)"/>'
+            // Jambes et chaussures.
+            + '<rect x="63" y="212" width="34" height="72" rx="13" fill="' + PA + '"/><rect x="103" y="212" width="34" height="72" rx="13" fill="' + PAD + '"/>'
+            + '<ellipse cx="79" cy="286" rx="19" ry="7" fill="#3B4A78"/><ellipse cx="121" cy="286" rx="19" ry="7" fill="#33416B"/>'
+            // Bras (derrière le buste) et mains.
+            + '<path d="M58 104L46 196" stroke="' + SK + '" stroke-width="17" stroke-linecap="round"/>'
+            + '<path d="M142 104L154 196" stroke="' + SKD + '" stroke-width="17" stroke-linecap="round"/>'
+            + '<circle cx="45" cy="200" r="9.5" fill="' + SK + '"/><circle cx="155" cy="200" r="9.5" fill="' + SKD + '"/>'
+            // Manches courtes.
+            + '<path d="M60 92L50 132" stroke="' + TS + '" stroke-width="24" stroke-linecap="round"/>'
+            + '<path d="M140 92L150 132" stroke="' + TSD + '" stroke-width="24" stroke-linecap="round"/>'
+            // Bassin (ceinture du pantalon).
+            + '<path d="M58 196Q100 206 142 196L144 228Q100 238 56 228z" fill="' + PA + '"/>'
+            + '<path d="M100 202Q122 201 142 196L144 228Q122 234 100 235z" fill="' + PAD + '"/>'
+            // Buste (t-shirt) et sa moitié dans l'ombre.
+            + '<path d="M54 98Q56 80 80 77L120 77Q144 80 146 98L141 204Q100 214 59 204z" fill="' + TS + '"/>'
+            + '<path d="M100 77L120 77Q144 80 146 98L141 204Q121 210 100 211z" fill="' + TSD + '"/>'
+            // Omoplates et colonne, très discrètes.
+            + '<path d="M72 108q12 -6 18 8M128 108q-12 -6 -18 8" fill="none" stroke="#B9C7D6" stroke-width="2" stroke-linecap="round"/>'
+            + '<path d="M100 86V200" stroke="#B9C7D6" stroke-width="3" stroke-linecap="round" stroke-dasharray=".5 8"/>'
+            // Cou, oreilles, tête (cheveux vus de dos) avec un reflet.
+            + '<rect x="89" y="54" width="22" height="28" rx="9" fill="' + SK + '"/><path d="M100 54h2a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9h-2z" fill="' + SKD + '"/>'
+            + '<ellipse cx="77" cy="40" rx="5" ry="7.5" fill="' + SK + '"/><ellipse cx="123" cy="40" rx="5" ry="7.5" fill="' + SKD + '"/>'
+            + '<path d="M77 36a23 23 0 0 1 46 0q0 14-7 20q-16 5-32 0q-7-6-7-20z" fill="#3A2B2B"/>'
+            + '<path d="M85 22a17 17 0 0 1 14-6" stroke="#5A4545" stroke-width="3.5" stroke-linecap="round" fill="none"/>'
             + BL_ZONES.map((z, k) => '<g class="zone" data-k="' + k + '"><rect x="' + z.x + '" y="' + z.y + '" width="' + z.w + '" height="' + z.h + '" rx="12"/>'
                 + '<text x="' + (z.x + z.w / 2) + '" y="' + (z.y + z.h / 2) + '">' + (k + 1) + '</text></g>').join('')
             + '</svg>';
@@ -2981,6 +3010,7 @@
         paintBilanProg();
     }
     $('bl-back').addEventListener('click', () => { blStop(); bl.ans = {}; subLeave('bilan', bl); });
+    addEventListener('resize', () => { if (currentView === 'bilan') fitBilan(); });
 
     // Bouton flottant de la réponse : visible seulement si elle dépasse la carte ; descend, puis remonte au bout.
     function faqCurBody() { return $('fq-card').querySelector('.fq-body:not(.out-next):not(.out-prev)'); }
