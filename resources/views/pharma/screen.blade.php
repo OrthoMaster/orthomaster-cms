@@ -302,10 +302,11 @@
         /* Poignée : languette collée au bord gauche du volet ; chevron vers la droite = fermer, vers la gauche = ouvrir. */
         /* En haut, juste sous le titre « Chapitres » du volet. */
         .vd-handle { position: absolute; left: -3.2rem; top: 3.6rem; width: 3.2rem; height: 5.6rem; border: 0; border-radius: 1.1rem 0 0 1.1rem;
-            background: rgba(14, 40, 65, .82); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; }
+            background: var(--p); color: var(--on-color); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; }
         .vd-handle svg { width: 1.5rem; height: 1.5rem; transition: transform .45s cubic-bezier(.22, .8, .24, 1); }
         .vd-stage.ch-off .vd-handle svg { transform: rotate(180deg); }
-        .vd-handle:active { background: rgba(34, 64, 95, .95); }
+        /* Couleur du symptôme (même repère que le point du titre) ; plus sombre à l'appui. */
+        .vd-handle:active { background: var(--pd, var(--p)); }
         .vd-ch-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .7rem 1rem; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
         .vd-ch { position: relative; width: 100%; display: flex; align-items: center; gap: .85rem; padding: .8rem .8rem; border: 0; border-radius: 1rem; background: transparent; color: var(--text); text-align: left; overflow: hidden; transition: background-color .2s; }
         .vd-ch:active { background: rgba(255, 255, 255, .08); }
@@ -336,7 +337,7 @@
 
 
         /* Barre de commandes : seulement en pause. */
-        .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem .55rem .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
+        .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
             transition: opacity .3s, transform .3s, right .45s cubic-bezier(.22, .8, .24, 1); }
         /* Fin de vidéo : la barre reste (revenir en arrière, choisir un moment), avec « Revoir » au centre. */
         .vd-player.playing .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
@@ -358,7 +359,9 @@
         .vd-track.drag .vd-knob { transform: scale(1.3); }
         /* Volume : bouton son + glissière courte. Sans réglage possible (vidéo sans CORS sur iPad), le bouton seul. */
         .vd-vol { flex: none; display: flex; align-items: center; gap: .2rem; }
-        .vd-vol-track { position: relative; width: 7.5rem; height: 2.6rem; margin-right: .4rem; touch-action: none; }
+        /* Marges symétriques : le bouton lecture (à gauche) et le bout de la glissière (à droite) sont à ~1.3rem du bord. */
+        .vd-vol-track { position: relative; width: 7.5rem; height: 2.6rem; margin: 0 1.3rem 0 .35rem; touch-action: none; }
+        .vd-vol.fixed .vd-btn { margin-right: 0; }
         .vd-vol.fixed .vd-vol-track { display: none; }
         .vd-vol-rail { position: absolute; left: 0; right: 0; top: 50%; height: .35rem; margin-top: -.175rem; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
         .vd-vol-fill { height: 100%; width: 100%; background: #FFFFFF; }
@@ -1375,6 +1378,7 @@
         const view = $('view-video');
         view.style.setProperty('--p', sym.c1);
         view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
         $('vd-kicker').textContent = sym.title + ' · ' + label;
         $('vd-title').textContent = content.title || label;
 
