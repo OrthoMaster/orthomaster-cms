@@ -306,7 +306,7 @@
            estompées selon leur distance au centre, --d posé en JS). Titre et durée dans la vignette. */
         #view-vlist { --cw: min(46rem, 58vw); }
         .vl-scroll { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; gap: 1.6rem; overflow-x: auto; overflow-y: hidden;
-            -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - var(--cw) / 2); }
+            -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - var(--cw) / 2) 3rem; }
         .vl-scroll::-webkit-scrollbar { display: none; }
         .vl-slide { flex: none; width: var(--cw); padding: 0; border: 0; background: transparent; scroll-snap-align: center; }
         .vl-slide .vl-thumb { border-radius: 1.6rem; transform: scale(calc(1 - .16 * var(--d, 0))); opacity: calc(1 - .55 * var(--d, 0)); box-shadow: 0 1.2rem 2.6rem rgba(0, 0, 0, .3); }
@@ -317,16 +317,6 @@
             background: linear-gradient(rgba(8, 22, 38, 0), rgba(8, 22, 38, .9)); text-align: left; }
         .vl-info .vl-title { flex: 1; min-width: 0; margin: 0; color: #FFFFFF; font-size: 1.45rem; line-height: 1.25; font-weight: 700; }
         .vl-info .vl-dur { position: static; flex: none; font-size: .9rem; padding: .3rem .8rem; background: var(--p); color: var(--on-color); }
-        .vl-nav { flex: none; display: flex; align-items: center; justify-content: center; gap: 1.4rem; padding: .4rem 0 2.2rem; }
-        .vl-arrow { width: 3.4rem; height: 3.4rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text);
-            transition: opacity .2s, transform .1s; }
-        .vl-arrow svg { width: 1.4rem; height: 1.4rem; }
-        .vl-arrow:active { transform: scale(.94); background: var(--raised); }
-        .vl-arrow:disabled { opacity: .3; pointer-events: none; }
-        .vl-dots { display: flex; align-items: center; gap: .45rem; }
-        .vl-dots i { width: .5rem; height: .5rem; border-radius: 999px; background: var(--line); transition: width .3s ease, background-color .3s ease; }
-        .vl-dots i.on { width: 1.6rem; background: var(--p); }
-        .vl-count { min-width: 3.6rem; color: var(--text-2); font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
         .vl-card { display: flex; flex-direction: column; gap: .8rem; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; }
         .vl-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 1.1rem; overflow: hidden; background: var(--raised); }
         .vl-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1068,16 +1058,6 @@
         </div>
     </header>
     <main class="vl-scroll" id="vl-scroll"></main>
-    <nav class="vl-nav sv-item" id="vl-nav">
-        <button type="button" class="vl-arrow" id="vl-prev" aria-label="Vidéo précédente">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
-        </button>
-        <div class="vl-dots" id="vl-dots"></div>
-        <span class="vl-count" id="vl-count"></span>
-        <button type="button" class="vl-arrow" id="vl-next" aria-label="Vidéo suivante">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
-    </nav>
 </section>
 
 {{-- ===================== QUESTIONS-RÉPONSES D'UNE RUBRIQUE : questions à gauche, réponse à droite ===================== --}}
@@ -2226,7 +2206,6 @@
         $('vl-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' vidéos' : ' vidéo');
         renderList(content.items);
         $('vl-scroll').scrollLeft = 0;
-        $('vl-nav').style.setProperty('--i', 3);
         subOpen('vlist', vl, fromEl);
         requestAnimationFrame(paintCarousel);
     }
@@ -2274,9 +2253,6 @@
             });
             sc.appendChild(card);
         });
-        const dots = $('vl-dots');
-        dots.textContent = '';
-        items.forEach(() => dots.appendChild(document.createElement('i')));
         vl.cur = 0;
     }
 
@@ -2294,10 +2270,6 @@
         });
         vl.cur = best;
         Array.from(slides).forEach((el, k) => el.classList.toggle('cur', k === best));
-        $('vl-dots').querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === best));
-        $('vl-count').textContent = (best + 1) + ' / ' + slides.length;
-        $('vl-prev').disabled = best === 0;
-        $('vl-next').disabled = best === slides.length - 1;
     }
     function carouselGo(i) {
         const sc = $('vl-scroll'), el = sc.children[i];
@@ -2307,8 +2279,6 @@
     let vlRaf = 0;
     $('vl-scroll').addEventListener('scroll', () => { cancelAnimationFrame(vlRaf); vlRaf = requestAnimationFrame(paintCarousel); }, { passive: true });
     addEventListener('resize', () => { if (currentView === 'vlist') paintCarousel(); });
-    $('vl-prev').addEventListener('click', () => carouselGo(vl.cur - 1));
-    $('vl-next').addEventListener('click', () => carouselGo(vl.cur + 1));
 
     function leaveList() { subLeave('vlist', vl); }
     $('vl-back').addEventListener('click', leaveList);
