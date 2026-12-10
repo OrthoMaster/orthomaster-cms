@@ -299,12 +299,12 @@
         .vd-stage.ch-off .vd-ch-inner { opacity: 0; }
         .vd-ch-inner h2 { flex: none; margin: 0; padding: 1.6rem 1.4rem .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
         /* Poignée : languette collée au bord gauche du volet ; chevron vers la droite = fermer, vers la gauche = ouvrir. */
-        .vd-handle { position: absolute; left: -3.2rem; top: 50%; width: 3.2rem; height: 5.6rem; margin-top: -2.8rem; border: 0; border-radius: 1.1rem 0 0 1.1rem;
+        /* En haut, juste sous le titre « Chapitres » du volet. */
+        .vd-handle { position: absolute; left: -3.2rem; top: 3.6rem; width: 3.2rem; height: 5.6rem; border: 0; border-radius: 1.1rem 0 0 1.1rem;
             background: rgba(14, 40, 65, .82); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; }
         .vd-handle svg { width: 1.5rem; height: 1.5rem; transition: transform .45s cubic-bezier(.22, .8, .24, 1); }
         .vd-stage.ch-off .vd-handle svg { transform: rotate(180deg); }
         .vd-handle:active { background: rgba(34, 64, 95, .95); }
-        .vd-count { min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--p); color: var(--on-color); font-size: .8rem; font-weight: 700; }
         .vd-ch-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .7rem 1rem; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
         .vd-ch { position: relative; width: 100%; display: flex; align-items: center; gap: .85rem; padding: .8rem .8rem; border: 0; border-radius: 1rem; background: transparent; color: var(--text); text-align: left; overflow: hidden; transition: background-color .2s; }
         .vd-ch:active { background: rgba(255, 255, 255, .08); }
@@ -658,7 +658,6 @@
         <aside class="vd-chapters" id="vd-chapters">
             <button type="button" class="vd-handle" id="vd-ch-toggle" aria-pressed="true" aria-controls="vd-chapters" aria-label="Chapitres">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
-                <span class="vd-count" id="vd-ch-count"></span>
             </button>
             <div class="vd-ch-inner">
                 <h2>Chapitres</h2>
@@ -1359,7 +1358,6 @@
         vd.cur = -1;
         const has = vd.chapters.length > 0;
         $('vd-stage').classList.toggle('no-ch', !has);
-        $('vd-ch-count').textContent = vd.chapters.length;
         setChapters(has && vd.chOpen);
         renderChapterList();
         $('vd-ticks').textContent = '';
