@@ -239,7 +239,7 @@
         }
         #app-foot > * { pointer-events: auto; }
         #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body[data-view="vlist"] #app-foot, body[data-view="faq"] #app-foot,
+        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body[data-view="vlist"] #app-foot, body[data-view="faq"] #app-foot, body[data-view="ehub"] #app-foot, body[data-view="quiz"] #app-foot,
         body:not([data-view]) #app-foot { display: none; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
 
@@ -394,6 +394,91 @@
         @keyframes fq-out-prev { to { opacity: 0; transform: translateX(2rem); } }
         @keyframes fq-art-pop { from { opacity: 0; transform: scale(.85); } }
         @media (prefers-reduced-motion: reduce) { .fq-body, .fq-body .fq-art { animation: none !important; } }
+
+        /* ===== « J'évalue » (#view-ehub) : deux entrées, le bilan personnel et le quiz ===== */
+        .ev-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge) 3rem; }
+        .ev-grid { display: grid; grid-template-columns: repeat(2, 27rem); gap: 2rem; }
+        .ev-card { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.1rem 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 1.8rem;
+            background: var(--card); color: var(--text); text-align: left; }
+        .ev-art { height: 15rem; border-radius: 1.2rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+        .ev-art svg { width: 100%; height: 100%; display: block; }
+        .ev-txt { padding: 0 .4rem; }
+        .ev-txt b { display: block; font-size: 1.45rem; line-height: 1.2; font-weight: 700; }
+        .ev-txt span { display: block; margin-top: .4rem; color: var(--text-2); font-size: .95rem; line-height: 1.45; }
+        .ev-meta { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding: 0 .4rem; }
+        .ev-tag { padding: .3rem .85rem; border: 1.5px solid var(--p); border-radius: 999px; color: var(--p); font-size: .8rem; font-weight: 700; }
+        .ev-go { width: 3.1rem; height: 3.1rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--p); color: var(--on-color); }
+        .ev-go svg { width: 1.4rem; height: 1.4rem; }
+        .sub-view.open .ev-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
+
+        /* ===== Quiz (#view-quiz) : une question, quatre réponses ; après le choix, correction et explication ===== */
+        .qz-prog { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
+        .qz-count { color: var(--text-2); font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .qz-pips { display: flex; gap: .4rem; }
+        .qz-pips i { width: 2rem; height: .45rem; border-radius: 999px; background: var(--line); transition: background-color .3s ease; }
+        .qz-pips i.cur { background: var(--text-2); }
+        .qz-pips i.ok { background: var(--ok); }
+        .qz-pips i.ko { background: var(--danger); }
+        .qz-stage { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; padding: 1rem var(--edge) 2rem; }
+        .qz-inner { width: 100%; max-width: 60rem; margin: auto 0; }
+        .qz-inner.in { animation: qz-in .45s cubic-bezier(.22, .8, .24, 1) both; }
+        .qz-q { margin: 0 0 2rem; text-align: center; font-size: 2rem; line-height: 1.25; font-weight: 700; color: var(--text); }
+        .qz-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .qz-a { display: flex; align-items: center; gap: 1rem; min-height: 5.4rem; padding: 1rem 1.3rem 1rem 1rem; border: 2px solid var(--line); border-radius: 1.3rem;
+            background: var(--card); color: var(--text); font-size: 1.12rem; line-height: 1.3; font-weight: 600; text-align: left;
+            transition: background-color .2s, border-color .2s, opacity .3s, transform .12s; animation: qz-a-in .45s cubic-bezier(.22, .8, .24, 1) backwards; animation-delay: calc(.12s + var(--i, 0) * .07s); }
+        .qz-a .l { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+            background: var(--raised); color: var(--text-2); font-size: 1rem; font-weight: 800; transition: background-color .2s, color .2s; }
+        .qz-a .l svg { width: 1.4rem; height: 1.4rem; }
+        .qz-a:active { transform: scale(.98); }
+        .qz-answers.done .qz-a { pointer-events: none; }
+        .qz-answers.done .qz-a:not(.ok):not(.ko) { opacity: .4; }
+        .qz-a.ok { border-color: var(--ok); background: rgba(115, 207, 75, .14); }
+        .qz-a.ok .l { background: var(--ok); color: var(--on-color); }
+        .qz-a.ko { border-color: var(--danger); background: rgba(246, 108, 109, .14); }
+        .qz-a.ko .l { background: var(--danger); color: var(--on-color); }
+        .qz-answers.done .qz-a.ok.picked { animation: qz-pop .5s cubic-bezier(.34, 1.6, .5, 1); }
+        .qz-answers.done .qz-a.ko { animation: qz-shake .45s ease; }
+        /* Explication : bandeau sous les réponses, filet vert (bonne réponse) ou rouge, bouton pour la suite. */
+        .qz-explain { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.4rem; padding: 1.2rem 1.3rem 1.2rem 1.4rem; border-left: .3rem solid var(--ok);
+            border-radius: 0 1.3rem 1.3rem 0; background: var(--card); animation: qz-up .45s cubic-bezier(.22, .8, .24, 1) .15s both; }
+        .qz-explain.ko { border-left-color: var(--danger); }
+        .qz-explain .ic { flex: none; width: 3rem; height: 3rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--ok); color: var(--on-color); }
+        .qz-explain.ko .ic { background: var(--danger); }
+        .qz-explain .ic svg { width: 1.6rem; height: 1.6rem; }
+        .qz-explain .tx { flex: 1; min-width: 0; }
+        .qz-explain b { display: block; margin-bottom: .25rem; font-size: 1.15rem; color: var(--text); }
+        .qz-explain p { margin: 0; color: var(--text-2); font-size: 1rem; line-height: 1.5; }
+        .qz-next { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: 0 1.4rem; border: 0; border-radius: 999px;
+            background: var(--p); color: var(--on-color); font-size: 1rem; font-weight: 700; transition: transform .1s; }
+        .qz-next svg { width: 1.2rem; height: 1.2rem; }
+        .qz-next:active { transform: scale(.96); }
+        /* Score final : anneau qui se remplit, message, recommencer / terminer (et des confettis si c'est réussi). */
+        .qz-end { position: relative; text-align: center; }
+        .qz-ring { position: relative; width: 13rem; height: 13rem; margin: 0 auto 1.4rem; }
+        .qz-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .qz-ring .bg { fill: none; stroke: var(--line); stroke-width: 9; }
+        .qz-ring .fg { fill: none; stroke: var(--p); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.22, .8, .24, 1) .2s; }
+        .qz-ring .sc { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+        .qz-ring .sc small { margin-left: .15rem; color: var(--muted); font-size: 1.6rem; font-weight: 700; }
+        .qz-end h2 { margin: 0 0 .5rem; font-size: 1.9rem; font-weight: 700; color: var(--text); }
+        .qz-end p { margin: 0 auto 2rem; max-width: 34rem; color: var(--text-2); font-size: 1.05rem; line-height: 1.5; }
+        .qz-end .row { display: flex; justify-content: center; gap: 1rem; }
+        .qz-end .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: 0 1.4rem; border: 1px solid var(--line); border-radius: 999px;
+            background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; }
+        .qz-end .ghost svg { width: 1.2rem; height: 1.2rem; }
+        .qz-end .ghost:active { background: var(--raised); }
+        .qz-confetti { position: absolute; left: 50%; top: 5rem; width: 0; height: 0; pointer-events: none; }
+        .qz-confetti i { position: absolute; width: .55rem; height: .9rem; border-radius: .15rem; opacity: 0; animation: qz-confetti 1.4s cubic-bezier(.2, .7, .3, 1) forwards; }
+        @keyframes qz-in { from { opacity: 0; transform: translateY(1.2rem); } }
+        @keyframes qz-a-in { from { opacity: 0; transform: translateY(1rem) scale(.97); } }
+        @keyframes qz-up { from { opacity: 0; transform: translateY(1rem); } }
+        @keyframes qz-pop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+        @keyframes qz-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-.5rem); } 40% { transform: translateX(.45rem); } 60% { transform: translateX(-.3rem); } 80% { transform: translateX(.15rem); } }
+        @keyframes qz-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+        @media (prefers-reduced-motion: reduce) {
+            .qz-inner.in, .qz-a, .qz-explain, .qz-answers.done .qz-a.ok.picked, .qz-answers.done .qz-a.ko, .qz-confetti i { animation: none !important; }
+        }
 
         /* ===== Vidéo d'une rubrique (#view-video) =====
            Plein écran. En lecture : rien d'autre que l'image (et la poignée des chapitres). En pause : en-tête (Retour, titre)
@@ -812,6 +897,44 @@
     </main>
 </section>
 
+{{-- ===================== « J'ÉVALUE » : bilan personnel et quiz ===================== --}}
+<section class="view sub-view" id="view-ehub">
+    <header class="sy-top">
+        <button type="button" class="sy-back" id="ev-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="sy-head">
+            <h1 id="ev-title"></h1>
+            <p id="ev-sub"></p>
+        </div>
+    </header>
+    <main class="ev-stage">
+        <div class="ev-grid" id="ev-grid"></div>
+    </main>
+</section>
+
+{{-- ===================== QUIZ : une question, quatre réponses, correction et explication ===================== --}}
+<section class="view sub-view" id="view-quiz">
+    <header class="sy-top">
+        <button type="button" class="sy-back" id="qz-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="sy-head">
+            <h1 id="qz-title"></h1>
+            <p id="qz-sub"></p>
+        </div>
+        <div class="qz-prog sv-item" id="qz-prog">
+            <span class="qz-count" id="qz-count"></span>
+            <div class="qz-pips" id="qz-pips"></div>
+        </div>
+    </header>
+    <main class="qz-stage" id="qz-stage">
+        <div class="qz-inner" id="qz-inner"></div>
+    </main>
+</section>
+
 {{-- ===================== VIDÉO D'UNE RUBRIQUE : plein écran ; en-tête et commandes en pause ; chapitres en volet à droite ===================== --}}
 <section class="view" id="view-video">
     <main class="vd-stage" id="vd-stage">
@@ -1050,6 +1173,26 @@
         { title: 'Stress et tensions musculaires', src: DEMO_SRC, duration: 120 },
         { title: 'Le rôle des abdominaux pour le dos', src: DEMO_SRC, duration: 160 },
     ] };
+    // TEMPORAIRE — démo de « Mal de dos › J'évalue » : bilan personnel (à venir) et quiz.
+    // Forme du quiz : { questions: [{ q, answers: [4 textes], correct: index, explain }] }
+    SYMPTOMS[0].content.eval = { type: 'eval', quiz: { questions: [
+        { q: 'En cas de lumbago, que vaut-il mieux faire ?',
+          answers: ['Rester au lit plusieurs jours', 'Rester actif, en douceur', 'Reprendre le sport à fond', 'Porter une ceinture jour et nuit'], correct: 1,
+          explain: 'Le repos strict retarde la guérison. Bouger en douceur, en évitant seulement ce qui fait vraiment mal, aide le dos à récupérer plus vite.' },
+        { q: 'Combien de personnes auront mal au dos au moins une fois dans leur vie ?',
+          answers: ['1 sur 10', '3 sur 10', '5 sur 10', '8 sur 10'], correct: 3,
+          explain: 'Environ 8 personnes sur 10 : le mal de dos est très fréquent, et la grande majorité des épisodes sont bénins.' },
+        { q: 'La plupart des lombalgies aiguës guérissent en…',
+          answers: ['Moins de 6 semaines', 'Environ 6 mois', 'Un an', 'Elles ne guérissent pas'], correct: 0,
+          explain: 'Dans la grande majorité des cas, la douleur s\'améliore nettement en quelques jours à quelques semaines.' },
+        { q: 'Pour soulever une charge lourde, on plie…',
+          answers: ['Le dos', 'Les genoux', 'Les coudes', 'Rien : on tire d\'un coup'], correct: 1,
+          explain: 'Genoux pliés, dos droit, charge près du corps : ce sont les cuisses qui font l\'effort, pas le bas du dos.' },
+        { q: 'Quel signe doit faire consulter un médecin rapidement ?',
+          answers: ['Une raideur le matin', 'Des courbatures après le jardinage', 'Une faiblesse dans la jambe ou des troubles urinaires', 'Une douleur qui varie selon les mouvements'], correct: 2,
+          explain: 'Une perte de force, une jambe qui lâche ou des troubles urinaires sont des signes d\'alerte : il faut consulter sans attendre.' },
+    ] } };
+
     // TEMPORAIRE — démo de « Mal de dos › Conseils au quotidien » : questions-réponses.
     // Forme : { type: 'faq', items: [{ question, answer (markdown), tip?, image? (URL), video? ({ title, src, duration, chapters? }) }] }
     // (image peut aussi être une fonction qui rend un SVG : seulement pour la démo, avec les illustrations des rubriques.)
@@ -1579,6 +1722,10 @@
         const sym = detail && SYMPTOMS[detail.i];
         // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
         const content = sym && sym.content && sym.content[key];
+        if (content && content.type === 'eval') {
+            openEval(content, sym, btn.querySelector('b').textContent, btn);
+            return;
+        }
         if (content && content.type === 'faq' && content.items && content.items.length) {
             openFaq(content, sym, btn.querySelector('b').textContent, btn);
             return;
@@ -1741,9 +1888,11 @@
      */
     // Écrans d'une rubrique (liste des vidéos, questions-réponses) : ouverture depuis la carte de la rubrique et retour.
     const SUB_IN_MS = 600, SUB_OUT_MS = 460;
-    function subOpen(name, st, fromEl) {
+    // under : l'écran d'où l'on vient et où l'on revient (la fiche symptôme, ou « J'évalue » pour le quiz).
+    function subOpen(name, st, fromEl, under) {
         const view = $('view-' + name);
         st.fromEl = fromEl || null;
+        st.under = under || 'symptom';
         view.classList.remove('open', 'closing', 'from-card');
         if (reducedMotion() || !fromEl) {
             show(name);
@@ -1754,7 +1903,7 @@
         view.classList.add('from-card');
         setClip(view, clipTo(fromEl), 0);
         show(name);
-        $('view-symptom').classList.add('on');
+        $('view-' + st.under).classList.add('on');
         void view.offsetWidth;
         st.anim = true;
         const seq = ++st.seq;
@@ -1767,7 +1916,7 @@
         setTimeout(() => {
             if (seq !== st.seq) return;
             st.anim = false;
-            if (currentView === name) $('view-symptom').classList.remove('on');
+            if (currentView === name) $('view-' + st.under).classList.remove('on');
             clearClip(view);
         }, SUB_IN_MS + 40);
     }
@@ -1776,13 +1925,13 @@
         if (st.anim || vd.anim) return;
         if (reducedMotion() || !st.fromEl || !document.body.contains(st.fromEl)) {
             view.classList.remove('open');
-            show('symptom');
+            show(st.under);
             return;
         }
         st.anim = true;
         const seq = ++st.seq;
         view.classList.add('closing');
-        $('view-symptom').classList.add('on');
+        $('view-' + st.under).classList.add('on');
         setClip(view, 'inset(0px 0px 0px 0px round 0px)', 0);
         void view.offsetWidth;
         // Le contenu s'efface d'abord, puis l'écran se referme sur la carte en reprenant sa couleur.
@@ -1796,7 +1945,7 @@
             st.anim = false;
             view.classList.remove('open', 'closing', 'from-card');
             clearClip(view);
-            show('symptom');
+            show(st.under);
         }, 140 + SUB_OUT_MS + 30);
     }
     function subReset(name, st) {
@@ -2001,6 +2150,194 @@
     }
 
     $('fq-back').addEventListener('click', () => subLeave('faq', faq));
+
+    /* ===================== « J'ÉVALUE » : BILAN PERSONNEL ET QUIZ ===================== */
+    const ev = { anim: false, fromEl: null, seq: 0, under: 'symptom', sym: null, content: null };
+    const ARROW_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+    function symVars(view, sym) {
+        view.style.setProperty('--p', sym.c1);
+        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pm', shade(sym.c1, .6));
+        view.style.setProperty('--pd', shade(sym.c1, -.35));
+    }
+
+    function openEval(content, sym, label, fromEl) {
+        if (ev.anim || vd.anim) return;
+        ev.sym = sym;
+        ev.content = content;
+        symVars($('view-ehub'), sym);
+        $('ev-title').textContent = label;
+        $('ev-sub').textContent = sym.title + ' · faites le point en quelques minutes';
+        const n = content.quiz && content.quiz.questions ? content.quiz.questions.length : 0;
+        const entries = [
+            { key: 'bilan', title: 'Mon bilan personnel', sub: 'Quelques questions simples sur votre douleur, pour préparer l\'échange avec le pharmacien.', tag: 'Environ 2 min' },
+            { key: 'quiz', title: 'Le quiz du dos', sub: 'Testez vos connaissances et découvrez les bons réflexes au quotidien.', tag: n + ' questions' },
+        ];
+        const grid = $('ev-grid');
+        grid.textContent = '';
+        entries.forEach((e, i) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'ev-card sv-item';
+            card.style.setProperty('--i', i * 2);
+            card.innerHTML = '<span class="ev-art"></span><span class="ev-txt"><b></b><span></span></span><span class="ev-meta"><span class="ev-tag"></span><span class="ev-go">' + ARROW_R + '</span></span>';
+            card.querySelector('.ev-art').innerHTML = ILLUSTRATIONS[e.key]();
+            card.querySelector('b').textContent = e.title;
+            card.querySelector('.ev-txt span').textContent = e.sub;
+            card.querySelector('.ev-tag').textContent = e.tag;
+            card.addEventListener('click', () => {
+                if (ev.anim || qz.anim) return;
+                if (e.key === 'quiz' && n) openQuiz(content.quiz, sym, card);
+                else info(e.title, 'Le bilan personnel arrive bientôt sur cet écran.');
+            });
+            grid.appendChild(card);
+        });
+        subOpen('ehub', ev, fromEl);
+    }
+    $('ev-back').addEventListener('click', () => subLeave('ehub', ev));
+
+    const qz = { anim: false, fromEl: null, seq: 0, under: 'ehub', sym: null, qs: [], cur: 0, results: [] };
+    const QZ_LETTERS = ['A', 'B', 'C', 'D'];
+    const QZ_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    const QZ_KO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
+    function openQuiz(quiz, sym, fromEl) {
+        qz.sym = sym;
+        qz.qs = quiz.questions;
+        symVars($('view-quiz'), sym);
+        $('qz-title').textContent = 'Le quiz du dos';
+        $('qz-sub').textContent = sym.title + ' · ' + qz.qs.length + ' questions';
+        $('qz-prog').style.setProperty('--i', 0);
+        startQuiz(false);
+        subOpen('quiz', qz, fromEl, 'ehub');
+    }
+
+    function startQuiz(anim) {
+        qz.cur = 0;
+        qz.results = [];
+        const pips = $('qz-pips');
+        pips.textContent = '';
+        qz.qs.forEach(() => pips.appendChild(document.createElement('i')));
+        renderQuestion(anim);
+    }
+
+    function paintQuizProg() {
+        const done = qz.cur >= qz.qs.length;
+        $('qz-count').textContent = done ? 'Terminé' : 'Question ' + (qz.cur + 1) + ' / ' + qz.qs.length;
+        $('qz-pips').querySelectorAll('i').forEach((p, k) => {
+            p.className = k < qz.results.length ? (qz.results[k] ? 'ok' : 'ko') : (k === qz.cur ? 'cur' : '');
+        });
+    }
+
+    function qzInner(anim) {
+        const inner = $('qz-inner');
+        inner.textContent = '';
+        inner.classList.remove('in');
+        if (anim !== false) { void inner.offsetWidth; inner.classList.add('in'); }
+        $('qz-stage').scrollTop = 0;
+        return inner;
+    }
+
+    function renderQuestion(anim) {
+        const q = qz.qs[qz.cur];
+        const inner = qzInner(anim);
+        const h = document.createElement('h2');
+        h.className = 'qz-q';
+        h.textContent = q.q;
+        const list = document.createElement('div');
+        list.className = 'qz-answers';
+        q.answers.forEach((a, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'qz-a';
+            b.style.setProperty('--i', i);
+            b.innerHTML = '<span class="l"></span><span class="t"></span>';
+            b.querySelector('.l').textContent = QZ_LETTERS[i];
+            b.querySelector('.t').textContent = a;
+            b.addEventListener('click', () => quizAnswer(i, list));
+            list.appendChild(b);
+        });
+        inner.append(h, list);
+        paintQuizProg();
+    }
+
+    function quizAnswer(i, list) {
+        if (list.classList.contains('done')) return;
+        const q = qz.qs[qz.cur];
+        const ok = i === q.correct;
+        qz.results.push(ok);
+        list.classList.add('done');
+        list.querySelectorAll('.qz-a').forEach((b, k) => {
+            if (k === q.correct) { b.classList.add('ok'); b.querySelector('.l').innerHTML = QZ_OK; }
+            else if (k === i) { b.classList.add('ko'); b.querySelector('.l').innerHTML = QZ_KO; }
+            if (k === i) b.classList.add('picked');
+        });
+        const last = qz.cur === qz.qs.length - 1;
+        const ex = document.createElement('div');
+        ex.className = 'qz-explain' + (ok ? '' : ' ko');
+        ex.innerHTML = '<span class="ic">' + (ok ? QZ_OK : QZ_KO) + '</span><div class="tx"><b></b><p></p></div>'
+            + '<button type="button" class="qz-next"><span></span>' + ARROW_R + '</button>';
+        ex.querySelector('b').textContent = ok ? 'Bonne réponse !' : 'Pas tout à fait…';
+        ex.querySelector('p').textContent = q.explain || '';
+        ex.querySelector('.qz-next span').textContent = last ? 'Voir mon score' : 'Question suivante';
+        ex.querySelector('.qz-next').addEventListener('click', () => {
+            qz.cur++;
+            if (qz.cur >= qz.qs.length) renderQuizEnd(); else renderQuestion();
+        });
+        $('qz-inner').appendChild(ex);
+        paintQuizProg();
+        // L'explication reste visible : défilement de la zone du quiz seule si elle dépasse.
+        requestAnimationFrame(() => {
+            const st = $('qz-stage');
+            const over = ex.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom + 24;
+            if (over > 0) st.scrollBy({ top: over, behavior: 'smooth' });
+        });
+    }
+
+    function renderQuizEnd() {
+        const n = qz.qs.length, score = qz.results.filter(Boolean).length, r = score / n;
+        const inner = qzInner();
+        const end = document.createElement('div');
+        end.className = 'qz-end';
+        const C = 2 * Math.PI * 54;
+        end.innerHTML = '<div class="qz-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>'
+            + '<span class="sc"><span></span><small></small></span></div><h2></h2><p></p>'
+            + '<div class="row"><button type="button" class="ghost qz-again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Recommencer</button>'
+            + '<button type="button" class="qz-next qz-done"><span>Terminer</span>' + ARROW_R + '</button></div>';
+        end.querySelector('.sc span').textContent = score;
+        end.querySelector('.sc small').textContent = '/' + n;
+        end.querySelector('h2').textContent = r === 1 ? 'Sans faute, bravo !' : r >= .6 ? 'Bien joué !' : 'Merci d\'avoir joué !';
+        end.querySelector('p').textContent = r === 1 ? 'Vous connaissez les bons réflexes pour prendre soin de votre dos.'
+            : r >= .6 ? 'Vous avez de bonnes bases. Les explications vous ont peut-être appris un ou deux réflexes de plus.'
+            : 'Chaque réponse cachait un conseil utile. Le pharmacien peut aussi répondre à vos questions.';
+        const fg = end.querySelector('.fg');
+        fg.style.strokeDasharray = C.toFixed(1);
+        fg.style.strokeDashoffset = C.toFixed(1);
+        end.querySelector('.qz-again').addEventListener('click', () => startQuiz());
+        end.querySelector('.qz-done').addEventListener('click', () => subLeave('quiz', qz));
+        inner.appendChild(end);
+        paintQuizProg();
+        requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.strokeDashoffset = (C * (1 - r)).toFixed(1); }));
+        if (r >= .6 && !reducedMotion()) {
+            const conf = document.createElement('div');
+            conf.className = 'qz-confetti';
+            const colors = [qz.sym.c1, '#73CF4B', '#36B6FF', '#CCA2F3', '#FB8D40', '#FFFFFF'];
+            for (let k = 0; k < 36; k++) {
+                const c = document.createElement('i');
+                const a = (Math.PI * 2 * k) / 36 + Math.random() * .3;
+                const d = 140 + Math.random() * 160;
+                c.style.background = colors[k % colors.length];
+                c.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px');
+                c.style.setProperty('--y', Math.round(Math.sin(a) * d * .7 + 120) + 'px');
+                c.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
+                c.style.animationDelay = (.9 + Math.random() * .25).toFixed(2) + 's';
+                conf.appendChild(c);
+            }
+            end.appendChild(conf);
+        }
+    }
+    $('qz-back').addEventListener('click', () => subLeave('quiz', qz));
 
     // Bouton flottant de la réponse : visible seulement si elle dépasse la carte ; descend, puis remonte au bout.
     function faqCurBody() { return $('fq-card').querySelector('.fq-body:not(.out-next):not(.out-prev)'); }
@@ -2388,6 +2725,29 @@
             + '<circle class="i-pd" cx="102" cy="86" r="13"/>'
             + '<circle class="i-white" cx="102" cy="86" r="9" opacity=".9"/>'
         ),
+        // Bilan personnel : bloc-notes de questions cochées, la dernière marquée en rouge (signal d'alerte).
+        bilan: () => svg(
+            '<circle class="i-pm" cx="138" cy="66" r="44" opacity=".45"/>'
+            + '<rect class="i-pd" x="112" y="34" width="54" height="104" rx="9"/>'
+            + '<rect class="i-white" x="118" y="42" width="42" height="90" rx="5"/>'
+            + '<rect class="i-pd" x="127" y="28" width="24" height="11" rx="4"/>'
+            + [56, 80, 104].map((y, k) => '<circle class="' + (k === 2 ? 'i-g5' : 'i-g1') + '" cx="129" cy="' + y + '" r="5.5"/>'
+                + '<rect class="i-pm" x="139" y="' + (y - 3) + '" width="15" height="6" rx="3"/>').join('')
+            + '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M126.5 56 l2 2 l3.5 -4 M126.5 80 l2 2 l3.5 -4"/>'
+            + '<rect class="i-white" x="128" y="100" width="2" height="5" rx="1"/><circle class="i-white" cx="129" cy="107.3" r="1.1"/>'
+            + person({ x: 66, armR: [112, 84], armL: [48, 110] })
+        ),
+        // Quiz : bulle de question (une réponse choisie), ampoule.
+        quiz: () => svg(
+            '<circle class="i-pm" cx="134" cy="64" r="44" opacity=".45"/>'
+            + '<rect class="i-white" x="102" y="30" width="72" height="62" rx="13"/>'
+            + '<path class="i-white" d="M116 90 l-8 14 l20 -14 z"/>'
+            + [42, 58, 74].map((y, k) => '<rect class="' + (k === 1 ? 'i-p' : 'i-pm') + '" x="112" y="' + y + '" width="9" height="9" rx="3"/>'
+                + '<rect class="' + (k === 1 ? 'i-pd' : 'i-pm') + '" x="125" y="' + (y + 1.5) + '" width="' + [36, 40, 30][k] + '" height="6" rx="3"/>').join('')
+            + '<circle class="i-sun" cx="166" cy="112" r="13"/>'
+            + '<rect class="i-pd" x="160" y="124" width="12" height="9" rx="2.5"/>'
+            + person({ x: 66, armR: [100, 80], armL: [48, 110] })
+        ),
         // Conseils au quotidien : marche au soleil, gourde, plante.
         daily: () => svg(
             '<circle class="i-sun" cx="160" cy="34" r="16"/>'
@@ -2422,6 +2782,8 @@
             stopVideo();
             show(vd.under);
         }
+        if (currentView === 'quiz' || qz.anim) { subReset('quiz', qz); show('ehub'); }
+        if (currentView === 'ehub' || ev.anim) { subReset('ehub', ev); show('symptom'); }
         if (currentView === 'vlist' || vl.anim) { subReset('vlist', vl); show('symptom'); }
         if (currentView === 'faq' || faq.anim) { subReset('faq', faq); show('symptom'); }
         if (currentView === 'symptom') closeDetail(true);
@@ -2546,7 +2908,7 @@
     function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
     function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
 
-    function onSubPage() { return anyDialogOpen() || ['symptom', 'vlist', 'faq', 'video'].includes(currentView); }
+    function onSubPage() { return anyDialogOpen() || ['symptom', 'vlist', 'faq', 'ehub', 'quiz', 'video'].includes(currentView); }
 
     function watchingVideo() {
         return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
