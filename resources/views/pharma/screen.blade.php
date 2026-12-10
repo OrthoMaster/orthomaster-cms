@@ -268,69 +268,82 @@
         /* --p : couleur du symptôme ; --pl : sa teinte à 18 % sur le fond (fond des illustrations) ;
            --pm, --pd : variantes claire et foncée pour les détails des illustrations. Les textes restent blancs / gris. */
         /* ===== Vidéo d'une rubrique (#view-video) =====
-           Lecteur à gauche ; chapitres à droite (22rem), repliables : le lecteur prend alors toute la largeur.
-           Commandes maison (pas de commandes natives : pas de plein écran ni d'image dans l'image sur une borne). */
-        #view-video { flex-direction: column; background: var(--bg); }
-        .vd-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .9rem; }
+           Plein écran. En lecture : rien d'autre que l'image (et la poignée des chapitres). En pause : en-tête (Retour, titre)
+           et barre de commandes. Chapitres : volet de 24rem posé sur la vidéo à droite, fond sombre translucide, ouvert ou
+           fermé par une poignée sur son bord gauche (comme un menu latéral de tableau de bord, mais à droite).
+           Commandes maison (pas de commandes natives : ni plein écran système ni image dans l'image sur une borne). */
+        #view-video { background: #000; --ch-w: 24rem; }
+        .vd-stage { position: absolute; inset: 0; overflow: hidden; }
+        .vd-player { position: absolute; inset: 0; background: #000; }
+        .vd-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+        /* En-tête en surimpression (pause seulement), voile en dégradé pour la lisibilité. */
+        .vd-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 1.25rem;
+            padding: 1.4rem var(--edge) 3rem; background: linear-gradient(rgba(14, 40, 65, .9), rgba(14, 40, 65, 0));
+            transition: opacity .3s, transform .35s cubic-bezier(.22, .8, .24, 1), right .45s cubic-bezier(.22, .8, .24, 1); }
+        /* Même bouton que la fiche, sans son animation d'entrée (qui le laisse invisible hors de la fiche). */
+        #vd-back { opacity: 1; transform: none; transition: none; }
         .vd-head { min-width: 0; flex: 1; }
         .vd-head small { display: flex; align-items: center; gap: .5rem; font-size: .82rem; font-weight: 600; color: var(--text-2); }
         .vd-head small::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; background: var(--p); }
         .vd-head h1 { margin: .15rem 0 0; font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .vd-toggle { flex: none; display: inline-flex; align-items: center; gap: .55rem; min-height: 3.25rem; padding: 0 1rem 0 .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600; transition: background-color .2s, border-color .2s; }
-        .vd-toggle svg { width: 1.3rem; height: 1.3rem; }
-        .vd-toggle[aria-pressed="true"] { background: var(--pl); border-color: var(--p); }
-        .vd-toggle[hidden] { display: none; }
-        .vd-count { min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--p); color: var(--on-color); font-size: .8rem; font-weight: 700; }
+        .vd-player.playing .vd-top { opacity: 0; transform: translateY(-1rem); pointer-events: none; }
 
-        .vd-stage { flex: 1; min-height: 0; display: flex; gap: 1.5rem; padding: 0 var(--edge) 1.2rem; }
-        .vd-player { position: relative; flex: 1; min-width: 0; border-radius: 1.4rem; overflow: hidden; background: #000; }
-        .vd-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-
-        /* Chapitres : largeur fixe à l'intérieur, la colonne se replie en largeur (le contenu ne se tasse pas). */
-        .vd-chapters { flex: 0 0 22rem; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 1.4rem; background: var(--card);
-            transition: flex-basis .45s cubic-bezier(.22, .8, .24, 1), margin-left .45s cubic-bezier(.22, .8, .24, 1), opacity .3s ease, border-color .3s; }
-        .vd-stage.ch-off .vd-chapters { flex-basis: 0; margin-left: -1.5rem; opacity: 0; border-color: transparent; pointer-events: none; }
+        /* Volet des chapitres. */
+        .vd-chapters { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; width: var(--ch-w);
+            background: rgba(14, 40, 65, .82); border-left: 1px solid rgba(255, 255, 255, .08);
+            transition: transform .45s cubic-bezier(.22, .8, .24, 1); }
+        .vd-stage.ch-off .vd-chapters { transform: translateX(100%); }
         .vd-stage.no-ch .vd-chapters { display: none; }
-        .vd-ch-inner { width: 22rem; height: 100%; display: flex; flex-direction: column; }
-        .vd-ch-inner h2 { flex: none; margin: 0; padding: 1.1rem 1.2rem .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-        .vd-ch-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .6rem .8rem; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
-        .vd-ch { position: relative; width: 100%; display: flex; align-items: center; gap: .85rem; padding: .75rem .8rem; border: 0; border-radius: 1rem; background: transparent; color: var(--text); text-align: left; overflow: hidden; transition: background-color .2s; }
-        .vd-ch:active { background: var(--raised); }
-        .vd-ch-num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); color: var(--text-2); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .vd-ch-inner { height: 100%; display: flex; flex-direction: column; transition: opacity .3s; }
+        .vd-stage.ch-off .vd-ch-inner { opacity: 0; }
+        .vd-ch-inner h2 { flex: none; margin: 0; padding: 1.6rem 1.4rem .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+        /* Poignée : languette collée au bord gauche du volet ; chevron vers la droite = fermer, vers la gauche = ouvrir. */
+        .vd-handle { position: absolute; left: -3.2rem; top: 50%; width: 3.2rem; height: 5.6rem; margin-top: -2.8rem; border: 0; border-radius: 1.1rem 0 0 1.1rem;
+            background: rgba(14, 40, 65, .82); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; }
+        .vd-handle svg { width: 1.5rem; height: 1.5rem; transition: transform .45s cubic-bezier(.22, .8, .24, 1); }
+        .vd-stage.ch-off .vd-handle svg { transform: rotate(180deg); }
+        .vd-handle:active { background: rgba(34, 64, 95, .95); }
+        .vd-count { min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--p); color: var(--on-color); font-size: .8rem; font-weight: 700; }
+        .vd-ch-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .7rem 1rem; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+        .vd-ch { position: relative; width: 100%; display: flex; align-items: center; gap: .85rem; padding: .8rem .8rem; border: 0; border-radius: 1rem; background: transparent; color: var(--text); text-align: left; overflow: hidden; transition: background-color .2s; }
+        .vd-ch:active { background: rgba(255, 255, 255, .08); }
+        .vd-ch-num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255, 255, 255, .22); color: var(--text-2); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
         .vd-ch-txt { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
         .vd-ch-txt b { font-size: .98rem; font-weight: 600; line-height: 1.3; }
         .vd-ch-txt small { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-        /* Chapitre en cours : fond teinté, numéro plein, barre de progression du chapitre en bas. */
         .vd-ch.on { background: var(--pl); }
         .vd-ch.on .vd-ch-num { background: var(--p); border-color: var(--p); color: var(--on-color); }
         .vd-ch.done .vd-ch-num { border-color: var(--p); color: var(--p); }
-        .vd-ch-prog { position: absolute; left: .8rem; right: .8rem; bottom: .3rem; height: 3px; border-radius: 2px; background: transparent; overflow: hidden; }
-        .vd-ch.on .vd-ch-prog { background: rgba(255, 255, 255, .15); }
+        .vd-ch-prog { position: absolute; left: .8rem; right: .8rem; bottom: .3rem; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .15); overflow: hidden; }
         .vd-ch:not(.on) .vd-ch-prog { display: none; }
-        .vd-player.ended .vd-flash { opacity: 0; }
         .vd-ch-prog i { display: block; height: 100%; width: 0; background: var(--p); }
 
-        /* Gros bouton lecture au centre quand la vidéo est en pause. */
-        .vd-big { position: absolute; left: 50%; top: 50%; width: 6.5rem; height: 6.5rem; margin: -3.25rem 0 0 -3.25rem; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--on-color); display: flex; align-items: center; justify-content: center; box-shadow: 0 .6rem 2rem rgba(0, 0, 0, .35); transition: opacity .25s, transform .25s; }
+        /* Gros bouton lecture au centre (pause). Le volet ouvert décale le centre vers la gauche. */
+        .vd-big { position: absolute; left: 50%; top: 50%; z-index: 2; width: 6.5rem; height: 6.5rem; margin: -3.25rem 0 0 -3.25rem; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--on-color); display: flex; align-items: center; justify-content: center; box-shadow: 0 .6rem 2rem rgba(0, 0, 0, .35); transition: opacity .25s, transform .25s, left .45s cubic-bezier(.22, .8, .24, 1); }
         .vd-big svg { width: 2.8rem; height: 2.8rem; margin-left: .35rem; }
         .vd-big:active { transform: scale(.94); }
         .vd-player.playing .vd-big, .vd-player.ended .vd-big { opacity: 0; transform: scale(.8); pointer-events: none; }
 
-        /* Fin : « Revoir ». */
-        .vd-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
+        .vd-end { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
         .vd-player.ended .vd-end { opacity: 1; pointer-events: auto; }
         .vd-end-btn { display: inline-flex; align-items: center; gap: .7rem; min-height: 4rem; padding: 0 1.8rem; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--on-color); font-size: 1.15rem; font-weight: 700; }
         .vd-end-btn svg { width: 1.5rem; height: 1.5rem; }
 
-        /* Nom du chapitre qui commence, en haut à gauche, 2,5 s. */
-        .vd-flash { position: absolute; left: 1.2rem; top: 1.2rem; max-width: 70%; padding: .55rem 1rem; border-radius: 999px; background: rgba(14, 40, 65, .86); color: var(--text); font-size: .95rem; font-weight: 600; opacity: 0; transform: translateY(-.6rem); transition: opacity .3s, transform .4s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
+        /* Nom du chapitre qui commence (pendant la lecture), en haut à gauche, 2,5 s. */
+        .vd-flash { position: absolute; left: var(--edge); top: 1.4rem; z-index: 2; max-width: 60%; padding: .55rem 1rem; border-radius: 999px; background: rgba(14, 40, 65, .86); color: var(--text); font-size: .95rem; font-weight: 600; opacity: 0; transform: translateY(-.6rem); transition: opacity .3s, transform .4s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
         .vd-flash b { color: var(--p); margin-right: .45rem; }
         .vd-flash.on { opacity: 1; transform: none; }
+        .vd-player:not(.playing) .vd-flash, .vd-player.ended .vd-flash { opacity: 0; }
 
-        /* Barre de commandes flottante ; s'efface 3 s après le dernier contact pendant la lecture. */
-        .vd-bar { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem .55rem .55rem; border-radius: 999px; background: rgba(14, 40, 65, .88); transition: opacity .3s, transform .3s; }
-        .vd-player.playing:not(.ui) .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
-        .vd-player.ended .vd-bar { opacity: 0; pointer-events: none; }
+        /* Barre de commandes : seulement en pause. */
+        .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem .55rem .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
+            transition: opacity .3s, transform .3s, right .45s cubic-bezier(.22, .8, .24, 1); }
+        .vd-player.playing .vd-bar, .vd-player.ended .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
+        /* Volet ouvert : en-tête, barre et bouton central laissent la place au volet. */
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-bar { right: calc(var(--ch-w) + 1.2rem); }
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-top { right: var(--ch-w); }
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-big { left: calc(50% - var(--ch-w) / 2); }
         .vd-btn { flex: none; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; }
         .vd-btn:active { background: var(--raised); }
         .vd-btn svg { width: 1.5rem; height: 1.5rem; }
@@ -338,21 +351,17 @@
         .vd-track { position: relative; flex: 1; height: 2.6rem; touch-action: none; }
         .vd-rail { position: absolute; left: 0; right: 0; top: 50%; height: .4rem; margin-top: -.2rem; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
         .vd-fill { height: 100%; width: 0; background: var(--p); }
-        /* Coupures entre chapitres sur la barre. */
         .vd-ticks i { position: absolute; top: 50%; width: 3px; height: .4rem; margin: -.2rem 0 0 -1.5px; background: rgba(14, 40, 65, .95); }
         .vd-knob { position: absolute; top: 50%; left: 0; width: 1.2rem; height: 1.2rem; margin: -.6rem 0 0 -.6rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
         .vd-track.drag .vd-knob { transform: scale(1.3); }
 
-        /* Entrée de l'écran : en-tête, puis lecteur, puis chapitres depuis la droite. */
-        #view-video .vd-top > *, .vd-player, .vd-chapters .vd-ch-inner { opacity: 0; transition: opacity .5s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
-        #view-video .vd-top > * { transform: translateY(-.6rem); }
-        .vd-player { transform: scale(.97); }
-        .vd-chapters .vd-ch-inner { transform: translateX(2rem); }
-        #view-video.open .vd-top > *, #view-video.open .vd-player, #view-video.open .vd-chapters .vd-ch-inner { opacity: 1; transform: none; }
-        #view-video.open .vd-player { transition-delay: .12s; }
-        #view-video.open .vd-chapters .vd-ch-inner { transition-delay: .26s; }
+        /* Entrée : l'image apparaît, puis le volet glisse depuis la droite. */
+        #view-video .vd-player { opacity: 0; transition: opacity .5s ease; }
+        #view-video .vd-chapters { opacity: 0; }
+        #view-video.open .vd-player { opacity: 1; }
+        #view-video.open .vd-chapters { opacity: 1; transition: transform .45s cubic-bezier(.22, .8, .24, 1), opacity .4s ease .2s; }
         @media (prefers-reduced-motion: reduce) {
-            #view-video .vd-top > *, .vd-player, .vd-chapters .vd-ch-inner, .vd-chapters, .vd-flash, .vd-bar { transition: none; }
+            .vd-player, .vd-chapters, .vd-top, .vd-bar, .vd-big, .vd-flash, .vd-handle svg { transition: none !important; }
         }
 
         #view-symptom { flex-direction: column; background: var(--bg); }
@@ -608,26 +617,22 @@
     </main>
 </section>
 
-{{-- ===================== VIDÉO D'UNE RUBRIQUE : lecteur à gauche, chapitres à droite (repliables) ===================== --}}
+{{-- ===================== VIDÉO D'UNE RUBRIQUE : plein écran ; en-tête et commandes en pause ; chapitres en volet à droite ===================== --}}
 <section class="view" id="view-video">
-    <header class="vd-top">
-        <button type="button" class="sy-back" id="vd-back">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
-            Retour
-        </button>
-        <div class="vd-head">
-            <small id="vd-kicker"></small>
-            <h1 id="vd-title"></h1>
-        </div>
-        <button type="button" class="vd-toggle" id="vd-ch-toggle" aria-pressed="true" aria-controls="vd-chapters">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>
-            Chapitres <span class="vd-count" id="vd-ch-count"></span>
-        </button>
-    </header>
     <main class="vd-stage" id="vd-stage">
         <div class="vd-player" id="vd-player">
             <video id="vd-video" playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
             <div class="vd-flash" id="vd-flash"></div>
+            <header class="vd-top">
+                <button type="button" class="sy-back" id="vd-back">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+                    Retour
+                </button>
+                <div class="vd-head">
+                    <small id="vd-kicker"></small>
+                    <h1 id="vd-title"></h1>
+                </div>
+            </header>
             <button type="button" class="vd-big" id="vd-big" aria-label="Lecture">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
             </button>
@@ -649,7 +654,12 @@
                 <button type="button" class="vd-btn" id="vd-mute" aria-label="Son"></button>
             </div>
         </div>
+        {{-- Volet des chapitres : posé sur la vidéo, poignée sur son bord gauche (reste visible volet fermé). --}}
         <aside class="vd-chapters" id="vd-chapters">
+            <button type="button" class="vd-handle" id="vd-ch-toggle" aria-pressed="true" aria-controls="vd-chapters" aria-label="Chapitres">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+                <span class="vd-count" id="vd-ch-count"></span>
+            </button>
             <div class="vd-ch-inner">
                 <h2>Chapitres</h2>
                 <ol class="vd-ch-list" id="vd-ch-list"></ol>
@@ -1349,7 +1359,6 @@
         vd.cur = -1;
         const has = vd.chapters.length > 0;
         $('vd-stage').classList.toggle('no-ch', !has);
-        $('vd-ch-toggle').hidden = !has;
         $('vd-ch-count').textContent = vd.chapters.length;
         setChapters(has && vd.chOpen);
         renderChapterList();
@@ -1464,16 +1473,12 @@
         vd.flashTimer = setTimeout(() => el.classList.remove('on'), 2500);
     }
 
-    function showUi() {
-        vdPlayer.classList.add('ui');
-        clearTimeout(vd.uiTimer);
-        vd.uiTimer = setTimeout(() => { if (!vdVideo.paused) vdPlayer.classList.remove('ui'); }, 3000);
-    }
+    // En-tête et commandes suivent l'état lecture / pause (CSS .playing) : plus de minuterie d'affichage.
+    function showUi() {}
 
     function togglePlay() {
         if (vdPlayer.classList.contains('ended')) return;
         if (vdVideo.paused) vdVideo.play().catch(() => {}); else vdVideo.pause();
-        showUi();
     }
 
     vdVideo.addEventListener('timeupdate', paintVideo);
@@ -1483,10 +1488,10 @@
     vdVideo.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
     vdVideo.addEventListener('volumechange', paintVideo);
 
-    // Toucher l'image : lecture / pause (et réaffiche les commandes).
+    // Toucher l'image : pause (en-tête et commandes apparaissent) ; en pause, reprise.
     vdPlayer.addEventListener('click', (e) => {
-        if (e.target.closest('.vd-bar, .vd-end, .vd-big')) return;
-        if (vdVideo.paused || vdPlayer.classList.contains('ui')) togglePlay(); else showUi();
+        if (e.target.closest('.vd-bar, .vd-end, .vd-big, .vd-top')) return;
+        togglePlay();
     });
     $('vd-big').addEventListener('click', togglePlay);
     $('vd-play').addEventListener('click', togglePlay);
