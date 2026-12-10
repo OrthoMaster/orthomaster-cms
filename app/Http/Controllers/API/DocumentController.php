@@ -26,7 +26,8 @@ class DocumentController extends Controller
                 ->flip();
 
             $invoices = $invoices
-                ->filter(fn ($invoice) => !empty($invoice->no) && !isset($opcoInvoiceIds[$invoice->id]))
+                // replaced_by_id : ancienne facture OPCO remplacée (plus rattachée à sa convention)
+                ->filter(fn ($invoice) => !empty($invoice->no) && !isset($opcoInvoiceIds[$invoice->id]) && empty($invoice->replaced_by_id))
                 ->values();
             $contracts = Contract::getByUser($request->user()->id);
 
