@@ -49,7 +49,7 @@ class PharmaScreenController extends Controller
                     ? iterator_to_array(new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)), false)
                     : (is_file($path) ? [new \SplFileInfo($path)] : []);
                 foreach ($files as $file) {
-                    if (!$file->isFile() || str_contains(str_replace('\\', '/', $file->getPathname()), '/pharma-app/demo/')) {
+                    if (!$file->isFile()) {
                         continue;
                     }
                     $name = str_replace('\\', '/', substr($file->getPathname(), strlen($root)));
@@ -125,9 +125,6 @@ class PharmaScreenController extends Controller
                 'versionLabel' => self::release()['label'],
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
                 'devMode'    => app()->environment('local'),
-                // Local seulement : vidéo de démonstration (fichier non versionné) pour voir l'écran vidéo des rubriques.
-                'demoVideo'  => app()->environment('local') && is_file(public_path('pharma-app/demo/video.mp4'))
-                    ? asset('pharma-app/demo/video.mp4') : null,
                 'keyPrefix'  => \App\Models\PharmaSetting::KEY_PREFIX,
                 // Racine des fichiers Voyager (S3) : les fiches mémo donnent un chemin relatif (« pathology-summaries/… »).
                 'storageUrl' => rtrim(\Illuminate\Support\Facades\Storage::disk(config('voyager.storage.disk', 's3'))->url(''), '/') . '/',

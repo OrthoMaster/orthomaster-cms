@@ -812,13 +812,18 @@
         },
     ];
 
-    @if (!empty($demoVideo))
-    // Local seulement (public/pharma-app/demo/video.mp4 présent) : vidéo de démonstration sur
-    // « Mal de dos › Conseils au quotidien », avec des chapitres répartis sur la durée réelle de la vidéo.
-    SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge', src: @json($demoVideo),
-        chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'],
-        spread: true } };
-    @endif
+    // TEMPORAIRE — vidéo de test (Big Buck Bunny, Blender Foundation, CC BY 3.0, échantillons publics de Google)
+    // sur « Mal de dos › Conseils au quotidien », pour voir l'écran vidéo et ses chapitres. À retirer quand le
+    // contenu des rubriques viendra du CMS (vidéos sur S3).
+    SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge',
+        src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        chapters: [
+            { t: 0, title: 'Pourquoi le dos souffre' },
+            { t: 75, title: 'Plier les genoux, pas le dos' },
+            { t: 190, title: 'Garder la charge près du corps' },
+            { t: 330, title: 'Se relever en douceur' },
+            { t: 470, title: 'Les erreurs à éviter' },
+        ] } };
 
     const $ = (id) => document.getElementById(id);
     const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };

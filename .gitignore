@@ -31,6 +31,3 @@ auth.json
 rds_ssh/ortho-ssh-2022.pem
 rds_ssh/README.md
 .DS_Store
-
-# Écrans Pharma : vidéo de démonstration locale (voir PharmaScreenController::show, demoVideo)
-/public/pharma-app/demo/
