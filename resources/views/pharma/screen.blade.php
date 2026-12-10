@@ -290,7 +290,7 @@
         .vl-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         /* Sans vignette (pas encore d'image dans le CMS) : aplat neutre, filet de la couleur du symptôme en bas. */
         .vl-thumb.none { border: 1px solid var(--line); }
-        .vl-thumb.none::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .3rem; background: var(--p); opacity: .8; }
+        .vl-thumb.none::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .15rem; background: var(--p); opacity: .8; }
         .vl-play { position: absolute; left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; display: flex; align-items: center; justify-content: center;
             border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--on-color); transition: transform .2s ease; }
         .vl-play svg { width: 1.6rem; height: 1.6rem; margin-left: .15rem; }
