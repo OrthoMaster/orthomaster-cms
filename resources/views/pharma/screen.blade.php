@@ -353,7 +353,14 @@
 
         .fq-main { min-height: 0; display: flex; flex-direction: column; }
         .fq-card { position: relative; flex: 1; min-height: 0; border-radius: 1.6rem; background: var(--card); overflow: hidden; touch-action: pan-y; }
-        .fq-body { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2.2rem 2.4rem 2rem; }
+        .fq-body { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 2.2rem 2.4rem 6rem; }
+        /* Barre de défilement de la réponse : rail raccourci en haut et en bas pour rester hors des coins arrondis de la carte. */
+        .fq-body::-webkit-scrollbar { width: 10px; }
+        .fq-body::-webkit-scrollbar-track { margin: 1.8rem 0; }
+        .fq-body::-webkit-scrollbar-thumb { border-width: 3px; }
+        /* Même bouton flottant que la liste des vidéos, dans le coin bas droit de la carte. */
+        .vl-more.fq-more { z-index: 3; right: 1.3rem; bottom: 1.3rem; width: 3.6rem; height: 3.6rem; }
+        .vl-more.fq-more svg { width: 1.6rem; height: 1.6rem; }
         .fq-body.has-art { padding-right: 19rem; }
         .fq-art { position: absolute; top: 2rem; right: 2rem; width: 15rem; height: 15rem; border-radius: 50%; background: var(--pl); overflow: hidden;
             display: flex; align-items: center; justify-content: center; }
@@ -796,7 +803,11 @@
     <main class="fq-stage">
         <nav class="fq-list" id="fq-list" aria-label="Questions"></nav>
         <div class="fq-main">
-            <article class="fq-card sv-item" id="fq-card" aria-live="polite"></article>
+            <article class="fq-card sv-item" id="fq-card" aria-live="polite">
+                <button type="button" class="vl-more fq-more" id="fq-more" aria-label="Voir la suite">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                </button>
+            </article>
         </div>
     </main>
 </section>
@@ -1051,7 +1062,7 @@
           tip: 'Si la douleur descend dans la jambe ou dure plus de 3 jours, demandez conseil au pharmacien.',
           video: { title: 'Chaud ou froid : bien les utiliser', src: DEMO_SRC, duration: 30, spread: true, chapters: ['La chaleur', 'Le froid', 'Les précautions'] } },
         { question: 'Comment porter une charge sans se faire mal ?', image: () => ILLUSTRATIONS.solutions(),
-          answer: 'Le dos supporte mal d\'être penché en avant avec un poids. **Ce sont les jambes qui doivent travailler.**\n- Plier les genoux, pas le dos\n- Garder la charge collée au corps\n- Se tourner avec les pieds, sans tordre le buste',
+          answer: 'Le dos supporte mal d\'être penché en avant avec un poids. **Ce sont les jambes qui doivent travailler.**\n- Plier les genoux, pas le dos\n- Garder la charge collée au corps\n- Se tourner avec les pieds, sans tordre le buste\n\n**Avant de soulever**, on évalue le poids : en cas de doute, on demande de l\'aide ou on partage la charge.\n- Écarter les pieds de la largeur du bassin\n- Bien se placer face à l\'objet, au plus près\n- Contracter légèrement le ventre au moment de se relever\n- Souffler pendant l\'effort\n\n**Pour poser la charge**, on fait le même mouvement à l\'envers : genoux pliés, dos droit, charge près du corps.\n\nAu quotidien, mieux vaut plusieurs petits trajets qu\'un seul très lourd, et un chariot ou un sac à dos plutôt qu\'un sac porté d\'un seul côté.',
           video: { title: 'Bien se baisser et porter une charge', src: DEMO_SRC, duration: 30, spread: true, chapters: ['Plier les genoux', 'La charge près du corps', 'Se relever'] } },
         { question: 'Quel matelas choisir ?',
           answer: 'Ni trop mou ni trop dur : le matelas doit **garder le dos droit** quand on est couché sur le côté.\n\nUn matelas de plus de 10 ans a souvent perdu son maintien.' },
@@ -1909,16 +1920,18 @@
         $('fq-card').style.setProperty('--i', 2);
 
         faq.cur = 0;
-        $('fq-card').textContent = '';
+        $('fq-card').querySelectorAll('.fq-body').forEach((el) => el.remove());
         $('fq-card').appendChild(faqBody(0));
         faqPaint();
         subOpen('faq', faq, fromEl);
+        paintFaqMore();
     }
 
     function faqBody(i) {
         const item = faq.items[i];
         const body = document.createElement('div');
         body.className = 'fq-body';
+        body.addEventListener('scroll', () => { if (body === faqCurBody()) paintFaqMore(); }, { passive: true });
         const kick = document.createElement('p');
         kick.className = 'fq-kicker';
         kick.textContent = 'Question ' + (i + 1) + ' sur ' + faq.items.length;
@@ -1984,9 +1997,29 @@
         }
         card.appendChild(body);
         faqPaint();
+        paintFaqMore();
     }
 
     $('fq-back').addEventListener('click', () => subLeave('faq', faq));
+
+    // Bouton flottant de la réponse : visible seulement si elle dépasse la carte ; descend, puis remonte au bout.
+    function faqCurBody() { return $('fq-card').querySelector('.fq-body:not(.out-next):not(.out-prev)'); }
+    function paintFaqMore() {
+        const sc = faqCurBody(), b = $('fq-more');
+        if (!sc) { b.classList.remove('show', 'top'); return; }
+        const scrollable = sc.scrollHeight > sc.clientHeight + 4;
+        const atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 8;
+        b.classList.toggle('show', scrollable);
+        b.classList.toggle('top', scrollable && atEnd);
+        b.setAttribute('aria-label', atEnd ? 'Revenir en haut' : 'Voir la suite');
+    }
+    $('fq-more').addEventListener('click', () => {
+        const sc = faqCurBody();
+        if (!sc) return;
+        if ($('fq-more').classList.contains('top')) sc.scrollTo({ top: 0, behavior: 'smooth' });
+        else sc.scrollBy({ top: Math.round(sc.clientHeight * .7), behavior: 'smooth' });
+    });
+    addEventListener('resize', () => { if (currentView === 'faq') paintFaqMore(); });
     onSwipe($('fq-card'), (d) => faqGo(faq.cur + d));
 
     function setChapters(open) {
