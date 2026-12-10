@@ -2324,7 +2324,7 @@
         protocol.phases.forEach((phase, idx) => {
             const col = document.createElement('div');
             col.className = 'qp-phase';
-            col.innerHTML = '<div class="qp-phase-head"><span class="qp-num"></span><span></span></div><div class="qp-groups"></div>';
+            col.innerHTML = '<div class="qp-phase-head"><span class="qp-num"></span><span class="qp-phase-title"><span></span></span></div><div class="qp-groups"></div>';
             const head = col.querySelector('.qp-phase-head');
             // Entrée : colonne après colonne, puis ligne après ligne (voir .qp-in).
             col.style.setProperty('--d', (idx * .12) + 's');
@@ -2334,10 +2334,28 @@
             col.style.setProperty('--ph-tint', mixHex(phColor, '#22405F', .16));
             head.querySelector('.qp-num').textContent = String(idx + 1);
             // Le numéro est dans la pastille : « Phase 1 — Phase aiguë » devient « Phase aiguë ».
-            head.lastChild.textContent = (phase.title || '').replace(/^\s*phase\s*\d+\s*[—–:.-]\s*/i, '') || phase.title;
+            const phaseName = (phase.title || '').replace(/^\s*phase\s*\d+\s*[—–:.-]\s*/i, '') || phase.title;
+            head.querySelector('.qp-phase-title > span').textContent = phaseName;
             const groups = col.querySelector('.qp-groups');
 
-            phase.groups.forEach((g) => {
+            // Groupes d'information de la phase : plus de ligne dans la liste, un bouton ⓘ à côté du nom de la phase.
+            const infos = phase.groups.filter((g) => g.type !== 'filter');
+            if (infos.length) {
+                // Tout le titre (nom + pastille « i ») est la zone de toucher qui ouvre les informations.
+                const old = head.querySelector('.qp-phase-title');
+                const tb = document.createElement('button');
+                tb.type = 'button';
+                tb.className = 'qp-phase-title has-info';
+                tb.setAttribute('aria-label', phaseName + ' — informations : ' + infos.map((g) => g.label).join(', '));
+                tb.innerHTML = '<span></span><span class="qp-head-info" aria-hidden="true">'
+                    // « i » plein (point + jambage arrondis), lisible en petit.
+                    + '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.2" r="2.1"/><rect x="10.1" y="10" width="3.8" height="10" rx="1.9"/></svg></span>';
+                tb.firstChild.textContent = phaseName;
+                tb.addEventListener('click', () => openPhaseInfo(infos, idx + 1, phaseName, phColor));
+                old.replaceWith(tb);
+            }
+
+            phase.groups.filter((g) => g.type === 'filter').forEach((g) => {
                 const isFilter = g.type === 'filter';
                 const b = document.createElement('button');
                 b.type = 'button';
@@ -3347,6 +3365,51 @@
     /* =====================================================================
      * FENÊTRES ET MARKDOWN
      * ===================================================================== */
+
+    /* Fenêtre « informations » d'une phase : pictogramme 2.5D en grand (même dessin que dans la liste), texte à droite ;
+       plusieurs groupes d'information dans la phase → onglets. Entrée : la fenêtre (animation commune), puis le
+       pictogramme qui surgit et le texte qui monte ; sortie : animation commune des fenêtres. */
+    function openPhaseInfo(infos, num, phaseName, phColor) {
+        const dlg = $('dlg-pinfo');
+        dlg.style.setProperty('--ph', phColor);
+        $('pf-kicker').textContent = 'Phase ' + num + ' · ' + phaseName;
+        const tabs = $('pf-tabs');
+        tabs.textContent = '';
+        tabs.hidden = infos.length < 2;
+        const show = (i, animate) => {
+            const g = infos[i];
+            $('pf-title').textContent = g.label;
+            const art = $('pf-art');
+            art.textContent = '';
+            const key = protoIconFor(g) || 'shield';
+            art.appendChild(protoIconSvg(key, '#FACB2F'));
+            const body = $('pf-body');
+            body.textContent = '';
+            body.appendChild(renderMarkdown(g.content || ''));
+            // Le texte commence souvent par le nom du groupe : déjà le titre de la fenêtre, on ne le répète pas.
+            const first = body.querySelector('.md > :first-child, :scope > :first-child');
+            const norm = (t) => String(t || '').trim().toLowerCase();
+            if (first && /^H[1-4]$/.test(first.tagName) && norm(first.textContent) === norm(g.label)) first.remove();
+            body.scrollTop = 0;
+            tabs.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+            if (animate) {
+                dlg.classList.remove('swap');
+                void dlg.offsetWidth;
+                dlg.classList.add('swap');
+            }
+        };
+        infos.forEach((g, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pf-tab';
+            b.textContent = g.label;
+            b.addEventListener('click', () => show(i, true));
+            tabs.appendChild(b);
+        });
+        show(0, false);
+        dlg.classList.remove('swap');
+        openDialog('dlg-pinfo');
+    }
 
     function showMarkdown(title, content) {
         $('md-title').textContent = title;

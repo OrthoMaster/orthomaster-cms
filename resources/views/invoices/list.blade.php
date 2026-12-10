@@ -126,6 +126,7 @@
                                     $isPaid = $invoice->status === 'paid';
                                     $isCard = $invoice->payment_method && !in_array($invoice->payment_method, ['virement', 'opco'], true);
                                     $isOpco = $invoice->contract_organization === $opcoOrganization;
+                                    $isReplaced = (bool) $invoice->replaced_by_id; // ancienne facture OPCO : aucune action
                                     $originLabel = $invoice->contract_organization
                                         ?: ($invoice->booking_id ? 'Rendez-vous' : ($invoice->is_direct ? 'Direct' : null));
                                 @endphp
@@ -241,7 +242,7 @@
                                                     </dd>
                                                 </dl>
 
-                                                @if ($isOpco && $canManageOpco)
+                                                @if ($isOpco && $canManageOpco && !$isReplaced)
                                                     @if (!$invoice->certification)
                                                         {{-- 1) Attestation = PDF de tous les certificats, sur S3. N'envoie rien. --}}
                                                         <form action="{{ route('invoices.opco.attestation', $invoice->id) }}" method="POST"
@@ -327,7 +328,7 @@
                                                 </dl>
 
                                                 {{-- OPCO-EP : seulement constater le règlement par l'OPCO (sans retour possible) --}}
-                                                @if ($isOpco && !$isPaid)
+                                                @if ($isOpco && !$isPaid && !$isReplaced)
                                                     <form action="{{ route('invoices.opco.paid', $invoice->id) }}" method="POST"
                                                         onsubmit="return confirm('Marquer la facture {{ $invoice->no }} comme payée par l\'OPCO-EP ?\n\nCe changement est définitif : la facture ne pourra pas repasser « En attente ».');">
                                                         @csrf
@@ -338,7 +339,7 @@
                                                 @endif
 
                                                 {{-- OPCO-EP : pas de virement --}}
-                                                @unless ($isPaid || $isOpco)
+                                                @unless ($isPaid || $isOpco || $isReplaced)
                                                     {{-- Un virement se constate après coup : l'opération se fait ici --}}
                                                     <button type="button" class="btn btn-sm btn-success btn-virement"
                                                         data-url="{{ route('invoices.virement', $invoice->id) }}"

@@ -231,7 +231,7 @@
         }
         #app-foot > * { pointer-events: auto; }
         #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-        body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
+        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body:not([data-view]) #app-foot { display: none; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
 
         @media (prefers-reduced-motion: reduce) {
@@ -267,6 +267,126 @@
         /* ===================== FICHE SYMPTÔME ===================== */
         /* --p : couleur du symptôme ; --pl : sa teinte à 18 % sur le fond (fond des illustrations) ;
            --pm, --pd : variantes claire et foncée pour les détails des illustrations. Les textes restent blancs / gris. */
+        /* ===== Vidéo d'une rubrique (#view-video) =====
+           Plein écran. En lecture : rien d'autre que l'image (et la poignée des chapitres). En pause : en-tête (Retour, titre)
+           et barre de commandes. Chapitres : volet de 24rem posé sur la vidéo à droite, fond sombre translucide, ouvert ou
+           fermé par une poignée sur son bord gauche (comme un menu latéral de tableau de bord, mais à droite).
+           Commandes maison (pas de commandes natives : ni plein écran système ni image dans l'image sur une borne). */
+        /* overflow: clip (et non hidden) : aucun défilement possible, même par script — la vidéo ne bouge jamais. */
+        #view-video { background: #000; --ch-w: 24rem; overflow: hidden; overflow: clip; }
+        .vd-stage { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
+        .vd-player { position: absolute; inset: 0; background: #000; overflow: hidden; overflow: clip; }
+        .vd-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+        /* En-tête en surimpression (pause seulement), voile en dégradé pour la lisibilité. */
+        .vd-top { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 1.25rem;
+            padding: 1.4rem var(--edge) 3rem; background: linear-gradient(rgba(14, 40, 65, .9), rgba(14, 40, 65, 0));
+            transition: opacity .3s, transform .35s cubic-bezier(.22, .8, .24, 1), right .45s cubic-bezier(.22, .8, .24, 1); }
+        /* Même bouton que la fiche, sans son animation d'entrée (qui le laisse invisible hors de la fiche). */
+        #vd-back { opacity: 1; transform: none; transition: none; }
+        .vd-head { min-width: 0; flex: 1; }
+        .vd-head small { display: flex; align-items: center; gap: .5rem; font-size: .82rem; font-weight: 600; color: var(--text-2); }
+        .vd-head small::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; background: var(--p); }
+        .vd-head h1 { margin: .15rem 0 0; font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vd-player.playing .vd-top { opacity: 0; transform: translateY(-1rem); pointer-events: none; }
+
+        /* Volet des chapitres. */
+        .vd-chapters { position: absolute; top: 0; right: 0; bottom: 0; z-index: 4; width: var(--ch-w);
+            background: rgba(14, 40, 65, .82); border-left: 1px solid rgba(255, 255, 255, .08);
+            transition: transform .45s cubic-bezier(.22, .8, .24, 1); }
+        .vd-stage.ch-off .vd-chapters { transform: translateX(100%); }
+        .vd-stage.no-ch .vd-chapters { display: none; }
+        .vd-ch-inner { height: 100%; display: flex; flex-direction: column; transition: opacity .3s; }
+        .vd-stage.ch-off .vd-ch-inner { opacity: 0; }
+        .vd-ch-inner h2 { flex: none; margin: 0; padding: 1.6rem 1.4rem .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+        /* Poignée : languette collée au bord gauche du volet ; chevron vers la droite = fermer, vers la gauche = ouvrir. */
+        /* En haut, juste sous le titre « Chapitres » du volet. */
+        .vd-handle { position: absolute; left: -3.2rem; top: 3.6rem; width: 3.2rem; height: 5.6rem; border: 0; border-radius: 1.1rem 0 0 1.1rem;
+            background: var(--p); color: var(--on-color); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; }
+        .vd-handle svg { width: 1.5rem; height: 1.5rem; transition: transform .45s cubic-bezier(.22, .8, .24, 1); }
+        .vd-stage.ch-off .vd-handle svg { transform: rotate(180deg); }
+        /* Couleur du symptôme (même repère que le point du titre) ; plus sombre à l'appui. */
+        .vd-handle:active { background: var(--pd, var(--p)); }
+        .vd-ch-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .7rem 1rem; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+        .vd-ch { position: relative; width: 100%; display: flex; align-items: center; gap: .85rem; padding: .8rem .8rem; border: 0; border-radius: 1rem; background: transparent; color: var(--text); text-align: left; overflow: hidden; transition: background-color .2s; }
+        .vd-ch:active { background: rgba(255, 255, 255, .08); }
+        .vd-ch-num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255, 255, 255, .22); color: var(--text-2); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .vd-ch-txt { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+        .vd-ch-txt b { font-size: .98rem; font-weight: 600; line-height: 1.3; }
+        .vd-ch-txt small { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .vd-ch.on { background: var(--pl); }
+        .vd-ch.on .vd-ch-num { background: var(--p); border-color: var(--p); color: var(--on-color); }
+        .vd-ch.done .vd-ch-num { border-color: var(--p); color: var(--p); }
+        .vd-ch-prog { position: absolute; left: .8rem; right: .8rem; bottom: .3rem; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+        .vd-ch:not(.on) .vd-ch-prog { display: none; }
+        .vd-ch-prog i { display: block; height: 100%; width: 0; background: var(--p); }
+
+        /* Gros bouton lecture au centre (pause). Le volet ouvert décale le centre vers la gauche. */
+        .vd-big { position: absolute; left: 50%; top: 50%; z-index: 2; width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; padding: 0; border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%;
+            background: rgba(14, 40, 65, .62); color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+            transition: opacity .25s, transform .25s, left .45s cubic-bezier(.22, .8, .24, 1), background-color .2s; }
+        .vd-big svg { width: 3rem; height: 3rem; }
+        .vd-big:active { transform: scale(.94); background: rgba(14, 40, 65, .85); }
+        .vd-player.playing > .vd-big, .vd-player.ended > .vd-big { opacity: 0; transform: scale(.8); pointer-events: none; }
+
+        .vd-end { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 2; transition: opacity .3s, right .45s cubic-bezier(.22, .8, .24, 1); display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
+        .vd-player.ended .vd-end { opacity: 1; pointer-events: auto; }
+        /* « Revoir » : le bouton rond de lecture, centré dans le voile (qui s'arrête au volet). */
+        .vd-end .vd-replay { position: static; margin: 0; opacity: 1; transform: none; }
+        .vd-end .vd-replay svg { width: 2.6rem; height: 2.6rem; }
+
+
+        /* Barre de commandes : seulement en pause. */
+        .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
+            transition: opacity .3s, transform .3s, right .45s cubic-bezier(.22, .8, .24, 1); }
+        /* Fin de vidéo : la barre reste (revenir en arrière, choisir un moment), avec « Revoir » au centre. */
+        .vd-player.playing .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
+        /* Volet ouvert : en-tête, barre et bouton central laissent la place au volet. */
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-bar { right: calc(var(--ch-w) + 1.2rem); }
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-top { right: var(--ch-w); }
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-big { left: calc(50% - var(--ch-w) / 2); }
+        /* Voile de fin : seulement sur la partie visible (pas sous le volet, qui garderait sinon un fond plus sombre). */
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-end { right: var(--ch-w); }
+        .vd-btn { flex: none; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; }
+        .vd-btn:active { background: var(--raised); }
+        .vd-btn svg { width: 1.5rem; height: 1.5rem; }
+        .vd-time { flex: none; min-width: 2.8rem; font-size: .88rem; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; text-align: center; }
+        .vd-track { position: relative; flex: 1; height: 2.6rem; touch-action: none; }
+        .vd-rail { position: absolute; left: 0; right: 0; top: 50%; height: .4rem; margin-top: -.2rem; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+        .vd-fill { height: 100%; width: 0; background: var(--p); }
+        .vd-ticks i { position: absolute; top: 50%; width: 3px; height: .4rem; margin: -.2rem 0 0 -1.5px; background: rgba(14, 40, 65, .95); }
+        .vd-knob { position: absolute; top: 50%; left: 0; width: 1.2rem; height: 1.2rem; margin: -.6rem 0 0 -.6rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
+        .vd-track.drag .vd-knob { transform: scale(1.3); }
+        /* Volume : bouton son + glissière courte. Sans réglage possible (vidéo sans CORS sur iPad), le bouton seul. */
+        .vd-vol { flex: none; display: flex; align-items: center; gap: .2rem; }
+        /* Marges symétriques : le bouton lecture (à gauche) et le bout de la glissière (à droite) sont à ~1.3rem du bord. */
+        .vd-vol-track { position: relative; width: 7.5rem; height: 2.6rem; margin: 0 1.3rem 0 .35rem; touch-action: none; }
+        .vd-vol.fixed .vd-btn { margin-right: 0; }
+        .vd-vol.fixed .vd-vol-track { display: none; }
+        .vd-vol-rail { position: absolute; left: 0; right: 0; top: 50%; height: .35rem; margin-top: -.175rem; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+        .vd-vol-fill { height: 100%; width: 100%; background: #FFFFFF; }
+        .vd-vol-knob { position: absolute; top: 50%; left: 100%; width: 1.1rem; height: 1.1rem; margin: -.55rem 0 0 -.55rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
+        .vd-vol-track.drag .vd-vol-knob { transform: scale(1.3); }
+
+        /* Entrée (classe .open, posée quand la découpe commence à grandir) : en-tête, bouton lecture, barre, poignée
+           arrivent l'un après l'autre. Animations en « backwards » seulement : une fois jouées, elles ne bloquent pas
+           les états lecture / pause (qui montrent ou cachent ces éléments par transition). */
+        #view-video.open .vd-top { animation: vd-in-down .5s cubic-bezier(.22, .8, .24, 1) .3s backwards; }
+        #view-video.open .vd-player > .vd-big { animation: vd-in-pop .5s cubic-bezier(.34, 1.4, .5, 1) .38s backwards; }
+        #view-video.open .vd-bar { animation: vd-in-up .5s cubic-bezier(.22, .8, .24, 1) .44s backwards; }
+        #view-video.open .vd-handle { animation: vd-in-left .5s cubic-bezier(.22, .8, .24, 1) .52s backwards; }
+        @keyframes vd-in-down { from { opacity: 0; transform: translateY(-1.2rem); } }
+        @keyframes vd-in-up { from { opacity: 0; transform: translateY(1.2rem); } }
+        @keyframes vd-in-pop { from { opacity: 0; transform: scale(.6); } }
+        @keyframes vd-in-left { from { opacity: 0; transform: translateX(2.5rem); } }
+        /* Sortie : tout ce qui est posé sur la vidéo s'efface vite, avant que l'écran se referme. */
+        #view-video.closing .vd-top, #view-video.closing .vd-bar, #view-video.closing .vd-big,
+        #view-video.closing .vd-chapters, #view-video.closing .vd-end { opacity: 0 !important; transition: opacity .18s ease !important; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .vd-player, .vd-chapters, .vd-top, .vd-bar, .vd-big, .vd-handle svg { transition: none !important; }
+            #view-video.open .vd-top, #view-video.open .vd-player > .vd-big, #view-video.open .vd-bar, #view-video.open .vd-handle { animation: none; }
+        }
+
         #view-symptom { flex-direction: column; background: var(--bg); }
         .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
         .sy-back {
@@ -520,6 +640,63 @@
     </main>
 </section>
 
+{{-- ===================== VIDÉO D'UNE RUBRIQUE : plein écran ; en-tête et commandes en pause ; chapitres en volet à droite ===================== --}}
+<section class="view" id="view-video">
+    <main class="vd-stage" id="vd-stage">
+        <div class="vd-player" id="vd-player">
+            <video id="vd-video" playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
+            <header class="vd-top">
+                <button type="button" class="sy-back" id="vd-back">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+                    Retour
+                </button>
+                <div class="vd-head">
+                    <small id="vd-kicker"></small>
+                    <h1 id="vd-title"></h1>
+                </div>
+            </header>
+            <button type="button" class="vd-big" id="vd-big" aria-label="Lecture">
+                {{-- Triangle centré à l'œil (son centre de gravité, pas sa boîte, est au milieu du cercle). --}}
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.2v9.6a.8.8 0 0 0 1.22.68l7.68-4.8a.8.8 0 0 0 0-1.36L10.72 6.52A.8.8 0 0 0 9.5 7.2z"/></svg>
+            </button>
+            <div class="vd-end" id="vd-end">
+                {{-- Même bouton rond que la lecture, icône « revoir » seule. --}}
+                <button type="button" class="vd-big vd-replay" id="vd-replay" aria-label="Revoir">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>
+                </button>
+            </div>
+            <div class="vd-bar" id="vd-bar">
+                <button type="button" class="vd-btn" id="vd-play" aria-label="Lecture / pause"></button>
+                <span class="vd-time" id="vd-cur">0:00</span>
+                <div class="vd-track" id="vd-track">
+                    <div class="vd-rail"><div class="vd-fill" id="vd-fill"></div></div>
+                    <div class="vd-ticks" id="vd-ticks"></div>
+                    <div class="vd-knob" id="vd-knob"></div>
+                </div>
+                <span class="vd-time" id="vd-dur">0:00</span>
+                {{-- Son : couper / remettre, et niveau (glisser) — pour ne pas avoir à toucher aux boutons de l'iPad. --}}
+                <div class="vd-vol" id="vd-vol">
+                    <button type="button" class="vd-btn" id="vd-mute" aria-label="Son"></button>
+                    <div class="vd-vol-track" id="vd-vol-track" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100">
+                        <div class="vd-vol-rail"><div class="vd-vol-fill" id="vd-vol-fill"></div></div>
+                        <div class="vd-vol-knob" id="vd-vol-knob"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{-- Volet des chapitres : posé sur la vidéo, poignée sur son bord gauche (reste visible volet fermé). --}}
+        <aside class="vd-chapters" id="vd-chapters">
+            <button type="button" class="vd-handle" id="vd-ch-toggle" aria-pressed="true" aria-controls="vd-chapters" aria-label="Chapitres">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+            <div class="vd-ch-inner">
+                <h2>Chapitres</h2>
+                <ol class="vd-ch-list" id="vd-ch-list"></ol>
+            </div>
+        </aside>
+    </main>
+</section>
+
 {{-- Pied de page commun à l'accueil, à la fiche et au mode Pro. --}}
 <footer id="app-foot">
     <span></span>
@@ -664,6 +841,13 @@
             solutions: 'Les solutions du retour veineux', solutionsSub: 'Bas, chaussettes et collants de contention',
         },
     ];
+
+    // TEMPORAIRE — vidéo de test (30 s, S3) sur « Mal de dos › Conseils au quotidien », pour voir l'écran vidéo et ses
+    // chapitres (répartis sur la durée de la vidéo). À retirer quand le contenu des rubriques viendra du CMS (S3).
+    SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge',
+        src: 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4',
+        chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'],
+        spread: true } };
 
     const $ = (id) => document.getElementById(id);
     const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };
@@ -1166,9 +1350,438 @@
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
     document.querySelectorAll('.sy-cat').forEach((btn) => btn.addEventListener('click', () => {
-        const cat = CATEGORIES[btn.dataset.cat];
+        const key = btn.dataset.cat;
+        const cat = CATEGORIES[key];
+        const sym = detail && SYMPTOMS[detail.i];
+        // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
+        const content = sym && sym.content && sym.content[key];
+        if (content && content.type === 'video' && content.src) {
+            openVideo(content, sym, btn.querySelector('b').textContent, btn);
+            return;
+        }
         info(btn.querySelector('b').textContent, cat.soon);
     }));
+
+    /* ===================== VIDÉO D'UNE RUBRIQUE =====================
+     * Contenu d'une rubrique de type vidéo (SYMPTOMS[i].content[cat], plus tard depuis le CMS) :
+     *   { type: 'video', title?, src, poster?, chapters?: [{ t: secondes, title }] }
+     * Sans chapitres : pas de bouton « Chapitres », le lecteur prend toute la largeur.
+     */
+    const VD_ICON = {
+        play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+        soundLow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
+        muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    };
+    const vd = { chapters: [], cur: -1, uiTimer: null, chOpen: false, anim: false, fromEl: null, seq: 0 };
+    let vdVideo = $('vd-video');
+    const vdPlayer = $('vd-player');
+
+    function fmtTime(s) {
+        s = Math.max(0, Math.floor(s || 0));
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, '0');
+        return h ? h + ':' + String(m).padStart(2, '0') + ':' + r : m + ':' + r;
+    }
+
+    /** Découpe (clip-path) qui ne laisse voir que le rectangle de l'élément, coins arrondis comme une carte. */
+    function clipTo(el) {
+        if (!el) return 'inset(0 round 0)';
+        const r = el.getBoundingClientRect();
+        const px = (n) => Math.max(0, Math.round(n)) + 'px';
+        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round 1.6rem)';
+    }
+    function setClip(view, value, ms) {
+        view.style.transition = ms ? 'clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1), -webkit-clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1)' : 'none';
+        view.style.clipPath = value;
+        view.style.webkitClipPath = value;
+    }
+    function clearClip(view) {
+        view.style.transition = '';
+        view.style.clipPath = '';
+        view.style.webkitClipPath = '';
+    }
+
+    /*
+     * Entrée : la vidéo s'ouvre depuis la carte touchée (découpe qui grandit jusqu'au plein écran, .6 s),
+     * la fiche restant visible dessous ; puis en-tête, bouton lecture, barre et poignée arrivent l'un après l'autre.
+     * Sortie (Retour) : l'inverse — les commandes s'effacent, l'écran se referme sur la carte, la fiche reprend.
+     */
+    const VD_IN_MS = 600, VD_OUT_MS = 480;
+
+    function openVideo(content, sym, label, fromEl) {
+        const view = $('view-video');
+        if (vd.anim) return;
+        vd.fromEl = fromEl || null;
+        view.style.setProperty('--p', sym.c1);
+        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
+        $('vd-kicker').textContent = sym.title + ' · ' + label;
+        $('vd-title').textContent = content.title || label;
+
+        vd.chapters = (content.chapters || []).filter((c) => c && (typeof c === 'string' || c.title != null))
+            .map((c) => typeof c === 'string' ? { t: 0, title: c } : { t: Math.max(0, +c.t || 0), title: String(c.title) })
+            .sort((a, b) => a.t - b.t);
+        vd.spread = !!content.spread;
+        vd.cur = -1;
+        const has = vd.chapters.length > 0;
+        $('vd-stage').classList.toggle('no-ch', !has);
+        // Volet des chapitres fermé à chaque ouverture : il ne s'ouvre que par sa poignée.
+        vd.chOpen = false;
+        setChapters(false);
+        renderChapterList();
+        $('vd-ticks').textContent = '';
+
+        vdPlayer.classList.remove('playing', 'ended', 'ui');
+        loadVideo(content.src, content.poster || '', true);
+        paintVideo();
+
+        view.classList.remove('open', 'closing');
+        if (reducedMotion() || !fromEl) {
+            show('video');
+            view.classList.add('open');
+        } else {
+            setClip(view, clipTo(fromEl), 0);
+            show('video');
+            $('view-symptom').classList.add('on');
+            void view.offsetWidth;
+            vd.anim = true;
+            const seq = ++vd.seq;
+            requestAnimationFrame(() => {
+                if (seq !== vd.seq) return;
+                setClip(view, 'inset(0px 0px 0px 0px round 0px)', VD_IN_MS);
+                view.classList.add('open');
+            });
+            setTimeout(() => {
+                if (seq !== vd.seq) return;
+                vd.anim = false;
+                if (currentView === 'video') $('view-symptom').classList.remove('on');
+                clearClip(view);
+            }, VD_IN_MS + 40);
+        }
+        // Pas de lecture automatique : l'écran s'ouvre en pause (bouton lecture, en-tête et commandes visibles).
+        // Le toucher d'ouverture sert quand même à préparer Web Audio sur iPad.
+        audioUnlock();
+    }
+
+    function stopVideo() {
+        vdVideo.pause();
+        vdVideo._src = null;
+        vdVideo.removeAttribute('src');
+        vdVideo.load();
+        clearTimeout(vd.uiTimer);
+        $('view-video').classList.remove('open');
+    }
+
+    function leaveVideo() {
+        const view = $('view-video');
+        if (vd.anim) return;
+        vdVideo.pause();
+        if (reducedMotion() || !vd.fromEl || !document.body.contains(vd.fromEl)) {
+            stopVideo();
+            show('symptom');
+            return;
+        }
+        vd.anim = true;
+        const seq = ++vd.seq;
+        view.classList.add('closing');
+        $('view-symptom').classList.add('on');
+        setClip(view, 'inset(0px 0px 0px 0px round 0px)', 0);
+        void view.offsetWidth;
+        // Les commandes s'effacent d'abord (.18 s), puis l'écran se referme sur la carte.
+        setTimeout(() => { if (seq === vd.seq) setClip(view, clipTo(vd.fromEl), VD_OUT_MS); }, 120);
+        setTimeout(() => {
+            if (seq !== vd.seq) return;
+            vd.anim = false;
+            stopVideo();
+            view.classList.remove('closing');
+            clearClip(view);
+            show('symptom');
+        }, 120 + VD_OUT_MS + 30);
+    }
+
+    function setChapters(open) {
+        $('vd-stage').classList.toggle('ch-off', !open);
+        $('vd-ch-toggle').setAttribute('aria-pressed', open ? 'true' : 'false');
+    }
+
+    function renderChapterList() {
+        const list = $('vd-ch-list');
+        list.textContent = '';
+        vd.chapters.forEach((c, i) => {
+            const li = document.createElement('li');
+            li.innerHTML = '<button type="button" class="vd-ch"><span class="vd-ch-num"></span><span class="vd-ch-txt"><b></b><small></small></span><span class="vd-ch-prog"><i></i></span></button>';
+            li.querySelector('.vd-ch-num').textContent = String(i + 1).padStart(2, '0');
+            li.querySelector('b').textContent = c.title;
+            li.querySelector('small').textContent = fmtTime(c.t);
+            li.firstChild.addEventListener('click', () => {
+                vdVideo.currentTime = c.t;
+                vdPlayer.classList.remove('ended');
+                vdVideo.play().catch(() => {});
+                showUi();
+            });
+            list.appendChild(li);
+        });
+    }
+
+    function renderTicks() {
+        const d = vdVideo.duration;
+        const ticks = $('vd-ticks');
+        ticks.textContent = '';
+        if (!isFinite(d) || d <= 0) return;
+        vd.chapters.forEach((c) => {
+            if (c.t <= 0 || c.t >= d) return;
+            const i = document.createElement('i');
+            i.style.left = (c.t / d * 100) + '%';
+            ticks.appendChild(i);
+        });
+    }
+
+    function chapterAt(t) {
+        let k = -1;
+        vd.chapters.forEach((c, i) => { if (t >= c.t - .05) k = i; });
+        return k;
+    }
+
+    function paintVideo() {
+        const t = vdVideo.currentTime || 0, d = vdVideo.duration;
+        const p = isFinite(d) && d > 0 ? Math.min(1, t / d) : 0;
+        $('vd-fill').style.width = (p * 100) + '%';
+        $('vd-knob').style.left = (p * 100) + '%';
+        $('vd-cur').textContent = fmtTime(t);
+        $('vd-dur').textContent = isFinite(d) ? fmtTime(d) : '0:00';
+        $('vd-play').innerHTML = vdVideo.paused ? VD_ICON.play : VD_ICON.pause;
+        paintVolume();
+
+        // Vidéo finie : tous les chapitres sont vus, aucun « en cours ».
+        const k = vdVideo.ended ? vd.chapters.length : chapterAt(t);
+        const items = $('vd-ch-list').querySelectorAll('.vd-ch');
+        items.forEach((el, i) => {
+            el.classList.toggle('on', i === k);
+            el.classList.toggle('done', i < k);
+            const c = vd.chapters[i], end = i + 1 < vd.chapters.length ? vd.chapters[i + 1].t : d;
+            const cp = i === k && isFinite(end) && end > c.t ? (t - c.t) / (end - c.t) : (i < k ? 1 : 0);
+            el.querySelector('.vd-ch-prog i').style.width = Math.max(0, Math.min(1, cp)) * 100 + '%';
+        });
+        if (k !== vd.cur) {
+            // Nouveau chapitre : la liste suit (volet ouvert seulement).
+            vd.cur = k;
+            if (k >= 0 && k < vd.chapters.length && items[k]) followChapter(items[k]);
+        }
+    }
+
+    /**
+     * Fait défiler la LISTE seule jusqu'au chapitre en cours, et seulement volet ouvert.
+     * (Pas de scrollIntoView : il fait aussi défiler les conteneurs parents, même en overflow hidden, et
+     * ramenait le volet fermé à l'écran en poussant la vidéo sur le côté.)
+     */
+    function followChapter(el) {
+        if ($('vd-stage').classList.contains('ch-off')) return;
+        const list = $('vd-ch-list');
+        const top = el.offsetTop - list.offsetTop, bottom = top + el.offsetHeight;
+        let to = null;
+        if (top < list.scrollTop) to = top - 8;
+        else if (bottom > list.scrollTop + list.clientHeight) to = bottom - list.clientHeight + 8;
+        if (to !== null) list.scrollTo({ top: Math.max(0, to), behavior: reducedMotion() ? 'auto' : 'smooth' });
+    }
+
+
+    // En-tête et commandes suivent l'état lecture / pause (CSS .playing) : plus de minuterie d'affichage.
+    function showUi() {}
+
+    function togglePlay() {
+        // Vidéo finie : la lecture repart du début (comme « Revoir »).
+        if (vdPlayer.classList.contains('ended')) { vdVideo.currentTime = 0; vdPlayer.classList.remove('ended'); }
+        if (vdVideo.paused) {
+            audioUnlock();
+            vdVideo.play().catch(() => {});
+        } else vdVideo.pause();
+    }
+
+    /* ---------- Volume ----------
+     * Réglé à l'écran (glissière) pour ne pas devoir passer par les boutons de l'iPad ; niveau gardé sur l'appareil.
+     * Safari iOS ignore video.volume (toujours 100 %) : le son passe alors par Web Audio (gain). Web Audio sur une vidéo
+     * d'un autre domaine exige CORS (crossorigin + en-têtes côté S3), sinon le son serait muet : la vidéo est d'abord
+     * demandée avec crossorigin ; si elle ne se charge pas ainsi, elle est rechargée sans, et seul le bouton « couper le
+     * son » reste (pas de glissière). Conseil d'installation : volume de l'iPad au maximum une fois pour toutes.
+     */
+    const VOL_KEY = 'pharma.volume';
+    const vol = { level: 1, last: 1, nativeOk: null, ctx: null, gain: null, sourced: null, cors: true };
+    try { const l = parseFloat(localStorage.getItem(VOL_KEY)); if (l >= 0 && l <= 1) vol.level = vol.last = l || 1; if (l === 0) vol.level = 0; } catch (e) { /* stockage indisponible */ }
+
+    function volumeNative() {
+        if (vol.nativeOk === null) {
+            const t = document.createElement('video');
+            try { t.volume = .5; } catch (e) { /* lecture seule */ }
+            vol.nativeOk = Math.abs(t.volume - .5) < .01;
+        }
+        return vol.nativeOk;
+    }
+
+    /** Nouvel élément vidéo (une source Web Audio est liée à vie à son élément). */
+    function freshVideoEl() {
+        const nv = vdVideo.cloneNode(false);
+        nv.removeAttribute('src');
+        vdVideo.replaceWith(nv);
+        vdVideo = nv;
+        bindVideo(nv);
+        vol.sourced = null;
+    }
+
+    function loadVideo(src, poster, tryCors) {
+        // Web Audio nécessaire (iPad) et élément déjà relié à une source : un élément neuf pour la nouvelle vidéo.
+        if (!volumeNative() && vol.sourced === vdVideo) freshVideoEl();
+        vol.cors = !!tryCors && !volumeNative();
+        if (vol.cors) vdVideo.crossOrigin = 'anonymous'; else vdVideo.removeAttribute('crossorigin');
+        vdVideo.poster = poster;
+        vdVideo.src = src;
+        vdVideo.currentTime = 0;
+        vdVideo._src = src;
+        applyVolume();
+    }
+
+    /** Contexte audio créé / relancé pendant un toucher (exigence iOS). Ne relie rien encore. */
+    function audioUnlock() {
+        if (volumeNative() || !(window.AudioContext || window.webkitAudioContext)) return;
+        try {
+            if (!vol.ctx) vol.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (vol.ctx.state === 'suspended') vol.ctx.resume();
+        } catch (e) { /* pas de Web Audio : bouton son seul */ }
+    }
+
+    /**
+     * Relie la vidéo au gain, seulement une fois qu'elle s'est chargée avec crossorigin (CORS accepté) : relier une vidéo
+     * dont le chargement va échouer forcerait à changer d'élément, et un élément neuf ne peut plus démarrer seul sur iPad.
+     */
+    function ensureGain() {
+        if (volumeNative() || !vol.cors || !vol.ctx || vdVideo.readyState < 2) return false;
+        try {
+            if (vol.sourced !== vdVideo) {
+                const srcNode = vol.ctx.createMediaElementSource(vdVideo);
+                vol.gain = vol.ctx.createGain();
+                srcNode.connect(vol.gain).connect(vol.ctx.destination);
+                vol.sourced = vdVideo;
+            }
+            if (vol.ctx.state === 'suspended') vol.ctx.resume();
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function volumeAdjustable() { return volumeNative() || (vol.cors && !!(window.AudioContext || window.webkitAudioContext)); }
+
+    function applyVolume() {
+        if (volumeNative()) {
+            vdVideo.volume = vol.level;
+            vdVideo.muted = vol.level === 0;
+        } else if (vol.cors && vol.sourced === vdVideo && vol.gain) {
+            vol.gain.gain.value = vol.level;
+            vdVideo.muted = false;
+        } else {
+            vdVideo.muted = vol.level === 0;
+        }
+        paintVolume();
+    }
+
+    function setVolume(level, remember) {
+        vol.level = Math.max(0, Math.min(1, level));
+        if (vol.level > 0) vol.last = vol.level;
+        if (remember) { try { localStorage.setItem(VOL_KEY, String(vol.level)); } catch (e) { /* idem */ } }
+        audioUnlock();
+        ensureGain();
+        applyVolume();
+    }
+
+    function paintVolume() {
+        const lv = vol.level;
+        $('vd-mute').innerHTML = lv === 0 ? VD_ICON.muted : (lv < .5 ? VD_ICON.soundLow : VD_ICON.sound);
+        $('vd-vol').classList.toggle('fixed', !volumeAdjustable());
+        $('vd-vol-fill').style.width = (lv * 100) + '%';
+        $('vd-vol-knob').style.left = (lv * 100) + '%';
+        $('vd-vol-track').setAttribute('aria-valuenow', String(Math.round(lv * 100)));
+    }
+
+    function bindVideo(v) {
+        v.addEventListener('timeupdate', paintVideo);
+        v.addEventListener('loadedmetadata', () => {
+            // Chapitres sans temps (vidéo de test) : répartis à parts égales sur la durée de la vidéo.
+            if (vd.spread && isFinite(vdVideo.duration)) {
+                vd.chapters.forEach((c, i) => { c.t = Math.round(vdVideo.duration * i / vd.chapters.length); });
+                renderChapterList();
+            }
+            renderTicks();
+            paintVideo();
+        });
+        v.addEventListener('play', () => { vdPlayer.classList.add('playing'); vdPlayer.classList.remove('ended'); paintVideo(); showUi(); });
+        v.addEventListener('pause', () => { vdPlayer.classList.remove('playing'); vdPlayer.classList.add('ui'); paintVideo(); });
+        v.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
+        v.addEventListener('volumechange', paintVideo);
+        // Chargée avec CORS : on relie le gain (volume réglable sur iPad).
+        v.addEventListener('loadeddata', () => { if (v === vdVideo && !volumeNative() && vol.cors) { ensureGain(); applyVolume(); } });
+        // Chargement refusé avec crossorigin (pas de CORS côté serveur) : on recharge sans, son coupable seulement.
+        // Même élément (déjà « débloqué » par le toucher d'ouverture) : la lecture repart toute seule.
+        v.addEventListener('error', () => {
+            if (v !== vdVideo || !vol.cors || !v._src) return;
+            const src = v._src, poster = v.poster;
+            if (vol.sourced === v) freshVideoEl();
+            loadVideo(src, poster, false);
+            if (currentView === 'video') vdVideo.play().catch(() => paintVideo());
+        });
+    }
+    bindVideo(vdVideo);
+
+    // Toucher l'image : pause (en-tête et commandes apparaissent) ; en pause, reprise.
+    vdPlayer.addEventListener('click', (e) => {
+        if (e.target.closest('.vd-bar, .vd-end, .vd-big, .vd-top')) return;
+        togglePlay();
+    });
+    $('vd-big').addEventListener('click', togglePlay);
+    $('vd-play').addEventListener('click', togglePlay);
+    $('vd-mute').addEventListener('click', () => setVolume(vol.level === 0 ? (vol.last || 1) : 0, true));
+    // Glissière de volume : toucher ou glisser.
+    (function () {
+        const track = $('vd-vol-track');
+        let dragging = false;
+        const set = (e) => { const r = track.getBoundingClientRect(); setVolume((e.clientX - r.left) / r.width, false); };
+        track.addEventListener('pointerdown', (e) => { dragging = true; track.classList.add('drag'); track.setPointerCapture(e.pointerId); set(e); });
+        track.addEventListener('pointermove', (e) => { if (dragging) set(e); });
+        const end = () => { if (!dragging) return; dragging = false; track.classList.remove('drag'); setVolume(vol.level, true); };
+        track.addEventListener('pointerup', end);
+        track.addEventListener('pointercancel', end);
+    })();
+    $('vd-replay').addEventListener('click', () => {
+        audioUnlock();
+        vdVideo.currentTime = 0;
+        vdPlayer.classList.remove('ended');
+        vdVideo.play().catch(() => {});
+    });
+    $('vd-back').addEventListener('click', leaveVideo);
+    $('vd-ch-toggle').addEventListener('click', () => {
+        vd.chOpen = $('vd-stage').classList.contains('ch-off');
+        setChapters(vd.chOpen);
+        // Volet rouvert : la liste se place sur le chapitre en cours (elle ne suit pas volet fermé).
+        const cur = $('vd-ch-list').querySelectorAll('.vd-ch')[vd.cur];
+        if (vd.chOpen && cur) setTimeout(() => followChapter(cur), 460);
+    });
+
+    // Barre de progression : toucher ou glisser pour se déplacer.
+    (function () {
+        const track = $('vd-track');
+        let dragging = false;
+        const seek = (e) => {
+            const r = track.getBoundingClientRect();
+            const d = vdVideo.duration;
+            if (!isFinite(d) || d <= 0) return;
+            vdVideo.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
+            vdPlayer.classList.remove('ended');
+            paintVideo();
+        };
+        track.addEventListener('pointerdown', (e) => { dragging = true; track.classList.add('drag'); track.setPointerCapture(e.pointerId); seek(e); showUi(); });
+        track.addEventListener('pointermove', (e) => { if (dragging) { seek(e); showUi(); } });
+        const end = () => { dragging = false; track.classList.remove('drag'); };
+        track.addEventListener('pointerup', end);
+        track.addEventListener('pointercancel', end);
+    })();
+
 
     /*
      * Illustrations des rubriques : aplats sans contour, personnage stylisé (petite tête, yeux en points,
@@ -1278,6 +1891,15 @@
     function resetHome() {
         closeDialogs();
         if (document.activeElement) document.activeElement.blur();
+        if (currentView === 'video' || vd.anim) {
+            // Animation d'entrée ou de sortie en cours : annulée (ses minuteries voient que le numéro a changé).
+            vd.seq++;
+            vd.anim = false;
+            $('view-video').classList.remove('closing');
+            clearClip($('view-video'));
+            stopVideo();
+            show('symptom');
+        }
         if (currentView === 'symptom') closeDetail(true);
     }
 
@@ -1400,7 +2022,7 @@
     function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
     function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
 
-    function onSubPage() { return anyDialogOpen() || currentView === 'symptom'; }
+    function onSubPage() { return anyDialogOpen() || currentView === 'symptom' || currentView === 'video'; }
 
     function watchingVideo() {
         return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
@@ -1439,24 +2061,127 @@
             return;
         }
 
-        if (cfg.screensaver_url && idle >= cfg.screensaver_minutes * 60000) showScreensaver();
+        if (cfg.screensaver_url && idle >= cfg.screensaver_minutes * 60000) maybeShowScreensaver();
     }
     setInterval(idleTick, 1000);
 
-    /* ---------- Économiseur ---------- */
+    /* ---------- Économiseur ----------
+     * La vidéo est prête AVANT d'en avoir besoin :
+     *  1. dès que les réglages arrivent, l'élément vidéo charge la vidéo (adresse S3) ;
+     *  2. en parallèle, l'écran télécharge le fichier entier (/api/pharma/device/screensaver, même domaine)
+     *     et le range dans le cache « pharmamedia » ; ensuite il la lit depuis ce cache (via le service worker,
+     *     adresse BASE/__saver/<nom>) : plus de réseau, et l'économiseur marche même hors ligne ;
+     *  3. nouvelle vidéo dans le CMS = nouveau nom de fichier sur S3 → nouveau téléchargement, l'ancienne est effacée ;
+     *  4. le temps venu, l'économiseur ne démarre que si la vidéo peut être lue d'un trait (saver.ready) :
+     *     sinon il attend qu'elle le soit, même si le délai est déjà passé.
+     * Erreur : on réessaie plus tard au lieu d'abandonner l'économiseur.
+     */
+    const SAVER_CACHE = 'pharmamedia';
+    const saver = { url: null, src: null, ready: false, cached: false, downloading: null, retryAt: 0, primedAt: 0 };
+    const saverKey = (url) => BASE + '/__saver/' + encodeURIComponent(String(url).split('?')[0].split('/').pop());
+    const swControlled = () => 'serviceWorker' in navigator && !!navigator.serviceWorker.controller && 'caches' in window;
 
     function applySettings() {
         const url = settings().screensaver_url;
+        if (!url) {
+            saver.url = null;
+            setSaverSrc(null);
+            hideScreensaver();
+            clearSaverCache(null);
+            return;
+        }
+        if (url !== saver.url) {
+            saver.url = url;
+            prepareSaver();
+        }
+    }
+
+    function setSaverSrc(src, cached) {
         const video = $('ss-video');
-        // Chargé à l'avance : la vidéo démarre sans attente le moment venu.
-        if (url && video.getAttribute('src') !== url) video.src = url;
-        if (!url) { video.removeAttribute('src'); hideScreensaver(); }
+        saver.ready = false;
+        saver.src = src;
+        saver.cached = !!cached;
+        if (!src) { video.removeAttribute('src'); video.load(); return; }
+        if (video.getAttribute('src') === src && !video.error) { checkSaverReady(); return; }
+        video.src = src;
+        video.load();
+    }
+
+    async function prepareSaver() {
+        const url = saver.url;
+        if (!url) return;
+        if (swControlled()) {
+            try {
+                const cache = await caches.open(SAVER_CACHE);
+                if (await cache.match(saverKey(url))) {
+                    if (!screensaverOn) setSaverSrc(saverKey(url), true);
+                    clearSaverCache(url);
+                    return;
+                }
+            } catch (e) { /* cache indisponible : lecture directe */ }
+        }
+        if (!screensaverOn) setSaverSrc(url, false);
+        downloadSaver(url);
+    }
+
+    /** Fichier entier dans le cache, puis bascule sur la copie locale (si l'économiseur n'est pas affiché). */
+    function downloadSaver(url) {
+        if (!swControlled() || !state.token || saver.downloading === url) return;
+        saver.downloading = url;
+        fetch(BASE + '/api/pharma/device/screensaver', { headers: { 'X-Device-Token': state.token }, cache: 'no-store' })
+            .then((resp) => {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return caches.open(SAVER_CACHE).then((cache) => cache.put(saverKey(url), new Response(resp.body, {
+                    headers: { 'Content-Type': resp.headers.get('Content-Type') || 'video/mp4', 'Content-Length': resp.headers.get('Content-Length') || '' },
+                })));
+            })
+            .then(() => {
+                if (saver.url !== url) return;
+                clearSaverCache(url);
+                if (!screensaverOn) setSaverSrc(saverKey(url), true);
+            })
+            .catch(() => { saver.retryAt = Date.now() + 10 * 60 * 1000; })
+            .finally(() => { if (saver.downloading === url) saver.downloading = null; });
+    }
+
+    /** Ne garde que la vidéo courante (keep = son adresse ; null = tout effacer). */
+    function clearSaverCache(keep) {
+        if (!('caches' in window)) return;
+        caches.open(SAVER_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs
+            .filter((r) => !keep || new URL(r.url).pathname !== new URL(saverKey(keep), location.href).pathname)
+            .map((r) => cache.delete(r))))).catch(() => {});
+    }
+
+    /** Lisible d'un trait : tout est là (copie locale) ou le navigateur l'annonce (canplaythrough). */
+    function checkSaverReady() {
+        const v = $('ss-video');
+        saver.ready = !!saver.src && (v.readyState >= 4 || (saver.cached && v.readyState >= 3));
+        return saver.ready;
+    }
+
+    ['canplay', 'canplaythrough', 'loadeddata'].forEach((ev) => $('ss-video').addEventListener(ev, checkSaverReady));
+    // Dès que la vidéo est connue, on la fait avancer une fois (voir primeSaver) : prête bien avant le délai.
+    $('ss-video').addEventListener('loadedmetadata', () => primeSaver());
+
+    /** iPad : Safari ne précharge pas une vidéo en pause ; une lecture muette et invisible la fait charger. Au plus toutes les 15 s. */
+    function primeSaver() {
+        const v = $('ss-video');
+        if (screensaverOn || !saver.src || !v.paused || v.readyState >= 4 || Date.now() - saver.primedAt < 15000) return;
+        saver.primedAt = Date.now();
+        v.play().then(() => { if (!screensaverOn) v.pause(); }).catch(() => {});
+    }
+
+    /** Appelé chaque seconde quand le délai est passé : démarre si prête, sinon pousse le chargement. */
+    function maybeShowScreensaver() {
+        if (checkSaverReady()) { showScreensaver(); return; }
+        primeSaver();
+        if (!saver.cached && saver.url && !saver.downloading && Date.now() > saver.retryAt) downloadSaver(saver.url);
     }
 
     function showScreensaver() {
         const ss = $('screensaver');
         const video = $('ss-video');
-        if (!video.getAttribute('src')) return;
+        if (!saver.src) return;
         screensaverOn = true;
         ss.hidden = false;
         video.currentTime = 0;
@@ -1472,9 +2197,23 @@
         ss.classList.remove('on');
         $('ss-video').pause();
         ss.hidden = true;
+        // Téléchargée pendant l'affichage : on passe maintenant à la copie locale.
+        if (saver.url && !saver.cached && swControlled()) prepareSaver();
     }
 
-    $('ss-video').addEventListener('error', hideScreensaver);
+    // Copie locale illisible → lecture directe ; lecture directe en échec → nouvel essai dans 1 min.
+    $('ss-video').addEventListener('error', () => {
+        hideScreensaver();
+        saver.ready = false;
+        if (saver.cached && saver.url) {
+            clearSaverCache(null);
+            setSaverSrc(saver.url, false);
+        } else if (saver.url) {
+            const url = saver.url;
+            setTimeout(() => { if (saver.url === url && !screensaverOn) { saver.src = null; prepareSaver(); } }, 60 * 1000);
+        }
+    });
+
     $('screensaver').addEventListener('pointerdown', (e) => {
         // Le toucher qui réveille l'écran ne doit rien déclencher derrière.
         e.stopPropagation();

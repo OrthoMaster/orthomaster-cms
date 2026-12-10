@@ -274,6 +274,12 @@ class InvoiceController extends Controller
         $invoice = Invoice::findOrFail($invoiceId);
         abort_unless($opco->isOpcoInvoice($invoice->id), 404);
 
+        if ($invoice->replaced_by_id) {
+            return back()
+                ->with('message', "La facture {$invoice->no} a été remplacée : elle sera supprimée dans Odoo, ne pas la marquer payée.")
+                ->with('alert-type', 'warning');
+        }
+
         // Un seul sens : seulement depuis « En attente », de façon atomique
         $updated = DB::table('invoices')
             ->where('id', $invoice->id)

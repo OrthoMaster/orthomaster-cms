@@ -583,6 +583,52 @@
         /* Séparation des phases : un trait vertical fin qui s'efface en bas. */
         .qp-phase + .qp-phase { border-left: 1px solid; border-image: linear-gradient(to bottom, var(--line) 0, var(--line) 60%, transparent 100%) 1; }
         .qp-phase-head { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6rem; padding: 0 .4rem 1.6rem; color: var(--text); font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+        /* Nom de la phase + bouton ⓘ (informations de la phase). */
+        .qp-phase-title { display: inline-flex; align-items: center; gap: .55rem; }
+        /* Pastille pleine, discrète, à la hauteur du texte du titre ; « i » épais au centre. */
+        .qp-head-info { position: relative; flex: none; width: 1.9rem; height: 1.9rem; padding: 0; border: 0; border-radius: 50%;
+            background: rgba(255, 255, 255, .12); color: var(--text); display: flex; align-items: center; justify-content: center;
+            transition: transform .15s, background-color .2s, color .2s; }
+        /* Zone de toucher agrandie (3rem) sans grossir la pastille. */
+        .qp-head-info svg { width: 1.05rem; height: 1.05rem; }
+        /* Titre cliquable : bouton sans habillage, zone de toucher élargie autour du nom et de la pastille. */
+        button.qp-phase-title { padding: .45rem .7rem; margin: -.45rem -.7rem; border: 0; border-radius: 999px; background: transparent;
+            color: inherit; font: inherit; line-height: inherit; transition: background-color .2s; }
+        button.qp-phase-title:active { background: rgba(255, 255, 255, .08); }
+        button.qp-phase-title:active .qp-head-info { transform: scale(.9); background: var(--ph); color: var(--on-color); }
+
+        /* Fenêtre « informations de la phase » : un seul panneau ; le pictogramme 2.5D est posé dans le coin bas droit
+           (le texte lui laisse la place), sans fond à part. */
+        .pf-dlg { position: relative; max-width: 54rem; width: min(54rem, 92vw); height: min(30rem, 82vh); padding: 0; display: flex; overflow: hidden; }
+        .pf-art { position: absolute; right: 1.6rem; bottom: 1.4rem; z-index: 0; width: 11rem; height: 11rem; pointer-events: none; }
+        .pf-art::after { content: ''; position: absolute; left: 50%; bottom: .9rem; width: 6.6rem; height: 1.1rem; margin-left: -3.3rem; border-radius: 50%; background: rgba(2, 10, 20, .35); }
+        .pf-art .pi-wrap { position: relative; z-index: 1; width: 100%; height: 100%; display: flex; }
+        .pf-art svg.pi { width: 100%; height: 100%; overflow: visible; }
+        .pf-art .pi-shadow { display: none; }
+        .pf-main { position: relative; z-index: 1; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.8rem 1.8rem 1.4rem 2rem; }
+        .pf-head { flex: none; display: flex; align-items: flex-start; gap: 1rem; }
+        .pf-titles { flex: 1; min-width: 0; }
+        .pf-titles small { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ph, #FACB2F); }
+        .pf-titles small::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: var(--ph, #FACB2F); }
+        .pf-titles h3 { margin: .35rem 0 0; font-size: 1.6rem; line-height: 1.2; color: var(--text); }
+        .pf-tabs { flex: none; display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+        .pf-tabs[hidden] { display: none; }
+        .pf-tab { min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text-2); font-size: .9rem; font-weight: 600; }
+        .pf-tab[aria-selected="true"] { background: rgba(250, 203, 47, .16); border-color: #FACB2F; color: var(--text); }
+        /* Le texte s'arrête avant le pictogramme (colonne de droite libre sur sa largeur). */
+        .pf-body { flex: 1; min-height: 0; margin-top: 1.1rem; padding-right: 12rem; }
+        /* Entrée : pictogramme qui surgit, puis titres et texte qui montent (après l'animation commune de la fenêtre). */
+        .backdrop:not([hidden]):not(.out) .pf-art .pi-wrap { animation: pf-pop .6s cubic-bezier(.34, 1.4, .5, 1) .12s backwards; }
+        .backdrop:not([hidden]):not(.out) .pf-art::after { animation: pf-fade .5s ease .12s backwards; }
+        .backdrop:not([hidden]):not(.out) .pf-titles { animation: pf-rise .5s cubic-bezier(.22, .8, .24, 1) .18s backwards; }
+        .backdrop:not([hidden]):not(.out) .pf-tabs, .backdrop:not([hidden]):not(.out) .pf-body { animation: pf-rise .5s cubic-bezier(.22, .8, .24, 1) .26s backwards; }
+        /* Changement d'onglet : le pictogramme et le texte se renouvellent. */
+        #dlg-pinfo.swap .pf-art .pi-wrap { animation: pf-pop .5s cubic-bezier(.34, 1.4, .5, 1) backwards; }
+        #dlg-pinfo.swap .pf-titles h3, #dlg-pinfo.swap .pf-body { animation: pf-rise .4s cubic-bezier(.22, .8, .24, 1) backwards; }
+        @keyframes pf-pop { from { opacity: 0; transform: scale(.55) translateY(1.5rem); } }
+        @keyframes pf-rise { from { opacity: 0; transform: translateY(1rem); } }
+        @keyframes pf-fade { from { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .pf-art .pi-wrap, .pf-art::after, .pf-titles, .pf-tabs, .pf-body, .pf-titles h3 { animation: none !important; } }
         .qp-num { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ph); color: var(--on-color); font-size: 1.15rem; font-weight: 800; }
         .qp-groups { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .4rem; padding: 0 0 .5rem; }
         /* Toute la ligne est la zone de toucher ; fond seulement à l'appui. */
@@ -918,7 +964,8 @@
         .dlg-scroll { flex: 1; min-height: 0; overflow-y: auto; }
         .srch-row { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.6rem; padding: .6rem .3rem; border: 0; border-bottom: 1px solid var(--qc-border); background: none; text-align: left; }
         .srch-row b { display: block; font-size: 1.05rem; color: var(--qc-text); font-weight: 600; }
-        .srch-row b mark { background: #FACB2F; color: var(--on-color); border-radius: 3px; }
+        /* Passage trouvé : surlignage discret (jaune à 26 %), le texte garde sa couleur. */
+        .srch-row b mark { background: rgba(250, 203, 47, .26); color: inherit; border-radius: .2rem; padding: 0 .08em; box-shadow: inset 0 -2px 0 rgba(250, 203, 47, .55); }
         /* Chemin complet jusqu'à l'option, chaque étape dans la teinte de sa section (Zone, Type de pathologie, Patient). */
         .srch-path { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .4rem; }
         .srch-path .crumb { padding: .15rem .55rem; border: 1px solid var(--strong, var(--line)); border-radius: 999px; background: var(--soft, var(--raised)); color: var(--txt, var(--text)); font-size: .8rem; font-weight: 500; }

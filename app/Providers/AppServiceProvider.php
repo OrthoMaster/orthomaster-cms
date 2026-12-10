@@ -47,6 +47,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('pharma-pin', fn (Request $request) => Limit::perMinute(5)->by(
             'pharma-pin|' . sha1((string) ($request->header('X-Device-Token') ?: $request->ip()))
         ));
+        // Vidéo d'économiseur : un écran la télécharge seulement quand elle change ; 6 par heure suffisent largement.
+        RateLimiter::for('pharma-saver', fn (Request $request) => Limit::perHour(6)->by(
+            'pharma-saver|' . sha1((string) ($request->header('X-Device-Token') ?: $request->ip()))
+        ));
 
         \App\Models\OldContent::observe(\App\Observers\OldContentAiSearchObserver::class);
         \App\Models\Video::observe(\App\Observers\VideoAiSearchObserver::class);
