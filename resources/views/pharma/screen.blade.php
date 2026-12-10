@@ -454,6 +454,15 @@
             background: var(--p); color: var(--on-color); font-size: 1rem; font-weight: 700; transition: transform .1s; }
         .qz-next svg { width: 1.2rem; height: 1.2rem; }
         .qz-next:active { transform: scale(.96); }
+        /* Passage automatique : le bouton part en couleur pâle, se remplit de gauche à droite pendant 2 s
+           (après la réaction), puis la suite arrive seule ; un toucher passe tout de suite. */
+        .qz-next.auto { position: relative; overflow: hidden; background: rgba(255, 255, 255, .08); color: #FFFFFF; box-shadow: inset 0 0 0 2px var(--p); }
+        /* Copie pleine du bouton (fond couleur, texte foncé) dévoilée de gauche à droite : le texte change de couleur
+           exactement au passage du remplissage. */
+        .qz-next .qz-fill { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem;
+            background: var(--p); color: var(--on-color); clip-path: inset(0 100% 0 0); animation: qz-auto-fill 2s linear var(--wait, 1.4s) forwards; }
+        @keyframes qz-auto-fill { to { clip-path: inset(0 0 0 0); } }
+        @media (prefers-reduced-motion: reduce) { .qz-next .qz-fill { animation: none; clip-path: none; } }
         /* Score final : anneau qui se remplit, message, recommencer / terminer (et des confettis si c'est réussi). */
         .qz-end { position: relative; text-align: center; }
         .qz-end h2 { margin: 0 0 .5rem; font-size: 1.9rem; font-weight: 700; color: var(--text); }
@@ -2309,7 +2318,7 @@
     }
     $('ev-back').addEventListener('click', () => subLeave('ehub', ev));
 
-    const qz = { anim: false, fromEl: null, seq: 0, under: 'ehub', sym: null, qs: [], cur: 0, results: [] };
+    const qz = { anim: false, fromEl: null, seq: 0, under: 'ehub', sym: null, qs: [], cur: 0, results: [], timer: null };
     const QZ_LETTERS = ['A', 'B', 'C', 'D'];
     const QZ_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
     const QZ_KO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
@@ -2325,7 +2334,10 @@
         subOpen('quiz', qz, fromEl, 'ehub');
     }
 
+    function qzStopAuto() { clearTimeout(qz.timer); qz.timer = null; }
+
     function startQuiz(anim) {
+        qzStopAuto();
         qz.cur = 0;
         qz.results = [];
         const pips = $('qz-pips');
@@ -2393,10 +2405,24 @@
         ex.querySelector('b').textContent = ok ? 'Bonne réponse !' : 'Pas tout à fait…';
         ex.querySelector('p').textContent = q.explain || '';
         ex.querySelector('.qz-next span').textContent = last ? 'Voir mon score' : 'Question suivante';
-        ex.querySelector('.qz-next').addEventListener('click', () => {
+        // Suite automatique : après la réaction (1,4 s), 2 s de remplissage du bouton ; le toucher n'attend pas.
+        const nextBtn = ex.querySelector('.qz-next');
+        const wait = reducedMotion() ? 0 : 1400;
+        nextBtn.classList.add('auto');
+        const fill = document.createElement('span');
+        fill.className = 'qz-fill';
+        fill.setAttribute('aria-hidden', 'true');
+        fill.innerHTML = nextBtn.innerHTML;
+        nextBtn.appendChild(fill);
+        nextBtn.style.setProperty('--wait', wait + 'ms');
+        const go = () => {
+            qzStopAuto();
             qz.cur++;
             if (qz.cur >= qz.qs.length) renderQuizEnd(); else renderQuestion();
-        });
+        };
+        nextBtn.addEventListener('click', go);
+        qzStopAuto();
+        qz.timer = setTimeout(() => { if (currentView === 'quiz' && document.body.contains(nextBtn)) go(); }, wait + 2000);
         $('qz-inner').appendChild(ex);
         quizBurst(ok);
         paintQuizProg();
@@ -2541,7 +2567,7 @@
             end.appendChild(conf);
         }
     }
-    $('qz-back').addEventListener('click', () => subLeave('quiz', qz));
+    $('qz-back').addEventListener('click', () => { qzStopAuto(); subLeave('quiz', qz); });
 
     // Bouton flottant de la réponse : visible seulement si elle dépasse la carte ; descend, puis remonte au bout.
     function faqCurBody() { return $('fq-card').querySelector('.fq-body:not(.out-next):not(.out-prev)'); }
@@ -2963,7 +2989,7 @@
             stopVideo();
             show(vd.under);
         }
-        if (currentView === 'quiz' || qz.anim) { subReset('quiz', qz); show('ehub'); }
+        if (currentView === 'quiz' || qz.anim) { qzStopAuto(); subReset('quiz', qz); show('ehub'); }
         if (currentView === 'ehub' || ev.anim) { subReset('ehub', ev); show('symptom'); }
         if (currentView === 'vlist' || vl.anim) { subReset('vlist', vl); show('symptom'); }
         if (currentView === 'faq' || faq.anim) { subReset('faq', faq); show('symptom'); }
