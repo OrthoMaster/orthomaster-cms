@@ -113,6 +113,42 @@ class PharmaDeviceController extends Controller
         return response()->json(['ok' => true, 'pro_token' => $this->service->newProToken($device)]);
     }
 
+    /**
+     * GET /api/pharma/device/screensaver — header X-Device-Token.
+     * Le fichier vidéo de l'économiseur (celui du kiosque, sinon le commun), en entier, depuis S3.
+     * L'écran le range dans son cache (pharmamedia) puis le lit sans réseau ; il ne l'appelle que lorsque
+     * l'adresse de la vidéo change (nouvelle vidéo = nouveau nom de fichier sur S3).
+     */
+    public function screensaver(Request $request)
+    {
+        $device = $this->deviceOrNull($request);
+        if (!$device) {
+            return response()->json(['error' => 'Écran non rattaché.'], 401);
+        }
+
+        $kiosk = $device->kiosk;
+        $path = $kiosk->screensaver_video ?: \App\Models\PharmaSetting::current()->screensaver_video;
+        $disk = \Illuminate\Support\Facades\Storage::disk('s3');
+        if (!$path || !$disk->exists($path)) {
+            return response()->json(['error' => 'Aucune vidéo.'], 404);
+        }
+
+        $stream = $disk->readStream($path);
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return response()->stream(function () use ($stream) {
+            fpassthru($stream);
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }, 200, [
+            'Content-Type'   => $ext === 'webm' ? 'video/webm' : 'video/mp4',
+            'Content-Length' => (string) $disk->size($path),
+            'Cache-Control'  => 'no-store',
+            'X-Saver-Path'   => basename($path),
+        ]);
+    }
+
     private function deviceOrNull(Request $request): ?PharmaKioskDevice
     {
         $device = $this->service->deviceFromToken($request->header('X-Device-Token'));

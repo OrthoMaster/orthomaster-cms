@@ -425,6 +425,8 @@ Route::prefix('pharma')->controller(PharmaDeviceController::class)->group(functi
     Route::post('/claim', 'claim')->middleware('throttle:pharma-claim');
     Route::get('/claim/{code}', 'claimStatus');
     Route::get('/device', 'show');
+    // Vidéo de l'économiseur téléchargée par l'écran pour la garder hors ligne (même domaine que la page : pas de CORS S3).
+    Route::get('/device/screensaver', 'screensaver')->middleware('throttle:pharma-saver');
     Route::post('/device/private', 'enterPrivate')->middleware('throttle:pharma-pin');
 });
 // Écran en mode Pro : mêmes API Que choisir que l'application (mêmes méthodes de ProductController),

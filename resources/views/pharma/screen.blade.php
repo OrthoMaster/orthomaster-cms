@@ -231,7 +231,7 @@
         }
         #app-foot > * { pointer-events: auto; }
         #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-        body[data-view="lock"] #app-foot, body:not([data-view]) #app-foot { display: none; }
+        body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body:not([data-view]) #app-foot { display: none; }
         #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
 
         @media (prefers-reduced-motion: reduce) {
@@ -267,6 +267,94 @@
         /* ===================== FICHE SYMPTÔME ===================== */
         /* --p : couleur du symptôme ; --pl : sa teinte à 18 % sur le fond (fond des illustrations) ;
            --pm, --pd : variantes claire et foncée pour les détails des illustrations. Les textes restent blancs / gris. */
+        /* ===== Vidéo d'une rubrique (#view-video) =====
+           Lecteur à gauche ; chapitres à droite (22rem), repliables : le lecteur prend alors toute la largeur.
+           Commandes maison (pas de commandes natives : pas de plein écran ni d'image dans l'image sur une borne). */
+        #view-video { flex-direction: column; background: var(--bg); }
+        .vd-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .9rem; }
+        .vd-head { min-width: 0; flex: 1; }
+        .vd-head small { display: flex; align-items: center; gap: .5rem; font-size: .82rem; font-weight: 600; color: var(--text-2); }
+        .vd-head small::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; background: var(--p); }
+        .vd-head h1 { margin: .15rem 0 0; font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vd-toggle { flex: none; display: inline-flex; align-items: center; gap: .55rem; min-height: 3.25rem; padding: 0 1rem 0 .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600; transition: background-color .2s, border-color .2s; }
+        .vd-toggle svg { width: 1.3rem; height: 1.3rem; }
+        .vd-toggle[aria-pressed="true"] { background: var(--pl); border-color: var(--p); }
+        .vd-toggle[hidden] { display: none; }
+        .vd-count { min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--p); color: var(--on-color); font-size: .8rem; font-weight: 700; }
+
+        .vd-stage { flex: 1; min-height: 0; display: flex; gap: 1.5rem; padding: 0 var(--edge) 1.2rem; }
+        .vd-player { position: relative; flex: 1; min-width: 0; border-radius: 1.4rem; overflow: hidden; background: #000; }
+        .vd-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+        /* Chapitres : largeur fixe à l'intérieur, la colonne se replie en largeur (le contenu ne se tasse pas). */
+        .vd-chapters { flex: 0 0 22rem; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 1.4rem; background: var(--card);
+            transition: flex-basis .45s cubic-bezier(.22, .8, .24, 1), margin-left .45s cubic-bezier(.22, .8, .24, 1), opacity .3s ease, border-color .3s; }
+        .vd-stage.ch-off .vd-chapters { flex-basis: 0; margin-left: -1.5rem; opacity: 0; border-color: transparent; pointer-events: none; }
+        .vd-stage.no-ch .vd-chapters { display: none; }
+        .vd-ch-inner { width: 22rem; height: 100%; display: flex; flex-direction: column; }
+        .vd-ch-inner h2 { flex: none; margin: 0; padding: 1.1rem 1.2rem .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+        .vd-ch-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 .6rem .8rem; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+        .vd-ch { position: relative; width: 100%; display: flex; align-items: center; gap: .85rem; padding: .75rem .8rem; border: 0; border-radius: 1rem; background: transparent; color: var(--text); text-align: left; overflow: hidden; transition: background-color .2s; }
+        .vd-ch:active { background: var(--raised); }
+        .vd-ch-num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); color: var(--text-2); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .vd-ch-txt { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+        .vd-ch-txt b { font-size: .98rem; font-weight: 600; line-height: 1.3; }
+        .vd-ch-txt small { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+        /* Chapitre en cours : fond teinté, numéro plein, barre de progression du chapitre en bas. */
+        .vd-ch.on { background: var(--pl); }
+        .vd-ch.on .vd-ch-num { background: var(--p); border-color: var(--p); color: var(--on-color); }
+        .vd-ch.done .vd-ch-num { border-color: var(--p); color: var(--p); }
+        .vd-ch-prog { position: absolute; left: .8rem; right: .8rem; bottom: .3rem; height: 3px; border-radius: 2px; background: transparent; overflow: hidden; }
+        .vd-ch.on .vd-ch-prog { background: rgba(255, 255, 255, .15); }
+        .vd-ch:not(.on) .vd-ch-prog { display: none; }
+        .vd-player.ended .vd-flash { opacity: 0; }
+        .vd-ch-prog i { display: block; height: 100%; width: 0; background: var(--p); }
+
+        /* Gros bouton lecture au centre quand la vidéo est en pause. */
+        .vd-big { position: absolute; left: 50%; top: 50%; width: 6.5rem; height: 6.5rem; margin: -3.25rem 0 0 -3.25rem; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--on-color); display: flex; align-items: center; justify-content: center; box-shadow: 0 .6rem 2rem rgba(0, 0, 0, .35); transition: opacity .25s, transform .25s; }
+        .vd-big svg { width: 2.8rem; height: 2.8rem; margin-left: .35rem; }
+        .vd-big:active { transform: scale(.94); }
+        .vd-player.playing .vd-big, .vd-player.ended .vd-big { opacity: 0; transform: scale(.8); pointer-events: none; }
+
+        /* Fin : « Revoir ». */
+        .vd-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
+        .vd-player.ended .vd-end { opacity: 1; pointer-events: auto; }
+        .vd-end-btn { display: inline-flex; align-items: center; gap: .7rem; min-height: 4rem; padding: 0 1.8rem; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--on-color); font-size: 1.15rem; font-weight: 700; }
+        .vd-end-btn svg { width: 1.5rem; height: 1.5rem; }
+
+        /* Nom du chapitre qui commence, en haut à gauche, 2,5 s. */
+        .vd-flash { position: absolute; left: 1.2rem; top: 1.2rem; max-width: 70%; padding: .55rem 1rem; border-radius: 999px; background: rgba(14, 40, 65, .86); color: var(--text); font-size: .95rem; font-weight: 600; opacity: 0; transform: translateY(-.6rem); transition: opacity .3s, transform .4s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
+        .vd-flash b { color: var(--p); margin-right: .45rem; }
+        .vd-flash.on { opacity: 1; transform: none; }
+
+        /* Barre de commandes flottante ; s'efface 3 s après le dernier contact pendant la lecture. */
+        .vd-bar { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem .55rem .55rem; border-radius: 999px; background: rgba(14, 40, 65, .88); transition: opacity .3s, transform .3s; }
+        .vd-player.playing:not(.ui) .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
+        .vd-player.ended .vd-bar { opacity: 0; pointer-events: none; }
+        .vd-btn { flex: none; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; }
+        .vd-btn:active { background: var(--raised); }
+        .vd-btn svg { width: 1.5rem; height: 1.5rem; }
+        .vd-time { flex: none; min-width: 2.8rem; font-size: .88rem; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; text-align: center; }
+        .vd-track { position: relative; flex: 1; height: 2.6rem; touch-action: none; }
+        .vd-rail { position: absolute; left: 0; right: 0; top: 50%; height: .4rem; margin-top: -.2rem; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+        .vd-fill { height: 100%; width: 0; background: var(--p); }
+        /* Coupures entre chapitres sur la barre. */
+        .vd-ticks i { position: absolute; top: 50%; width: 3px; height: .4rem; margin: -.2rem 0 0 -1.5px; background: rgba(14, 40, 65, .95); }
+        .vd-knob { position: absolute; top: 50%; left: 0; width: 1.2rem; height: 1.2rem; margin: -.6rem 0 0 -.6rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
+        .vd-track.drag .vd-knob { transform: scale(1.3); }
+
+        /* Entrée de l'écran : en-tête, puis lecteur, puis chapitres depuis la droite. */
+        #view-video .vd-top > *, .vd-player, .vd-chapters .vd-ch-inner { opacity: 0; transition: opacity .5s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
+        #view-video .vd-top > * { transform: translateY(-.6rem); }
+        .vd-player { transform: scale(.97); }
+        .vd-chapters .vd-ch-inner { transform: translateX(2rem); }
+        #view-video.open .vd-top > *, #view-video.open .vd-player, #view-video.open .vd-chapters .vd-ch-inner { opacity: 1; transform: none; }
+        #view-video.open .vd-player { transition-delay: .12s; }
+        #view-video.open .vd-chapters .vd-ch-inner { transition-delay: .26s; }
+        @media (prefers-reduced-motion: reduce) {
+            #view-video .vd-top > *, .vd-player, .vd-chapters .vd-ch-inner, .vd-chapters, .vd-flash, .vd-bar { transition: none; }
+        }
+
         #view-symptom { flex-direction: column; background: var(--bg); }
         .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
         .sy-back {
@@ -517,6 +605,56 @@
             <button type="button" class="sy-cat" data-cat="what"></button>
             <button type="button" class="sy-cat" data-cat="daily"></button>
         </div>
+    </main>
+</section>
+
+{{-- ===================== VIDÉO D'UNE RUBRIQUE : lecteur à gauche, chapitres à droite (repliables) ===================== --}}
+<section class="view" id="view-video">
+    <header class="vd-top">
+        <button type="button" class="sy-back" id="vd-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="vd-head">
+            <small id="vd-kicker"></small>
+            <h1 id="vd-title"></h1>
+        </div>
+        <button type="button" class="vd-toggle" id="vd-ch-toggle" aria-pressed="true" aria-controls="vd-chapters">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>
+            Chapitres <span class="vd-count" id="vd-ch-count"></span>
+        </button>
+    </header>
+    <main class="vd-stage" id="vd-stage">
+        <div class="vd-player" id="vd-player">
+            <video id="vd-video" playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
+            <div class="vd-flash" id="vd-flash"></div>
+            <button type="button" class="vd-big" id="vd-big" aria-label="Lecture">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            </button>
+            <div class="vd-end" id="vd-end">
+                <button type="button" class="vd-end-btn" id="vd-replay">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+                    Revoir
+                </button>
+            </div>
+            <div class="vd-bar" id="vd-bar">
+                <button type="button" class="vd-btn" id="vd-play" aria-label="Lecture / pause"></button>
+                <span class="vd-time" id="vd-cur">0:00</span>
+                <div class="vd-track" id="vd-track">
+                    <div class="vd-rail"><div class="vd-fill" id="vd-fill"></div></div>
+                    <div class="vd-ticks" id="vd-ticks"></div>
+                    <div class="vd-knob" id="vd-knob"></div>
+                </div>
+                <span class="vd-time" id="vd-dur">0:00</span>
+                <button type="button" class="vd-btn" id="vd-mute" aria-label="Son"></button>
+            </div>
+        </div>
+        <aside class="vd-chapters" id="vd-chapters">
+            <div class="vd-ch-inner">
+                <h2>Chapitres</h2>
+                <ol class="vd-ch-list" id="vd-ch-list"></ol>
+            </div>
+        </aside>
     </main>
 </section>
 
@@ -1166,9 +1304,223 @@
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
     document.querySelectorAll('.sy-cat').forEach((btn) => btn.addEventListener('click', () => {
-        const cat = CATEGORIES[btn.dataset.cat];
+        const key = btn.dataset.cat;
+        const cat = CATEGORIES[key];
+        const sym = detail && SYMPTOMS[detail.i];
+        // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
+        const content = sym && sym.content && sym.content[key];
+        if (content && content.type === 'video' && content.src) {
+            openVideo(content, sym, btn.querySelector('b').textContent);
+            return;
+        }
         info(btn.querySelector('b').textContent, cat.soon);
     }));
+
+    /* ===================== VIDÉO D'UNE RUBRIQUE =====================
+     * Contenu d'une rubrique de type vidéo (SYMPTOMS[i].content[cat], plus tard depuis le CMS) :
+     *   { type: 'video', title?, src, poster?, chapters?: [{ t: secondes, title }] }
+     * Sans chapitres : pas de bouton « Chapitres », le lecteur prend toute la largeur.
+     */
+    const VD_ICON = {
+        play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
+        sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+        muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    };
+    const vd = { chapters: [], cur: -1, uiTimer: null, flashTimer: null, chOpen: true };
+    const vdVideo = $('vd-video');
+    const vdPlayer = $('vd-player');
+
+    function fmtTime(s) {
+        s = Math.max(0, Math.floor(s || 0));
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, '0');
+        return h ? h + ':' + String(m).padStart(2, '0') + ':' + r : m + ':' + r;
+    }
+
+    function openVideo(content, sym, label) {
+        const view = $('view-video');
+        view.style.setProperty('--p', sym.c1);
+        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        $('vd-kicker').textContent = sym.title + ' · ' + label;
+        $('vd-title').textContent = content.title || label;
+
+        vd.chapters = (content.chapters || []).filter((c) => c && c.title != null).map((c) => ({ t: Math.max(0, +c.t || 0), title: String(c.title) }))
+            .sort((a, b) => a.t - b.t);
+        vd.cur = -1;
+        const has = vd.chapters.length > 0;
+        $('vd-stage').classList.toggle('no-ch', !has);
+        $('vd-ch-toggle').hidden = !has;
+        $('vd-ch-count').textContent = vd.chapters.length;
+        setChapters(has && vd.chOpen);
+        renderChapterList();
+        $('vd-ticks').textContent = '';
+
+        vdPlayer.classList.remove('playing', 'ended', 'ui');
+        vdVideo.poster = content.poster || '';
+        vdVideo.src = content.src;
+        vdVideo.currentTime = 0;
+        paintVideo();
+
+        view.classList.remove('open');
+        show('video');
+        void view.offsetWidth;
+        requestAnimationFrame(() => view.classList.add('open'));
+        // Le toucher qui a ouvert l'écran autorise la lecture avec le son.
+        vdVideo.play().catch(() => {});
+    }
+
+    function stopVideo() {
+        vdVideo.pause();
+        vdVideo.removeAttribute('src');
+        vdVideo.load();
+        clearTimeout(vd.uiTimer);
+        clearTimeout(vd.flashTimer);
+        $('vd-flash').classList.remove('on');
+        $('view-video').classList.remove('open');
+    }
+
+    function leaveVideo() {
+        stopVideo();
+        show('symptom');
+    }
+
+    function setChapters(open) {
+        $('vd-stage').classList.toggle('ch-off', !open);
+        $('vd-ch-toggle').setAttribute('aria-pressed', open ? 'true' : 'false');
+    }
+
+    function renderChapterList() {
+        const list = $('vd-ch-list');
+        list.textContent = '';
+        vd.chapters.forEach((c, i) => {
+            const li = document.createElement('li');
+            li.innerHTML = '<button type="button" class="vd-ch"><span class="vd-ch-num"></span><span class="vd-ch-txt"><b></b><small></small></span><span class="vd-ch-prog"><i></i></span></button>';
+            li.querySelector('.vd-ch-num').textContent = String(i + 1).padStart(2, '0');
+            li.querySelector('b').textContent = c.title;
+            li.querySelector('small').textContent = fmtTime(c.t);
+            li.firstChild.addEventListener('click', () => {
+                vdVideo.currentTime = c.t;
+                vdPlayer.classList.remove('ended');
+                vdVideo.play().catch(() => {});
+                showUi();
+            });
+            list.appendChild(li);
+        });
+    }
+
+    function renderTicks() {
+        const d = vdVideo.duration;
+        const ticks = $('vd-ticks');
+        ticks.textContent = '';
+        if (!isFinite(d) || d <= 0) return;
+        vd.chapters.forEach((c) => {
+            if (c.t <= 0 || c.t >= d) return;
+            const i = document.createElement('i');
+            i.style.left = (c.t / d * 100) + '%';
+            ticks.appendChild(i);
+        });
+    }
+
+    function chapterAt(t) {
+        let k = -1;
+        vd.chapters.forEach((c, i) => { if (t >= c.t - .05) k = i; });
+        return k;
+    }
+
+    function paintVideo() {
+        const t = vdVideo.currentTime || 0, d = vdVideo.duration;
+        const p = isFinite(d) && d > 0 ? Math.min(1, t / d) : 0;
+        $('vd-fill').style.width = (p * 100) + '%';
+        $('vd-knob').style.left = (p * 100) + '%';
+        $('vd-cur').textContent = fmtTime(t);
+        $('vd-dur').textContent = isFinite(d) ? fmtTime(d) : '0:00';
+        $('vd-play').innerHTML = vdVideo.paused ? VD_ICON.play : VD_ICON.pause;
+        $('vd-mute').innerHTML = vdVideo.muted ? VD_ICON.muted : VD_ICON.sound;
+
+        const k = chapterAt(t);
+        const items = $('vd-ch-list').querySelectorAll('.vd-ch');
+        items.forEach((el, i) => {
+            el.classList.toggle('on', i === k);
+            el.classList.toggle('done', i < k);
+            const c = vd.chapters[i], end = i + 1 < vd.chapters.length ? vd.chapters[i + 1].t : d;
+            const cp = i === k && isFinite(end) && end > c.t ? (t - c.t) / (end - c.t) : (i < k ? 1 : 0);
+            el.querySelector('.vd-ch-prog i').style.width = Math.max(0, Math.min(1, cp)) * 100 + '%';
+        });
+        if (k !== vd.cur) {
+            // Nouveau chapitre pendant la lecture : son nom s'affiche un instant, la liste suit.
+            if (vd.cur !== -1 && k >= 0 && !vdVideo.paused) flashChapter(k);
+            vd.cur = k;
+            if (k >= 0 && items[k]) items[k].scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+        }
+    }
+
+    function flashChapter(k) {
+        const el = $('vd-flash');
+        el.innerHTML = '<b></b><span></span>';
+        el.firstChild.textContent = String(k + 1).padStart(2, '0');
+        el.lastChild.textContent = vd.chapters[k].title;
+        el.classList.add('on');
+        clearTimeout(vd.flashTimer);
+        vd.flashTimer = setTimeout(() => el.classList.remove('on'), 2500);
+    }
+
+    function showUi() {
+        vdPlayer.classList.add('ui');
+        clearTimeout(vd.uiTimer);
+        vd.uiTimer = setTimeout(() => { if (!vdVideo.paused) vdPlayer.classList.remove('ui'); }, 3000);
+    }
+
+    function togglePlay() {
+        if (vdPlayer.classList.contains('ended')) return;
+        if (vdVideo.paused) vdVideo.play().catch(() => {}); else vdVideo.pause();
+        showUi();
+    }
+
+    vdVideo.addEventListener('timeupdate', paintVideo);
+    vdVideo.addEventListener('loadedmetadata', () => { renderTicks(); paintVideo(); });
+    vdVideo.addEventListener('play', () => { vdPlayer.classList.add('playing'); vdPlayer.classList.remove('ended'); paintVideo(); showUi(); });
+    vdVideo.addEventListener('pause', () => { vdPlayer.classList.remove('playing'); vdPlayer.classList.add('ui'); paintVideo(); });
+    vdVideo.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
+    vdVideo.addEventListener('volumechange', paintVideo);
+
+    // Toucher l'image : lecture / pause (et réaffiche les commandes).
+    vdPlayer.addEventListener('click', (e) => {
+        if (e.target.closest('.vd-bar, .vd-end, .vd-big')) return;
+        if (vdVideo.paused || vdPlayer.classList.contains('ui')) togglePlay(); else showUi();
+    });
+    $('vd-big').addEventListener('click', togglePlay);
+    $('vd-play').addEventListener('click', togglePlay);
+    $('vd-mute').addEventListener('click', () => { vdVideo.muted = !vdVideo.muted; showUi(); });
+    $('vd-replay').addEventListener('click', () => {
+        vdVideo.currentTime = 0;
+        vdPlayer.classList.remove('ended');
+        vdVideo.play().catch(() => {});
+    });
+    $('vd-back').addEventListener('click', leaveVideo);
+    $('vd-ch-toggle').addEventListener('click', () => {
+        vd.chOpen = $('vd-stage').classList.contains('ch-off');
+        setChapters(vd.chOpen);
+    });
+
+    // Barre de progression : toucher ou glisser pour se déplacer.
+    (function () {
+        const track = $('vd-track');
+        let dragging = false;
+        const seek = (e) => {
+            const r = track.getBoundingClientRect();
+            const d = vdVideo.duration;
+            if (!isFinite(d) || d <= 0) return;
+            vdVideo.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
+            vdPlayer.classList.remove('ended');
+            paintVideo();
+        };
+        track.addEventListener('pointerdown', (e) => { dragging = true; track.classList.add('drag'); track.setPointerCapture(e.pointerId); seek(e); showUi(); });
+        track.addEventListener('pointermove', (e) => { if (dragging) { seek(e); showUi(); } });
+        const end = () => { dragging = false; track.classList.remove('drag'); };
+        track.addEventListener('pointerup', end);
+        track.addEventListener('pointercancel', end);
+    })();
+
 
     /*
      * Illustrations des rubriques : aplats sans contour, personnage stylisé (petite tête, yeux en points,
@@ -1278,6 +1630,7 @@
     function resetHome() {
         closeDialogs();
         if (document.activeElement) document.activeElement.blur();
+        if (currentView === 'video') { stopVideo(); show('symptom'); }
         if (currentView === 'symptom') closeDetail(true);
     }
 
@@ -1400,7 +1753,7 @@
     function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
     function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
 
-    function onSubPage() { return anyDialogOpen() || currentView === 'symptom'; }
+    function onSubPage() { return anyDialogOpen() || currentView === 'symptom' || currentView === 'video'; }
 
     function watchingVideo() {
         return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
@@ -1439,24 +1792,127 @@
             return;
         }
 
-        if (cfg.screensaver_url && idle >= cfg.screensaver_minutes * 60000) showScreensaver();
+        if (cfg.screensaver_url && idle >= cfg.screensaver_minutes * 60000) maybeShowScreensaver();
     }
     setInterval(idleTick, 1000);
 
-    /* ---------- Économiseur ---------- */
+    /* ---------- Économiseur ----------
+     * La vidéo est prête AVANT d'en avoir besoin :
+     *  1. dès que les réglages arrivent, l'élément vidéo charge la vidéo (adresse S3) ;
+     *  2. en parallèle, l'écran télécharge le fichier entier (/api/pharma/device/screensaver, même domaine)
+     *     et le range dans le cache « pharmamedia » ; ensuite il la lit depuis ce cache (via le service worker,
+     *     adresse BASE/__saver/<nom>) : plus de réseau, et l'économiseur marche même hors ligne ;
+     *  3. nouvelle vidéo dans le CMS = nouveau nom de fichier sur S3 → nouveau téléchargement, l'ancienne est effacée ;
+     *  4. le temps venu, l'économiseur ne démarre que si la vidéo peut être lue d'un trait (saver.ready) :
+     *     sinon il attend qu'elle le soit, même si le délai est déjà passé.
+     * Erreur : on réessaie plus tard au lieu d'abandonner l'économiseur.
+     */
+    const SAVER_CACHE = 'pharmamedia';
+    const saver = { url: null, src: null, ready: false, cached: false, downloading: null, retryAt: 0, primedAt: 0 };
+    const saverKey = (url) => BASE + '/__saver/' + encodeURIComponent(String(url).split('?')[0].split('/').pop());
+    const swControlled = () => 'serviceWorker' in navigator && !!navigator.serviceWorker.controller && 'caches' in window;
 
     function applySettings() {
         const url = settings().screensaver_url;
+        if (!url) {
+            saver.url = null;
+            setSaverSrc(null);
+            hideScreensaver();
+            clearSaverCache(null);
+            return;
+        }
+        if (url !== saver.url) {
+            saver.url = url;
+            prepareSaver();
+        }
+    }
+
+    function setSaverSrc(src, cached) {
         const video = $('ss-video');
-        // Chargé à l'avance : la vidéo démarre sans attente le moment venu.
-        if (url && video.getAttribute('src') !== url) video.src = url;
-        if (!url) { video.removeAttribute('src'); hideScreensaver(); }
+        saver.ready = false;
+        saver.src = src;
+        saver.cached = !!cached;
+        if (!src) { video.removeAttribute('src'); video.load(); return; }
+        if (video.getAttribute('src') === src && !video.error) { checkSaverReady(); return; }
+        video.src = src;
+        video.load();
+    }
+
+    async function prepareSaver() {
+        const url = saver.url;
+        if (!url) return;
+        if (swControlled()) {
+            try {
+                const cache = await caches.open(SAVER_CACHE);
+                if (await cache.match(saverKey(url))) {
+                    if (!screensaverOn) setSaverSrc(saverKey(url), true);
+                    clearSaverCache(url);
+                    return;
+                }
+            } catch (e) { /* cache indisponible : lecture directe */ }
+        }
+        if (!screensaverOn) setSaverSrc(url, false);
+        downloadSaver(url);
+    }
+
+    /** Fichier entier dans le cache, puis bascule sur la copie locale (si l'économiseur n'est pas affiché). */
+    function downloadSaver(url) {
+        if (!swControlled() || !state.token || saver.downloading === url) return;
+        saver.downloading = url;
+        fetch(BASE + '/api/pharma/device/screensaver', { headers: { 'X-Device-Token': state.token }, cache: 'no-store' })
+            .then((resp) => {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return caches.open(SAVER_CACHE).then((cache) => cache.put(saverKey(url), new Response(resp.body, {
+                    headers: { 'Content-Type': resp.headers.get('Content-Type') || 'video/mp4', 'Content-Length': resp.headers.get('Content-Length') || '' },
+                })));
+            })
+            .then(() => {
+                if (saver.url !== url) return;
+                clearSaverCache(url);
+                if (!screensaverOn) setSaverSrc(saverKey(url), true);
+            })
+            .catch(() => { saver.retryAt = Date.now() + 10 * 60 * 1000; })
+            .finally(() => { if (saver.downloading === url) saver.downloading = null; });
+    }
+
+    /** Ne garde que la vidéo courante (keep = son adresse ; null = tout effacer). */
+    function clearSaverCache(keep) {
+        if (!('caches' in window)) return;
+        caches.open(SAVER_CACHE).then((cache) => cache.keys().then((reqs) => Promise.all(reqs
+            .filter((r) => !keep || new URL(r.url).pathname !== new URL(saverKey(keep), location.href).pathname)
+            .map((r) => cache.delete(r))))).catch(() => {});
+    }
+
+    /** Lisible d'un trait : tout est là (copie locale) ou le navigateur l'annonce (canplaythrough). */
+    function checkSaverReady() {
+        const v = $('ss-video');
+        saver.ready = !!saver.src && (v.readyState >= 4 || (saver.cached && v.readyState >= 3));
+        return saver.ready;
+    }
+
+    ['canplay', 'canplaythrough', 'loadeddata'].forEach((ev) => $('ss-video').addEventListener(ev, checkSaverReady));
+    // Dès que la vidéo est connue, on la fait avancer une fois (voir primeSaver) : prête bien avant le délai.
+    $('ss-video').addEventListener('loadedmetadata', () => primeSaver());
+
+    /** iPad : Safari ne précharge pas une vidéo en pause ; une lecture muette et invisible la fait charger. Au plus toutes les 15 s. */
+    function primeSaver() {
+        const v = $('ss-video');
+        if (screensaverOn || !saver.src || !v.paused || v.readyState >= 4 || Date.now() - saver.primedAt < 15000) return;
+        saver.primedAt = Date.now();
+        v.play().then(() => { if (!screensaverOn) v.pause(); }).catch(() => {});
+    }
+
+    /** Appelé chaque seconde quand le délai est passé : démarre si prête, sinon pousse le chargement. */
+    function maybeShowScreensaver() {
+        if (checkSaverReady()) { showScreensaver(); return; }
+        primeSaver();
+        if (!saver.cached && saver.url && !saver.downloading && Date.now() > saver.retryAt) downloadSaver(saver.url);
     }
 
     function showScreensaver() {
         const ss = $('screensaver');
         const video = $('ss-video');
-        if (!video.getAttribute('src')) return;
+        if (!saver.src) return;
         screensaverOn = true;
         ss.hidden = false;
         video.currentTime = 0;
@@ -1472,9 +1928,23 @@
         ss.classList.remove('on');
         $('ss-video').pause();
         ss.hidden = true;
+        // Téléchargée pendant l'affichage : on passe maintenant à la copie locale.
+        if (saver.url && !saver.cached && swControlled()) prepareSaver();
     }
 
-    $('ss-video').addEventListener('error', hideScreensaver);
+    // Copie locale illisible → lecture directe ; lecture directe en échec → nouvel essai dans 1 min.
+    $('ss-video').addEventListener('error', () => {
+        hideScreensaver();
+        saver.ready = false;
+        if (saver.cached && saver.url) {
+            clearSaverCache(null);
+            setSaverSrc(saver.url, false);
+        } else if (saver.url) {
+            const url = saver.url;
+            setTimeout(() => { if (saver.url === url && !screensaverOn) { saver.src = null; prepareSaver(); } }, 60 * 1000);
+        }
+    });
+
     $('screensaver').addEventListener('pointerdown', (e) => {
         // Le toucher qui réveille l'écran ne doit rien déclencher derrière.
         e.stopPropagation();
