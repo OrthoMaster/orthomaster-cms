@@ -240,7 +240,7 @@
         #app-foot > * { pointer-events: auto; }
         #app-foot .app-ver { margin-right: .45rem; padding-right: .9rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
         body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body:not([data-view]) #app-foot { display: none; }
-        #view-home, #view-symptom, .view.pro-page { padding-bottom: var(--foot-h); }
+        #view-home, #view-symptom, #view-vlist, .view.pro-page { padding-bottom: var(--foot-h); }
 
         @media (prefers-reduced-motion: reduce) {
             #view-home.intro .tile, .tile.shine::after, .art-media .frame.on img { animation: none; }
@@ -275,6 +275,50 @@
         /* ===================== FICHE SYMPTÔME ===================== */
         /* --p : couleur du symptôme ; --pl : sa teinte à 18 % sur le fond (fond des illustrations) ;
            --pm, --pd : variantes claire et foncée pour les détails des illustrations. Les textes restent blancs / gris. */
+        /* ===== Liste des vidéos d'une rubrique (#view-vlist) =====
+           Trois vignettes par ligne (titre + durée), défilement vertical au-delà d'un écran.
+           Entrée : l'écran s'ouvre depuis la carte de la rubrique (découpe qui grandit, fond qui passe de la
+           carte au fond de page), puis retour, titres et vignettes arrivent un à un. Sortie : l'inverse. */
+        #view-vlist { flex-direction: column; background: var(--bg); transition: background-color .4s ease .3s; }
+        #view-vlist.closing { transition-delay: 0s; }
+        #view-vlist.from-card { background: var(--card); }
+        #view-vlist .sy-top { padding-bottom: 1rem; }
+        .vl-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: .6rem var(--edge) 2rem; }
+        .vl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.6rem; max-width: 72rem; margin: 0 auto; }
+        .vl-card { display: flex; flex-direction: column; gap: .8rem; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; }
+        .vl-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 1.1rem; overflow: hidden; background: var(--raised); }
+        .vl-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        /* Sans vignette (pas encore d'image dans le CMS) : aplat neutre, filet de la couleur du symptôme en bas. */
+        .vl-thumb.none { border: 1px solid var(--line); }
+        .vl-thumb.none::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .3rem; background: var(--p); opacity: .8; }
+        .vl-play { position: absolute; left: 50%; top: 50%; width: 3.4rem; height: 3.4rem; margin: -1.7rem 0 0 -1.7rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--on-color); transition: transform .2s ease; }
+        .vl-play svg { width: 1.6rem; height: 1.6rem; margin-left: .15rem; }
+        .vl-dur { position: absolute; right: .6rem; bottom: .6rem; padding: .2rem .65rem; border-radius: 999px; background: rgba(14, 40, 65, .85);
+            color: #fff; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+        .vl-title { margin: 0 .15rem; font-size: 1.05rem; line-height: 1.35; font-weight: 600;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        #view-vlist .sy-back, #view-vlist .sy-head h1, #view-vlist .sy-head p, .vl-card {
+            opacity: 0; transition: opacity .45s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
+        #view-vlist .sy-back { transform: translateX(-1.5rem); }
+        #view-vlist .sy-head h1, #view-vlist .sy-head p { transform: translateY(.6rem); }
+        .vl-card { transform: translateY(1.8rem) scale(.96); }
+        #view-vlist.open .sy-back, #view-vlist.open .sy-head h1, #view-vlist.open .sy-head p, #view-vlist.open .vl-card { opacity: 1; transform: none; }
+        #view-vlist.open .sy-back { transition-delay: .2s; }
+        #view-vlist.open .sy-head h1 { transition-delay: .28s; }
+        #view-vlist.open .sy-head p { transition-delay: .36s; }
+        /* Vignettes dans l'ordre de lecture, 60 ms d'écart (--i posé en JS, plafonné). */
+        #view-vlist.open .vl-card { transition-delay: calc(.4s + var(--i, 0) * .06s); }
+        #view-vlist.open .vl-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
+        #view-vlist.open .vl-card:active .vl-play { transform: scale(1.08); }
+        /* Sortie : tout s'efface vite et d'un bloc, puis l'écran se referme sur la carte. */
+        #view-vlist.closing .sy-back, #view-vlist.closing .sy-head h1, #view-vlist.closing .sy-head p, #view-vlist.closing .vl-card {
+            opacity: 0; transform: scale(.98); transition: opacity .18s ease, transform .25s ease; transition-delay: 0s; }
+        @media (prefers-reduced-motion: reduce) {
+            #view-vlist, #view-vlist .sy-back, #view-vlist .sy-head h1, #view-vlist .sy-head p, .vl-card { transition: none !important; }
+        }
+
         /* ===== Vidéo d'une rubrique (#view-video) =====
            Plein écran. En lecture : rien d'autre que l'image (et la poignée des chapitres). En pause : en-tête (Retour, titre)
            et barre de commandes. Chapitres : volet de 24rem posé sur la vidéo à droite, fond sombre translucide, ouvert ou
@@ -648,6 +692,23 @@
     </main>
 </section>
 
+{{-- ===================== LISTE DES VIDÉOS D'UNE RUBRIQUE : trois vignettes par ligne (titre + durée) ===================== --}}
+<section class="view" id="view-vlist">
+    <header class="sy-top">
+        <button type="button" class="sy-back" id="vl-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+            Retour
+        </button>
+        <div class="sy-head">
+            <h1 id="vl-title"></h1>
+            <p id="vl-sub"></p>
+        </div>
+    </header>
+    <main class="vl-scroll" id="vl-scroll">
+        <div class="vl-grid" id="vl-grid"></div>
+    </main>
+</section>
+
 {{-- ===================== VIDÉO D'UNE RUBRIQUE : plein écran ; en-tête et commandes en pause ; chapitres en volet à droite ===================== --}}
 <section class="view" id="view-video">
     <main class="vd-stage" id="vd-stage">
@@ -865,12 +926,20 @@
         },
     ];
 
-    // TEMPORAIRE — vidéo de test (30 s, S3) sur « Mal de dos › Conseils au quotidien », pour voir l'écran vidéo et ses
-    // chapitres (répartis sur la durée de la vidéo). À retirer quand le contenu des rubriques viendra du CMS (S3).
-    SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge',
-        src: 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4',
-        chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'],
-        spread: true } };
+    // TEMPORAIRE — démo de « Mal de dos › Conseils au quotidien » : une liste de vidéos (toutes la même vidéo de test
+    // de 30 s sur S3 ; titres et durées inventés). À retirer quand le contenu des rubriques viendra du CMS (S3).
+    // Forme : { type: 'videos', items: [{ title, src, poster?, duration (secondes, saisie à la main), chapters?, spread? }] }
+    const DEMO_SRC = 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4';
+    SYMPTOMS[0].content = { daily: { type: 'videos', items: [
+        { title: 'Bien se baisser et porter une charge', src: DEMO_SRC, duration: 30, spread: true,
+          chapters: ['Pourquoi le dos souffre', 'Plier les genoux, pas le dos', 'Garder la charge près du corps', 'Se relever en douceur', 'Les erreurs à éviter'] },
+        { title: 'Bien s\'asseoir au bureau', src: DEMO_SRC, duration: 105, spread: true,
+          chapters: ['Régler la chaise', 'L\'écran à hauteur des yeux', 'Se lever toutes les heures'] },
+        { title: 'Se lever du lit sans forcer', src: DEMO_SRC, duration: 130 },
+        { title: 'Trois étirements du matin pour un dos plus souple', src: DEMO_SRC, duration: 185, spread: true,
+          chapters: ['Le chat', 'Genoux à la poitrine', 'La torsion douce'] },
+        { title: 'Porter un enfant sans se faire mal', src: DEMO_SRC, duration: 80 },
+    ] } };
 
     const $ = (id) => document.getElementById(id);
     const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };
@@ -1378,6 +1447,10 @@
         const sym = detail && SYMPTOMS[detail.i];
         // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
         const content = sym && sym.content && sym.content[key];
+        if (content && content.type === 'videos' && content.items && content.items.length) {
+            openList(content, sym, btn.querySelector('b').textContent, btn);
+            return;
+        }
         if (content && content.type === 'video' && content.src) {
             openVideo(content, sym, btn.querySelector('b').textContent, btn);
             return;
@@ -1397,7 +1470,7 @@
         soundLow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
         muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
     };
-    const vd = { chapters: [], cur: -1, uiTimer: null, chOpen: false, anim: false, fromEl: null, seq: 0 };
+    const vd = { chapters: [], cur: -1, uiTimer: null, chOpen: false, anim: false, fromEl: null, seq: 0, under: 'symptom' };
     let vdVideo = $('vd-video');
     const vdPlayer = $('vd-player');
 
@@ -1408,11 +1481,11 @@
     }
 
     /** Découpe (clip-path) qui ne laisse voir que le rectangle de l'élément, coins arrondis comme une carte. */
-    function clipTo(el) {
+    function clipTo(el, radius) {
         if (!el) return 'inset(0 round 0)';
         const r = el.getBoundingClientRect();
         const px = (n) => Math.max(0, Math.round(n)) + 'px';
-        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round 1.6rem)';
+        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round ' + (radius || '1.6rem') + ')';
     }
     function setClip(view, value, ms) {
         view.style.transition = ms ? 'clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1), -webkit-clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1)' : 'none';
@@ -1432,10 +1505,13 @@
      */
     const VD_IN_MS = 600, VD_OUT_MS = 480;
 
-    function openVideo(content, sym, label, fromEl) {
+    // under : l'écran d'où l'on vient et où l'on revient (fiche symptôme, ou liste des vidéos de la rubrique).
+    function openVideo(content, sym, label, fromEl, under) {
         const view = $('view-video');
         if (vd.anim) return;
         vd.fromEl = fromEl || null;
+        vd.under = under || 'symptom';
+        vd.radius = vd.under === 'vlist' ? '1.1rem' : '1.6rem';
         view.style.setProperty('--p', sym.c1);
         view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
@@ -1464,9 +1540,9 @@
             show('video');
             view.classList.add('open');
         } else {
-            setClip(view, clipTo(fromEl), 0);
+            setClip(view, clipTo(fromEl, vd.radius), 0);
             show('video');
-            $('view-symptom').classList.add('on');
+            $('view-' + vd.under).classList.add('on');
             void view.offsetWidth;
             vd.anim = true;
             const seq = ++vd.seq;
@@ -1478,7 +1554,7 @@
             setTimeout(() => {
                 if (seq !== vd.seq) return;
                 vd.anim = false;
-                if (currentView === 'video') $('view-symptom').classList.remove('on');
+                if (currentView === 'video') $('view-' + vd.under).classList.remove('on');
                 clearClip(view);
             }, VD_IN_MS + 40);
         }
@@ -1502,26 +1578,134 @@
         vdVideo.pause();
         if (reducedMotion() || !vd.fromEl || !document.body.contains(vd.fromEl)) {
             stopVideo();
-            show('symptom');
+            show(vd.under);
             return;
         }
         vd.anim = true;
         const seq = ++vd.seq;
         view.classList.add('closing');
-        $('view-symptom').classList.add('on');
+        $('view-' + vd.under).classList.add('on');
         setClip(view, 'inset(0px 0px 0px 0px round 0px)', 0);
         void view.offsetWidth;
         // Les commandes s'effacent d'abord (.18 s), puis l'écran se referme sur la carte.
-        setTimeout(() => { if (seq === vd.seq) setClip(view, clipTo(vd.fromEl), VD_OUT_MS); }, 120);
+        setTimeout(() => { if (seq === vd.seq) setClip(view, clipTo(vd.fromEl, vd.radius), VD_OUT_MS); }, 120);
         setTimeout(() => {
             if (seq !== vd.seq) return;
             vd.anim = false;
             stopVideo();
             view.classList.remove('closing');
             clearClip(view);
-            show('symptom');
+            show(vd.under);
         }, 120 + VD_OUT_MS + 30);
     }
+
+    /* ===================== LISTE DES VIDÉOS D'UNE RUBRIQUE =====================
+     * Contenu { type: 'videos', items: [...] } : une vignette par vidéo (image du CMS, titre, durée saisie à la main).
+     * Toucher une vignette ouvre l'écran vidéo depuis elle ; Retour referme la liste sur la carte de la rubrique.
+     */
+    const VL_IN_MS = 600, VL_OUT_MS = 460;
+    const vl = { anim: false, fromEl: null, seq: 0, sym: null, label: '' };
+
+    function openList(content, sym, label, fromEl) {
+        const view = $('view-vlist');
+        if (vl.anim || vd.anim) return;
+        vl.fromEl = fromEl || null;
+        vl.sym = sym;
+        vl.label = label;
+        view.style.setProperty('--p', sym.c1);
+        $('vl-title').textContent = label;
+        const n = content.items.length;
+        $('vl-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' vidéos' : ' vidéo');
+        renderList(content.items);
+        $('vl-scroll').scrollTop = 0;
+
+        view.classList.remove('open', 'closing', 'from-card');
+        if (reducedMotion() || !fromEl) {
+            show('vlist');
+            view.classList.add('open');
+            return;
+        }
+        // Départ : la découpe a la taille de la carte, et la couleur de la carte ; les deux s'ouvrent ensemble.
+        view.classList.add('from-card');
+        setClip(view, clipTo(fromEl), 0);
+        show('vlist');
+        $('view-symptom').classList.add('on');
+        void view.offsetWidth;
+        vl.anim = true;
+        const seq = ++vl.seq;
+        requestAnimationFrame(() => {
+            if (seq !== vl.seq) return;
+            setClip(view, 'inset(0px 0px 0px 0px round 0px)', VL_IN_MS);
+            view.classList.remove('from-card');
+            view.classList.add('open');
+        });
+        setTimeout(() => {
+            if (seq !== vl.seq) return;
+            vl.anim = false;
+            if (currentView === 'vlist') $('view-symptom').classList.remove('on');
+            clearClip(view);
+        }, VL_IN_MS + 40);
+    }
+
+    function renderList(items) {
+        const grid = $('vl-grid');
+        grid.textContent = '';
+        items.forEach((item, i) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'vl-card';
+            card.style.setProperty('--i', Math.min(i, 9));
+            card.innerHTML = '<span class="vl-thumb"><span class="vl-play">' + VD_ICON.play + '</span><span class="vl-dur"></span></span><span class="vl-title"></span>';
+            const thumb = card.querySelector('.vl-thumb');
+            if (item.poster) {
+                const img = document.createElement('img');
+                img.alt = '';
+                img.decoding = 'async';
+                img.src = item.poster;
+                thumb.prepend(img);
+            } else {
+                thumb.classList.add('none');
+            }
+            const dur = card.querySelector('.vl-dur');
+            if (item.duration > 0) dur.textContent = fmtTime(item.duration); else dur.remove();
+            card.querySelector('.vl-title').textContent = item.title || '';
+            card.addEventListener('click', () => {
+                if (vl.anim || !item.src) return;
+                openVideo(item, vl.sym, vl.label, thumb, 'vlist');
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    function leaveList() {
+        const view = $('view-vlist');
+        if (vl.anim || vd.anim) return;
+        if (reducedMotion() || !vl.fromEl || !document.body.contains(vl.fromEl)) {
+            view.classList.remove('open');
+            show('symptom');
+            return;
+        }
+        vl.anim = true;
+        const seq = ++vl.seq;
+        view.classList.add('closing');
+        $('view-symptom').classList.add('on');
+        setClip(view, 'inset(0px 0px 0px 0px round 0px)', 0);
+        void view.offsetWidth;
+        // Le contenu s'efface d'abord, puis l'écran se referme sur la carte en reprenant sa couleur.
+        setTimeout(() => {
+            if (seq !== vl.seq) return;
+            setClip(view, clipTo(vl.fromEl), VL_OUT_MS);
+            view.classList.add('from-card');
+        }, 140);
+        setTimeout(() => {
+            if (seq !== vl.seq) return;
+            vl.anim = false;
+            view.classList.remove('open', 'closing', 'from-card');
+            clearClip(view);
+            show('symptom');
+        }, 140 + VL_OUT_MS + 30);
+    }
+    $('vl-back').addEventListener('click', leaveList);
 
     function setChapters(open) {
         $('vd-stage').classList.toggle('ch-off', !open);
@@ -1921,6 +2105,13 @@
             $('view-video').classList.remove('closing');
             clearClip($('view-video'));
             stopVideo();
+            show(vd.under);
+        }
+        if (currentView === 'vlist' || vl.anim) {
+            vl.seq++;
+            vl.anim = false;
+            $('view-vlist').classList.remove('open', 'closing', 'from-card');
+            clearClip($('view-vlist'));
             show('symptom');
         }
         if (currentView === 'symptom') closeDetail(true);
@@ -2045,7 +2236,7 @@
     function settings() { return Object.assign({}, DEFAULT_SETTINGS, state.settings || {}); }
     function anyDialogOpen() { return Array.from(document.querySelectorAll('.backdrop')).some((d) => !d.hidden); }
 
-    function onSubPage() { return anyDialogOpen() || currentView === 'symptom' || currentView === 'video'; }
+    function onSubPage() { return anyDialogOpen() || currentView === 'symptom' || currentView === 'vlist' || currentView === 'video'; }
 
     function watchingVideo() {
         return Array.from(document.querySelectorAll('.view.on video, .backdrop:not([hidden]) video'))
