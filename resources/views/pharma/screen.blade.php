@@ -812,11 +812,11 @@
         },
     ];
 
-    // TEMPORAIRE — vidéo de test (Big Buck Bunny, Blender Foundation, CC BY 3.0, échantillons publics de Google)
+    // TEMPORAIRE — vidéo de test (Big Buck Bunny, Blender Foundation, CC BY 3.0, serveur officiel de Blender)
     // sur « Mal de dos › Conseils au quotidien », pour voir l'écran vidéo et ses chapitres. À retirer quand le
     // contenu des rubriques viendra du CMS (vidéos sur S3).
     SYMPTOMS[0].content = { daily: { type: 'video', title: 'Bien se baisser et porter une charge',
-        src: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        src: 'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4',
         chapters: [
             { t: 0, title: 'Pourquoi le dos souffre' },
             { t: 75, title: 'Plier les genoux, pas le dos' },
