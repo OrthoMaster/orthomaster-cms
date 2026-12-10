@@ -304,7 +304,8 @@
         /* ===== Liste des vidéos d'une rubrique (#view-vlist) : trois vignettes par ligne (titre + durée) ===== */
         /* Carrousel : une grande vignette au centre, les voisines à moitié visibles de chaque côté (plus petites,
            estompées selon leur distance au centre, --d posé en JS). Titre et durée dans la vignette. */
-        #view-vlist { --cw: min(46rem, 58vw); }
+        /* Vignette centrale : 70 % de la largeur, sans dépasser la hauteur disponible (16:9). */
+        #view-vlist { --cw: min(70vw, 64rem, calc((100vh - 13rem) * 16 / 9)); }
         /* Carrousel en relief (piloté en JS, au doigt comme à la souris) : la vignette centrale de face, les voisines
            tournées vers elle, plus petites et estompées ; tout suit le doigt puis glisse en douceur jusqu'à la plus proche. */
         .vl-scroll { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; perspective: 1700px; touch-action: pan-y; user-select: none; -webkit-user-select: none; margin-bottom: 2.5rem; }
