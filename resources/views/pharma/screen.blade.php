@@ -272,9 +272,10 @@
            et barre de commandes. Chapitres : volet de 24rem posé sur la vidéo à droite, fond sombre translucide, ouvert ou
            fermé par une poignée sur son bord gauche (comme un menu latéral de tableau de bord, mais à droite).
            Commandes maison (pas de commandes natives : ni plein écran système ni image dans l'image sur une borne). */
-        #view-video { background: #000; --ch-w: 24rem; }
-        .vd-stage { position: absolute; inset: 0; overflow: hidden; }
-        .vd-player { position: absolute; inset: 0; background: #000; }
+        /* overflow: clip (et non hidden) : aucun défilement possible, même par script — la vidéo ne bouge jamais. */
+        #view-video { background: #000; --ch-w: 24rem; overflow: hidden; overflow: clip; }
+        .vd-stage { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
+        .vd-player { position: absolute; inset: 0; background: #000; overflow: hidden; overflow: clip; }
         .vd-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
         /* En-tête en surimpression (pause seulement), voile en dégradé pour la lisibilité. */
@@ -325,12 +326,13 @@
             transition: opacity .25s, transform .25s, left .45s cubic-bezier(.22, .8, .24, 1), background-color .2s; }
         .vd-big svg { width: 3rem; height: 3rem; }
         .vd-big:active { transform: scale(.94); background: rgba(14, 40, 65, .85); }
-        .vd-player.playing .vd-big, .vd-player.ended .vd-big { opacity: 0; transform: scale(.8); pointer-events: none; }
+        .vd-player.playing > .vd-big, .vd-player.ended > .vd-big { opacity: 0; transform: scale(.8); pointer-events: none; }
 
         .vd-end { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 2; transition: opacity .3s, right .45s cubic-bezier(.22, .8, .24, 1); display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
         .vd-player.ended .vd-end { opacity: 1; pointer-events: auto; }
-        .vd-end-btn { display: inline-flex; align-items: center; gap: .7rem; min-height: 4rem; padding: 0 1.8rem; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--on-color); font-size: 1.15rem; font-weight: 700; }
-        .vd-end-btn svg { width: 1.5rem; height: 1.5rem; }
+        /* « Revoir » : le bouton rond de lecture, centré dans le voile (qui s'arrête au volet). */
+        .vd-end .vd-replay { position: static; margin: 0; opacity: 1; transform: none; }
+        .vd-end .vd-replay svg { width: 2.6rem; height: 2.6rem; }
 
         /* Nom du chapitre qui commence (pendant la lecture), en haut à gauche, 2,5 s. */
         .vd-flash { position: absolute; left: var(--edge); top: 1.4rem; z-index: 2; max-width: 60%; padding: .55rem 1rem; border-radius: 999px; background: rgba(14, 40, 65, .86); color: var(--text); font-size: .95rem; font-weight: 600; opacity: 0; transform: translateY(-.6rem); transition: opacity .3s, transform .4s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
@@ -651,9 +653,9 @@
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.2v9.6a.8.8 0 0 0 1.22.68l7.68-4.8a.8.8 0 0 0 0-1.36L10.72 6.52A.8.8 0 0 0 9.5 7.2z"/></svg>
             </button>
             <div class="vd-end" id="vd-end">
-                <button type="button" class="vd-end-btn" id="vd-replay">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-                    Revoir
+                {{-- Même bouton rond que la lecture, icône « revoir » seule. --}}
+                <button type="button" class="vd-big vd-replay" id="vd-replay" aria-label="Revoir">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>
                 </button>
             </div>
             <div class="vd-bar" id="vd-bar">
@@ -1489,8 +1491,23 @@
             // Nouveau chapitre pendant la lecture : son nom s'affiche un instant, la liste suit.
             if (vd.cur !== -1 && k >= 0 && k < vd.chapters.length && !vdVideo.paused) flashChapter(k);
             vd.cur = k;
-            if (k >= 0 && k < vd.chapters.length && items[k]) items[k].scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+            if (k >= 0 && k < vd.chapters.length && items[k]) followChapter(items[k]);
         }
+    }
+
+    /**
+     * Fait défiler la LISTE seule jusqu'au chapitre en cours, et seulement volet ouvert.
+     * (Pas de scrollIntoView : il fait aussi défiler les conteneurs parents, même en overflow hidden, et
+     * ramenait le volet fermé à l'écran en poussant la vidéo sur le côté.)
+     */
+    function followChapter(el) {
+        if ($('vd-stage').classList.contains('ch-off')) return;
+        const list = $('vd-ch-list');
+        const top = el.offsetTop - list.offsetTop, bottom = top + el.offsetHeight;
+        let to = null;
+        if (top < list.scrollTop) to = top - 8;
+        else if (bottom > list.scrollTop + list.clientHeight) to = bottom - list.clientHeight + 8;
+        if (to !== null) list.scrollTo({ top: Math.max(0, to), behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
 
     function flashChapter(k) {
@@ -1675,6 +1692,9 @@
     $('vd-ch-toggle').addEventListener('click', () => {
         vd.chOpen = $('vd-stage').classList.contains('ch-off');
         setChapters(vd.chOpen);
+        // Volet rouvert : la liste se place sur le chapitre en cours (elle ne suit pas volet fermé).
+        const cur = $('vd-ch-list').querySelectorAll('.vd-ch')[vd.cur];
+        if (vd.chOpen && cur) setTimeout(() => followChapter(cur), 460);
     });
 
     // Barre de progression : toucher ou glisser pour se déplacer.
