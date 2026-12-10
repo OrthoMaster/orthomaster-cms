@@ -334,11 +334,6 @@
         .vd-end .vd-replay { position: static; margin: 0; opacity: 1; transform: none; }
         .vd-end .vd-replay svg { width: 2.6rem; height: 2.6rem; }
 
-        /* Nom du chapitre qui commence (pendant la lecture), en haut à gauche, 2,5 s. */
-        .vd-flash { position: absolute; left: var(--edge); top: 1.4rem; z-index: 2; max-width: 60%; padding: .55rem 1rem; border-radius: 999px; background: rgba(14, 40, 65, .86); color: var(--text); font-size: .95rem; font-weight: 600; opacity: 0; transform: translateY(-.6rem); transition: opacity .3s, transform .4s cubic-bezier(.22, .8, .24, 1); pointer-events: none; }
-        .vd-flash b { color: var(--p); margin-right: .45rem; }
-        .vd-flash.on { opacity: 1; transform: none; }
-        .vd-player:not(.playing) .vd-flash, .vd-player.ended .vd-flash { opacity: 0; }
 
         /* Barre de commandes : seulement en pause. */
         .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem .55rem .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
@@ -376,7 +371,7 @@
         #view-video.open .vd-player { opacity: 1; }
         #view-video.open .vd-chapters { opacity: 1; transition: transform .45s cubic-bezier(.22, .8, .24, 1), opacity .4s ease .2s; }
         @media (prefers-reduced-motion: reduce) {
-            .vd-player, .vd-chapters, .vd-top, .vd-bar, .vd-big, .vd-flash, .vd-handle svg { transition: none !important; }
+            .vd-player, .vd-chapters, .vd-top, .vd-bar, .vd-big, .vd-handle svg { transition: none !important; }
         }
 
         #view-symptom { flex-direction: column; background: var(--bg); }
@@ -637,7 +632,6 @@
     <main class="vd-stage" id="vd-stage">
         <div class="vd-player" id="vd-player">
             <video id="vd-video" playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
-            <div class="vd-flash" id="vd-flash"></div>
             <header class="vd-top">
                 <button type="button" class="sy-back" id="vd-back">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
@@ -1367,7 +1361,7 @@
         soundLow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
         muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
     };
-    const vd = { chapters: [], cur: -1, uiTimer: null, flashTimer: null, chOpen: true };
+    const vd = { chapters: [], cur: -1, uiTimer: null, chOpen: false };
     let vdVideo = $('vd-video');
     const vdPlayer = $('vd-player');
 
@@ -1391,7 +1385,9 @@
         vd.cur = -1;
         const has = vd.chapters.length > 0;
         $('vd-stage').classList.toggle('no-ch', !has);
-        setChapters(has && vd.chOpen);
+        // Volet des chapitres fermé à chaque ouverture : il ne s'ouvre que par sa poignée.
+        vd.chOpen = false;
+        setChapters(false);
         renderChapterList();
         $('vd-ticks').textContent = '';
 
@@ -1403,9 +1399,9 @@
         show('video');
         void view.offsetWidth;
         requestAnimationFrame(() => view.classList.add('open'));
-        // Le toucher qui a ouvert l'écran autorise la lecture avec le son, et le démarrage de Web Audio sur iPad.
+        // Pas de lecture automatique : l'écran s'ouvre en pause (bouton lecture, en-tête et commandes visibles).
+        // Le toucher d'ouverture sert quand même à préparer Web Audio sur iPad.
         audioUnlock();
-        vdVideo.play().catch(() => {});
     }
 
     function stopVideo() {
@@ -1414,8 +1410,6 @@
         vdVideo.removeAttribute('src');
         vdVideo.load();
         clearTimeout(vd.uiTimer);
-        clearTimeout(vd.flashTimer);
-        $('vd-flash').classList.remove('on');
         $('view-video').classList.remove('open');
     }
 
@@ -1488,8 +1482,7 @@
             el.querySelector('.vd-ch-prog i').style.width = Math.max(0, Math.min(1, cp)) * 100 + '%';
         });
         if (k !== vd.cur) {
-            // Nouveau chapitre pendant la lecture : son nom s'affiche un instant, la liste suit.
-            if (vd.cur !== -1 && k >= 0 && k < vd.chapters.length && !vdVideo.paused) flashChapter(k);
+            // Nouveau chapitre : la liste suit (volet ouvert seulement).
             vd.cur = k;
             if (k >= 0 && k < vd.chapters.length && items[k]) followChapter(items[k]);
         }
@@ -1510,15 +1503,6 @@
         if (to !== null) list.scrollTo({ top: Math.max(0, to), behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
 
-    function flashChapter(k) {
-        const el = $('vd-flash');
-        el.innerHTML = '<b></b><span></span>';
-        el.firstChild.textContent = String(k + 1).padStart(2, '0');
-        el.lastChild.textContent = vd.chapters[k].title;
-        el.classList.add('on');
-        clearTimeout(vd.flashTimer);
-        vd.flashTimer = setTimeout(() => el.classList.remove('on'), 2500);
-    }
 
     // En-tête et commandes suivent l'état lecture / pause (CSS .playing) : plus de minuterie d'affichage.
     function showUi() {}
