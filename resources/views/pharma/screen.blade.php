@@ -419,10 +419,11 @@
         .qz-pips i.cur { background: var(--text-2); }
         .qz-pips i.ok { background: var(--ok); }
         .qz-pips i.ko { background: var(--danger); }
-        .qz-stage { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; padding: 1rem var(--edge) 2rem; }
-        .qz-inner { width: 100%; max-width: 60rem; margin: auto 0; }
+        /* Question et réponses à une place fixe (pas de centrage vertical) : l'explication s'ajoute dessous sans rien déplacer. */
+        .qz-stage { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; padding: 3.2rem var(--edge) 2rem; }
+        .qz-inner { position: relative; width: 100%; max-width: 60rem; }
         .qz-inner.in { animation: qz-in .45s cubic-bezier(.22, .8, .24, 1) both; }
-        .qz-q { margin: 0 0 2rem; text-align: center; font-size: 2rem; line-height: 1.25; font-weight: 700; color: var(--text); }
+        .qz-q { min-height: 5rem; display: flex; align-items: center; justify-content: center; margin: 0 0 2rem; text-align: center; font-size: 2rem; line-height: 1.25; font-weight: 700; color: var(--text); }
         .qz-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
         .qz-a { display: flex; align-items: center; gap: 1rem; min-height: 5.4rem; padding: 1rem 1.3rem 1rem 1rem; border: 2px solid var(--line); border-radius: 1.3rem;
             background: var(--card); color: var(--text); font-size: 1.12rem; line-height: 1.3; font-weight: 600; text-align: left;
@@ -455,20 +456,67 @@
         .qz-next:active { transform: scale(.96); }
         /* Score final : anneau qui se remplit, message, recommencer / terminer (et des confettis si c'est réussi). */
         .qz-end { position: relative; text-align: center; }
-        .qz-ring { position: relative; width: 13rem; height: 13rem; margin: 0 auto 1.4rem; }
-        .qz-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-        .qz-ring .bg { fill: none; stroke: var(--line); stroke-width: 9; }
-        .qz-ring .fg { fill: none; stroke: var(--p); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.22, .8, .24, 1) .2s; }
-        .qz-ring .sc { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-        .qz-ring .sc small { margin-left: .15rem; color: var(--muted); font-size: 1.6rem; font-weight: 700; }
         .qz-end h2 { margin: 0 0 .5rem; font-size: 1.9rem; font-weight: 700; color: var(--text); }
-        .qz-end p { margin: 0 auto 2rem; max-width: 34rem; color: var(--text-2); font-size: 1.05rem; line-height: 1.5; }
+        .qz-end .msg { margin: 0 auto 2rem; max-width: 34rem; color: var(--text-2); font-size: 1.05rem; line-height: 1.5; }
         .qz-end .row { display: flex; justify-content: center; gap: 1rem; }
         .qz-end .ghost { display: inline-flex; align-items: center; gap: .5rem; min-height: 3.4rem; padding: 0 1.4rem; border: 1px solid var(--line); border-radius: 999px;
             background: var(--card); color: var(--text); font-size: 1rem; font-weight: 700; }
         .qz-end .ghost svg { width: 1.2rem; height: 1.2rem; }
         .qz-end .ghost:active { background: var(--raised); }
-        .qz-confetti { position: absolute; left: 50%; top: 5rem; width: 0; height: 0; pointer-events: none; }
+        /* Réaction à chaque réponse : un tampon qui saute au-dessus de la question (bravo, ou encouragement),
+           avec des étincelles (bonne réponse) ou des bulles (mauvaise) ; il s'efface seul. */
+        .qz-burst { position: absolute; left: 50%; top: 2.5rem; z-index: 3; width: 0; height: 0; pointer-events: none; }
+        .qz-burst .st { position: absolute; left: -4.5rem; top: -4.5rem; width: 9rem; height: 9rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+            border-radius: 50%; background: var(--ok); color: var(--on-color); box-shadow: 0 0 0 .5rem rgba(115, 207, 75, .25), 0 1rem 2.5rem rgba(0, 0, 0, .35);
+            animation: qz-stamp 1.25s cubic-bezier(.34, 1.5, .5, 1) both; }
+        .qz-burst.ko .st { background: #FB8D40; box-shadow: 0 0 0 .5rem rgba(251, 141, 64, .25), 0 1rem 2.5rem rgba(0, 0, 0, .35); }
+        .qz-burst .st svg { width: 3.4rem; height: 3.4rem; }
+        .qz-burst .st b { font-size: 1.05rem; font-weight: 800; letter-spacing: .01em; }
+        .qz-burst .pt { position: absolute; left: -.4rem; top: -.4rem; width: .8rem; height: .8rem; opacity: 0; animation: qz-spark .9s cubic-bezier(.2, .7, .3, 1) .12s forwards; }
+        .qz-burst .pt.star { clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); width: 1.3rem; height: 1.3rem; left: -.65rem; top: -.65rem; }
+        .qz-burst .pt.dot { border-radius: 50%; }
+        .qz-burst .bb { position: absolute; width: 1rem; height: 1rem; border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; opacity: 0; animation: qz-bubble 1.1s ease-out forwards; }
+        @keyframes qz-stamp { 0% { opacity: 0; transform: scale(.3) rotate(-18deg); } 22% { opacity: 1; transform: scale(1.08) rotate(4deg); } 34% { transform: scale(1) rotate(0); }
+            78% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.85) translateY(-1rem); } }
+        @keyframes qz-spark { 0% { opacity: 1; transform: translate(0, 0) scale(.4) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); } }
+        @keyframes qz-bubble { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--x), -5.5rem) scale(1.1); } }
+
+        /* Badge final, selon le score : bronze, argent, or, saphir, rubis. Médaille 2.5D à facettes, rubans à la
+           couleur du symptôme ; elle tombe en tournant, puis flotte, un reflet la traverse, des étincelles scintillent. */
+        .qz-badge { width: 17rem; height: 17rem; margin: -1.6rem auto .2rem; }
+        .qz-badge svg { width: 100%; height: 100%; overflow: visible; }
+        .bd-medal { transform-box: view-box; transform-origin: 100px 95px; animation: bd-drop .9s cubic-bezier(.34, 1.5, .5, 1) .1s both, bd-float 3.6s ease-in-out 1.1s infinite; }
+        .bd-shadow { transform-box: fill-box; transform-origin: center; animation: bd-shadow 3.6s ease-in-out 1.1s infinite; }
+        .bd-shine { animation: bd-shine 3.6s ease-in-out 1.2s infinite; }
+        .bd-spark { transform-box: fill-box; transform-origin: center; opacity: 0; animation: bd-spark 2.4s ease-in-out infinite; }
+        @keyframes bd-drop { 0% { opacity: 0; transform: translateY(-40px) scale(.3) rotate(-30deg); } 60% { opacity: 1; transform: translateY(4px) scale(1.08) rotate(6deg); } 100% { transform: none; } }
+        @keyframes bd-float { 50% { transform: translateY(-6px); } }
+        @keyframes bd-shadow { 50% { transform: scale(.85); opacity: .6; } }
+        @keyframes bd-shine { 0% { transform: translateX(-150px); } 45%, 100% { transform: translateX(150px); } }
+        @keyframes bd-spark { 0%, 100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
+        .qz-end .tier { display: inline-block; margin-bottom: .5rem; padding: .3rem .9rem; border-radius: 999px; background: var(--tier); color: #0E2841; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        .qz-end .score { margin: 0 0 .9rem; color: var(--text-2); font-size: 1.05rem; font-weight: 600; }
+        .qz-end .score b { color: var(--text); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+
+        /* Illustrations 2.5D de « J'évalue » (même style que l'accueil Pro : --i1 clair, --i2 couleur, --i3 foncé). */
+        .ev-art svg.ph { width: 92%; height: 92%; overflow: visible; align-self: center; }
+        .ev-flag { transform-box: fill-box; transform-origin: 0 100%; animation: ev-flag 1.6s ease-in-out infinite; }
+        @keyframes ev-flag { 50% { transform: skewY(-8deg) scaleX(.9); } }
+        .ev-pencil { animation: ev-pencil 4.5s ease-in-out infinite; }
+        @keyframes ev-pencil { 0%, 100% { transform: translate(0, 0) rotate(0); } 15% { transform: translate(-6px, 18px) rotate(-6deg); } 30% { transform: translate(4px, 18px); }
+            50% { transform: translate(-6px, 36px) rotate(-6deg); } 65% { transform: translate(4px, 36px); } 85% { transform: translate(0, 0); } }
+        .ev-chip { animation: ev-chip 4.8s ease-in-out infinite; }
+        @keyframes ev-chip { 0%, 30% { fill: #FFFFFF; } 38%, 80% { fill: #73CF4B; } 90%, 100% { fill: #FFFFFF; } }
+        .ev-chipdot { animation: ev-chipdot 4.8s ease-in-out infinite; }
+        @keyframes ev-chipdot { 0%, 30% { fill: var(--i1); } 38%, 80% { fill: #FFFFFF; } 90%, 100% { fill: var(--i1); } }
+        .ev-glow { transform-box: fill-box; transform-origin: center; animation: ev-glow 2.4s ease-in-out infinite; }
+        @keyframes ev-glow { 50% { opacity: .25; transform: scale(1.25); } }
+        @media (prefers-reduced-motion: reduce) {
+            .qz-burst, .bd-medal, .bd-shadow, .bd-shine, .bd-spark, .ev-flag, .ev-pencil, .ev-chip, .ev-chipdot, .ev-glow { animation: none !important; }
+            .qz-burst { display: none; } .bd-spark { opacity: 1; }
+        }
+
+        .qz-confetti { position: absolute; left: 50%; top: 6rem; width: 0; height: 0; pointer-events: none; }
         .qz-confetti i { position: absolute; width: .55rem; height: .9rem; border-radius: .15rem; opacity: 0; animation: qz-confetti 1.4s cubic-bezier(.2, .7, .3, 1) forwards; }
         @keyframes qz-in { from { opacity: 0; transform: translateY(1.2rem); } }
         @keyframes qz-a-in { from { opacity: 0; transform: translateY(1rem) scale(.97); } }
@@ -477,7 +525,7 @@
         @keyframes qz-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-.5rem); } 40% { transform: translateX(.45rem); } 60% { transform: translateX(-.3rem); } 80% { transform: translateX(.15rem); } }
         @keyframes qz-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
         @media (prefers-reduced-motion: reduce) {
-            .qz-inner.in, .qz-a, .qz-explain, .qz-answers.done .qz-a.ok.picked, .qz-answers.done .qz-a.ko, .qz-confetti i { animation: none !important; }
+            .qz-inner.in, .qz-a, .qz-explain, .qz-burst .st, .qz-answers.done .qz-a.ok.picked, .qz-answers.done .qz-a.ko, .qz-confetti i { animation: none !important; }
         }
 
         /* ===== Vidéo d'une rubrique (#view-video) =====
@@ -2162,6 +2210,56 @@
         view.style.setProperty('--pd', shade(sym.c1, -.35));
     }
 
+    /* Illustrations 2.5D des deux entrées (style de l'accueil Pro : planchette qui flotte, ombre qui respire). */
+    const EV_ILLUSTRATIONS = {
+        // Bilan : planchette de questions ; deux se cochent, la troisième lève un petit drapeau rouge ; un crayon écrit.
+        bilan: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
+            + '<ellipse class="ph-shadow" cx="98" cy="122" rx="32" ry="4.5" fill="rgba(2,10,20,.4)"/>'
+            + '<g class="ph-board">'
+            + '<rect x="66" y="16" width="64" height="88" rx="6" fill="var(--i2)"/>'
+            + '<path d="M66 22a6 6 0 0 1 6-6h10v88H72a6 6 0 0 1-6-6z" fill="var(--i1)" opacity=".35"/>'
+            + '<rect x="73" y="27" width="50" height="70" rx="3.5" fill="#FFFFFF"/>'
+            + '<path d="M86 9h24a3.5 3.5 0 0 1 3.5 3.5V22h-31v-9.5A3.5 3.5 0 0 1 86 9z" fill="var(--i3)"/><circle cx="98" cy="14" r="2.3" fill="#FFFFFF"/>'
+            + [37, 55].map((y, k) => '<rect x="79" y="' + y + '" width="11" height="11" rx="3" fill="none" stroke="var(--i3)" stroke-width="2"/>'
+                + '<path class="ph-tick" style="animation-delay:' + (k * .55) + 's" d="M81.3 ' + (y + 5.6) + 'l2.9 2.9 5.4-6.2" fill="none" stroke="#3FA34D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
+                + '<rect x="95" y="' + (y + 3) + '" width="' + [22, 16][k] + '" height="5" rx="2.5" fill="var(--i1)"/>').join('')
+            // Troisième ligne : drapeau rouge.
+            + '<rect x="79" y="73" width="11" height="11" rx="3" fill="#FDE3E3"/>'
+            + '<path d="M82 83V74.5" stroke="#B8383A" stroke-width="1.8" stroke-linecap="round"/>'
+            + '<path class="ev-flag" d="M82.4 74.6h6l-1.6 2.3 1.6 2.3h-6z" fill="#E5484D"/>'
+            + '<rect x="95" y="76" width="19" height="5" rx="2.5" fill="#F7B5B6"/>'
+            + '</g>'
+            // Crayon en biais qui descend de ligne en ligne.
+            + '<g class="ev-pencil"><g transform="rotate(35 140 40)">'
+            + '<rect x="134" y="18" width="12" height="44" rx="2" fill="#FACB2F"/><rect x="134" y="18" width="4" height="44" fill="#FFE07A"/>'
+            + '<rect x="134" y="14" width="12" height="7" rx="2" fill="#F59AA8"/><rect x="134" y="20" width="12" height="3" fill="#C9D3DD"/>'
+            + '<path d="M134 62h12l-6 11z" fill="#F3D3B0"/><path d="M138 69.5h4l-2 3.5z" fill="#2B3A4A"/>'
+            + '</g></g>'
+            + '</svg>',
+        // Quiz : grande bulle « ? », quatre réponses en pastilles, l'une devient verte ; ampoule qui s'illumine.
+        quiz: () => '<svg class="ph" viewBox="0 0 200 130" aria-hidden="true">'
+            + '<ellipse class="ph-shadow" cx="96" cy="122" rx="40" ry="4.5" fill="rgba(2,10,20,.4)"/>'
+            + '<g class="ph-board">'
+            + '<path d="M58 12h68a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H86l-12 10v-10H58a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="var(--i3)" transform="translate(3 4)"/>'
+            + '<path d="M58 12h68a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10H86l-12 10v-10H58a10 10 0 0 1-10-10V22a10 10 0 0 1 10-10z" fill="var(--i2)"/>'
+            + '<path d="M84 30a8 8 0 1 1 12 6.9c-2.4 1.4-3.6 2.6-3.6 5.1v1.3" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="92.4" cy="52" r="3.2" fill="#FFFFFF"/>'
+            + [[52, 80], [100, 80], [52, 98], [100, 98]].map((q, k) => {
+                const [x, y] = q, hit = k === 1;
+                return '<rect x="' + (x + 1.5) + '" y="' + (y + 2.5) + '" width="44" height="14" rx="7" fill="var(--i3)" opacity=".55"/>'
+                    + '<rect' + (hit ? ' class="ev-chip"' : '') + ' x="' + x + '" y="' + y + '" width="44" height="14" rx="7" fill="#FFFFFF"/>'
+                    + '<circle' + (hit ? ' class="ev-chipdot"' : '') + ' cx="' + (x + 7.5) + '" cy="' + (y + 7) + '" r="4" fill="var(--i1)"/>'
+                    + '<rect x="' + (x + 15) + '" y="' + (y + 5.5) + '" width="' + [20, 22, 16, 19][k] + '" height="3" rx="1.5" fill="var(--i1)"/>';
+            }).join('')
+            + '</g>'
+            + '<g class="ph-ball" style="animation-delay:.6s">'
+            + '<circle class="ev-glow" cx="164" cy="40" r="20" fill="#FACB2F" opacity=".35"/>'
+            + '<path d="M164 24a13 13 0 0 0-7.8 23.4c1.7 1.3 2.3 2.8 2.3 4.6h11c0-1.8.6-3.3 2.3-4.6A13 13 0 0 0 164 24z" fill="#FACB2F"/>'
+            + '<path d="M157.6 31a9 9 0 0 1 5.4-3.4" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/>'
+            + '<rect x="158.5" y="53" width="11" height="4" rx="1.5" fill="#B4C3D0"/><rect x="159.5" y="58" width="9" height="3.5" rx="1.5" fill="#8A9BAB"/>'
+            + '</g>'
+            + '</svg>',
+    };
+
     function openEval(content, sym, label, fromEl) {
         if (ev.anim || vd.anim) return;
         ev.sym = sym;
@@ -2182,7 +2280,12 @@
             card.className = 'ev-card sv-item';
             card.style.setProperty('--i', i * 2);
             card.innerHTML = '<span class="ev-art"></span><span class="ev-txt"><b></b><span></span></span><span class="ev-meta"><span class="ev-tag"></span><span class="ev-go">' + ARROW_R + '</span></span>';
-            card.querySelector('.ev-art').innerHTML = ILLUSTRATIONS[e.key]();
+            const art = card.querySelector('.ev-art');
+            art.innerHTML = EV_ILLUSTRATIONS[e.key]();
+            const ph = art.querySelector('svg.ph');
+            ph.style.setProperty('--i1', mixHex('#FFFFFF', sym.c1, .5));
+            ph.style.setProperty('--i2', sym.c1);
+            ph.style.setProperty('--i3', mixHex(sym.c1, '#0E2841', .55));
             card.querySelector('b').textContent = e.title;
             card.querySelector('.ev-txt span').textContent = e.sub;
             card.querySelector('.ev-tag').textContent = e.tag;
@@ -2286,6 +2389,7 @@
             if (qz.cur >= qz.qs.length) renderQuizEnd(); else renderQuestion();
         });
         $('qz-inner').appendChild(ex);
+        quizBurst(ok);
         paintQuizProg();
         // L'explication reste visible : défilement de la zone du quiz seule si elle dépasse.
         requestAnimationFrame(() => {
@@ -2295,30 +2399,131 @@
         });
     }
 
+    const QZ_BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.3 1.1 2.2h5c0-.9.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
+    function quizBurst(ok) {
+        if (reducedMotion()) return;
+        $('qz-inner').querySelectorAll('.qz-burst').forEach((el) => el.remove());
+        const bx = document.createElement('div');
+        bx.className = 'qz-burst' + (ok ? '' : ' ko');
+        const pick = (a) => a[Math.floor(Math.random() * a.length)];
+        bx.innerHTML = '<span class="st">' + (ok ? QZ_OK : QZ_BULB) + '<b></b></span>';
+        bx.querySelector('b').textContent = ok ? pick(['Bravo !', 'Excellent !', 'Super !', 'Exact !']) : pick(['Presque !', 'Bien essayé !', 'Pas grave !']);
+        if (ok) {
+            const colors = ['#73CF4B', qz.sym.c1, '#FFFFFF', '#36B6FF', '#FACB2F'];
+            for (let k = 0; k < 18; k++) {
+                const t = document.createElement('i');
+                t.className = 'pt ' + (k % 3 ? 'dot' : 'star');
+                const a = (Math.PI * 2 * k) / 18 + Math.random() * .25, d = 95 + Math.random() * 70;
+                t.style.background = colors[k % colors.length];
+                t.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px');
+                t.style.setProperty('--y', Math.round(Math.sin(a) * d) + 'px');
+                t.style.setProperty('--r', Math.round(Math.random() * 360) + 'deg');
+                bx.appendChild(t);
+            }
+        } else {
+            for (let k = 0; k < 6; k++) {
+                const b = document.createElement('i');
+                b.className = 'bb';
+                b.style.left = Math.round(-60 + k * 24) + 'px';
+                b.style.top = '30px';
+                b.style.setProperty('--x', Math.round(Math.random() * 30 - 15) + 'px');
+                b.style.animationDelay = (.15 + k * .08).toFixed(2) + 's';
+                bx.appendChild(b);
+            }
+        }
+        $('qz-inner').appendChild(bx);
+        setTimeout(() => bx.remove(), 1500);
+    }
+
+    /* Badge selon la part de bonnes réponses (5 niveaux, comme les plaques de chaîne vidéo). */
+    const QZ_TIERS = [
+        { min: 1, key: 'rubis', name: 'Rubis', title: 'Champion !', c: ['#FF9DB1', '#E5375A', '#9C1736'], gem: true,
+          text: 'Sans faute : vous connaissez les bons réflexes pour prendre soin de votre dos.' },
+        { min: .8, key: 'saphir', name: 'Saphir', title: 'Expert !', c: ['#A6E0FF', '#36B6FF', '#1C6FB8'], gem: true,
+          text: 'Presque parfait : vous avez de très bonnes bases.' },
+        { min: .6, key: 'or', name: 'Or', title: 'Bien informé !', c: ['#FFE58A', '#F7C948', '#B8862A'],
+          text: 'Vous avez de bonnes bases. Les explications vous ont peut-être appris un ou deux réflexes de plus.' },
+        { min: .4, key: 'argent', name: 'Argent', title: 'Bon début !', c: ['#F4F7FA', '#BFCAD6', '#7C8B9C'],
+          text: 'Chaque réponse cachait un conseil utile. Rejouez pour décrocher l\'or !' },
+        { min: 0, key: 'bronze', name: 'Bronze', title: 'Premier pas !', c: ['#F5BC8A', '#CD7F32', '#8A4E1C'],
+          text: 'Chaque réponse cachait un conseil utile. Le pharmacien peut aussi répondre à vos questions.' },
+    ];
+
+    /** Médaille 2.5D : épaisseur décalée, face hexagonale à facettes claires et foncées, étoile ou gemme au centre. */
+    function badgeSvg(t) {
+        const [c1, c2, c3] = t.c;
+        const cx = 100, cy = 92;
+        const hex = (r, dy) => Array.from({ length: 6 }, (_, k) => {
+            const a = Math.PI / 6 + k * Math.PI / 3;
+            return [(cx + r * Math.cos(a)).toFixed(1), (cy + (dy || 0) + r * Math.sin(a)).toFixed(1)];
+        });
+        const poly = (pts) => pts.map((q) => q.join(' ')).join(' ');
+        const O = hex(62), I = hex(44);
+        // Facettes : six trapèzes entre l'hexagone extérieur et l'intérieur, éclairés depuis le haut gauche.
+        const tones = [c3, c2, c1, c1, c2, c3];
+        const facets = O.map((q, k) => '<polygon points="' + poly([q, O[(k + 1) % 6], I[(k + 1) % 6], I[k]]) + '" fill="' + tones[k] + '"/>').join('');
+        const id = 'bdclip' + Math.random().toString(36).slice(2, 7);
+        let emblem;
+        if (t.gem) {
+            // Gemme taillée : table, couronne et pavillon en trois tons.
+            // Sur un fond foncé (c3) pour qu'elle ressorte de la médaille.
+            emblem = '<polygon points="72 84 87 70 92 84" fill="#FFFFFF" opacity=".9"/>'
+                + '<polygon points="87 70 113 70 108 84 92 84" fill="' + c1 + '"/>'
+                + '<polygon points="113 70 128 84 108 84" fill="' + c2 + '"/>'
+                + '<polygon points="72 84 92 84 100 118" fill="' + c1 + '"/>'
+                + '<polygon points="92 84 108 84 100 118" fill="#FFFFFF" opacity=".85"/>'
+                + '<polygon points="108 84 128 84 100 118" fill="' + c2 + '"/>'
+                + '<path d="M94 75l4-2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>';
+        } else {
+            const star = (r1, r2, dx, dy) => Array.from({ length: 10 }, (_, k) => {
+                const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? r2 : r1;
+                return (cx + dx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + dy + r * Math.sin(a)).toFixed(1);
+            }).join(' ');
+            emblem = '<polygon points="' + star(25, 11, 0, 3) + '" fill="' + c3 + '"/>'
+                + '<polygon points="' + star(25, 11, 0, 0) + '" fill="#FFFFFF" opacity=".92"/>'
+                + '<polygon points="' + star(25, 11, 0, 0).split(' ').slice(0, 8).join(' ') + ' ' + cx + ' ' + cy + '" fill="' + c1 + '" opacity=".55"/>';
+        }
+        const spark = (x, y, r, d) => '<path class="bd-spark" style="animation-delay:' + d + 's" d="M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'z" fill="#FFFFFF"/>';
+        return '<svg viewBox="0 0 200 200" aria-hidden="true">'
+            + '<defs><clipPath id="' + id + '"><polygon points="' + poly(O) + '"/></clipPath></defs>'
+            + '<ellipse class="bd-shadow" cx="100" cy="186" rx="46" ry="7" fill="rgba(2,10,20,.4)"/>'
+            + '<g class="bd-medal">'
+            // Rubans à la couleur du symptôme, derrière la médaille.
+            + '<polygon points="70 130 58 182 74 174 84 186 96 138" fill="var(--pd)"/>'
+            + '<polygon points="130 130 142 182 126 174 116 186 104 138" fill="var(--p)"/>'
+            // Épaisseur (2.5D), puis face à facettes.
+            + '<polygon points="' + poly(hex(62, 8)) + '" fill="' + c3 + '"/>'
+            + '<polygon points="' + poly(O) + '" fill="' + c2 + '"/>'
+            + facets
+            + '<polygon points="' + poly(I) + '" fill="' + (t.gem ? c3 : c2) + '"/>'
+            + '<polygon points="' + poly(hex(38)) + '" fill="none" stroke="' + c3 + '" stroke-width="2" opacity=".5"/>'
+            + emblem
+            // Reflet qui traverse la face.
+            + '<g clip-path="url(#' + id + ')"><rect class="bd-shine" x="70" y="10" width="22" height="170" fill="#FFFFFF" opacity=".35" transform="rotate(25 100 92)"/></g>'
+            + '</g>'
+            + spark(40, 46, 9, 0) + spark(160, 38, 7, .8) + spark(170, 120, 6, 1.5) + spark(30, 128, 6, 2)
+            + '</svg>';
+    }
+
     function renderQuizEnd() {
         const n = qz.qs.length, score = qz.results.filter(Boolean).length, r = score / n;
         const inner = qzInner();
         const end = document.createElement('div');
         end.className = 'qz-end';
-        const C = 2 * Math.PI * 54;
-        end.innerHTML = '<div class="qz-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54"/></svg>'
-            + '<span class="sc"><span></span><small></small></span></div><h2></h2><p></p>'
+        const tier = QZ_TIERS.find((t) => r >= t.min);
+        end.style.setProperty('--tier', tier.c[1]);
+        end.innerHTML = '<div class="qz-badge">' + badgeSvg(tier) + '</div>'
+            + '<span class="tier"></span><h2></h2><p class="score"><b></b> bonnes réponses</p><p class="msg"></p>'
             + '<div class="row"><button type="button" class="ghost qz-again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>Recommencer</button>'
             + '<button type="button" class="qz-next qz-done"><span>Terminer</span>' + ARROW_R + '</button></div>';
-        end.querySelector('.sc span').textContent = score;
-        end.querySelector('.sc small').textContent = '/' + n;
-        end.querySelector('h2').textContent = r === 1 ? 'Sans faute, bravo !' : r >= .6 ? 'Bien joué !' : 'Merci d\'avoir joué !';
-        end.querySelector('p').textContent = r === 1 ? 'Vous connaissez les bons réflexes pour prendre soin de votre dos.'
-            : r >= .6 ? 'Vous avez de bonnes bases. Les explications vous ont peut-être appris un ou deux réflexes de plus.'
-            : 'Chaque réponse cachait un conseil utile. Le pharmacien peut aussi répondre à vos questions.';
-        const fg = end.querySelector('.fg');
-        fg.style.strokeDasharray = C.toFixed(1);
-        fg.style.strokeDashoffset = C.toFixed(1);
+        end.querySelector('.tier').textContent = 'Badge ' + tier.name;
+        end.querySelector('h2').textContent = tier.title;
+        end.querySelector('.score b').textContent = score + ' / ' + n;
+        end.querySelector('.msg').textContent = tier.text;
         end.querySelector('.qz-again').addEventListener('click', () => startQuiz());
         end.querySelector('.qz-done').addEventListener('click', () => subLeave('quiz', qz));
         inner.appendChild(end);
         paintQuizProg();
-        requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.strokeDashoffset = (C * (1 - r)).toFixed(1); }));
         if (r >= .6 && !reducedMotion()) {
             const conf = document.createElement('div');
             conf.className = 'qz-confetti';
@@ -2724,29 +2929,6 @@
             + '<path class="s-pd" stroke-width="5" d="M95 95 l-6 8"/>'
             + '<circle class="i-pd" cx="102" cy="86" r="13"/>'
             + '<circle class="i-white" cx="102" cy="86" r="9" opacity=".9"/>'
-        ),
-        // Bilan personnel : bloc-notes de questions cochées, la dernière marquée en rouge (signal d'alerte).
-        bilan: () => svg(
-            '<circle class="i-pm" cx="138" cy="66" r="44" opacity=".45"/>'
-            + '<rect class="i-pd" x="112" y="34" width="54" height="104" rx="9"/>'
-            + '<rect class="i-white" x="118" y="42" width="42" height="90" rx="5"/>'
-            + '<rect class="i-pd" x="127" y="28" width="24" height="11" rx="4"/>'
-            + [56, 80, 104].map((y, k) => '<circle class="' + (k === 2 ? 'i-g5' : 'i-g1') + '" cx="129" cy="' + y + '" r="5.5"/>'
-                + '<rect class="i-pm" x="139" y="' + (y - 3) + '" width="15" height="6" rx="3"/>').join('')
-            + '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M126.5 56 l2 2 l3.5 -4 M126.5 80 l2 2 l3.5 -4"/>'
-            + '<rect class="i-white" x="128" y="100" width="2" height="5" rx="1"/><circle class="i-white" cx="129" cy="107.3" r="1.1"/>'
-            + person({ x: 66, armR: [112, 84], armL: [48, 110] })
-        ),
-        // Quiz : bulle de question (une réponse choisie), ampoule.
-        quiz: () => svg(
-            '<circle class="i-pm" cx="134" cy="64" r="44" opacity=".45"/>'
-            + '<rect class="i-white" x="102" y="30" width="72" height="62" rx="13"/>'
-            + '<path class="i-white" d="M116 90 l-8 14 l20 -14 z"/>'
-            + [42, 58, 74].map((y, k) => '<rect class="' + (k === 1 ? 'i-p' : 'i-pm') + '" x="112" y="' + y + '" width="9" height="9" rx="3"/>'
-                + '<rect class="' + (k === 1 ? 'i-pd' : 'i-pm') + '" x="125" y="' + (y + 1.5) + '" width="' + [36, 40, 30][k] + '" height="6" rx="3"/>').join('')
-            + '<circle class="i-sun" cx="166" cy="112" r="13"/>'
-            + '<rect class="i-pd" x="160" y="124" width="12" height="9" rx="2.5"/>'
-            + person({ x: 66, armR: [100, 80], armL: [48, 110] })
         ),
         // Conseils au quotidien : marche au soleil, gourde, plante.
         daily: () => svg(
