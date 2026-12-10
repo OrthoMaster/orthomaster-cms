@@ -305,13 +305,14 @@
         /* Carrousel : une grande vignette au centre, les voisines à moitié visibles de chaque côté (plus petites,
            estompées selon leur distance au centre, --d posé en JS). Titre et durée dans la vignette. */
         #view-vlist { --cw: min(46rem, 58vw); }
-        .vl-scroll { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; gap: 1.6rem; overflow-x: auto; overflow-y: hidden;
-            -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - var(--cw) / 2) 3rem; }
-        .vl-scroll::-webkit-scrollbar { display: none; }
-        .vl-slide { flex: none; width: var(--cw); padding: 0; border: 0; background: transparent; scroll-snap-align: center; }
-        .vl-slide .vl-thumb { border-radius: 1.6rem; transform: scale(calc(1 - .16 * var(--d, 0))); opacity: calc(1 - .55 * var(--d, 0)); box-shadow: 0 1.2rem 2.6rem rgba(0, 0, 0, .3); }
+        /* Carrousel en relief (piloté en JS, au doigt comme à la souris) : la vignette centrale de face, les voisines
+           tournées vers elle, plus petites et estompées ; tout suit le doigt puis glisse en douceur jusqu'à la plus proche. */
+        .vl-scroll { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; perspective: 1700px; touch-action: pan-y; user-select: none; -webkit-user-select: none; margin-bottom: 2.5rem; }
+        .vl-slide { position: absolute; left: 50%; top: 50%; width: var(--cw); margin: calc(var(--cw) * -9 / 32) 0 0 calc(var(--cw) / -2); padding: 0; border: 0; background: transparent;
+            transform-origin: 50% 50%; will-change: transform, opacity; }
+        .vl-slide .vl-thumb { border-radius: 1.6rem; box-shadow: 0 1.4rem 3rem rgba(0, 0, 0, .35); }
         .vl-slide .vl-thumb.none::after { display: none; }
-        .vl-slide .vl-play { width: 5.2rem; height: 5.2rem; margin: -3.6rem 0 0 -2.6rem; border-width: 3px; opacity: calc(1 - var(--d, 0)); }
+        .vl-slide .vl-play { width: 5.2rem; height: 5.2rem; margin: -3.6rem 0 0 -2.6rem; border-width: 3px; opacity: calc(1 - var(--d, 0)); transition: transform .2s; }
         .vl-slide .vl-play svg { width: 3.3rem; height: 3.3rem; }
         .vl-info { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 1rem; padding: 3rem 1.5rem 1.3rem;
             background: linear-gradient(rgba(8, 22, 38, 0), rgba(8, 22, 38, .9)); text-align: left; }
@@ -335,7 +336,7 @@
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
         .sub-view.open .vl-card:not(.vl-slide):active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
-        .sub-view.open .vl-slide.cur:active .vl-thumb { transform: scale(.98); }
+        .sub-view.open .vl-slide.cur:active .vl-play { transform: scale(1.1); }
         .sub-view.open .vl-card:active .vl-play { transform: scale(1.08); background: var(--p); color: var(--on-color); }
         /* Bouton flottant en bas à droite, seulement si la liste dépasse l'écran : flèche vers le bas (il reste
            des vidéos dessous, un toucher descend d'un écran), puis vers le haut une fois au bout (retour en haut). */
@@ -2205,7 +2206,6 @@
         const n = content.items.length;
         $('vl-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' vidéos' : ' vidéo');
         renderList(content.items);
-        $('vl-scroll').scrollLeft = 0;
         subOpen('vlist', vl, fromEl);
         requestAnimationFrame(paintCarousel);
     }
@@ -2237,47 +2237,117 @@
         sc.textContent = '';
         items.forEach((item, i) => {
             const { card, thumb } = videoCard(item);
-            card.classList.add('vl-slide', 'sv-item');
-            card.style.setProperty('--i', Math.min(i, 3));
-            // Titre et durée passent dans la vignette, en bas.
+            card.classList.add('vl-slide');
+            // L'entrée en cascade porte sur la vignette ; la carte, elle, est placée par le carrousel.
+            thumb.classList.add('sv-item');
+            thumb.style.setProperty('--i', Math.min(i, 3));
             const info = document.createElement('span');
             info.className = 'vl-info';
             info.appendChild(card.querySelector('.vl-title'));
             const dur = card.querySelector('.vl-dur');
             if (dur) info.appendChild(dur);
             thumb.appendChild(info);
-            card.addEventListener('click', () => {
+            card.addEventListener('click', (e) => {
+                if (car.moved) { e.preventDefault(); return; }
                 if (vl.anim || vd.anim || !item.src) return;
-                if (i !== vl.cur) { carouselGo(i); return; }
+                if (i !== Math.round(car.pos)) { carouselGo(i); return; }
                 openVideo(item, vl.sym, vl.label, thumb, 'vlist');
             });
             sc.appendChild(card);
         });
+        cancelAnimationFrame(car.raf);
+        car.pos = car.target = 0;
+        car.vel = 0;
         vl.cur = 0;
     }
 
-    // Carrousel : chaque vignette rétrécit et s'estompe selon sa distance au centre ; la plus proche est « courante ».
+    /* Carrousel : position flottante (car.pos, en nombre de vignettes) ; le doigt la déplace, puis un ressort amorti
+     * la mène à la vignette la plus proche (en tenant compte de l'élan). Chaque vignette est placée selon d = i − pos :
+     * décalée, reculée, tournée vers le centre, réduite et estompée. */
+    const car = { pos: 0, target: 0, vel: 0, drag: null, moved: false, raf: 0 };
+    function carStep() {
+        const first = $('vl-scroll').firstElementChild;
+        return first ? first.offsetWidth * .84 : 1;
+    }
     function paintCarousel() {
-        const sc = $('vl-scroll'), slides = sc.children;
-        if (!slides.length) return;
-        const mid = sc.scrollLeft + sc.clientWidth / 2;
-        const step = slides[0].offsetWidth + parseFloat(getComputedStyle(sc).columnGap || 0);
-        let best = 0, bd = Infinity;
+        const slides = $('vl-scroll').children, step = carStep();
         Array.from(slides).forEach((el, k) => {
-            const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid) / step;
-            el.style.setProperty('--d', Math.min(1, d).toFixed(3));
-            if (d < bd) { bd = d; best = k; }
+            const d = k - car.pos, ad = Math.abs(d), c = Math.min(ad, 2);
+            const x = Math.sign(d) * (c * step + Math.max(0, ad - 2) * step * .3);
+            const rot = -Math.max(-1.4, Math.min(1.4, d)) * 24;
+            el.style.transform = 'translateX(' + x.toFixed(1) + 'px) translateZ(' + (-c * 120).toFixed(0) + 'px) rotateY(' + rot.toFixed(2) + 'deg) scale(' + (1 - c * .08).toFixed(3) + ')';
+            el.style.opacity = ad > 2.4 ? '0' : (1 - Math.min(ad, 1.6) * .42).toFixed(3);
+            el.style.zIndex = String(100 - Math.round(ad * 10));
+            el.style.visibility = ad > 2.6 ? 'hidden' : '';
+            el.style.setProperty('--d', Math.min(1, ad).toFixed(3));
+            el.classList.toggle('cur', ad < .5);
         });
-        vl.cur = best;
-        Array.from(slides).forEach((el, k) => el.classList.toggle('cur', k === best));
+        vl.cur = Math.round(car.pos);
+    }
+    function carAnimate() {
+        cancelAnimationFrame(car.raf);
+        let last = performance.now();
+        const tick = (now) => {
+            const dt = Math.min(.05, (now - last) / 1000);
+            last = now;
+            // Ressort amorti (raideur 140, amortissement 22) : arrivée douce, sans rebond marqué.
+            const acc = (car.target - car.pos) * 140 - car.vel * 22;
+            car.vel += acc * dt;
+            car.pos += car.vel * dt;
+            if (Math.abs(car.target - car.pos) < .001 && Math.abs(car.vel) < .01) { car.pos = car.target; car.vel = 0; paintCarousel(); return; }
+            paintCarousel();
+            car.raf = requestAnimationFrame(tick);
+        };
+        car.raf = requestAnimationFrame(tick);
     }
     function carouselGo(i) {
-        const sc = $('vl-scroll'), el = sc.children[i];
-        if (!el) return;
-        sc.scrollTo({ left: el.offsetLeft - (sc.clientWidth - el.offsetWidth) / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+        const n = $('vl-scroll').children.length;
+        car.target = Math.max(0, Math.min(n - 1, i));
+        if (reducedMotion()) { car.pos = car.target; car.vel = 0; paintCarousel(); return; }
+        carAnimate();
     }
-    let vlRaf = 0;
-    $('vl-scroll').addEventListener('scroll', () => { cancelAnimationFrame(vlRaf); vlRaf = requestAnimationFrame(paintCarousel); }, { passive: true });
+    (function () {
+        const sc = $('vl-scroll');
+        // Toucher une vignette à moitié visible la focalise : le navigateur ferait alors défiler la zone pour la montrer.
+        // La position ne dépend que du carrousel : tout défilement est annulé.
+        sc.addEventListener('scroll', () => { if (sc.scrollLeft || sc.scrollTop) { sc.scrollLeft = 0; sc.scrollTop = 0; } });
+        sc.addEventListener('pointerdown', (e) => {
+            if (e.button > 0) return;
+            cancelAnimationFrame(car.raf);
+            car.drag = { id: e.pointerId, x: e.clientX, pos: car.pos, lastX: e.clientX, lastT: performance.now(), v: 0 };
+            car.moved = false;
+        });
+        sc.addEventListener('pointermove', (e) => {
+            const d = car.drag;
+            if (!d || e.pointerId !== d.id) return;
+            const dx = e.clientX - d.x;
+            if (!car.moved && Math.abs(dx) > 8) { car.moved = true; try { sc.setPointerCapture(e.pointerId); } catch (err) { /* rien */ } }
+            if (!car.moved) return;
+            const n = sc.children.length, step = carStep();
+            let p = d.pos - dx / step;
+            // Résistance au-delà de la première et de la dernière vignette.
+            if (p < 0) p *= .35; else if (p > n - 1) p = n - 1 + (p - n + 1) * .35;
+            const now = performance.now(), dt = Math.max(1, now - d.lastT);
+            d.v = -(e.clientX - d.lastX) / step / (dt / 1000);
+            d.lastX = e.clientX;
+            d.lastT = now;
+            car.pos = p;
+            paintCarousel();
+        });
+        const end = (e) => {
+            const d = car.drag;
+            if (!d || e.pointerId !== d.id) return;
+            car.drag = null;
+            if (!car.moved) { carouselGo(Math.round(car.pos)); return; }
+            car.vel = Math.max(-12, Math.min(12, d.v));
+            const n = sc.children.length;
+            car.target = Math.max(0, Math.min(n - 1, Math.round(car.pos + car.vel * .18)));
+            carAnimate();
+            setTimeout(() => { car.moved = false; }, 60);
+        };
+        sc.addEventListener('pointerup', end);
+        sc.addEventListener('pointercancel', end);
+    })();
     addEventListener('resize', () => { if (currentView === 'vlist') paintCarousel(); });
 
     function leaveList() { subLeave('vlist', vl); }
