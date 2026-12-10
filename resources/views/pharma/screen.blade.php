@@ -451,13 +451,13 @@
             background: var(--p); color: var(--on-color); font-size: 1rem; font-weight: 700; transition: transform .1s; }
         .qz-next svg { width: 1.2rem; height: 1.2rem; }
         .qz-next:active { transform: scale(.96); }
-        /* Passage automatique : le bouton part en couleur pâle, se remplit de gauche à droite pendant 2 s
-           (après la réaction), puis la suite arrive seule ; un toucher passe tout de suite. */
+        /* Passage automatique : le bouton part en couleur pâle, se remplit de gauche à droite (après la réaction,
+           5 s en tout), puis la suite arrive seule ; un toucher passe tout de suite. */
         .qz-next.auto { position: relative; overflow: hidden; background: rgba(255, 255, 255, .08); color: #FFFFFF; box-shadow: inset 0 0 0 2px var(--p); }
         /* Copie pleine du bouton (fond couleur, texte foncé) dévoilée de gauche à droite : le texte change de couleur
            exactement au passage du remplissage. */
         .qz-next .qz-fill { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .5rem;
-            background: var(--p); color: var(--on-color); clip-path: inset(0 100% 0 0); animation: qz-auto-fill 2s linear var(--wait, 1.4s) forwards; }
+            background: var(--p); color: var(--on-color); clip-path: inset(0 100% 0 0); animation: qz-auto-fill var(--fill, 3.6s) linear var(--wait, 1.4s) forwards; }
         @keyframes qz-auto-fill { to { clip-path: inset(0 0 0 0); } }
         @media (prefers-reduced-motion: reduce) { .qz-next .qz-fill { animation: none; clip-path: none; } }
         /* Score final : anneau qui se remplit, message, recommencer / terminer (et des confettis si c'est réussi). */
@@ -2490,6 +2490,7 @@
         subOpen('quiz', qz, fromEl, 'ehub');
     }
 
+    const QZ_NEXT_MS = 5000;
     function qzStopAuto() { clearTimeout(qz.timer); qz.timer = null; }
 
     function startQuiz(anim) {
@@ -2561,7 +2562,7 @@
         ex.querySelector('b').textContent = ok ? 'Bonne réponse !' : 'Pas tout à fait…';
         ex.querySelector('p').textContent = q.explain || '';
         ex.querySelector('.qz-next span').textContent = last ? 'Voir mon score' : 'Question suivante';
-        // Suite automatique : après la réaction (1,4 s), 2 s de remplissage du bouton ; le toucher n'attend pas.
+        // Suite automatique 5 s après la réponse : la réaction (1,4 s), puis le bouton se remplit ; le toucher n'attend pas.
         const nextBtn = ex.querySelector('.qz-next');
         const wait = reducedMotion() ? 0 : 1400;
         nextBtn.classList.add('auto');
@@ -2571,6 +2572,7 @@
         fill.innerHTML = nextBtn.innerHTML;
         nextBtn.appendChild(fill);
         nextBtn.style.setProperty('--wait', wait + 'ms');
+        nextBtn.style.setProperty('--fill', (QZ_NEXT_MS - wait) + 'ms');
         const go = () => {
             qzStopAuto();
             qz.cur++;
@@ -2578,7 +2580,7 @@
         };
         nextBtn.addEventListener('click', go);
         qzStopAuto();
-        qz.timer = setTimeout(() => { if (currentView === 'quiz' && document.body.contains(nextBtn)) go(); }, wait + 2000);
+        qz.timer = setTimeout(() => { if (currentView === 'quiz' && document.body.contains(nextBtn)) go(); }, QZ_NEXT_MS);
         $('qz-inner').appendChild(ex);
         quizBurst(ok);
         paintQuizProg();
