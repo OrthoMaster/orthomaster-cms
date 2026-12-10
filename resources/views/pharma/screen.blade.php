@@ -291,10 +291,10 @@
         /* Sans vignette (pas encore d'image dans le CMS) : aplat neutre, filet de la couleur du symptôme en bas. */
         .vl-thumb.none { border: 1px solid var(--line); }
         .vl-thumb.none::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .15rem; background: var(--p); opacity: .8; }
-        /* Lecture : rond sombre translucide cerclé de la couleur du symptôme, triangle blanc centré à l'œil.
+        /* Lecture : rond sombre translucide cerclé et triangle (centré à l'œil) de la couleur du symptôme.
            À l'appui, le rond se remplit de la couleur du symptôme. */
         .vl-play { position: absolute; left: 50%; top: 50%; width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; display: flex; align-items: center; justify-content: center;
-            border: 2px solid var(--p); border-radius: 50%; background: rgba(14, 40, 65, .55); color: #fff;
+            border: 2px solid var(--p); border-radius: 50%; background: rgba(14, 40, 65, .55); color: var(--p);
             transition: transform .2s ease, background-color .15s ease, color .15s ease; }
         .vl-play svg { width: 2.3rem; height: 2.3rem; }
         .vl-dur { position: absolute; right: .6rem; bottom: .6rem; padding: .2rem .65rem; border-radius: 999px; background: rgba(14, 40, 65, .85);
