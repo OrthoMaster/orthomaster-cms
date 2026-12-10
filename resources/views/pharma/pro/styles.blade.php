@@ -590,14 +590,15 @@
         .qp-head-info svg { width: 1.35rem; height: 1.35rem; }
         .qp-head-info:active { transform: scale(.92); background: rgba(250, 203, 47, .28); }
 
-        /* Fenêtre « informations de la phase ». */
-        .pf-dlg { max-width: 58rem; width: min(58rem, 92vw); height: min(31rem, 82vh); padding: 0; display: grid; grid-template-columns: 19rem 1fr; overflow: hidden; }
-        .pf-art { position: relative; display: flex; align-items: center; justify-content: center; background: #2F3F45; border-right: 1px solid var(--line); }
-        .pf-art::after { content: ''; position: absolute; left: 50%; top: calc(50% + 4.6rem); width: 8rem; height: 1.3rem; margin-left: -4rem; border-radius: 50%; background: rgba(2, 10, 20, .35); }
-        .pf-art .pi-wrap { position: relative; z-index: 1; width: 13rem; height: 13rem; display: flex; }
+        /* Fenêtre « informations de la phase » : un seul panneau ; le pictogramme 2.5D est posé dans le coin bas droit
+           (le texte lui laisse la place), sans fond à part. */
+        .pf-dlg { position: relative; max-width: 54rem; width: min(54rem, 92vw); height: min(30rem, 82vh); padding: 0; display: flex; overflow: hidden; }
+        .pf-art { position: absolute; right: 1.6rem; bottom: 1.4rem; z-index: 0; width: 11rem; height: 11rem; pointer-events: none; }
+        .pf-art::after { content: ''; position: absolute; left: 50%; bottom: .9rem; width: 6.6rem; height: 1.1rem; margin-left: -3.3rem; border-radius: 50%; background: rgba(2, 10, 20, .35); }
+        .pf-art .pi-wrap { position: relative; z-index: 1; width: 100%; height: 100%; display: flex; }
         .pf-art svg.pi { width: 100%; height: 100%; overflow: visible; }
         .pf-art .pi-shadow { display: none; }
-        .pf-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.8rem 1.8rem 1.4rem 2rem; }
+        .pf-main { position: relative; z-index: 1; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 1.8rem 1.8rem 1.4rem 2rem; }
         .pf-head { flex: none; display: flex; align-items: flex-start; gap: 1rem; }
         .pf-titles { flex: 1; min-width: 0; }
         .pf-titles small { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ph, #FACB2F); }
@@ -607,7 +608,8 @@
         .pf-tabs[hidden] { display: none; }
         .pf-tab { min-height: 2.6rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text-2); font-size: .9rem; font-weight: 600; }
         .pf-tab[aria-selected="true"] { background: rgba(250, 203, 47, .16); border-color: #FACB2F; color: var(--text); }
-        .pf-body { flex: 1; min-height: 0; margin-top: 1.1rem; padding-right: .4rem; }
+        /* Le texte s'arrête avant le pictogramme (colonne de droite libre sur sa largeur). */
+        .pf-body { flex: 1; min-height: 0; margin-top: 1.1rem; padding-right: 12rem; }
         /* Entrée : pictogramme qui surgit, puis titres et texte qui montent (après l'animation commune de la fenêtre). */
         .backdrop:not([hidden]):not(.out) .pf-art .pi-wrap { animation: pf-pop .6s cubic-bezier(.34, 1.4, .5, 1) .12s backwards; }
         .backdrop:not([hidden]):not(.out) .pf-art::after { animation: pf-fade .5s ease .12s backwards; }
