@@ -2347,7 +2347,29 @@
         };
         sc.addEventListener('pointerup', end);
         sc.addEventListener('pointercancel', end);
+        // Pavé tactile et molette (ordinateur) : le glissement à deux doigts déplace le carrousel, qui se cale
+        // sur la vignette la plus proche dès que le geste s'arrête.
+        let wheelEnd = 0;
+        sc.addEventListener('wheel', (e) => {
+            const delta = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (!delta) return;
+            e.preventDefault();
+            cancelAnimationFrame(car.raf);
+            car.vel = 0;
+            const n = sc.children.length, step = carStep();
+            const px = e.deltaMode === 1 ? delta * 32 : delta;
+            car.pos = Math.max(-.35, Math.min(n - .65, car.pos + px / step));
+            paintCarousel();
+            clearTimeout(wheelEnd);
+            wheelEnd = setTimeout(() => carouselGo(Math.round(car.pos)), 140);
+        }, { passive: false });
     })();
+    // Clavier (ordinateur) : flèches gauche et droite.
+    addEventListener('keydown', (e) => {
+        if (currentView !== 'vlist' || anyDialogOpen()) return;
+        if (e.key === 'ArrowRight') carouselGo(Math.round(car.target) + 1);
+        else if (e.key === 'ArrowLeft') carouselGo(Math.round(car.target) - 1);
+    });
     addEventListener('resize', () => { if (currentView === 'vlist') paintCarousel(); });
 
     function leaveList() { subLeave('vlist', vl); }
