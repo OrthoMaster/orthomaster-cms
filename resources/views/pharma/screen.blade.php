@@ -354,6 +354,14 @@
         .vd-ticks i { position: absolute; top: 50%; width: 3px; height: .4rem; margin: -.2rem 0 0 -1.5px; background: rgba(14, 40, 65, .95); }
         .vd-knob { position: absolute; top: 50%; left: 0; width: 1.2rem; height: 1.2rem; margin: -.6rem 0 0 -.6rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
         .vd-track.drag .vd-knob { transform: scale(1.3); }
+        /* Volume : bouton son + glissière courte. Sans réglage possible (vidéo sans CORS sur iPad), le bouton seul. */
+        .vd-vol { flex: none; display: flex; align-items: center; gap: .2rem; }
+        .vd-vol-track { position: relative; width: 7.5rem; height: 2.6rem; margin-right: .4rem; touch-action: none; }
+        .vd-vol.fixed .vd-vol-track { display: none; }
+        .vd-vol-rail { position: absolute; left: 0; right: 0; top: 50%; height: .35rem; margin-top: -.175rem; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; }
+        .vd-vol-fill { height: 100%; width: 100%; background: #FFFFFF; }
+        .vd-vol-knob { position: absolute; top: 50%; left: 100%; width: 1.1rem; height: 1.1rem; margin: -.55rem 0 0 -.55rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
+        .vd-vol-track.drag .vd-vol-knob { transform: scale(1.3); }
 
         /* Entrée : l'image apparaît, puis le volet glisse depuis la droite. */
         #view-video .vd-player { opacity: 0; transition: opacity .5s ease; }
@@ -651,7 +659,14 @@
                     <div class="vd-knob" id="vd-knob"></div>
                 </div>
                 <span class="vd-time" id="vd-dur">0:00</span>
-                <button type="button" class="vd-btn" id="vd-mute" aria-label="Son"></button>
+                {{-- Son : couper / remettre, et niveau (glisser) — pour ne pas avoir à toucher aux boutons de l'iPad. --}}
+                <div class="vd-vol" id="vd-vol">
+                    <button type="button" class="vd-btn" id="vd-mute" aria-label="Son"></button>
+                    <div class="vd-vol-track" id="vd-vol-track" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100">
+                        <div class="vd-vol-rail"><div class="vd-vol-fill" id="vd-vol-fill"></div></div>
+                        <div class="vd-vol-knob" id="vd-vol-knob"></div>
+                    </div>
+                </div>
             </div>
         </div>
         {{-- Volet des chapitres : posé sur la vidéo, poignée sur son bord gauche (reste visible volet fermé). --}}
@@ -1341,10 +1356,11 @@
         play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
         pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
         sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+        soundLow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
         muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
     };
     const vd = { chapters: [], cur: -1, uiTimer: null, flashTimer: null, chOpen: true };
-    const vdVideo = $('vd-video');
+    let vdVideo = $('vd-video');
     const vdPlayer = $('vd-player');
 
     function fmtTime(s) {
@@ -1372,21 +1388,21 @@
         $('vd-ticks').textContent = '';
 
         vdPlayer.classList.remove('playing', 'ended', 'ui');
-        vdVideo.poster = content.poster || '';
-        vdVideo.src = content.src;
-        vdVideo.currentTime = 0;
+        loadVideo(content.src, content.poster || '', true);
         paintVideo();
 
         view.classList.remove('open');
         show('video');
         void view.offsetWidth;
         requestAnimationFrame(() => view.classList.add('open'));
-        // Le toucher qui a ouvert l'écran autorise la lecture avec le son.
+        // Le toucher qui a ouvert l'écran autorise la lecture avec le son (et le démarrage de Web Audio sur iPad).
+        if (!volumeNative()) { ensureGain(); applyVolume(); }
         vdVideo.play().catch(() => {});
     }
 
     function stopVideo() {
         vdVideo.pause();
+        vdVideo._src = null;
         vdVideo.removeAttribute('src');
         vdVideo.load();
         clearTimeout(vd.uiTimer);
@@ -1451,7 +1467,7 @@
         $('vd-cur').textContent = fmtTime(t);
         $('vd-dur').textContent = isFinite(d) ? fmtTime(d) : '0:00';
         $('vd-play').innerHTML = vdVideo.paused ? VD_ICON.play : VD_ICON.pause;
-        $('vd-mute').innerHTML = vdVideo.muted ? VD_ICON.muted : VD_ICON.sound;
+        paintVolume();
 
         const k = chapterAt(t);
         const items = $('vd-ch-list').querySelectorAll('.vd-ch');
@@ -1485,23 +1501,127 @@
 
     function togglePlay() {
         if (vdPlayer.classList.contains('ended')) return;
-        if (vdVideo.paused) vdVideo.play().catch(() => {}); else vdVideo.pause();
+        if (vdVideo.paused) {
+            if (!volumeNative()) ensureGain();
+            vdVideo.play().catch(() => {});
+        } else vdVideo.pause();
     }
 
-    vdVideo.addEventListener('timeupdate', paintVideo);
-    vdVideo.addEventListener('loadedmetadata', () => {
-        // Démo locale : chapitres sans temps, répartis à parts égales sur la durée de la vidéo.
-        if (vd.spread && isFinite(vdVideo.duration)) {
-            vd.chapters.forEach((c, i) => { c.t = Math.round(vdVideo.duration * i / vd.chapters.length); });
-            renderChapterList();
+    /* ---------- Volume ----------
+     * Réglé à l'écran (glissière) pour ne pas devoir passer par les boutons de l'iPad ; niveau gardé sur l'appareil.
+     * Safari iOS ignore video.volume (toujours 100 %) : le son passe alors par Web Audio (gain). Web Audio sur une vidéo
+     * d'un autre domaine exige CORS (crossorigin + en-têtes côté S3), sinon le son serait muet : la vidéo est d'abord
+     * demandée avec crossorigin ; si elle ne se charge pas ainsi, elle est rechargée sans, et seul le bouton « couper le
+     * son » reste (pas de glissière). Conseil d'installation : volume de l'iPad au maximum une fois pour toutes.
+     */
+    const VOL_KEY = 'pharma.volume';
+    const vol = { level: 1, last: 1, nativeOk: null, ctx: null, gain: null, sourced: null, cors: true };
+    try { const l = parseFloat(localStorage.getItem(VOL_KEY)); if (l >= 0 && l <= 1) vol.level = vol.last = l || 1; if (l === 0) vol.level = 0; } catch (e) { /* stockage indisponible */ }
+
+    function volumeNative() {
+        if (vol.nativeOk === null) {
+            const t = document.createElement('video');
+            try { t.volume = .5; } catch (e) { /* lecture seule */ }
+            vol.nativeOk = Math.abs(t.volume - .5) < .01;
         }
-        renderTicks();
-        paintVideo();
-    });
-    vdVideo.addEventListener('play', () => { vdPlayer.classList.add('playing'); vdPlayer.classList.remove('ended'); paintVideo(); showUi(); });
-    vdVideo.addEventListener('pause', () => { vdPlayer.classList.remove('playing'); vdPlayer.classList.add('ui'); paintVideo(); });
-    vdVideo.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
-    vdVideo.addEventListener('volumechange', paintVideo);
+        return vol.nativeOk;
+    }
+
+    /** Nouvel élément vidéo (une source Web Audio est liée à vie à son élément). */
+    function freshVideoEl() {
+        const nv = vdVideo.cloneNode(false);
+        nv.removeAttribute('src');
+        vdVideo.replaceWith(nv);
+        vdVideo = nv;
+        bindVideo(nv);
+        vol.sourced = null;
+    }
+
+    function loadVideo(src, poster, tryCors) {
+        // Web Audio nécessaire (iPad) et élément déjà relié à une source : un élément neuf pour la nouvelle vidéo.
+        if (!volumeNative() && vol.sourced === vdVideo) freshVideoEl();
+        vol.cors = !!tryCors && !volumeNative();
+        if (vol.cors) vdVideo.crossOrigin = 'anonymous'; else vdVideo.removeAttribute('crossorigin');
+        vdVideo.poster = poster;
+        vdVideo.src = src;
+        vdVideo.currentTime = 0;
+        vdVideo._src = src;
+        applyVolume();
+    }
+
+    function ensureGain() {
+        if (volumeNative() || !vol.cors || !(window.AudioContext || window.webkitAudioContext)) return false;
+        try {
+            if (!vol.ctx) vol.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (vol.sourced !== vdVideo) {
+                const srcNode = vol.ctx.createMediaElementSource(vdVideo);
+                vol.gain = vol.ctx.createGain();
+                srcNode.connect(vol.gain).connect(vol.ctx.destination);
+                vol.sourced = vdVideo;
+            }
+            if (vol.ctx.state === 'suspended') vol.ctx.resume();
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function volumeAdjustable() { return volumeNative() || (vol.cors && !!(window.AudioContext || window.webkitAudioContext)); }
+
+    function applyVolume() {
+        if (volumeNative()) {
+            vdVideo.volume = vol.level;
+            vdVideo.muted = vol.level === 0;
+        } else if (vol.cors && vol.sourced === vdVideo && vol.gain) {
+            vol.gain.gain.value = vol.level;
+            vdVideo.muted = false;
+        } else {
+            vdVideo.muted = vol.level === 0;
+        }
+        paintVolume();
+    }
+
+    function setVolume(level, remember) {
+        vol.level = Math.max(0, Math.min(1, level));
+        if (vol.level > 0) vol.last = vol.level;
+        if (remember) { try { localStorage.setItem(VOL_KEY, String(vol.level)); } catch (e) { /* idem */ } }
+        if (!volumeNative()) ensureGain();
+        applyVolume();
+    }
+
+    function paintVolume() {
+        const lv = vol.level;
+        $('vd-mute').innerHTML = lv === 0 ? VD_ICON.muted : (lv < .5 ? VD_ICON.soundLow : VD_ICON.sound);
+        $('vd-vol').classList.toggle('fixed', !volumeAdjustable());
+        $('vd-vol-fill').style.width = (lv * 100) + '%';
+        $('vd-vol-knob').style.left = (lv * 100) + '%';
+        $('vd-vol-track').setAttribute('aria-valuenow', String(Math.round(lv * 100)));
+    }
+
+    function bindVideo(v) {
+        v.addEventListener('timeupdate', paintVideo);
+        v.addEventListener('loadedmetadata', () => {
+            // Chapitres sans temps (vidéo de test) : répartis à parts égales sur la durée de la vidéo.
+            if (vd.spread && isFinite(vdVideo.duration)) {
+                vd.chapters.forEach((c, i) => { c.t = Math.round(vdVideo.duration * i / vd.chapters.length); });
+                renderChapterList();
+            }
+            renderTicks();
+            paintVideo();
+        });
+        v.addEventListener('play', () => { vdPlayer.classList.add('playing'); vdPlayer.classList.remove('ended'); paintVideo(); showUi(); });
+        v.addEventListener('pause', () => { vdPlayer.classList.remove('playing'); vdPlayer.classList.add('ui'); paintVideo(); });
+        v.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
+        v.addEventListener('volumechange', paintVideo);
+        v.addEventListener('play', () => { if (!volumeNative()) { ensureGain(); applyVolume(); } });
+        // Chargement refusé avec crossorigin (pas de CORS côté serveur) : on recharge sans, son coupable seulement.
+        v.addEventListener('error', () => {
+            if (v !== vdVideo || !vol.cors || !v._src) return;
+            const src = v._src, poster = v.poster, wasPlaying = !$('view-video').hidden;
+            if (vol.sourced === v) freshVideoEl();
+            loadVideo(src, poster, false);
+            if (wasPlaying && currentView === 'video') vdVideo.play().catch(() => {});
+        });
+    }
+    bindVideo(vdVideo);
 
     // Toucher l'image : pause (en-tête et commandes apparaissent) ; en pause, reprise.
     vdPlayer.addEventListener('click', (e) => {
@@ -1510,7 +1630,18 @@
     });
     $('vd-big').addEventListener('click', togglePlay);
     $('vd-play').addEventListener('click', togglePlay);
-    $('vd-mute').addEventListener('click', () => { vdVideo.muted = !vdVideo.muted; showUi(); });
+    $('vd-mute').addEventListener('click', () => setVolume(vol.level === 0 ? (vol.last || 1) : 0, true));
+    // Glissière de volume : toucher ou glisser.
+    (function () {
+        const track = $('vd-vol-track');
+        let dragging = false;
+        const set = (e) => { const r = track.getBoundingClientRect(); setVolume((e.clientX - r.left) / r.width, false); };
+        track.addEventListener('pointerdown', (e) => { dragging = true; track.classList.add('drag'); track.setPointerCapture(e.pointerId); set(e); });
+        track.addEventListener('pointermove', (e) => { if (dragging) set(e); });
+        const end = () => { if (!dragging) return; dragging = false; track.classList.remove('drag'); setVolume(vol.level, true); };
+        track.addEventListener('pointerup', end);
+        track.addEventListener('pointercancel', end);
+    })();
     $('vd-replay').addEventListener('click', () => {
         vdVideo.currentTime = 0;
         vdPlayer.classList.remove('ended');
