@@ -189,6 +189,13 @@ class OpcoInvoiceService
                 return $row;
             }
 
+            // 2 bis. Convention de décembre facturée avec l'ancienne règle : rien tant qu'elle n'est pas corrigée
+            if ($invoice && $this->isLegacyDecemberInvoice($contract, $invoice)) {
+                $row['steps'][] = "facture {$invoice->no} à recréer (règle du 30 décembre) : ni attestation ni e-mail avant correction";
+                $row['status'] = 'à corriger';
+                return $row;
+            }
+
             // 3. Attestation
             if (!$invoice || !$invoice->certification) {
                 if ($dryRun) {
@@ -321,6 +328,7 @@ class OpcoInvoiceService
     public function createAttestation(Invoice $invoice): string
     {
         $contract = $this->contractOf($invoice);
+        $this->assertUsable($invoice, $contract);
         if (!$contract) {
             throw new RuntimeException("Facture {$invoice->no} : convention OPCO introuvable.");
         }
@@ -347,6 +355,7 @@ class OpcoInvoiceService
     public function sendCertificates(Invoice $invoice, ?int $learnerId = null): array
     {
         $contract = $this->contractOf($invoice);
+        $this->assertUsable($invoice, $contract);
         if (!$contract) {
             throw new RuntimeException("Facture {$invoice->no} : convention OPCO introuvable.");
         }
@@ -678,10 +687,46 @@ class OpcoInvoiceService
 
     public function isOpcoInvoice(int $invoiceId): bool
     {
+        // Une ancienne facture remplacée (conventions de décembre) n'est plus rattachée à sa convention,
+        // mais reste une facture OPCO-EP : jamais dans l'application, jamais réglée par carte.
         return Contract::where('invoice_id', $invoiceId)
             ->where('organization', self::ORGANIZATION)
             ->where('type', 'signed')
-            ->exists();
+            ->exists()
+            || Invoice::where('id', $invoiceId)->whereNotNull('replaced_by_id')->exists();
+    }
+
+    /**
+     * Facture faite avec l'ancienne règle (fin = signature + 1 mois) alors que la règle du 30 décembre
+     * change la date, et pas encore recréée : ni attestation ni e-mail tant qu'elle n'est pas corrigée
+     * (écran « Conventions de décembre à corriger »).
+     */
+    public function isLegacyDecemberInvoice(Contract $contract, Invoice $invoice): bool
+    {
+        if ($invoice->replaced_by_id || (int) $invoice->sent_cnt > 0 || !$invoice->sent_at) {
+            return false;
+        }
+        $signedAt = $this->signedAt($contract);
+        $legacy = $signedAt->copy()->setTimezone('Europe/Paris')->addMonth()->startOfDay();
+        if ($legacy->isSameDay(self::trainingEnd($signedAt))) {
+            return false;
+        }
+
+        // ±1 jour : l'ancienne date était calculée en UTC, la nouvelle à l'heure de Paris
+        return abs(Carbon::parse(Carbon::parse($invoice->sent_at)->format('Y-m-d'))
+            ->diffInDays(Carbon::parse($legacy->format('Y-m-d')), false)) <= 1;
+    }
+
+    /** Refuse attestation / envoi pour une facture remplacée ou à corriger. */
+    private function assertUsable(Invoice $invoice, ?Contract $contract): void
+    {
+        if ($invoice->replaced_by_id) {
+            $new = Invoice::find($invoice->replaced_by_id);
+            throw new RuntimeException("La facture {$invoice->no} a été remplacée" . ($new ? " par {$new->no}" : '') . ' : rien à faire sur celle-ci.');
+        }
+        if ($contract && $this->isLegacyDecemberInvoice($contract, $invoice)) {
+            throw new RuntimeException("Facture {$invoice->no} : convention de décembre à corriger d'abord (nouveau devis + nouvelle facture).");
+        }
     }
 
     private function opcoInvoiceIds()
