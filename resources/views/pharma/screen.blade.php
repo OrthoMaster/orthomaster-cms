@@ -320,12 +320,14 @@
         .vd-ch-prog i { display: block; height: 100%; width: 0; background: var(--p); }
 
         /* Gros bouton lecture au centre (pause). Le volet ouvert décale le centre vers la gauche. */
-        .vd-big { position: absolute; left: 50%; top: 50%; z-index: 2; width: 6.5rem; height: 6.5rem; margin: -3.25rem 0 0 -3.25rem; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--on-color); display: flex; align-items: center; justify-content: center; box-shadow: 0 .6rem 2rem rgba(0, 0, 0, .35); transition: opacity .25s, transform .25s, left .45s cubic-bezier(.22, .8, .24, 1); }
-        .vd-big svg { width: 2.8rem; height: 2.8rem; margin-left: .35rem; }
-        .vd-big:active { transform: scale(.94); }
+        .vd-big { position: absolute; left: 50%; top: 50%; z-index: 2; width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; padding: 0; border: 2px solid rgba(255, 255, 255, .9); border-radius: 50%;
+            background: rgba(14, 40, 65, .62); color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+            transition: opacity .25s, transform .25s, left .45s cubic-bezier(.22, .8, .24, 1), background-color .2s; }
+        .vd-big svg { width: 3rem; height: 3rem; }
+        .vd-big:active { transform: scale(.94); background: rgba(14, 40, 65, .85); }
         .vd-player.playing .vd-big, .vd-player.ended .vd-big { opacity: 0; transform: scale(.8); pointer-events: none; }
 
-        .vd-end { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
+        .vd-end { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 2; transition: opacity .3s, right .45s cubic-bezier(.22, .8, .24, 1); display: flex; align-items: center; justify-content: center; background: rgba(14, 40, 65, .72); opacity: 0; pointer-events: none; transition: opacity .3s; }
         .vd-player.ended .vd-end { opacity: 1; pointer-events: auto; }
         .vd-end-btn { display: inline-flex; align-items: center; gap: .7rem; min-height: 4rem; padding: 0 1.8rem; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--on-color); font-size: 1.15rem; font-weight: 700; }
         .vd-end-btn svg { width: 1.5rem; height: 1.5rem; }
@@ -339,11 +341,14 @@
         /* Barre de commandes : seulement en pause. */
         .vd-bar { position: absolute; left: var(--edge); right: var(--edge); bottom: 1.4rem; z-index: 3; display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem .55rem .55rem; border-radius: 999px; background: rgba(14, 40, 65, .9);
             transition: opacity .3s, transform .3s, right .45s cubic-bezier(.22, .8, .24, 1); }
-        .vd-player.playing .vd-bar, .vd-player.ended .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
+        /* Fin de vidéo : la barre reste (revenir en arrière, choisir un moment), avec « Revoir » au centre. */
+        .vd-player.playing .vd-bar { opacity: 0; transform: translateY(.8rem); pointer-events: none; }
         /* Volet ouvert : en-tête, barre et bouton central laissent la place au volet. */
         .vd-stage:not(.ch-off):not(.no-ch) .vd-bar { right: calc(var(--ch-w) + 1.2rem); }
         .vd-stage:not(.ch-off):not(.no-ch) .vd-top { right: var(--ch-w); }
         .vd-stage:not(.ch-off):not(.no-ch) .vd-big { left: calc(50% - var(--ch-w) / 2); }
+        /* Voile de fin : seulement sur la partie visible (pas sous le volet, qui garderait sinon un fond plus sombre). */
+        .vd-stage:not(.ch-off):not(.no-ch) .vd-end { right: var(--ch-w); }
         .vd-btn { flex: none; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; }
         .vd-btn:active { background: var(--raised); }
         .vd-btn svg { width: 1.5rem; height: 1.5rem; }
@@ -642,7 +647,8 @@
                 </div>
             </header>
             <button type="button" class="vd-big" id="vd-big" aria-label="Lecture">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+                {{-- Triangle centré à l'œil (son centre de gravité, pas sa boîte, est au milieu du cercle). --}}
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 7.2v9.6a.8.8 0 0 0 1.22.68l7.68-4.8a.8.8 0 0 0 0-1.36L10.72 6.52A.8.8 0 0 0 9.5 7.2z"/></svg>
             </button>
             <div class="vd-end" id="vd-end">
                 <button type="button" class="vd-end-btn" id="vd-replay">
@@ -1395,8 +1401,8 @@
         show('video');
         void view.offsetWidth;
         requestAnimationFrame(() => view.classList.add('open'));
-        // Le toucher qui a ouvert l'écran autorise la lecture avec le son (et le démarrage de Web Audio sur iPad).
-        if (!volumeNative()) { ensureGain(); applyVolume(); }
+        // Le toucher qui a ouvert l'écran autorise la lecture avec le son, et le démarrage de Web Audio sur iPad.
+        audioUnlock();
         vdVideo.play().catch(() => {});
     }
 
@@ -1469,7 +1475,8 @@
         $('vd-play').innerHTML = vdVideo.paused ? VD_ICON.play : VD_ICON.pause;
         paintVolume();
 
-        const k = chapterAt(t);
+        // Vidéo finie : tous les chapitres sont vus, aucun « en cours ».
+        const k = vdVideo.ended ? vd.chapters.length : chapterAt(t);
         const items = $('vd-ch-list').querySelectorAll('.vd-ch');
         items.forEach((el, i) => {
             el.classList.toggle('on', i === k);
@@ -1480,9 +1487,9 @@
         });
         if (k !== vd.cur) {
             // Nouveau chapitre pendant la lecture : son nom s'affiche un instant, la liste suit.
-            if (vd.cur !== -1 && k >= 0 && !vdVideo.paused) flashChapter(k);
+            if (vd.cur !== -1 && k >= 0 && k < vd.chapters.length && !vdVideo.paused) flashChapter(k);
             vd.cur = k;
-            if (k >= 0 && items[k]) items[k].scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+            if (k >= 0 && k < vd.chapters.length && items[k]) items[k].scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
         }
     }
 
@@ -1500,9 +1507,10 @@
     function showUi() {}
 
     function togglePlay() {
-        if (vdPlayer.classList.contains('ended')) return;
+        // Vidéo finie : la lecture repart du début (comme « Revoir »).
+        if (vdPlayer.classList.contains('ended')) { vdVideo.currentTime = 0; vdPlayer.classList.remove('ended'); }
         if (vdVideo.paused) {
-            if (!volumeNative()) ensureGain();
+            audioUnlock();
             vdVideo.play().catch(() => {});
         } else vdVideo.pause();
     }
@@ -1549,10 +1557,22 @@
         applyVolume();
     }
 
-    function ensureGain() {
-        if (volumeNative() || !vol.cors || !(window.AudioContext || window.webkitAudioContext)) return false;
+    /** Contexte audio créé / relancé pendant un toucher (exigence iOS). Ne relie rien encore. */
+    function audioUnlock() {
+        if (volumeNative() || !(window.AudioContext || window.webkitAudioContext)) return;
         try {
             if (!vol.ctx) vol.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (vol.ctx.state === 'suspended') vol.ctx.resume();
+        } catch (e) { /* pas de Web Audio : bouton son seul */ }
+    }
+
+    /**
+     * Relie la vidéo au gain, seulement une fois qu'elle s'est chargée avec crossorigin (CORS accepté) : relier une vidéo
+     * dont le chargement va échouer forcerait à changer d'élément, et un élément neuf ne peut plus démarrer seul sur iPad.
+     */
+    function ensureGain() {
+        if (volumeNative() || !vol.cors || !vol.ctx || vdVideo.readyState < 2) return false;
+        try {
             if (vol.sourced !== vdVideo) {
                 const srcNode = vol.ctx.createMediaElementSource(vdVideo);
                 vol.gain = vol.ctx.createGain();
@@ -1583,7 +1603,8 @@
         vol.level = Math.max(0, Math.min(1, level));
         if (vol.level > 0) vol.last = vol.level;
         if (remember) { try { localStorage.setItem(VOL_KEY, String(vol.level)); } catch (e) { /* idem */ } }
-        if (!volumeNative()) ensureGain();
+        audioUnlock();
+        ensureGain();
         applyVolume();
     }
 
@@ -1611,14 +1632,16 @@
         v.addEventListener('pause', () => { vdPlayer.classList.remove('playing'); vdPlayer.classList.add('ui'); paintVideo(); });
         v.addEventListener('ended', () => { vdPlayer.classList.add('ended'); paintVideo(); });
         v.addEventListener('volumechange', paintVideo);
-        v.addEventListener('play', () => { if (!volumeNative()) { ensureGain(); applyVolume(); } });
+        // Chargée avec CORS : on relie le gain (volume réglable sur iPad).
+        v.addEventListener('loadeddata', () => { if (v === vdVideo && !volumeNative() && vol.cors) { ensureGain(); applyVolume(); } });
         // Chargement refusé avec crossorigin (pas de CORS côté serveur) : on recharge sans, son coupable seulement.
+        // Même élément (déjà « débloqué » par le toucher d'ouverture) : la lecture repart toute seule.
         v.addEventListener('error', () => {
             if (v !== vdVideo || !vol.cors || !v._src) return;
-            const src = v._src, poster = v.poster, wasPlaying = !$('view-video').hidden;
+            const src = v._src, poster = v.poster;
             if (vol.sourced === v) freshVideoEl();
             loadVideo(src, poster, false);
-            if (wasPlaying && currentView === 'video') vdVideo.play().catch(() => {});
+            if (currentView === 'video') vdVideo.play().catch(() => paintVideo());
         });
     }
     bindVideo(vdVideo);
@@ -1643,6 +1666,7 @@
         track.addEventListener('pointercancel', end);
     })();
     $('vd-replay').addEventListener('click', () => {
+        audioUnlock();
         vdVideo.currentTime = 0;
         vdPlayer.classList.remove('ended');
         vdVideo.play().catch(() => {});
