@@ -368,13 +368,23 @@
         .vd-vol-knob { position: absolute; top: 50%; left: 100%; width: 1.1rem; height: 1.1rem; margin: -.55rem 0 0 -.55rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 .1rem .4rem rgba(0, 0, 0, .4); transition: transform .15s; }
         .vd-vol-track.drag .vd-vol-knob { transform: scale(1.3); }
 
-        /* Entrée : l'image apparaît, puis le volet glisse depuis la droite. */
-        #view-video .vd-player { opacity: 0; transition: opacity .5s ease; }
-        #view-video .vd-chapters { opacity: 0; }
-        #view-video.open .vd-player { opacity: 1; }
-        #view-video.open .vd-chapters { opacity: 1; transition: transform .45s cubic-bezier(.22, .8, .24, 1), opacity .4s ease .2s; }
+        /* Entrée (classe .open, posée quand la découpe commence à grandir) : en-tête, bouton lecture, barre, poignée
+           arrivent l'un après l'autre. Animations en « backwards » seulement : une fois jouées, elles ne bloquent pas
+           les états lecture / pause (qui montrent ou cachent ces éléments par transition). */
+        #view-video.open .vd-top { animation: vd-in-down .5s cubic-bezier(.22, .8, .24, 1) .3s backwards; }
+        #view-video.open .vd-player > .vd-big { animation: vd-in-pop .5s cubic-bezier(.34, 1.4, .5, 1) .38s backwards; }
+        #view-video.open .vd-bar { animation: vd-in-up .5s cubic-bezier(.22, .8, .24, 1) .44s backwards; }
+        #view-video.open .vd-handle { animation: vd-in-left .5s cubic-bezier(.22, .8, .24, 1) .52s backwards; }
+        @keyframes vd-in-down { from { opacity: 0; transform: translateY(-1.2rem); } }
+        @keyframes vd-in-up { from { opacity: 0; transform: translateY(1.2rem); } }
+        @keyframes vd-in-pop { from { opacity: 0; transform: scale(.6); } }
+        @keyframes vd-in-left { from { opacity: 0; transform: translateX(2.5rem); } }
+        /* Sortie : tout ce qui est posé sur la vidéo s'efface vite, avant que l'écran se referme. */
+        #view-video.closing .vd-top, #view-video.closing .vd-bar, #view-video.closing .vd-big,
+        #view-video.closing .vd-chapters, #view-video.closing .vd-end { opacity: 0 !important; transition: opacity .18s ease !important; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) {
             .vd-player, .vd-chapters, .vd-top, .vd-bar, .vd-big, .vd-handle svg { transition: none !important; }
+            #view-video.open .vd-top, #view-video.open .vd-player > .vd-big, #view-video.open .vd-bar, #view-video.open .vd-handle { animation: none; }
         }
 
         #view-symptom { flex-direction: column; background: var(--bg); }
@@ -1346,7 +1356,7 @@
         // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
         const content = sym && sym.content && sym.content[key];
         if (content && content.type === 'video' && content.src) {
-            openVideo(content, sym, btn.querySelector('b').textContent);
+            openVideo(content, sym, btn.querySelector('b').textContent, btn);
             return;
         }
         info(btn.querySelector('b').textContent, cat.soon);
@@ -1364,7 +1374,7 @@
         soundLow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
         muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
     };
-    const vd = { chapters: [], cur: -1, uiTimer: null, chOpen: false };
+    const vd = { chapters: [], cur: -1, uiTimer: null, chOpen: false, anim: false, fromEl: null, seq: 0 };
     let vdVideo = $('vd-video');
     const vdPlayer = $('vd-player');
 
@@ -1374,8 +1384,35 @@
         return h ? h + ':' + String(m).padStart(2, '0') + ':' + r : m + ':' + r;
     }
 
-    function openVideo(content, sym, label) {
+    /** Découpe (clip-path) qui ne laisse voir que le rectangle de l'élément, coins arrondis comme une carte. */
+    function clipTo(el) {
+        if (!el) return 'inset(0 round 0)';
+        const r = el.getBoundingClientRect();
+        const px = (n) => Math.max(0, Math.round(n)) + 'px';
+        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round 1.6rem)';
+    }
+    function setClip(view, value, ms) {
+        view.style.transition = ms ? 'clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1), -webkit-clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1)' : 'none';
+        view.style.clipPath = value;
+        view.style.webkitClipPath = value;
+    }
+    function clearClip(view) {
+        view.style.transition = '';
+        view.style.clipPath = '';
+        view.style.webkitClipPath = '';
+    }
+
+    /*
+     * Entrée : la vidéo s'ouvre depuis la carte touchée (découpe qui grandit jusqu'au plein écran, .6 s),
+     * la fiche restant visible dessous ; puis en-tête, bouton lecture, barre et poignée arrivent l'un après l'autre.
+     * Sortie (Retour) : l'inverse — les commandes s'effacent, l'écran se referme sur la carte, la fiche reprend.
+     */
+    const VD_IN_MS = 600, VD_OUT_MS = 480;
+
+    function openVideo(content, sym, label, fromEl) {
         const view = $('view-video');
+        if (vd.anim) return;
+        vd.fromEl = fromEl || null;
         view.style.setProperty('--p', sym.c1);
         view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
@@ -1399,10 +1436,29 @@
         loadVideo(content.src, content.poster || '', true);
         paintVideo();
 
-        view.classList.remove('open');
-        show('video');
-        void view.offsetWidth;
-        requestAnimationFrame(() => view.classList.add('open'));
+        view.classList.remove('open', 'closing');
+        if (reducedMotion() || !fromEl) {
+            show('video');
+            view.classList.add('open');
+        } else {
+            setClip(view, clipTo(fromEl), 0);
+            show('video');
+            $('view-symptom').classList.add('on');
+            void view.offsetWidth;
+            vd.anim = true;
+            const seq = ++vd.seq;
+            requestAnimationFrame(() => {
+                if (seq !== vd.seq) return;
+                setClip(view, 'inset(0px 0px 0px 0px round 0px)', VD_IN_MS);
+                view.classList.add('open');
+            });
+            setTimeout(() => {
+                if (seq !== vd.seq) return;
+                vd.anim = false;
+                if (currentView === 'video') $('view-symptom').classList.remove('on');
+                clearClip(view);
+            }, VD_IN_MS + 40);
+        }
         // Pas de lecture automatique : l'écran s'ouvre en pause (bouton lecture, en-tête et commandes visibles).
         // Le toucher d'ouverture sert quand même à préparer Web Audio sur iPad.
         audioUnlock();
@@ -1418,8 +1474,30 @@
     }
 
     function leaveVideo() {
-        stopVideo();
-        show('symptom');
+        const view = $('view-video');
+        if (vd.anim) return;
+        vdVideo.pause();
+        if (reducedMotion() || !vd.fromEl || !document.body.contains(vd.fromEl)) {
+            stopVideo();
+            show('symptom');
+            return;
+        }
+        vd.anim = true;
+        const seq = ++vd.seq;
+        view.classList.add('closing');
+        $('view-symptom').classList.add('on');
+        setClip(view, 'inset(0px 0px 0px 0px round 0px)', 0);
+        void view.offsetWidth;
+        // Les commandes s'effacent d'abord (.18 s), puis l'écran se referme sur la carte.
+        setTimeout(() => { if (seq === vd.seq) setClip(view, clipTo(vd.fromEl), VD_OUT_MS); }, 120);
+        setTimeout(() => {
+            if (seq !== vd.seq) return;
+            vd.anim = false;
+            stopVideo();
+            view.classList.remove('closing');
+            clearClip(view);
+            show('symptom');
+        }, 120 + VD_OUT_MS + 30);
     }
 
     function setChapters(open) {
@@ -1813,7 +1891,15 @@
     function resetHome() {
         closeDialogs();
         if (document.activeElement) document.activeElement.blur();
-        if (currentView === 'video') { stopVideo(); show('symptom'); }
+        if (currentView === 'video' || vd.anim) {
+            // Animation d'entrée ou de sortie en cours : annulée (ses minuteries voient que le numéro a changé).
+            vd.seq++;
+            vd.anim = false;
+            $('view-video').classList.remove('closing');
+            clearClip($('view-video'));
+            stopVideo();
+            show('symptom');
+        }
         if (currentView === 'symptom') closeDetail(true);
     }
 
