@@ -590,9 +590,12 @@
             background: rgba(255, 255, 255, .12); color: var(--text); display: flex; align-items: center; justify-content: center;
             transition: transform .15s, background-color .2s, color .2s; }
         /* Zone de toucher agrandie (3rem) sans grossir la pastille. */
-        .qp-head-info::before { content: ''; position: absolute; inset: -.55rem; }
         .qp-head-info svg { width: 1.05rem; height: 1.05rem; }
-        .qp-head-info:active { transform: scale(.9); background: var(--ph); color: var(--on-color); }
+        /* Titre cliquable : bouton sans habillage, zone de toucher élargie autour du nom et de la pastille. */
+        button.qp-phase-title { padding: .45rem .7rem; margin: -.45rem -.7rem; border: 0; border-radius: 999px; background: transparent;
+            color: inherit; font: inherit; line-height: inherit; transition: background-color .2s; }
+        button.qp-phase-title:active { background: rgba(255, 255, 255, .08); }
+        button.qp-phase-title:active .qp-head-info { transform: scale(.9); background: var(--ph); color: var(--on-color); }
 
         /* Fenêtre « informations de la phase » : un seul panneau ; le pictogramme 2.5D est posé dans le coin bas droit
            (le texte lui laisse la place), sans fond à part. */

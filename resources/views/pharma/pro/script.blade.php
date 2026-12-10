@@ -2341,14 +2341,18 @@
             // Groupes d'information de la phase : plus de ligne dans la liste, un bouton ⓘ à côté du nom de la phase.
             const infos = phase.groups.filter((g) => g.type !== 'filter');
             if (infos.length) {
-                const ib = document.createElement('button');
-                ib.type = 'button';
-                ib.className = 'qp-head-info';
-                ib.setAttribute('aria-label', 'Informations : ' + infos.map((g) => g.label).join(', '));
-                // « i » plein (point + jambage arrondis), lisible en petit.
-                ib.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.2" r="2.1"/><rect x="10.1" y="10" width="3.8" height="10" rx="1.9"/></svg>';
-                ib.addEventListener('click', () => openPhaseInfo(infos, idx + 1, phaseName, phColor));
-                head.querySelector('.qp-phase-title').appendChild(ib);
+                // Tout le titre (nom + pastille « i ») est la zone de toucher qui ouvre les informations.
+                const old = head.querySelector('.qp-phase-title');
+                const tb = document.createElement('button');
+                tb.type = 'button';
+                tb.className = 'qp-phase-title has-info';
+                tb.setAttribute('aria-label', phaseName + ' — informations : ' + infos.map((g) => g.label).join(', '));
+                tb.innerHTML = '<span></span><span class="qp-head-info" aria-hidden="true">'
+                    // « i » plein (point + jambage arrondis), lisible en petit.
+                    + '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.2" r="2.1"/><rect x="10.1" y="10" width="3.8" height="10" rx="1.9"/></svg></span>';
+                tb.firstChild.textContent = phaseName;
+                tb.addEventListener('click', () => openPhaseInfo(infos, idx + 1, phaseName, phColor));
+                old.replaceWith(tb);
             }
 
             phase.groups.filter((g) => g.type === 'filter').forEach((g) => {
