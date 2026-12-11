@@ -1,0 +1,491 @@
+{
+  "_note": "Contenu de départ des écrans Pharma (symptômes et rubriques), chargé par la migration du 11/12/2026. Le contenu de « Mal de dos » est une démonstration (vidéo de test, bilan et quiz à faire valider par un professionnel de santé).",
+  "symptoms": [
+    {
+      "key": "dos",
+      "title": "Mal de dos",
+      "subtitle": "Lombalgie, sciatique, tour de reins",
+      "color": "#FACB2F",
+      "rubrics": {
+        "eval": {
+          "title": "J'évalue mon mal de dos",
+          "subtitle": "Où, depuis quand, dans quels mouvements",
+          "quiz_title": "Le quiz du dos",
+          "bilan": {
+            "questions": [
+              {
+                "id": "zone",
+                "type": "body",
+                "q": "Où avez-vous mal ?",
+                "sub": "Touchez la zone sur le dos, ou choisissez dans la liste.",
+                "short": "Zone",
+                "options": [
+                  {
+                    "label": "Nuque"
+                  },
+                  {
+                    "label": "Haut du dos"
+                  },
+                  {
+                    "label": "Bas du dos"
+                  }
+                ]
+              },
+              {
+                "id": "since",
+                "type": "single",
+                "q": "Depuis quand avez-vous mal ?",
+                "short": "Depuis",
+                "options": [
+                  {
+                    "label": "Moins d'une semaine"
+                  },
+                  {
+                    "label": "1 à 6 semaines"
+                  },
+                  {
+                    "label": "6 semaines à 3 mois",
+                    "flag": "warn",
+                    "note": "Douleur présente depuis plus de 6 semaines"
+                  },
+                  {
+                    "label": "Plus de 3 mois",
+                    "flag": "warn",
+                    "note": "Douleur présente depuis plus de 3 mois"
+                  }
+                ]
+              },
+              {
+                "id": "leg",
+                "type": "single",
+                "q": "La douleur descend-elle dans la jambe ?",
+                "short": "Dans la jambe",
+                "options": [
+                  {
+                    "label": "Non"
+                  },
+                  {
+                    "label": "Jusqu'à la fesse ou la cuisse"
+                  },
+                  {
+                    "label": "En dessous du genou",
+                    "flag": "warn",
+                    "note": "Douleur qui descend en dessous du genou"
+                  }
+                ]
+              },
+              {
+                "id": "pain",
+                "type": "scale",
+                "q": "Quelle est l'intensité de la douleur ?",
+                "sub": "0 : pas de douleur · 10 : la pire douleur imaginable",
+                "short": "Intensité",
+                "flagFrom": 7,
+                "flag": "warn",
+                "note": "Douleur intense ({n}/10)"
+              },
+              {
+                "id": "start",
+                "type": "single",
+                "q": "Comment la douleur est-elle apparue ?",
+                "short": "Apparition",
+                "options": [
+                  {
+                    "label": "Après un effort ou un faux mouvement"
+                  },
+                  {
+                    "label": "Sans raison particulière"
+                  },
+                  {
+                    "label": "Après une chute ou un choc",
+                    "flag": "doctor",
+                    "note": "Douleur apparue après une chute ou un choc"
+                  }
+                ]
+              },
+              {
+                "id": "signs",
+                "type": "multi",
+                "q": "Avez-vous aussi l'un de ces signes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Autres signes",
+                "options": [
+                  {
+                    "label": "Fièvre",
+                    "flag": "doctor",
+                    "note": "Fièvre associée"
+                  },
+                  {
+                    "label": "Perte de poids sans raison",
+                    "flag": "doctor",
+                    "note": "Perte de poids inexpliquée"
+                  },
+                  {
+                    "label": "Douleur la nuit, même au repos",
+                    "flag": "doctor",
+                    "note": "Douleur la nuit, même au repos"
+                  },
+                  {
+                    "label": "Faiblesse ou engourdissement d'une jambe",
+                    "flag": "doctor",
+                    "note": "Faiblesse ou engourdissement d'une jambe"
+                  },
+                  {
+                    "label": "Difficulté pour uriner, ou engourdissement entre les cuisses",
+                    "flag": "urgent",
+                    "note": "Difficulté pour uriner, ou engourdissement entre les cuisses"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "age",
+                "type": "single",
+                "q": "Quel âge avez-vous ?",
+                "short": "Âge",
+                "options": [
+                  {
+                    "label": "Moins de 20 ans",
+                    "flag": "warn",
+                    "note": "Moins de 20 ans"
+                  },
+                  {
+                    "label": "20 à 50 ans"
+                  },
+                  {
+                    "label": "Plus de 50 ans",
+                    "flag": "warn",
+                    "note": "Plus de 50 ans"
+                  }
+                ]
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "En cas de lumbago, que vaut-il mieux faire ?",
+              "answers": [
+                "Rester au lit plusieurs jours",
+                "Rester actif, en douceur",
+                "Reprendre le sport à fond",
+                "Porter une ceinture jour et nuit"
+              ],
+              "correct": 1,
+              "explanation": "Le repos strict retarde la guérison. Bouger en douceur, en évitant seulement ce qui fait vraiment mal, aide le dos à récupérer plus vite."
+            },
+            {
+              "question": "Combien de personnes auront mal au dos au moins une fois dans leur vie ?",
+              "answers": [
+                "1 sur 10",
+                "3 sur 10",
+                "5 sur 10",
+                "8 sur 10"
+              ],
+              "correct": 3,
+              "explanation": "Environ 8 personnes sur 10 : le mal de dos est très fréquent, et la grande majorité des épisodes sont bénins."
+            },
+            {
+              "question": "La plupart des lombalgies aiguës guérissent en…",
+              "answers": [
+                "Moins de 6 semaines",
+                "Environ 6 mois",
+                "Un an",
+                "Elles ne guérissent pas"
+              ],
+              "correct": 0,
+              "explanation": "Dans la grande majorité des cas, la douleur s'améliore nettement en quelques jours à quelques semaines."
+            },
+            {
+              "question": "Pour soulever une charge lourde, on plie…",
+              "answers": [
+                "Le dos",
+                "Les genoux",
+                "Les coudes",
+                "Rien : on tire d'un coup"
+              ],
+              "correct": 1,
+              "explanation": "Genoux pliés, dos droit, charge près du corps : ce sont les cuisses qui font l'effort, pas le bas du dos."
+            },
+            {
+              "question": "Quel signe doit faire consulter un médecin rapidement ?",
+              "answers": [
+                "Une raideur le matin",
+                "Des courbatures après le jardinage",
+                "Une faiblesse dans la jambe ou des troubles urinaires",
+                "Une douleur qui varie selon les mouvements"
+              ],
+              "correct": 2,
+              "explanation": "Une perte de force, une jambe qui lâche ou des troubles urinaires sont des signes d'alerte : il faut consulter sans attendre."
+            }
+          ]
+        },
+        "solutions": {
+          "title": "Les solutions du mal de dos",
+          "subtitle": "Ceintures lombaires et bonnes postures",
+          "items": []
+        },
+        "what": {
+          "title": "C'est quoi ?",
+          "subtitle": "Ce qui se passe dans le corps, en quelques mots",
+          "items": [
+            {
+              "title": "Comment fonctionne le dos",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30,
+              "chapters": "0:00 Les vertèbres\n0:06 Les disques\n0:12 Les muscles du dos\n0:18 Les nerfs\n0:24 Ce qui fatigue le dos"
+            },
+            {
+              "title": "Lombalgie : ce qui se passe",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 105,
+              "chapters": "0:00 Le blocage\n0:35 Pourquoi ça dure\n1:10 Ce qui aide à guérir"
+            },
+            {
+              "title": "Sciatique : quand le nerf est irrité",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 130,
+              "chapters": null
+            },
+            {
+              "title": "Douleur aiguë ou chronique : quelle différence ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 185,
+              "chapters": "0:00 Aiguë\n1:02 Subaiguë\n2:03 Chronique"
+            },
+            {
+              "title": "Quand consulter un médecin",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 80,
+              "chapters": null
+            },
+            {
+              "title": "Le nerf sciatique en images",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 95,
+              "chapters": null
+            },
+            {
+              "title": "Lumbago : pourquoi le dos se bloque",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 140,
+              "chapters": null
+            },
+            {
+              "title": "La hernie discale expliquée simplement",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 210,
+              "chapters": null
+            },
+            {
+              "title": "Posture et mal de dos",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 75,
+              "chapters": null
+            },
+            {
+              "title": "Stress et tensions musculaires",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 120,
+              "chapters": null
+            },
+            {
+              "title": "Le rôle des abdominaux pour le dos",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 160,
+              "chapters": null
+            }
+          ]
+        },
+        "daily": {
+          "title": "Conseils au quotidien",
+          "subtitle": "Gestes simples à la maison et au travail",
+          "items": [
+            {
+              "title": "Faut-il rester au lit ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30
+            },
+            {
+              "title": "Chaud ou froid sur le dos ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30
+            },
+            {
+              "title": "Comment porter une charge sans se faire mal ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30
+            },
+            {
+              "title": "Quel matelas choisir ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30
+            },
+            {
+              "title": "Puis-je faire du sport avec un mal de dos ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30
+            },
+            {
+              "title": "Combien de temps porter une ceinture lombaire ?",
+              "url": "https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4",
+              "duration": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tendinites",
+      "title": "Tendinites",
+      "subtitle": "Coude, épaule, poignet, tendon d'Achille",
+      "color": "#25C2C4",
+      "rubrics": {
+        "eval": {
+          "title": "J'évalue ma tendinite",
+          "subtitle": "Quelle articulation, quels gestes réveillent la douleur",
+          "quiz_title": null,
+          "bilan": null,
+          "quiz": []
+        },
+        "solutions": {
+          "title": "Les solutions des tendinites",
+          "subtitle": "Bracelets, attelles et bandes de maintien",
+          "items": []
+        },
+        "what": {
+          "title": "C'est quoi ?",
+          "subtitle": "Ce qui se passe dans le corps, en quelques mots",
+          "items": []
+        },
+        "daily": {
+          "title": "Conseils au quotidien",
+          "subtitle": "Gestes simples à la maison et au travail",
+          "items": []
+        }
+      }
+    },
+    {
+      "key": "arthrose",
+      "title": "Arthrose",
+      "subtitle": "Genou, hanche, mains : bouger plus facilement",
+      "color": "#73CF4B",
+      "rubrics": {
+        "eval": {
+          "title": "J'évalue mon arthrose",
+          "subtitle": "Raideur, douleur, gêne au quotidien",
+          "quiz_title": null,
+          "bilan": null,
+          "quiz": []
+        },
+        "solutions": {
+          "title": "Les solutions de l'arthrose",
+          "subtitle": "Genouillères, orthèses de main et aides au quotidien",
+          "items": []
+        },
+        "what": {
+          "title": "C'est quoi ?",
+          "subtitle": "Ce qui se passe dans le corps, en quelques mots",
+          "items": []
+        },
+        "daily": {
+          "title": "Conseils au quotidien",
+          "subtitle": "Gestes simples à la maison et au travail",
+          "items": []
+        }
+      }
+    },
+    {
+      "key": "hallux-valgus",
+      "title": "Hallux valgus",
+      "subtitle": "Oignon du pied : soulager et protéger",
+      "color": "#C372DB",
+      "rubrics": {
+        "eval": {
+          "title": "J'évalue mon hallux valgus",
+          "subtitle": "Douleur, frottement, gêne dans la chaussure",
+          "quiz_title": null,
+          "bilan": null,
+          "quiz": []
+        },
+        "solutions": {
+          "title": "Les solutions de l'hallux valgus",
+          "subtitle": "Orthèses d'orteil, protections et chaussage",
+          "items": []
+        },
+        "what": {
+          "title": "C'est quoi ?",
+          "subtitle": "Ce qui se passe dans le corps, en quelques mots",
+          "items": []
+        },
+        "daily": {
+          "title": "Conseils au quotidien",
+          "subtitle": "Gestes simples à la maison et au travail",
+          "items": []
+        }
+      }
+    },
+    {
+      "key": "entorse",
+      "title": "Entorse",
+      "subtitle": "Cheville, genou, poignet",
+      "color": "#FB8D40",
+      "rubrics": {
+        "eval": {
+          "title": "J'évalue mon entorse",
+          "subtitle": "Gonflement, appui, circonstances de la blessure",
+          "quiz_title": null,
+          "bilan": null,
+          "quiz": []
+        },
+        "solutions": {
+          "title": "Les solutions des entorses",
+          "subtitle": "Chevillères, attelles et strapping",
+          "items": []
+        },
+        "what": {
+          "title": "C'est quoi ?",
+          "subtitle": "Ce qui se passe dans le corps, en quelques mots",
+          "items": []
+        },
+        "daily": {
+          "title": "Conseils au quotidien",
+          "subtitle": "Gestes simples à la maison et au travail",
+          "items": []
+        }
+      }
+    },
+    {
+      "key": "retour-veineux",
+      "title": "Retour veineux",
+      "subtitle": "Jambes lourdes, chevilles gonflées, longs trajets",
+      "color": "#36B6FF",
+      "rubrics": {
+        "eval": {
+          "title": "J'évalue mon retour veineux",
+          "subtitle": "Jambes lourdes, gonflement, varices",
+          "quiz_title": null,
+          "bilan": null,
+          "quiz": []
+        },
+        "solutions": {
+          "title": "Les solutions du retour veineux",
+          "subtitle": "Bas, chaussettes et collants de contention",
+          "items": []
+        },
+        "what": {
+          "title": "C'est quoi ?",
+          "subtitle": "Ce qui se passe dans le corps, en quelques mots",
+          "items": []
+        },
+        "daily": {
+          "title": "Conseils au quotidien",
+          "subtitle": "Gestes simples à la maison et au travail",
+          "items": []
+        }
+      }
+    }
+  ]
+}

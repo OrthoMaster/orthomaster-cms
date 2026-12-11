@@ -490,6 +490,9 @@
         .qz-inner { position: relative; width: 100%; max-width: 60rem; }
         .qz-inner.in { animation: qz-in .45s cubic-bezier(.22, .8, .24, 1) both; }
         .qz-q { min-height: 5rem; display: flex; align-items: center; justify-content: center; margin: 0 0 2rem; text-align: center; font-size: 2rem; line-height: 1.25; font-weight: 700; color: var(--text); }
+        .qz-img { display: flex; justify-content: center; margin: -1.6rem 0 1rem; }
+        .qz-img img { max-width: 100%; max-height: 12rem; border-radius: 1rem; object-fit: contain; }
+        .qz-img + .qz-q { min-height: 0; margin-bottom: 1.4rem; }
         .qz-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
         .qz-a { display: flex; align-items: center; gap: 1rem; min-height: 5.4rem; padding: 1rem 1.3rem 1rem 1rem; border: 2px solid var(--line); border-radius: 1.3rem;
             background: var(--card); color: var(--text); font-size: 1.12rem; line-height: 1.3; font-weight: 600; text-align: left;
@@ -1368,121 +1371,13 @@
      * en attendant les visuels du CMS.
      * sub : sous-titre de la fiche (pas des cartes). evaluate / solutions (+ …Sub) : titres des deux premières rubriques.
      */
-    const SYMPTOMS = [
-        {
-            title: 'Mal de dos', sub: 'Lombalgie, sciatique, tour de reins', c1: '#FACB2F', media: [],
-            evaluate: 'J\'évalue mon mal de dos', evaluateSub: 'Où, depuis quand, dans quels mouvements',
-            solutions: 'Les solutions du mal de dos', solutionsSub: 'Ceintures lombaires et bonnes postures',
-        },
-        {
-            title: 'Tendinites', sub: 'Coude, épaule, poignet, tendon d\'Achille', c1: '#25C2C4', media: [],
-            evaluate: 'J\'évalue ma tendinite', evaluateSub: 'Quelle articulation, quels gestes réveillent la douleur',
-            solutions: 'Les solutions des tendinites', solutionsSub: 'Bracelets, attelles et bandes de maintien',
-        },
-        {
-            title: 'Arthrose', sub: 'Genou, hanche, mains : bouger plus facilement', c1: '#73CF4B', media: [],
-            evaluate: 'J\'évalue mon arthrose', evaluateSub: 'Raideur, douleur, gêne au quotidien',
-            solutions: 'Les solutions de l\'arthrose', solutionsSub: 'Genouillères, orthèses de main et aides au quotidien',
-        },
-        {
-            title: 'Hallux valgus', sub: 'Oignon du pied : soulager et protéger', c1: '#C372DB', media: [],
-            evaluate: 'J\'évalue mon hallux valgus', evaluateSub: 'Douleur, frottement, gêne dans la chaussure',
-            solutions: 'Les solutions de l\'hallux valgus', solutionsSub: 'Orthèses d\'orteil, protections et chaussage',
-        },
-        {
-            title: 'Entorse', sub: 'Cheville, genou, poignet', c1: '#FB8D40', media: [],
-            evaluate: 'J\'évalue mon entorse', evaluateSub: 'Gonflement, appui, circonstances de la blessure',
-            solutions: 'Les solutions des entorses', solutionsSub: 'Chevillères, attelles et strapping',
-        },
-        {
-            title: 'Retour veineux', sub: 'Jambes lourdes, chevilles gonflées, longs trajets', c1: '#36B6FF', media: [],
-            evaluate: 'J\'évalue mon retour veineux', evaluateSub: 'Jambes lourdes, gonflement, varices',
-            solutions: 'Les solutions du retour veineux', solutionsSub: 'Bas, chaussettes et collants de contention',
-        },
-    ];
-
-    // TEMPORAIRE — démo de « Mal de dos › C'est quoi ? » : une liste de vidéos (toutes la même vidéo de test
-    // de 30 s sur S3 ; titres et durées inventés). À retirer quand le contenu des rubriques viendra du CMS (S3).
-    // Forme : { type: 'videos', items: [{ title, src, poster?, duration (secondes, saisie à la main), chapters?, spread? }] }
-    const DEMO_SRC = 'https://content-orthomaster-prod.s3.eu-west-1.amazonaws.com/application-data/pharma-kiosks/videos/sample__480__libx264__aac__30s__video.mp4';
-    SYMPTOMS[0].content = {};
-    SYMPTOMS[0].content.what = { type: 'videos', items: [
-        { title: 'Comment fonctionne le dos', src: DEMO_SRC, duration: 30, spread: true,
-          chapters: ['Les vertèbres', 'Les disques', 'Les muscles du dos', 'Les nerfs', 'Ce qui fatigue le dos'] },
-        { title: 'Lombalgie : ce qui se passe', src: DEMO_SRC, duration: 105, spread: true,
-          chapters: ['Le blocage', 'Pourquoi ça dure', 'Ce qui aide à guérir'] },
-        { title: 'Sciatique : quand le nerf est irrité', src: DEMO_SRC, duration: 130 },
-        { title: 'Douleur aiguë ou chronique : quelle différence ?', src: DEMO_SRC, duration: 185, spread: true,
-          chapters: ['Aiguë', 'Subaiguë', 'Chronique'] },
-        { title: 'Quand consulter un médecin', src: DEMO_SRC, duration: 80 },
-        { title: 'Le nerf sciatique en images', src: DEMO_SRC, duration: 95 },
-        { title: 'Lumbago : pourquoi le dos se bloque', src: DEMO_SRC, duration: 140 },
-        { title: 'La hernie discale expliquée simplement', src: DEMO_SRC, duration: 210 },
-        { title: 'Posture et mal de dos', src: DEMO_SRC, duration: 75 },
-        { title: 'Stress et tensions musculaires', src: DEMO_SRC, duration: 120 },
-        { title: 'Le rôle des abdominaux pour le dos', src: DEMO_SRC, duration: 160 },
-    ] };
-    // TEMPORAIRE — démo de « Mal de dos › J'évalue » : bilan personnel (à venir) et quiz.
-    // Forme du quiz : { questions: [{ q, answers: [4 textes], correct: index, explain }] }
-    // Bilan : { intro?, questions: [{ id, q, short (libellé du récapitulatif), type: 'body' | 'single' | 'multi' | 'scale',
-    //   options: [{ label, flag?: 'warn' | 'doctor' | 'urgent', note? (phrase des points à signaler), none? (« aucun », exclusif) }],
-    //   (scale) flagFrom, flag, note avec {n} }] }. Niveaux : warn = à signaler au pharmacien ; doctor = avis médical rapide ;
-    //   urgent = avis médical sans attendre. Contenu de démonstration : à faire valider par un professionnel de santé.
-    const DEMO_BILAN = { questions: [
-        { id: 'zone', type: 'body', q: 'Où avez-vous mal ?', sub: 'Touchez la zone sur le dos, ou choisissez dans la liste.', short: 'Zone',
-          options: [{ label: 'Nuque' }, { label: 'Haut du dos' }, { label: 'Bas du dos' }] },
-        { id: 'since', type: 'single', q: 'Depuis quand avez-vous mal ?', short: 'Depuis',
-          options: [{ label: 'Moins d\'une semaine' }, { label: '1 à 6 semaines' },
-                    { label: '6 semaines à 3 mois', flag: 'warn', note: 'Douleur présente depuis plus de 6 semaines' },
-                    { label: 'Plus de 3 mois', flag: 'warn', note: 'Douleur présente depuis plus de 3 mois' }] },
-        { id: 'leg', type: 'single', q: 'La douleur descend-elle dans la jambe ?', short: 'Dans la jambe',
-          options: [{ label: 'Non' }, { label: 'Jusqu\'à la fesse ou la cuisse' },
-                    { label: 'En dessous du genou', flag: 'warn', note: 'Douleur qui descend en dessous du genou' }] },
-        { id: 'pain', type: 'scale', q: 'Quelle est l\'intensité de la douleur ?', sub: '0 : pas de douleur · 10 : la pire douleur imaginable', short: 'Intensité',
-          flagFrom: 7, flag: 'warn', note: 'Douleur intense ({n}/10)' },
-        { id: 'start', type: 'single', q: 'Comment la douleur est-elle apparue ?', short: 'Apparition',
-          options: [{ label: 'Après un effort ou un faux mouvement' }, { label: 'Sans raison particulière' },
-                    { label: 'Après une chute ou un choc', flag: 'doctor', note: 'Douleur apparue après une chute ou un choc' }] },
-        { id: 'signs', type: 'multi', q: 'Avez-vous aussi l\'un de ces signes ?', sub: 'Plusieurs réponses possibles.', short: 'Autres signes',
-          options: [{ label: 'Fièvre', flag: 'doctor', note: 'Fièvre associée' },
-                    { label: 'Perte de poids sans raison', flag: 'doctor', note: 'Perte de poids inexpliquée' },
-                    { label: 'Douleur la nuit, même au repos', flag: 'doctor', note: 'Douleur la nuit, même au repos' },
-                    { label: 'Faiblesse ou engourdissement d\'une jambe', flag: 'doctor', note: 'Faiblesse ou engourdissement d\'une jambe' },
-                    { label: 'Difficulté pour uriner, ou engourdissement entre les cuisses', flag: 'urgent', note: 'Difficulté pour uriner, ou engourdissement entre les cuisses' },
-                    { label: 'Aucun de ces signes', none: true }] },
-        { id: 'age', type: 'single', q: 'Quel âge avez-vous ?', short: 'Âge',
-          options: [{ label: 'Moins de 20 ans', flag: 'warn', note: 'Moins de 20 ans' }, { label: '20 à 50 ans' },
-                    { label: 'Plus de 50 ans', flag: 'warn', note: 'Plus de 50 ans' }] },
-    ] };
-    SYMPTOMS[0].content.eval = { type: 'eval', bilan: DEMO_BILAN, quiz: { questions: [
-        { q: 'En cas de lumbago, que vaut-il mieux faire ?',
-          answers: ['Rester au lit plusieurs jours', 'Rester actif, en douceur', 'Reprendre le sport à fond', 'Porter une ceinture jour et nuit'], correct: 1,
-          explain: 'Le repos strict retarde la guérison. Bouger en douceur, en évitant seulement ce qui fait vraiment mal, aide le dos à récupérer plus vite.' },
-        { q: 'Combien de personnes auront mal au dos au moins une fois dans leur vie ?',
-          answers: ['1 sur 10', '3 sur 10', '5 sur 10', '8 sur 10'], correct: 3,
-          explain: 'Environ 8 personnes sur 10 : le mal de dos est très fréquent, et la grande majorité des épisodes sont bénins.' },
-        { q: 'La plupart des lombalgies aiguës guérissent en…',
-          answers: ['Moins de 6 semaines', 'Environ 6 mois', 'Un an', 'Elles ne guérissent pas'], correct: 0,
-          explain: 'Dans la grande majorité des cas, la douleur s\'améliore nettement en quelques jours à quelques semaines.' },
-        { q: 'Pour soulever une charge lourde, on plie…',
-          answers: ['Le dos', 'Les genoux', 'Les coudes', 'Rien : on tire d\'un coup'], correct: 1,
-          explain: 'Genoux pliés, dos droit, charge près du corps : ce sont les cuisses qui font l\'effort, pas le bas du dos.' },
-        { q: 'Quel signe doit faire consulter un médecin rapidement ?',
-          answers: ['Une raideur le matin', 'Des courbatures après le jardinage', 'Une faiblesse dans la jambe ou des troubles urinaires', 'Une douleur qui varie selon les mouvements'], correct: 2,
-          explain: 'Une perte de force, une jambe qui lâche ou des troubles urinaires sont des signes d\'alerte : il faut consulter sans attendre.' },
-    ] } };
-
-    // TEMPORAIRE — démo de « Mal de dos › Conseils au quotidien » : questions-réponses.
-    // Forme : { type: 'faq', items: [{ question, video: { title, src, poster?, duration } }] } — la réponse est toujours une vidéo
-    // (sans chapitres). L'ancienne forme texte { answer (markdown), tip?, image? } reste lue si un élément n'a pas de vidéo.
-    SYMPTOMS[0].content.daily = { type: 'faq', items: [
-        { question: 'Faut-il rester au lit ?', video: { title: 'Faut-il rester au lit ?', src: DEMO_SRC, duration: 30 } },
-        { question: 'Chaud ou froid sur le dos ?', video: { title: 'Chaud ou froid sur le dos ?', src: DEMO_SRC, duration: 30 } },
-        { question: 'Comment porter une charge sans se faire mal ?', video: { title: 'Porter une charge', src: DEMO_SRC, duration: 30 } },
-        { question: 'Quel matelas choisir ?', video: { title: 'Quel matelas choisir ?', src: DEMO_SRC, duration: 30 } },
-        { question: 'Puis-je faire du sport avec un mal de dos ?', video: { title: 'Sport et mal de dos', src: DEMO_SRC, duration: 30 } },
-        { question: 'Combien de temps porter une ceinture lombaire ?', video: { title: 'La ceinture lombaire', src: DEMO_SRC, duration: 30 } },
-    ] };
+    /*
+     * Symptômes et contenu des rubriques, gérés dans le CMS (Réglages Pharma › Contenu des écrans).
+     * { key, title, sub, c1, media, evaluate, evaluateSub, solutions, solutionsSub, cats: { slot: { title, sub } },
+     *   content: { eval: { type: 'eval', bilan, quiz: { title, questions } }, solutions|what: { type: 'videos', items },
+     *              daily: { type: 'faq', items } } } — une rubrique vide n'a pas de content (l'écran affiche « bientôt »).
+     */
+    const SYMPTOMS = @json($symptoms);
 
     const $ = (id) => document.getElementById(id);
     const state = { token: null, device: null, kiosk: null, settings: null, online: navigator.onLine, lastSeen: null, mode: 'public' };
@@ -1814,9 +1709,9 @@
                      soon: 'Le questionnaire d\'évaluation arrive bientôt sur cet écran.' },
         solutions: { title: (s) => s.solutions, sub: (s) => s.solutionsSub, img: null,
                      soon: 'La sélection de solutions arrive bientôt sur cet écran.' },
-        what:      { title: () => 'C\'est quoi ?', sub: () => 'Ce qui se passe dans le corps, en quelques mots', img: null,
+        what:      { title: (s) => (s.cats && s.cats.what.title) || 'C\'est quoi ?', sub: (s) => (s.cats && s.cats.what.sub) || '', img: null,
                      soon: 'Cette explication arrive bientôt sur cet écran.' },
-        daily:     { title: () => 'Conseils au quotidien', sub: () => 'Gestes simples à la maison et au travail', img: null,
+        daily:     { title: (s) => (s.cats && s.cats.daily.title) || 'Conseils au quotidien', sub: (s) => (s.cats && s.cats.daily.sub) || '', img: null,
                      soon: 'Ces conseils arrivent bientôt sur cet écran.' },
     };
 
@@ -2741,7 +2636,7 @@
         const n = content.quiz && content.quiz.questions ? content.quiz.questions.length : 0;
         const entries = [
             { key: 'bilan', title: 'Mon bilan personnel', sub: 'Quelques questions simples sur votre douleur, pour préparer l\'échange avec le pharmacien.' },
-            { key: 'quiz', title: 'Le quiz du dos', sub: 'Testez vos connaissances et découvrez les bons réflexes au quotidien.' },
+            { key: 'quiz', title: (content.quiz && content.quiz.title) || 'Le quiz', sub: 'Testez vos connaissances et découvrez les bons réflexes au quotidien.' },
         ];
         const grid = $('ev-grid');
         grid.textContent = '';
@@ -2787,7 +2682,7 @@
         qz.sym = sym;
         qz.qs = quiz.questions;
         symVars($('view-quiz'), sym);
-        $('qz-title').textContent = 'Le quiz du dos';
+        $('qz-title').textContent = quiz.title || 'Le quiz';
         $('qz-sub').textContent = sym.title + ' · ' + qz.qs.length + ' questions';
         $('qz-prog').style.setProperty('--i', 0);
         startQuiz(false);
@@ -2827,6 +2722,17 @@
     function renderQuestion(anim) {
         const q = qz.qs[qz.cur];
         const inner = qzInner(anim);
+        // Image facultative (CMS), au-dessus de la question.
+        if (q.image) {
+            const fig = document.createElement('div');
+            fig.className = 'qz-img';
+            const im = document.createElement('img');
+            im.alt = '';
+            im.decoding = 'async';
+            im.src = q.image;
+            fig.appendChild(im);
+            inner.appendChild(fig);
+        }
         const h = document.createElement('h2');
         h.className = 'qz-q';
         h.textContent = q.q;
@@ -2925,7 +2831,7 @@
     /* Badge selon la part de bonnes réponses (5 niveaux, comme les plaques de chaîne vidéo). */
     const QZ_TIERS = [
         { min: 1, key: 'rubis', name: 'Rubis', title: 'Champion !', c: ['#FF9DB1', '#E5375A', '#9C1736'], gem: true,
-          text: 'Sans faute : vous connaissez les bons réflexes pour prendre soin de votre dos.' },
+          text: 'Sans faute : vous connaissez les bons réflexes, bravo.' },
         { min: .8, key: 'saphir', name: 'Saphir', title: 'Expert !', c: ['#A6E0FF', '#36B6FF', '#1C6FB8'], gem: true,
           text: 'Presque parfait : vous avez de très bonnes bases.' },
         { min: .6, key: 'or', name: 'Or', title: 'Bien informé !', c: ['#FFE58A', '#F7C948', '#B8862A'],

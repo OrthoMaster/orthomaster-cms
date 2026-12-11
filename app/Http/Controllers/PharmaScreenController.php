@@ -58,6 +58,9 @@ class PharmaScreenController extends Controller
                 }
             }
             sort($parts);
+            // Contenu géré dans le CMS (symptômes, vidéos, quiz, bilan) : chaque enregistrement change la version,
+            // les écrans se rechargent comme après un déploiement.
+            $parts[] = 'content:' . \App\Support\Pharma\PharmaContentService::stamp();
 
             return 'p-' . substr(md5(implode('|', $parts)), 0, 10);
         });
@@ -123,6 +126,8 @@ class PharmaScreenController extends Controller
                 'appLogoWhite' => self::asset(PharmaKioskService::APP_LOGO_WHITE),
                 'version'    => self::version(),
                 'versionLabel' => self::release()['label'],
+                // Symptômes et contenu des rubriques (CMS) : lus par l'écran au chargement.
+                'symptoms'   => app(\App\Support\Pharma\PharmaContentService::class)->screenSymptoms(),
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.
                 'devMode'    => app()->environment('local'),
                 'keyPrefix'  => \App\Models\PharmaSetting::KEY_PREFIX,

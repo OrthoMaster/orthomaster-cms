@@ -23,6 +23,7 @@ use App\Http\Controllers\DashboardEventController;
 use App\Http\Controllers\DashboardLessonController;
 use App\Http\Controllers\DashboardLessonFollowUpController;
 use App\Http\Controllers\DashboardPharmaController;
+use App\Http\Controllers\DashboardPharmaContentController;
 use App\Http\Controllers\PharmaScreenController;
 use App\Http\Controllers\SatisfactionPublicController;
 use App\Http\Controllers\DashboardReportController;
@@ -208,6 +209,32 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::post('/{board}/operator-code', 'regenerateOperatorCode')->name('.operator-code');
             Route::post('/{board}/arrange', 'arrange')->name('.arrange');
             Route::delete('/{board}/questions/{question}', 'deleteQuestion')->name('.questions.destroy');
+        });
+
+    // Contenu des écrans Pharma : symptômes, rubriques, vidéos (liens S3), quiz et bilan
+    Route::prefix('dashboard/pharma/content')
+        ->name('dashboard.pharma.content')
+        ->controller(DashboardPharmaContentController::class)
+        ->group(function () {
+            Route::get('/', 'index');
+            Route::get('/rubrics/{rubric}', 'rubric')->name('.rubric');
+            Route::put('/rubrics/{rubric}', 'updateRubric')->name('.rubric.update');
+            Route::put('/rubrics/{rubric}/bilan', 'saveBilan')->name('.rubric.bilan');
+            Route::post('/rubrics/{rubric}/quiz-import', 'importQuiz')->name('.rubric.quiz-import');
+            Route::get('/rubrics/{rubric}/videos/create', 'createVideo')->name('.videos.create');
+            Route::post('/rubrics/{rubric}/videos', 'storeVideo')->name('.videos.store');
+            Route::get('/videos/{video}/edit', 'editVideo')->name('.videos.edit');
+            Route::put('/videos/{video}', 'updateVideo')->name('.videos.update');
+            Route::delete('/videos/{video}', 'destroyVideo')->name('.videos.destroy');
+            Route::post('/videos/{video}/move', 'moveVideo')->name('.videos.move');
+            Route::get('/rubrics/{rubric}/questions/create', 'createQuestion')->name('.questions.create');
+            Route::post('/rubrics/{rubric}/questions', 'storeQuestion')->name('.questions.store');
+            Route::get('/questions/{question}/edit', 'editQuestion')->name('.questions.edit');
+            Route::put('/questions/{question}', 'updateQuestion')->name('.questions.update');
+            Route::delete('/questions/{question}', 'destroyQuestion')->name('.questions.destroy');
+            Route::post('/questions/{question}/move', 'moveQuestion')->name('.questions.move');
+            Route::get('/{symptom}', 'symptom')->name('.symptom');
+            Route::put('/{symptom}', 'updateSymptom')->name('.symptom.update');
         });
 
     // Kiosques Pharma : points de vente, accès des membres, écrans rattachés
