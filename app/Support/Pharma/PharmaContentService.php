@@ -170,41 +170,64 @@ class PharmaContentService
         return is_file($path) ? (json_decode(file_get_contents($path), true) ?: []) : [];
     }
 
-    /** Crée les symptômes absents (par clé) avec leurs rubriques et leur contenu de départ. Sans effet sur l'existant. */
-    public function seedDefaults(): void
+    /**
+     * Crée les symptômes absents (par clé) avec leurs rubriques et leur contenu de départ.
+     * Avec $fillEmpty (seeder) : crée aussi les rubriques manquantes des symptômes existants et remplit celles qui
+     * sont vides (sans vidéo, ni question, ni bilan). Ne modifie jamais un contenu déjà saisi.
+     */
+    public function seedDefaults(bool $fillEmpty = false): array
     {
-        DB::transaction(function () {
+        $done = ['symptoms' => 0, 'rubrics' => 0];
+        DB::transaction(function () use ($fillEmpty, &$done) {
             foreach ($this->defaults()['symptoms'] ?? [] as $i => $s) {
-                if (PharmaSymptom::query()->where('key', $s['key'])->exists()) {
+                $symptom = PharmaSymptom::query()->where('key', $s['key'])->first();
+                if ($symptom && !$fillEmpty) {
                     continue;
                 }
-                $symptom = PharmaSymptom::create([
-                    'key' => $s['key'], 'position' => $i, 'title' => $s['title'],
-                    'subtitle' => $s['subtitle'] ?? null, 'color' => $s['color'],
-                ]);
+                if (!$symptom) {
+                    $symptom = PharmaSymptom::create([
+                        'key' => $s['key'], 'position' => $i, 'title' => $s['title'],
+                        'subtitle' => $s['subtitle'] ?? null, 'color' => $s['color'],
+                    ]);
+                    $done['symptoms']++;
+                }
                 foreach (PharmaRubric::SLOTS as $slot => $type) {
                     $d = $s['rubrics'][$slot] ?? [];
-                    $rubric = $symptom->rubrics()->create([
-                        'slot' => $slot, 'type' => $type, 'title' => $d['title'] ?? $slot,
-                        'subtitle' => $d['subtitle'] ?? null, 'quiz_title' => $d['quiz_title'] ?? null,
-                        'bilan' => $d['bilan'] ?? null,
-                    ]);
+                    $rubric = $symptom->rubrics()->where('slot', $slot)->first();
+                    if (!$rubric) {
+                        $rubric = $symptom->rubrics()->create([
+                            'slot' => $slot, 'type' => $type, 'title' => $d['title'] ?? $slot,
+                            'subtitle' => $d['subtitle'] ?? null, 'quiz_title' => $d['quiz_title'] ?? null,
+                        ]);
+                    } elseif ($rubric->videos()->exists() || $rubric->questions()->exists() || $rubric->bilan) {
+                        continue;
+                    }
+                    $filled = false;
+                    if (!empty($d['bilan'])) {
+                        $rubric->update(['bilan' => $d['bilan'], 'quiz_title' => $rubric->quiz_title ?: ($d['quiz_title'] ?? null)]);
+                        $filled = true;
+                    }
                     foreach ($d['items'] ?? [] as $k => $v) {
                         $rubric->videos()->create([
                             'position' => $k, 'title' => $v['title'], 'url' => $v['url'],
                             'duration' => $v['duration'] ?? null, 'chapters' => $v['chapters'] ?? null,
                         ]);
+                        $filled = true;
                     }
                     foreach ($d['quiz'] ?? [] as $k => $q) {
                         $rubric->questions()->create([
                             'position' => $k, 'question' => $q['question'], 'image' => $q['image'] ?? null,
                             'answers' => $q['answers'], 'correct' => $q['correct'], 'explanation' => $q['explanation'] ?? null,
                         ]);
+                        $filled = true;
                     }
+                    $done['rubrics'] += $filled ? 1 : 0;
                 }
             }
         });
         $this->touch();
+
+        return $done;
     }
 
     /* ===================== MISE À JOUR DES ÉCRANS ===================== */
