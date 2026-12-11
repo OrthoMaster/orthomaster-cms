@@ -407,6 +407,36 @@
         .fq-big svg { width: 3rem; height: 3rem; }
         .fq-big:active { transform: scale(.94); }
         .fq-player.playing .fq-big { opacity: 0; transform: scale(.8); pointer-events: none; }
+        /* Compte à rebours avant la lecture automatique (3 s) : un anneau se remplit autour du bouton, qui palpite. */
+        .fq-big .fq-ring, .fq-end .go .fq-ring { position: absolute; left: -.55rem; top: -.55rem; width: calc(100% + 1.1rem); height: calc(100% + 1.1rem); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
+        .fq-big .ic { display: flex; }
+        .fq-ring circle { fill: none; stroke-width: 3.5; }
+        .fq-ring .tr { stroke: rgba(255, 255, 255, .18); }
+        .fq-ring .pg { stroke: var(--p); stroke-linecap: round; stroke-dasharray: 295.3; stroke-dashoffset: 295.3; }
+        .fq-player:not(.counting) .fq-big .fq-ring { display: none; }
+        .fq-player.counting .fq-big .fq-ring .pg { animation: fq-ring 3s linear forwards; }
+        .fq-player.counting .fq-big { animation: fq-pulse 1s ease-in-out infinite; }
+        @keyframes fq-ring { to { stroke-dashoffset: 0; } }
+        @keyframes fq-pulse { 50% { transform: scale(1.06); } }
+        /* Fin de vidéo : « À suivre », comme sur YouTube — la question suivante, un bouton qui se remplit en 3 s, Annuler. */
+        .fq-end { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; padding: 1.5rem;
+            background: rgba(8, 22, 38, .86); text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+        .fq-player.ending .fq-end { opacity: 1; pointer-events: auto; }
+        .fq-player.ending .fq-big, .fq-player.ending .fq-bar { opacity: 0; pointer-events: none; }
+        .fq-end small { color: var(--p); font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .fq-end b { max-width: 30rem; color: #FFFFFF; font-size: 1.35rem; line-height: 1.3; font-weight: 700; }
+        .fq-end .go { position: relative; width: 5.4rem; height: 5.4rem; margin: .4rem 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%;
+            background: var(--p); color: var(--on-color); }
+        .fq-end .go > svg:not(.fq-ring) { width: 3rem; height: 3rem; }
+        .fq-player.ending .fq-end .fq-ring .pg { animation: fq-ring 3s linear forwards; }
+        .fq-end .cancel { border: 0; background: transparent; color: var(--text-2); font-size: .95rem; font-weight: 700; padding: .5rem 1rem; }
+        .fq-end .cancel:active { color: var(--text); }
+        /* Lecture automatique refusée avec le son (règle des navigateurs) : la vidéo part en muet, ce bouton remet le son. */
+        .fq-unmute { position: absolute; top: .8rem; right: .8rem; z-index: 2; display: none; align-items: center; gap: .5rem; padding: .5rem .9rem .5rem .7rem; border: 0; border-radius: 999px;
+            background: rgba(14, 40, 65, .88); color: #FFFFFF; font-size: .9rem; font-weight: 700; }
+        .fq-unmute svg { width: 1.3rem; height: 1.3rem; }
+        .fq-player.muted-auto .fq-unmute { display: inline-flex; }
+        @media (prefers-reduced-motion: reduce) { .fq-player.counting .fq-big { animation: none; } }
         .fq-bar { position: absolute; left: .8rem; right: .8rem; bottom: .8rem; z-index: 2; display: flex; align-items: center; gap: .7rem; padding: .4rem .5rem; border-radius: 999px;
             background: rgba(14, 40, 65, .88); color: #FFFFFF; transition: opacity .3s, transform .3s; }
         .fq-player.playing .fq-bar { opacity: 0; transform: translateY(.6rem); pointer-events: none; }
@@ -2400,7 +2430,7 @@
      * Contenu { type: 'faq', items: [{ question, answer (markdown), tip?, image?, video? }] }.
      * La première question est ouverte d'entrée ; toucher une question, ou glisser sur la carte, en change.
      */
-    const faq = { anim: false, fromEl: null, seq: 0, sym: null, label: '', items: [], cur: 0 };
+    const faq = { timer: null, forceMute: false, anim: false, fromEl: null, seq: 0, sym: null, label: '', items: [], cur: 0 };
 
     function openFaq(content, sym, label, fromEl) {
         if (faq.anim || vd.anim) return;
@@ -2448,11 +2478,23 @@
     };
 
     /** Lecteur de la réponse : pas de lecture automatique ; commandes en pause ; glisser sur la barre ne change pas de question. */
-    function faqPlayer(v) {
+    const FQ_RING = '<svg class="fq-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="47"/><circle class="pg" cx="50" cy="50" r="47"/></svg>';
+    const FQ_WAIT_MS = 3000;
+    function faqClearTimer() { clearTimeout(faq.timer); faq.timer = null; }
+
+    /**
+     * Lecteur de la réponse. mode 'countdown' : lecture automatique après 3 s (anneau autour du bouton), sauf si l'on
+     * touche avant ; 'now' : lecture tout de suite (enchaînement depuis la vidéo précédente). En fin de vidéo, la
+     * question suivante est lancée après 3 s (« À suivre »), sauf Annuler ; rien après la dernière.
+     */
+    function faqPlayer(v, mode, next) {
         const box = document.createElement('div');
         box.className = 'fq-player';
         box.innerHTML = '<video playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>'
-            + '<button type="button" class="fq-big" aria-label="Lecture"></button>'
+            + '<button type="button" class="fq-big" aria-label="Lecture"><span class="ic"></span>' + FQ_RING + '</button>'
+            + '<button type="button" class="fq-unmute">' + VD_ICON.muted + 'Activer le son</button>'
+            + '<div class="fq-end"><small>À suivre</small><b></b><button type="button" class="go" aria-label="Lire maintenant">' + FQ_RING + VL_PLAY + '</button>'
+            + '<button type="button" class="cancel">Annuler</button></div>'
             + '<div class="fq-bar"><button type="button" class="pp" aria-label="Lecture / pause"></button><span class="fq-time cur">0:00</span>'
             + '<div class="fq-track"><div class="rail"><div class="fill"></div></div><div class="knob"></div></div>'
             + '<span class="fq-time dur"></span><button type="button" class="mute" aria-label="Son"></button>'
@@ -2465,7 +2507,9 @@
         const paint = () => {
             const playing = !video.paused && !video.ended;
             box.classList.toggle('playing', playing);
-            big.innerHTML = video.ended ? FQ_ICON.replay : VL_PLAY;
+            const ic = video.ended ? 'replay' : 'play';
+            if (big.dataset.ic !== ic) { big.dataset.ic = ic; big.querySelector('.ic').innerHTML = ic === 'replay' ? FQ_ICON.replay : VL_PLAY; }
+            box.classList.toggle('muted-auto', video.muted && box.dataset.autoMuted === '1');
             pp.innerHTML = playing ? FQ_ICON.pause : VD_ICON.play;
             mute.innerHTML = video.muted ? VD_ICON.muted : VD_ICON.sound;
             const d = dur(), r = d ? Math.min(1, video.currentTime / d) : 0;
@@ -2474,12 +2518,42 @@
             box.querySelector('.cur').textContent = fmtTime(video.currentTime);
             box.querySelector('.dur').textContent = fmtTime(d);
         };
-        const toggle = () => { if (video.paused || video.ended) { if (video.ended) video.currentTime = 0; video.play().catch(paint); } else video.pause(); };
+        const stopWait = () => { faqClearTimer(); box.classList.remove('counting', 'ending'); };
+        // Lecture : avec le son si le navigateur l'accepte ; sinon en muet, avec « Activer le son ».
+        const start = () => {
+            stopWait();
+            if (faq.forceMute) video.muted = true;
+            video.play().catch(() => {
+                video.muted = true;
+                box.dataset.autoMuted = '1';
+                faq.forceMute = true;
+                video.play().catch(paint);
+            });
+        };
+        const toggle = () => {
+            stopWait();
+            if (video.paused || video.ended) { if (video.ended) video.currentTime = 0; video.play().catch(paint); } else video.pause();
+        };
         ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'volumechange'].forEach((e) => video.addEventListener(e, paint));
+        if (next) box.querySelector('.fq-end b').textContent = next.question || '';
+        video.addEventListener('ended', () => {
+            if (!next || currentView !== 'faq' || !document.body.contains(box)) return;
+            box.classList.add('ending');
+            faqClearTimer();
+            faq.timer = setTimeout(() => { if (currentView === 'faq' && document.body.contains(box)) faqGo(faq.cur + 1, 'now'); }, FQ_WAIT_MS);
+        });
+        box.querySelector('.fq-end .go').addEventListener('click', () => { stopWait(); faqGo(faq.cur + 1, 'now'); });
+        box.querySelector('.fq-end .cancel').addEventListener('click', () => { stopWait(); paint(); });
+        box.querySelector('.fq-unmute').addEventListener('click', () => {
+            video.muted = false;
+            faq.forceMute = false;
+            delete box.dataset.autoMuted;
+            paint();
+        });
         big.addEventListener('click', toggle);
         pp.addEventListener('click', toggle);
         video.addEventListener('click', toggle);
-        mute.addEventListener('click', () => { video.muted = !video.muted; });
+        mute.addEventListener('click', () => { video.muted = !video.muted; if (!video.muted) { faq.forceMute = false; delete box.dataset.autoMuted; } });
         // Barre : ne pas déclencher le glissement « question suivante » de la carte.
         box.querySelector('.fq-bar').addEventListener('pointerdown', (e) => e.stopPropagation());
         let seeking = false;
@@ -2490,6 +2564,7 @@
         track.addEventListener('pointercancel', () => { seeking = false; });
         box.querySelector('.exp').addEventListener('click', () => {
             if (faq.anim || vd.anim) return;
+            stopWait();
             const t = video.currentTime;
             video.pause();
             openVideo({ title: v.title, src: v.src, poster: v.poster }, faq.sym, faq.label, box, 'faq');
@@ -2500,13 +2575,20 @@
             }
         });
         paint();
+        if (mode === 'now') requestAnimationFrame(start);
+        else if (mode === 'countdown') {
+            box.classList.add('counting');
+            faqClearTimer();
+            faq.timer = setTimeout(() => { if (currentView === 'faq' && document.body.contains(box) && box.classList.contains('counting')) start(); }, FQ_WAIT_MS);
+        }
         return box;
     }
     function faqStopVideos(root) {
+        faqClearTimer();
         (root || $('fq-card')).querySelectorAll('.fq-player video').forEach((v) => { v.pause(); });
     }
 
-    function faqBody(i) {
+    function faqBody(i, mode) {
         const item = faq.items[i];
         const body = document.createElement('div');
         body.className = 'fq-body';
@@ -2519,7 +2601,7 @@
         // Réponse en vidéo (le cas normal) : question puis lecteur, sans chapitres.
         if (item.video && item.video.src && !item.answer) {
             body.classList.add('vid');
-            body.append(kick, h, faqPlayer(item.video));
+            body.append(kick, h, faqPlayer(item.video, mode || 'countdown', faq.items[i + 1]));
             return body;
         }
         const text = document.createElement('div');
@@ -2563,7 +2645,7 @@
         }
     }
 
-    function faqGo(i) {
+    function faqGo(i, mode) {
         if (i < 0 || i >= faq.items.length || i === faq.cur) return;
         const dir = i > faq.cur ? 'next' : 'prev';
         faq.cur = i;
@@ -2571,7 +2653,7 @@
         card.querySelectorAll('.fq-body.out-next, .fq-body.out-prev').forEach((el) => el.remove());
         const old = card.querySelector('.fq-body');
         if (old) faqStopVideos(old);
-        const body = faqBody(i);
+        const body = faqBody(i, mode);
         if (!reducedMotion()) body.classList.add('in-' + dir);
         if (old) {
             if (reducedMotion()) old.remove();
