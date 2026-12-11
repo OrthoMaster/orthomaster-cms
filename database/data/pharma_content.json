@@ -1,5 +1,5 @@
 {
-  "_note": "Contenu de départ des écrans Pharma (symptômes et rubriques), chargé par la migration du 11/12/2026. Le contenu de « Mal de dos » est une démonstration (vidéo de test, bilan et quiz à faire valider par un professionnel de santé).",
+  "_note": "Contenu de départ des écrans Pharma (symptômes et rubriques), chargé par la migration du 11/12/2026 et par PharmaContentSeeder. Démonstrations : vidéos de « Mal de dos » (vidéo de test), bilans et quiz des six symptômes — à faire valider par un professionnel de santé.",
   "symptoms": [
     {
       "key": "dos",
@@ -346,9 +346,213 @@
         "eval": {
           "title": "J'évalue ma tendinite",
           "subtitle": "Quelle articulation, quels gestes réveillent la douleur",
-          "quiz_title": null,
-          "bilan": null,
-          "quiz": []
+          "quiz_title": "Le quiz des tendons",
+          "bilan": {
+            "questions": [
+              {
+                "id": "zone",
+                "type": "single",
+                "q": "Où avez-vous mal ?",
+                "short": "Zone",
+                "options": [
+                  {
+                    "label": "Épaule"
+                  },
+                  {
+                    "label": "Coude"
+                  },
+                  {
+                    "label": "Poignet ou main"
+                  },
+                  {
+                    "label": "Genou"
+                  },
+                  {
+                    "label": "Talon (tendon d'Achille)"
+                  }
+                ]
+              },
+              {
+                "id": "since",
+                "type": "single",
+                "q": "Depuis quand avez-vous mal ?",
+                "short": "Depuis",
+                "options": [
+                  {
+                    "label": "Moins d'une semaine"
+                  },
+                  {
+                    "label": "1 à 6 semaines"
+                  },
+                  {
+                    "label": "Plus de 6 semaines",
+                    "flag": "warn",
+                    "note": "Douleur présente depuis plus de 6 semaines"
+                  }
+                ]
+              },
+              {
+                "id": "start",
+                "type": "single",
+                "q": "Comment la douleur est-elle apparue ?",
+                "short": "Apparition",
+                "options": [
+                  {
+                    "label": "Après des gestes répétés (sport, travail, bricolage)"
+                  },
+                  {
+                    "label": "Après une reprise ou une hausse d'activité"
+                  },
+                  {
+                    "label": "Après un choc, une chute ou un « claquement »",
+                    "flag": "doctor",
+                    "note": "Douleur apparue après un choc, une chute ou un claquement"
+                  },
+                  {
+                    "label": "Je ne sais pas"
+                  }
+                ]
+              },
+              {
+                "id": "pain",
+                "type": "scale",
+                "q": "Quelle est l'intensité de la douleur ?",
+                "sub": "0 : pas de douleur · 10 : la pire douleur imaginable",
+                "short": "Intensité",
+                "flagFrom": 7,
+                "flag": "warn",
+                "note": "Douleur intense ({n}/10)"
+              },
+              {
+                "id": "signs",
+                "type": "multi",
+                "q": "Avez-vous aussi l'un de ces signes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Autres signes",
+                "options": [
+                  {
+                    "label": "Zone très gonflée, rouge et chaude",
+                    "flag": "doctor",
+                    "note": "Zone très gonflée, rouge et chaude"
+                  },
+                  {
+                    "label": "Fièvre",
+                    "flag": "doctor",
+                    "note": "Fièvre associée"
+                  },
+                  {
+                    "label": "Impossible de bouger ou de s'appuyer",
+                    "flag": "doctor",
+                    "note": "Impossible de bouger l'articulation ou de s'appuyer dessus"
+                  },
+                  {
+                    "label": "Fourmillements ou perte de force",
+                    "flag": "doctor",
+                    "note": "Fourmillements ou perte de force"
+                  },
+                  {
+                    "label": "Douleur la nuit, même au repos",
+                    "flag": "warn",
+                    "note": "Douleur la nuit, même au repos"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "antibio",
+                "type": "single",
+                "q": "Prenez-vous, ou avez-vous pris récemment, un antibiotique de la famille des fluoroquinolones ?",
+                "sub": "Leur nom se termine souvent par « -floxacine ».",
+                "short": "Antibiotique récent",
+                "options": [
+                  {
+                    "label": "Oui",
+                    "flag": "doctor",
+                    "note": "Antibiotique de la famille des fluoroquinolones, en cours ou récent"
+                  },
+                  {
+                    "label": "Non"
+                  },
+                  {
+                    "label": "Je ne sais pas",
+                    "flag": "warn",
+                    "note": "Traitement antibiotique récent à vérifier avec le pharmacien"
+                  }
+                ]
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Qu'est-ce qu'une tendinite ?",
+              "answers": [
+                "Une fracture de l'os",
+                "Une souffrance du tendon, qui relie le muscle à l'os",
+                "Une maladie du sang",
+                "Une entorse"
+              ],
+              "correct": 1,
+              "explanation": "Le tendon transmet la force du muscle à l'os. Trop sollicité, il devient douloureux."
+            },
+            {
+              "question": "Quelle est la cause la plus fréquente ?",
+              "answers": [
+                "Le froid",
+                "Un manque de sommeil",
+                "Les gestes répétés ou une reprise trop rapide",
+                "Boire trop d'eau"
+              ],
+              "correct": 2,
+              "explanation": "Les mouvements répétés et les efforts mal préparés surchargent le tendon : échauffement et progressivité sont de bons réflexes."
+            },
+            {
+              "question": "En cas de tendinite, que faut-il faire en priorité ?",
+              "answers": [
+                "Mettre le tendon au repos relatif",
+                "Continuer le sport comme avant",
+                "Masser fort le tendon",
+                "Tout immobiliser plusieurs semaines"
+              ],
+              "correct": 0,
+              "explanation": "Réduire les gestes qui font mal soulage le tendon, sans l'immobiliser complètement : des mouvements doux restent utiles."
+            },
+            {
+              "question": "Le froid sur une tendinite récente…",
+              "answers": [
+                "Est à éviter",
+                "Doit être posé directement sur la peau",
+                "Doit rester toute la nuit",
+                "Peut soulager la douleur"
+              ],
+              "correct": 3,
+              "explanation": "Une poche de froid enveloppée dans un linge, 15 à 20 minutes, calme la douleur. Jamais de glace directement sur la peau."
+            },
+            {
+              "question": "Une orthèse (bracelet, coudière, chevillère…) sert à…",
+              "answers": [
+                "Guérir en une nuit",
+                "Soulager le tendon pendant l'effort",
+                "Remplacer toute pause",
+                "Rien du tout"
+              ],
+              "correct": 1,
+              "explanation": "Bien choisie et bien portée, elle répartit les contraintes et soulage le tendon pendant l'activité. Le pharmacien conseille la bonne taille."
+            },
+            {
+              "question": "Quel signe doit faire consulter rapidement ?",
+              "answers": [
+                "Une légère gêne en fin de journée",
+                "Des courbatures après le sport",
+                "Une raideur le matin qui passe vite",
+                "Un claquement suivi d'une impossibilité de bouger"
+              ],
+              "correct": 3,
+              "explanation": "Un claquement brutal peut signaler une rupture du tendon : il faut consulter sans attendre."
+            }
+          ]
         },
         "solutions": {
           "title": "Les solutions des tendinites",
@@ -376,9 +580,217 @@
         "eval": {
           "title": "J'évalue mon arthrose",
           "subtitle": "Raideur, douleur, gêne au quotidien",
-          "quiz_title": null,
-          "bilan": null,
-          "quiz": []
+          "quiz_title": "Le quiz de l'arthrose",
+          "bilan": {
+            "questions": [
+              {
+                "id": "zone",
+                "type": "single",
+                "q": "Quelle articulation vous fait mal ?",
+                "short": "Zone",
+                "options": [
+                  {
+                    "label": "Genou"
+                  },
+                  {
+                    "label": "Hanche"
+                  },
+                  {
+                    "label": "Mains ou doigts"
+                  },
+                  {
+                    "label": "Autre articulation"
+                  }
+                ]
+              },
+              {
+                "id": "when",
+                "type": "single",
+                "q": "Quand la douleur est-elle la plus forte ?",
+                "short": "Moment",
+                "options": [
+                  {
+                    "label": "Quand je bouge ou que je marche"
+                  },
+                  {
+                    "label": "Au réveil, quelques minutes"
+                  },
+                  {
+                    "label": "La nuit, même au repos",
+                    "flag": "warn",
+                    "note": "Douleur la nuit, même au repos"
+                  },
+                  {
+                    "label": "Tout le temps",
+                    "flag": "warn",
+                    "note": "Douleur présente en permanence"
+                  }
+                ]
+              },
+              {
+                "id": "stiff",
+                "type": "single",
+                "q": "Le matin, combien de temps dure la raideur ?",
+                "short": "Raideur du matin",
+                "options": [
+                  {
+                    "label": "Pas de raideur"
+                  },
+                  {
+                    "label": "Moins de 30 minutes"
+                  },
+                  {
+                    "label": "Plus de 30 minutes",
+                    "flag": "warn",
+                    "note": "Raideur du matin de plus de 30 minutes"
+                  }
+                ]
+              },
+              {
+                "id": "pain",
+                "type": "scale",
+                "q": "Quelle est l'intensité de la douleur ?",
+                "sub": "0 : pas de douleur · 10 : la pire douleur imaginable",
+                "short": "Intensité",
+                "flagFrom": 7,
+                "flag": "warn",
+                "note": "Douleur intense ({n}/10)"
+              },
+              {
+                "id": "signs",
+                "type": "multi",
+                "q": "Avez-vous aussi l'un de ces signes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Autres signes",
+                "options": [
+                  {
+                    "label": "Articulation gonflée, rouge et chaude",
+                    "flag": "doctor",
+                    "note": "Articulation gonflée, rouge et chaude"
+                  },
+                  {
+                    "label": "Fièvre",
+                    "flag": "doctor",
+                    "note": "Fièvre associée"
+                  },
+                  {
+                    "label": "Douleur apparue brutalement",
+                    "flag": "doctor",
+                    "note": "Douleur apparue brutalement"
+                  },
+                  {
+                    "label": "Le genou se bloque ou se dérobe",
+                    "flag": "warn",
+                    "note": "Genou qui se bloque ou se dérobe"
+                  },
+                  {
+                    "label": "Plusieurs articulations douloureuses en même temps",
+                    "flag": "warn",
+                    "note": "Plusieurs articulations douloureuses en même temps"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "daily",
+                "type": "single",
+                "q": "La douleur vous gêne-t-elle au quotidien ?",
+                "short": "Gêne au quotidien",
+                "options": [
+                  {
+                    "label": "Peu"
+                  },
+                  {
+                    "label": "Pour certaines activités (marche, escaliers…)"
+                  },
+                  {
+                    "label": "Beaucoup : je limite mes sorties",
+                    "flag": "warn",
+                    "note": "Douleur qui limite beaucoup les activités du quotidien"
+                  }
+                ]
+              },
+              {
+                "id": "age",
+                "type": "single",
+                "q": "Quel âge avez-vous ?",
+                "short": "Âge",
+                "options": [
+                  {
+                    "label": "Moins de 45 ans",
+                    "flag": "warn",
+                    "note": "Douleur articulaire avant 45 ans"
+                  },
+                  {
+                    "label": "45 à 65 ans"
+                  },
+                  {
+                    "label": "Plus de 65 ans"
+                  }
+                ]
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "L'arthrose, c'est…",
+              "answers": [
+                "Une infection de l'os",
+                "L'usure du cartilage des articulations",
+                "Une maladie du muscle",
+                "Un problème de circulation"
+              ],
+              "correct": 1,
+              "explanation": "Le cartilage qui recouvre le bout des os s'abîme peu à peu : l'articulation devient douloureuse et raide."
+            },
+            {
+              "question": "Avec de l'arthrose, il vaut mieux…",
+              "answers": [
+                "Ne plus bouger",
+                "Rester au lit les jours de douleur",
+                "Bouger régulièrement, en douceur",
+                "Faire du sport intense"
+              ],
+              "correct": 2,
+              "explanation": "Une activité adaptée (marche, vélo, natation) entretient l'articulation et les muscles qui la protègent."
+            },
+            {
+              "question": "Quel facteur aggrave l'arthrose du genou ?",
+              "answers": [
+                "Le surpoids",
+                "Boire de l'eau",
+                "Dormir 8 heures",
+                "Marcher sur terrain plat"
+              ],
+              "correct": 0,
+              "explanation": "Chaque kilo en plus augmente la charge sur le genou : perdre un peu de poids soulage souvent la douleur."
+            },
+            {
+              "question": "En poussée (articulation gonflée et chaude), qu'est-ce qui soulage le plus souvent ?",
+              "answers": [
+                "Une chaleur intense",
+                "Un massage appuyé",
+                "Plus d'exercice",
+                "Du froid"
+              ],
+              "correct": 3,
+              "explanation": "En poussée, le froid calme l'inflammation. En dehors des poussées, la chaleur détend et soulage la raideur."
+            },
+            {
+              "question": "Une genouillère pour l'arthrose sert à…",
+              "answers": [
+                "Réparer le cartilage",
+                "Soutenir et stabiliser le genou pendant l'effort",
+                "Remplacer l'activité physique",
+                "Rien"
+              ],
+              "correct": 1,
+              "explanation": "Elle soulage et rassure pendant la marche ou l'effort. Le pharmacien aide à choisir le modèle et la taille."
+            }
+          ]
         },
         "solutions": {
           "title": "Les solutions de l'arthrose",
@@ -406,9 +818,190 @@
         "eval": {
           "title": "J'évalue mon hallux valgus",
           "subtitle": "Douleur, frottement, gêne dans la chaussure",
-          "quiz_title": null,
-          "bilan": null,
-          "quiz": []
+          "quiz_title": "Le quiz du pied",
+          "bilan": {
+            "questions": [
+              {
+                "id": "side",
+                "type": "single",
+                "q": "Quel pied est concerné ?",
+                "short": "Pied",
+                "options": [
+                  {
+                    "label": "Pied droit"
+                  },
+                  {
+                    "label": "Pied gauche"
+                  },
+                  {
+                    "label": "Les deux pieds"
+                  }
+                ]
+              },
+              {
+                "id": "bump",
+                "type": "single",
+                "q": "La bosse à la base du gros orteil est-elle douloureuse ?",
+                "short": "Douleur de la bosse",
+                "options": [
+                  {
+                    "label": "Non"
+                  },
+                  {
+                    "label": "Oui, dans les chaussures"
+                  },
+                  {
+                    "label": "Oui, même pieds nus",
+                    "flag": "warn",
+                    "note": "Bosse douloureuse même pieds nus"
+                  }
+                ]
+              },
+              {
+                "id": "toe",
+                "type": "single",
+                "q": "Le gros orteil chevauche-t-il le deuxième orteil ?",
+                "short": "Gros orteil",
+                "options": [
+                  {
+                    "label": "Non"
+                  },
+                  {
+                    "label": "Il le touche"
+                  },
+                  {
+                    "label": "Oui, il passe dessus ou dessous",
+                    "flag": "warn",
+                    "note": "Gros orteil qui chevauche le deuxième orteil"
+                  }
+                ]
+              },
+              {
+                "id": "pain",
+                "type": "scale",
+                "q": "Quelle est l'intensité de la douleur ?",
+                "sub": "0 : pas de douleur · 10 : la pire douleur imaginable",
+                "short": "Intensité",
+                "flagFrom": 7,
+                "flag": "warn",
+                "note": "Douleur intense ({n}/10)"
+              },
+              {
+                "id": "signs",
+                "type": "multi",
+                "q": "Avez-vous aussi l'un de ces signes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Autres signes",
+                "options": [
+                  {
+                    "label": "Bosse rouge, chaude et gonflée",
+                    "flag": "doctor",
+                    "note": "Bosse rouge, chaude et gonflée"
+                  },
+                  {
+                    "label": "Plaie ou ampoule qui ne cicatrise pas",
+                    "flag": "doctor",
+                    "note": "Plaie ou ampoule du pied qui ne cicatrise pas"
+                  },
+                  {
+                    "label": "Douleur brutale et intense du gros orteil",
+                    "flag": "doctor",
+                    "note": "Douleur brutale et intense du gros orteil"
+                  },
+                  {
+                    "label": "Cors ou durillons douloureux",
+                    "flag": "warn",
+                    "note": "Cors ou durillons douloureux"
+                  },
+                  {
+                    "label": "Diabète ou mauvaise circulation dans les pieds",
+                    "flag": "warn",
+                    "note": "Diabète ou mauvaise circulation dans les pieds"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "shoes",
+                "type": "single",
+                "q": "Trouvez-vous encore des chaussures confortables ?",
+                "short": "Chaussures",
+                "options": [
+                  {
+                    "label": "Oui"
+                  },
+                  {
+                    "label": "Difficilement"
+                  },
+                  {
+                    "label": "Non, je ne peux plus me chausser",
+                    "flag": "warn",
+                    "note": "Difficulté à se chausser"
+                  }
+                ]
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "L'hallux valgus, c'est…",
+              "answers": [
+                "Une verrue sous le pied",
+                "Une fracture du pied",
+                "Une déviation du gros orteil vers les autres orteils",
+                "Une entorse"
+              ],
+              "correct": 2,
+              "explanation": "Le gros orteil se dévie vers les autres orteils et une bosse, l'« oignon », apparaît à sa base."
+            },
+            {
+              "question": "Qu'est-ce qui aggrave la gêne ?",
+              "answers": [
+                "Les chaussures étroites et à talons hauts",
+                "Marcher pieds nus sur le sable",
+                "Les chaussettes en coton",
+                "Les semelles souples"
+              ],
+              "correct": 0,
+              "explanation": "Une pointe étroite et des talons hauts appuient sur la bosse et poussent l'orteil : préférez des chaussures larges à l'avant."
+            },
+            {
+              "question": "Qui est le plus souvent touché ?",
+              "answers": [
+                "Les enfants",
+                "Les femmes",
+                "Les sportifs uniquement",
+                "Personne en particulier"
+              ],
+              "correct": 1,
+              "explanation": "L'hallux valgus touche surtout les femmes, avec une part d'hérédité ; les chaussures étroites aggravent la déformation."
+            },
+            {
+              "question": "Une protection d'oignon ou un séparateur d'orteils permet…",
+              "answers": [
+                "De corriger l'os pour toujours",
+                "D'éviter toute opération",
+                "Rien du tout",
+                "De soulager les frottements et la douleur"
+              ],
+              "correct": 3,
+              "explanation": "Ces aides soulagent au quotidien, sans corriger l'os : seule la chirurgie corrige la déformation."
+            },
+            {
+              "question": "Quand parler de chirurgie avec un médecin ?",
+              "answers": [
+                "Dès la première bosse",
+                "Quand la douleur gêne malgré des chaussures adaptées",
+                "Jamais",
+                "Seulement après 80 ans"
+              ],
+              "correct": 1,
+              "explanation": "L'opération se discute quand la douleur ou la gêne persistent malgré des chaussures et des aides adaptées."
+            }
+          ]
         },
         "solutions": {
           "title": "Les solutions de l'hallux valgus",
@@ -436,9 +1029,213 @@
         "eval": {
           "title": "J'évalue mon entorse",
           "subtitle": "Gonflement, appui, circonstances de la blessure",
-          "quiz_title": null,
-          "bilan": null,
-          "quiz": []
+          "quiz_title": "Le quiz de l'entorse",
+          "bilan": {
+            "questions": [
+              {
+                "id": "zone",
+                "type": "single",
+                "q": "Quelle articulation est touchée ?",
+                "short": "Zone",
+                "options": [
+                  {
+                    "label": "Cheville"
+                  },
+                  {
+                    "label": "Genou"
+                  },
+                  {
+                    "label": "Poignet"
+                  },
+                  {
+                    "label": "Doigt"
+                  }
+                ]
+              },
+              {
+                "id": "when",
+                "type": "single",
+                "q": "Quand est-ce arrivé ?",
+                "short": "Quand",
+                "options": [
+                  {
+                    "label": "Aujourd'hui"
+                  },
+                  {
+                    "label": "Il y a 2 à 7 jours"
+                  },
+                  {
+                    "label": "Il y a plus d'une semaine",
+                    "flag": "warn",
+                    "note": "Douleur toujours présente plus d'une semaine après"
+                  }
+                ]
+              },
+              {
+                "id": "load",
+                "type": "single",
+                "q": "Pouvez-vous vous appuyer dessus et faire 4 pas ?",
+                "sub": "Pour une cheville ou un genou.",
+                "short": "Appui",
+                "options": [
+                  {
+                    "label": "Oui, sans trop de mal"
+                  },
+                  {
+                    "label": "Oui, mais en boitant beaucoup",
+                    "flag": "warn",
+                    "note": "Appui difficile, boiterie importante"
+                  },
+                  {
+                    "label": "Non, impossible",
+                    "flag": "doctor",
+                    "note": "Impossible de s'appuyer pour faire 4 pas"
+                  },
+                  {
+                    "label": "Pas concerné (poignet, doigt)"
+                  }
+                ]
+              },
+              {
+                "id": "crack",
+                "type": "single",
+                "q": "Avez-vous entendu un craquement au moment de l'accident ?",
+                "short": "Craquement",
+                "options": [
+                  {
+                    "label": "Non"
+                  },
+                  {
+                    "label": "Oui",
+                    "flag": "warn",
+                    "note": "Craquement entendu au moment de l'accident"
+                  },
+                  {
+                    "label": "Je ne sais pas"
+                  }
+                ]
+              },
+              {
+                "id": "pain",
+                "type": "scale",
+                "q": "Quelle est l'intensité de la douleur ?",
+                "sub": "0 : pas de douleur · 10 : la pire douleur imaginable",
+                "short": "Intensité",
+                "flagFrom": 7,
+                "flag": "warn",
+                "note": "Douleur intense ({n}/10)"
+              },
+              {
+                "id": "signs",
+                "type": "multi",
+                "q": "Avez-vous aussi l'un de ces signes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Autres signes",
+                "options": [
+                  {
+                    "label": "Douleur en appuyant sur l'os",
+                    "flag": "doctor",
+                    "note": "Douleur en appuyant sur l'os"
+                  },
+                  {
+                    "label": "Gonflement très important ou grand bleu",
+                    "flag": "warn",
+                    "note": "Gonflement très important ou grand bleu"
+                  },
+                  {
+                    "label": "Articulation déformée",
+                    "flag": "urgent",
+                    "note": "Articulation déformée"
+                  },
+                  {
+                    "label": "Pied, main ou doigts froids, pâles ou engourdis",
+                    "flag": "urgent",
+                    "note": "Extrémité froide, pâle ou engourdie"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "again",
+                "type": "single",
+                "q": "Vous êtes-vous déjà tordu cette articulation ?",
+                "short": "Déjà arrivé",
+                "options": [
+                  {
+                    "label": "Non"
+                  },
+                  {
+                    "label": "Une fois"
+                  },
+                  {
+                    "label": "Plusieurs fois",
+                    "flag": "warn",
+                    "note": "Entorses à répétition"
+                  }
+                ]
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Une entorse, c'est…",
+              "answers": [
+                "Une fracture",
+                "Une tendinite",
+                "Une lésion d'un ligament",
+                "Un muscle froissé"
+              ],
+              "correct": 2,
+              "explanation": "Les ligaments tiennent l'articulation : lors d'un faux mouvement, ils sont étirés ou déchirés."
+            },
+            {
+              "question": "Juste après une entorse de la cheville, le bon réflexe est de…",
+              "answers": [
+                "Masser fort la cheville",
+                "Glacer, surélever et soulager l'appui",
+                "Courir pour « chauffer »",
+                "Prendre un bain très chaud"
+              ],
+              "correct": 1,
+              "explanation": "Froid enveloppé dans un linge, jambe surélevée et appui soulagé limitent le gonflement les premiers jours."
+            },
+            {
+              "question": "Faut-il garder la cheville immobile plusieurs semaines ?",
+              "answers": [
+                "Oui, toujours",
+                "Oui, avec un plâtre à chaque fois",
+                "Seulement la nuit",
+                "Non : appui et mouvement repris progressivement"
+              ],
+              "correct": 3,
+              "explanation": "Pour la plupart des entorses, une reprise progressive de l'appui, protégée par une chevillère, aide à mieux guérir."
+            },
+            {
+              "question": "Une chevillère sert à…",
+              "answers": [
+                "Protéger le ligament pendant la reprise",
+                "Remplacer la consultation",
+                "Masser la cheville",
+                "Rien"
+              ],
+              "correct": 0,
+              "explanation": "Elle limite les mouvements qui étirent le ligament et rassure à la reprise. Le pharmacien conseille le modèle adapté."
+            },
+            {
+              "question": "Quel signe doit faire consulter ?",
+              "answers": [
+                "Un petit gonflement qui diminue",
+                "Une gêne en fin de journée",
+                "Impossible de faire 4 pas en s'appuyant",
+                "Un bleu léger"
+              ],
+              "correct": 2,
+              "explanation": "Ne pas pouvoir s'appuyer pour faire quelques pas, ou avoir mal en appuyant sur l'os, peut signaler une fracture : il faut consulter."
+            }
+          ]
         },
         "solutions": {
           "title": "Les solutions des entorses",
@@ -466,9 +1263,211 @@
         "eval": {
           "title": "J'évalue mon retour veineux",
           "subtitle": "Jambes lourdes, gonflement, varices",
-          "quiz_title": null,
-          "bilan": null,
-          "quiz": []
+          "quiz_title": "Le quiz des jambes légères",
+          "bilan": {
+            "questions": [
+              {
+                "id": "feel",
+                "type": "multi",
+                "q": "Que ressentez-vous dans les jambes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Ressenti",
+                "options": [
+                  {
+                    "label": "Lourdeur"
+                  },
+                  {
+                    "label": "Chevilles gonflées le soir"
+                  },
+                  {
+                    "label": "Crampes ou impatiences la nuit"
+                  },
+                  {
+                    "label": "Varices visibles"
+                  },
+                  {
+                    "label": "Peau qui change de couleur ou qui démange",
+                    "flag": "warn",
+                    "note": "Peau des jambes qui change de couleur ou qui démange"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "when",
+                "type": "single",
+                "q": "Quand est-ce le plus gênant ?",
+                "short": "Moment",
+                "options": [
+                  {
+                    "label": "Le soir, ou après être resté debout"
+                  },
+                  {
+                    "label": "Quand il fait chaud"
+                  },
+                  {
+                    "label": "Tout le temps",
+                    "flag": "warn",
+                    "note": "Gêne présente en permanence"
+                  }
+                ]
+              },
+              {
+                "id": "side",
+                "type": "single",
+                "q": "Les deux jambes sont-elles concernées ?",
+                "short": "Jambes",
+                "options": [
+                  {
+                    "label": "Oui, les deux"
+                  },
+                  {
+                    "label": "Non, une seule",
+                    "flag": "warn",
+                    "note": "Une seule jambe concernée"
+                  }
+                ]
+              },
+              {
+                "id": "alert",
+                "type": "multi",
+                "q": "Avez-vous l'un de ces signes ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Signes d'alerte",
+                "options": [
+                  {
+                    "label": "Mollet douloureux, chaud ou gonflé d'un seul côté",
+                    "flag": "urgent",
+                    "note": "Mollet douloureux, chaud ou gonflé d'un seul côté"
+                  },
+                  {
+                    "label": "Essoufflement ou douleur dans la poitrine",
+                    "flag": "urgent",
+                    "note": "Essoufflement ou douleur dans la poitrine"
+                  },
+                  {
+                    "label": "Varice rouge, dure et douloureuse",
+                    "flag": "doctor",
+                    "note": "Varice rouge, dure et douloureuse"
+                  },
+                  {
+                    "label": "Plaie à la jambe qui ne cicatrise pas",
+                    "flag": "doctor",
+                    "note": "Plaie à la jambe qui ne cicatrise pas"
+                  },
+                  {
+                    "label": "Aucun de ces signes",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "risk",
+                "type": "multi",
+                "q": "Êtes-vous dans l'une de ces situations ?",
+                "sub": "Plusieurs réponses possibles.",
+                "short": "Situation",
+                "options": [
+                  {
+                    "label": "Long voyage, plâtre ou opération récente",
+                    "flag": "warn",
+                    "note": "Long voyage, plâtre ou opération récente"
+                  },
+                  {
+                    "label": "Grossesse ou accouchement récent",
+                    "flag": "warn",
+                    "note": "Grossesse ou accouchement récent"
+                  },
+                  {
+                    "label": "Pilule ou traitement hormonal",
+                    "flag": "warn",
+                    "note": "Traitement hormonal en cours"
+                  },
+                  {
+                    "label": "Aucune de ces situations",
+                    "none": true
+                  }
+                ]
+              },
+              {
+                "id": "stand",
+                "type": "single",
+                "q": "Restez-vous longtemps debout ou assis dans la journée ?",
+                "short": "Position",
+                "options": [
+                  {
+                    "label": "Rarement"
+                  },
+                  {
+                    "label": "Souvent"
+                  },
+                  {
+                    "label": "Presque toute la journée"
+                  }
+                ]
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Les jambes lourdes viennent souvent…",
+              "answers": [
+                "D'un sang qui remonte mal vers le cœur",
+                "D'un manque de calcium",
+                "D'un problème de genou",
+                "D'un excès de sport"
+              ],
+              "correct": 0,
+              "explanation": "Quand les veines fonctionnent moins bien, le sang stagne dans les jambes : elles deviennent lourdes et gonflées."
+            },
+            {
+              "question": "Qu'est-ce qui soulage les jambes lourdes ?",
+              "answers": [
+                "La chaleur (bains chauds, soleil)",
+                "Rester debout sans bouger",
+                "Marcher et surélever les jambes",
+                "Les vêtements serrés à la taille"
+              ],
+              "correct": 2,
+              "explanation": "La marche active la « pompe » du mollet et surélever les jambes aide le sang à remonter. La chaleur, elle, dilate les veines."
+            },
+            {
+              "question": "Les chaussettes ou bas de compression…",
+              "answers": [
+                "Se mettent seulement le soir",
+                "Aident le sang à remonter",
+                "Font grossir les jambes",
+                "Sont réservés aux sportifs"
+              ],
+              "correct": 1,
+              "explanation": "Ils serrent plus à la cheville qu'en haut de la jambe, et s'enfilent le matin. Le pharmacien prend vos mesures pour la bonne taille."
+            },
+            {
+              "question": "Finir sa douche par un jet d'eau fraîche sur les jambes…",
+              "answers": [
+                "Aggrave la lourdeur",
+                "Provoque des varices",
+                "N'a aucun effet",
+                "Soulage en resserrant les veines"
+              ],
+              "correct": 3,
+              "explanation": "L'eau fraîche, des chevilles vers les cuisses, resserre les veines et apporte une sensation de légèreté."
+            },
+            {
+              "question": "Quel signe impose un avis médical sans attendre ?",
+              "answers": [
+                "Des jambes lourdes le soir",
+                "Un mollet douloureux, chaud et gonflé d'un seul côté",
+                "Des chevilles un peu gonflées en été",
+                "De petites veines visibles"
+              ],
+              "correct": 1,
+              "explanation": "Ce peut être une phlébite (caillot dans une veine) : il faut consulter sans attendre, et appeler le 15 en cas d'essoufflement."
+            }
+          ]
         },
         "solutions": {
           "title": "Les solutions du retour veineux",
