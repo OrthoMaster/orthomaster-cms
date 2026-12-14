@@ -10,6 +10,9 @@
         <a href="{{ route('dashboard.pharma') }}" class="btn btn-default">
             <i class="voyager-angle-left"></i> <span>Tous les kiosques</span>
         </a>
+        <a href="{{ route('dashboard.pharma.content') }}" class="btn btn-primary">
+            <i class="voyager-video"></i> <span>Contenu des écrans</span>
+        </a>
     </div>
 @stop
 
