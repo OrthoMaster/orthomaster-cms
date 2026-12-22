@@ -17,13 +17,6 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
-    private const RENAMED = [
-        'entorse'        => 'entorses',
-        'tendinites'     => 'neuro-rhumato',
-        'retour-veineux' => 'phlebologie',
-        'hallux-valgus'  => 'podologie',
-    ];
-
     public function up(): void
     {
         Schema::table('pharma_symptoms', function (Blueprint $table) {
@@ -32,44 +25,25 @@ return new class extends Migration
             $table->boolean('visible')->default(true)->after('icon');
         });
 
-        $old = array_flip(self::RENAMED);
-        $defaults = app(PharmaContentService::class)->defaults()['symptoms'] ?? [];
+        $content = app(PharmaContentService::class);
 
-        DB::transaction(function () use ($defaults, $old) {
-            foreach ($defaults as $i => $s) {
-                $row = DB::table('pharma_symptoms')->where('key', $s['key'])->first();
-                $renamed = false;
-                if (!$row && isset($old[$s['key']])) {
-                    $row = DB::table('pharma_symptoms')->where('key', $old[$s['key']])->first();
-                    $renamed = (bool) $row;
-                }
-                if (!$row) {
-                    continue;
-                }
-                $data = [
-                    'key'        => $s['key'],
-                    'position'   => $i,
-                    'icon'       => $s['icon'] ?? null,
-                    'visible'    => $s['visible'] ?? true,
-                    'updated_at' => now(),
-                ];
-                // Nouveau nom et nouvelle couleur pour les symptômes devenus catégories (Mal de dos et Arthrose compris).
-                if ($renamed || in_array($s['key'], ['dos', 'arthrose'], true)) {
-                    $data['title'] = $s['title'];
-                    $data['color'] = $s['color'];
-                }
-                DB::table('pharma_symptoms')->where('id', $row->id)->update($data);
+        // Base toute neuve : la migration du 11/12 a déjà créé les dix catégories, mais sans colonne « visible »
+        // (toutes affichées) ; on masque celles que le fichier de départ livre masquées (encore vides).
+        foreach ($content->defaults()['symptoms'] ?? [] as $s) {
+            if (($s['visible'] ?? true) === false) {
+                DB::table('pharma_symptoms')->where('key', $s['key'])->update(['visible' => false]);
             }
-        });
+        }
 
-        // Crée les catégories absentes (masquées) et prévient les écrans.
-        app(PharmaContentService::class)->seedDefaults();
+        // Renomme les six symptômes (contenu gardé), puis crée les catégories absentes (masquées) et prévient les écrans.
+        $content->upgradeToCategories();
+        $content->seedDefaults();
     }
 
     public function down(): void
     {
-        foreach (self::RENAMED as $from => $to) {
-            DB::table('pharma_symptoms')->where('key', $to)->update(['key' => $from]);
+        foreach (PharmaContentService::RENAMED_KEYS as $new => $old) {
+            DB::table('pharma_symptoms')->where('key', $new)->update(['key' => $old]);
         }
         Schema::table('pharma_symptoms', function (Blueprint $table) {
             $table->dropColumn(['icon', 'visible']);

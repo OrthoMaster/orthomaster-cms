@@ -175,6 +175,76 @@ class PharmaContentService
         return is_file($path) ? (json_decode(file_get_contents($path), true) ?: []) : [];
     }
 
+    /** Anciennes clés des six symptômes devenus catégories le 22/12/2026 (nouvelle clé => ancienne). */
+    public const RENAMED_KEYS = [
+        'entorses'      => 'entorse',
+        'neuro-rhumato' => 'tendinites',
+        'phlebologie'   => 'retour-veineux',
+        'podologie'     => 'hallux-valgus',
+    ];
+
+    /** Couleurs d'origine remplacées par la palette des dix catégories (seulement si personne ne les a changées). */
+    private const OLD_COLORS = ['dos' => '#FACB2F', 'arthrose' => '#73CF4B'];
+
+    /**
+     * Passage aux dix catégories, sans risque à relancer :
+     *  - renomme les symptômes aux anciennes clés (tendinites → Neuro / Rhumato…), avec nouveau titre, couleur,
+     *    pictogramme, et remet l'ordre de l'accueil dans l'ordre du fichier de départ ;
+     *  - donne son pictogramme à une catégorie qui n'en a pas, recolore Mal de dos et Arthrose s'ils ont encore
+     *    leur couleur d'origine.
+     * Ne touche à rien de ce qui a été modifié dans le CMS depuis. Les catégories absentes sont créées par seedDefaults().
+     *
+     * @return array{renamed: int, updated: int}
+     */
+    public function upgradeToCategories(): array
+    {
+        $done = ['renamed' => 0, 'updated' => 0];
+        if (!Schema::hasColumn('pharma_symptoms', 'visible')) {
+            return $done;
+        }
+        $defaults = $this->defaults()['symptoms'] ?? [];
+
+        DB::transaction(function () use ($defaults, &$done) {
+            foreach ($defaults as $s) {
+                $row = PharmaSymptom::query()->where('key', $s['key'])->first();
+                if (!$row && isset(self::RENAMED_KEYS[$s['key']])) {
+                    $row = PharmaSymptom::query()->where('key', self::RENAMED_KEYS[$s['key']])->first();
+                    if ($row) {
+                        $row->forceFill([
+                            'key' => $s['key'], 'title' => $s['title'], 'color' => $s['color'],
+                            'icon' => $s['icon'] ?? null, 'visible' => true,
+                        ])->save();
+                        $done['renamed']++;
+                        continue;
+                    }
+                }
+                if (!$row) {
+                    continue;
+                }
+                $changes = [];
+                if (!$row->icon && !empty($s['icon'])) {
+                    $changes['icon'] = $s['icon'];
+                }
+                if (isset(self::OLD_COLORS[$s['key']]) && strtoupper((string) $row->color) === self::OLD_COLORS[$s['key']]) {
+                    $changes['color'] = $s['color'];
+                }
+                if ($changes) {
+                    $row->forceFill($changes)->save();
+                    $done['updated']++;
+                }
+            }
+
+            // Premier passage aux catégories : l'accueil reprend l'ordre du fichier de départ.
+            if ($done['renamed']) {
+                foreach ($defaults as $i => $s) {
+                    PharmaSymptom::query()->where('key', $s['key'])->update(['position' => $i]);
+                }
+            }
+        });
+
+        return $done;
+    }
+
     /**
      * Crée les symptômes absents (par clé) avec leurs rubriques et leur contenu de départ.
      * Avec $fillEmpty (seeder) : crée aussi les rubriques manquantes des symptômes existants et remplit celles qui

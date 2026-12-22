@@ -1,5 +1,5 @@
 {
-  "_note": "Contenu de départ des écrans Pharma (symptômes et rubriques), chargé par la migration du 11/12/2026 et par PharmaContentSeeder. Démonstrations : vidéos de « Mal de dos » (vidéo de test), bilans et quiz des six symptômes — à faire valider par un professionnel de santé.",
+  "_note": "Contenu de départ des écrans Pharma : les dix catégories de l'accueil (Traumatologie, Pédiatrie, Maternité et Performance livrées masquées, sans contenu) et leurs rubriques. Chargé par les migrations du 11/12 et du 22/12/2026 et par PharmaContentSeeder. Démonstrations : vidéos de « Mal de dos » (vidéo de test), bilans et quiz des six catégories d'origine — à faire valider par un professionnel de santé.",
   "symptoms": [
     {
       "key": "traumatologie",
