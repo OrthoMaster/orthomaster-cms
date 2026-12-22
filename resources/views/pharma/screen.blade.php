@@ -245,7 +245,7 @@
         /* Hauteur : petite ligne « version · Proposé par » + bandeau (CMS) s'il est affiché. */
         :root { --foot-meta-h: calc(1.5rem + env(safe-area-inset-bottom)); --foot-banner-h: 0rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
         /* --foot-h est recalculé ici : sur :root, il garderait la valeur sans bandeau. */
-        body.has-banner { --foot-banner-h: 4rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
+        body.has-banner[data-view="home"] { --foot-banner-h: 4rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
         #app-foot {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--foot-h);
             display: flex; flex-direction: column; color: var(--muted); pointer-events: none;
@@ -253,10 +253,10 @@
         #app-foot > * { pointer-events: auto; }
         /* Tout en bas de l'écran, sous le bandeau. */
         /* Avec le bandeau : même fond, texte et logo à la couleur du texte du bandeau. */
-        body.has-banner .foot-meta { background: var(--bn-bg, #F5C518); }
-        body.has-banner #app-foot .powered, body.has-banner #app-foot .app-ver, body.has-banner #app-foot .powered b, body.has-banner #app-foot .powered b em { color: var(--bn-fg, #0E2841); }
-        body.has-banner #app-foot .app-ver { border-right-color: color-mix(in srgb, var(--bn-fg, #0E2841) 35%, transparent); }
-        body.has-banner #app-foot .powered img { filter: brightness(0); }
+        body.has-banner[data-view="home"] .foot-meta { background: var(--bn-bg, #F5C518); }
+        body.has-banner[data-view="home"] #app-foot .powered, body.has-banner[data-view="home"] #app-foot .app-ver, body.has-banner[data-view="home"] #app-foot .powered b, body.has-banner[data-view="home"] #app-foot .powered b em { color: var(--bn-fg, #0E2841); }
+        body.has-banner[data-view="home"] #app-foot .app-ver { border-right-color: color-mix(in srgb, var(--bn-fg, #0E2841) 35%, transparent); }
+        body.has-banner[data-view="home"] #app-foot .powered img { filter: brightness(0); }
         body[data-view="home"] .foot-meta { padding-right: var(--grid-right, var(--edge)); }
         .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) env(safe-area-inset-bottom); }
         /* Version et signature en petit : discrètes, le bandeau porte le message. */
@@ -265,6 +265,8 @@
         #app-foot .powered b { font-size: .66rem; }
         #app-foot .app-ver { margin-right: .3rem; padding-right: .6rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .6rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
         /* Bandeau d'information : pleine largeur, collé au bas de l'écran (sous les coins arrondis de l'iPad). */
+        /* Bandeau sur l'accueil seulement : les écrans secondaires gardent le pied de page discret. */
+        body:not([data-view="home"]) .foot-banner { display: none; }
         .foot-banner {
             order: 1; height: var(--foot-banner-h); flex: none; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge);
             background: var(--bn-bg, #F5C518); color: var(--bn-fg, #0E2841);
