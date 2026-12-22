@@ -915,10 +915,10 @@
 
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
-        .sy-grid { display: flex; align-items: flex-start; justify-content: center; gap: 2.5rem; }
+        .sy-grid { display: flex; align-items: flex-start; justify-content: center; gap: 1.2rem; }
         /* Quatre rubriques côte à côte : pictogramme dans un disque à la couleur de la catégorie, titre et légende dessous. */
         .sy-cat {
-            display: flex; flex-direction: column; align-items: center; gap: 1.1rem; width: 15rem; padding: .5rem;
+            display: flex; flex-direction: column; align-items: center; gap: .8rem; width: 15.5rem; padding: .25rem;
             border: 0; border-radius: 1.6rem; background: none; text-align: center; color: var(--text);
         }
 
@@ -971,10 +971,10 @@
         .sy-illo { flex: none; width: 12.5rem; aspect-ratio: 1; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
         .sy-illo svg { width: 100%; height: 100%; display: block; }
         /* Variante pictogramme : carré à la couleur de la catégorie, disque clair, trait blanc. */
-        #view-symptom .sy-illo { width: 11.5rem; border-radius: 50%; }
+        #view-symptom .sy-illo { width: 14rem; border-radius: 50%; }
         .sy-illo.is-icon { align-items: center; background: var(--p); }
         .sy-illo.is-icon .disc { width: 100%; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .sy-illo.is-icon svg { width: 50%; height: 50%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+        .sy-illo.is-icon svg { width: 56%; height: 56%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
         .sy-txt { display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 0; }
         .sy-txt b { font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--text); }
