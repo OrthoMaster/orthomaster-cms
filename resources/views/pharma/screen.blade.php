@@ -83,10 +83,10 @@
         /* Même idée pour les autres écrans : la bande prend la couleur du bas de l'écran affiché —
            jaune du bandeau sur l'accueil, couleur de la catégorie sur ses écrans — jamais un bleu qui dépasse. */
         html:has(body.has-banner[data-view="home"]), html:has(body.has-banner[data-view="home"]) body { background: var(--bn-bg, #F5C518); }
-        html:has(#view-symptom.on), html:has(#view-symptom.on) body,
+        html:has(#view-symptom.on), html:has(#view-symptom.on) body { background: var(--cat-c1, #0E2841); }
         html:has(.sub-view.on), html:has(.sub-view.on) body { background: var(--cat-bg, #0E2841); }
         /* Passage accueil ↔ catégorie : la bande change de couleur pendant l'animation, pas après (classe bg-cat). */
-        html:has(body.bg-cat[data-view]), html:has(body.bg-cat[data-view]) body { background: var(--cat-bg, #0E2841); }
+        html:has(body.bg-cat[data-view]), html:has(body.bg-cat[data-view]) body { background: var(--cat-c1, #0E2841); }
         html, body { transition: background-color .45s ease; }
         /* Vidéo et économiseur : tout en noir, bandeau compris (déclaré en dernier : l'emporte sur les règles ci-dessus). */
         html:has(#view-video.on), html:has(#view-video.on) body,
@@ -887,11 +887,17 @@
          * Fiche d'une catégorie et tous ses écrans : fond à la couleur de la catégorie, assombrie pour garder le
          * contraste du texte blanc (variables --cat-* posées par applyCatTheme). Les cartes et filets en dérivent.
          */
-        #view-symptom, .sub-view {
+        .sub-view {
             --bg: var(--cat-bg, #0E2841); --card: var(--cat-card, #1A3757); --raised: var(--cat-raised, #22405F); --line: var(--cat-line, #2B4A6B);
             --text-2: rgba(255, 255, 255, .86); --muted: rgba(255, 255, 255, .68);
         }
+        /* Fiche : fond navy, cadre de l'écran à la couleur de la catégorie. */
         #view-symptom { flex-direction: column; background: var(--bg); }
+        /* Cadre : une ombre pleine autour d'un rectangle aux coins arrondis, posé à .7rem du bord (coins intérieurs ronds). */
+        #view-symptom::after {
+            content: ''; position: fixed; inset: .7rem; z-index: 5; pointer-events: none;
+            border-radius: 1.6rem; box-shadow: 0 0 0 4rem var(--p);
+        }
         /* Retour à gauche, titre et sous-titre centrés sur l'écran, progression (quiz, bilan) à droite. */
         .sy-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: 2.6rem var(--edge) .4rem; }
         .sy-top > .sy-back { justify-self: start; }
@@ -909,12 +915,11 @@
 
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
-        .sy-grid { display: grid; grid-template-columns: repeat(2, 30rem); grid-auto-rows: 13.5rem; gap: 1.5rem; }
-        /* Cartes claires sur le fond de couleur (contraste fort quelle que soit la catégorie), ombre douce teintée. */
+        .sy-grid { display: flex; align-items: flex-start; justify-content: center; gap: 2.5rem; }
+        /* Quatre rubriques côte à côte : pictogramme dans un disque à la couleur de la catégorie, titre et légende dessous. */
         .sy-cat {
-            display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
-            border: 0; border-radius: 1.6rem; background: var(--cat-paper, #FFFFFF); text-align: left; color: var(--cat-ink, #0E2841);
-            box-shadow: 0 .15rem .35rem var(--cat-shadow, rgba(0, 0, 0, .18)), 0 .9rem 2rem -.4rem var(--cat-shadow, rgba(0, 0, 0, .18));
+            display: flex; flex-direction: column; align-items: center; gap: 1.1rem; width: 15rem; padding: .5rem;
+            border: 0; border-radius: 1.6rem; background: none; text-align: center; color: var(--text);
         }
 
         /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
@@ -963,16 +968,21 @@
         #sy-zoom.go .art-media { opacity: 0; }
 
         /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
-        .sy-illo { flex: none; width: 12.5rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+        .sy-illo { flex: none; width: 12.5rem; aspect-ratio: 1; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
         .sy-illo svg { width: 100%; height: 100%; display: block; }
         /* Variante pictogramme : carré à la couleur de la catégorie, disque clair, trait blanc. */
+        #view-symptom .sy-illo { width: 11.5rem; border-radius: 50%; }
         .sy-illo.is-icon { align-items: center; background: var(--p); }
-        .sy-illo.is-icon .disc { width: 72%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: center; }
-        .sy-illo.is-icon svg { width: 66%; height: 66%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+        .sy-illo.is-icon .disc { width: 100%; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .sy-illo.is-icon svg { width: 50%; height: 50%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
-        .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
-        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--cat-ink, #0E2841); }
-        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--cat-ink-2, #4A5B70); }
+        .sy-txt { display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 0; }
+        .sy-txt b { font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--text); }
+        /* « Les » plus fin et plus petit que le mot qui suit. */
+        .sy-txt b small { font-size: .72em; font-weight: 300; }
+        .sy-txt span { font-size: .95rem; line-height: 1.4; color: var(--text-2); }
+        /* Titre de la fiche : « Mon » / « Ma » en maigre. */
+        .sy-head h1 .sy-pre { font-weight: 300; }
 
 
         /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
@@ -1150,9 +1160,9 @@
     </header>
     <main class="sy-stage">
         <div class="sy-grid">
+            <button type="button" class="sy-cat" data-cat="what"></button>
             <button type="button" class="sy-cat" data-cat="eval"></button>
             <button type="button" class="sy-cat" data-cat="solutions"></button>
-            <button type="button" class="sy-cat" data-cat="what"></button>
             <button type="button" class="sy-cat" data-cat="daily"></button>
         </div>
     </main>
@@ -1841,6 +1851,21 @@
 
     let detail = null;
 
+    /** Libellés courts des rubriques sur la fiche (provisoires, en dur) : « Les » est affiché en plus fin. */
+    const RUBRIC_SHORT = {
+        what: { word: 'Comprendre' },
+        eval: { word: 'Évaluer' },
+        solutions: { pre: 'Les', word: 'Solutions' },
+        daily: { pre: 'Les', word: 'Conseils' },
+    };
+
+    /** « Mon » ou « Ma » devant le nom de la catégorie (provisoire) : « Mes » pour un pluriel, « Mon » devant une voyelle. */
+    const POSSESSIVES = { 'dos': 'Mon', 'entorses': 'Mes' };
+    function possessive(sym) {
+        if (POSSESSIVES[sym.key]) return POSSESSIVES[sym.key];
+        return /^[aeiouyàâéèêëîïôûüh]/i.test(sym.title) ? 'Mon' : 'Ma';
+    }
+
     /** Mélange de deux couleurs hexadécimales : t = part de la première (teinte 18 % = mixHex(c, BG, .18)). */
     const BG = '#0E2841';
     function mixHex(a, b, t) {
@@ -1872,6 +1897,7 @@
     function applyCatTheme(c1) {
         const t = catTheme(c1), root = document.documentElement.style;
         root.setProperty('--cat-bg', t.bg);
+        root.setProperty('--cat-c1', c1);
         root.setProperty('--cat-card', t.card);
         root.setProperty('--cat-raised', t.raised);
         root.setProperty('--cat-line', t.line);
@@ -1902,7 +1928,13 @@
         view.style.setProperty('--pl', catTheme(sym.c1).plLight);
         view.style.setProperty('--pm', mixHex(sym.c1, '#FFFFFF', .5));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
-        $('sy-title').textContent = sym.title;
+        // « Mon mal de dos » : possessif en maigre devant le nom de la catégorie (provisoire, en dur).
+        const h1 = $('sy-title');
+        h1.textContent = '';
+        const pre = document.createElement('span');
+        pre.className = 'sy-pre';
+        pre.textContent = possessive(sym);
+        h1.append(pre, ' ' + sym.title);
         $('sy-sub').textContent = sym.sub;
         const theme = applyCatTheme(sym.c1);
 
@@ -1918,7 +1950,17 @@
                 slot.classList.add('is-icon');
                 slot.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + RUBRIC_ICONS[btn.dataset.cat] + '</svg></div>';
             }
-            btn.querySelector('.sy-txt b').textContent = cat.title(sym);
+            // Libellé court (en dur pour l'instant) ; le titre complet reste celui de l'écran ouvert.
+            const short = RUBRIC_SHORT[btn.dataset.cat];
+            const b = btn.querySelector('.sy-txt b');
+            if (short.pre) {
+                const sm = document.createElement('small');
+                sm.textContent = short.pre;
+                b.append(sm, ' ' + short.word);
+            } else {
+                b.textContent = short.word;
+            }
+            btn.dataset.title = cat.title(sym);
             btn.querySelector('.sy-txt span').textContent = cat.sub(sym);
         });
 
@@ -1934,7 +1976,7 @@
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
 
-        zoomCover(fromEl, sym.c1, theme.bg, from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
+        zoomCover(fromEl, sym.c1, BG, from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
     }
 
     /**
@@ -2033,7 +2075,7 @@
         zoom.id = 'sy-zoom';
         zoom.className = 'back go';
         zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
-            + 'border-radius:0;background-color:' + catTheme(sym.c1).bg + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+            + 'border-radius:0;background-color:' + BG + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
         zoom.appendChild(tileMedia(index));
         document.body.appendChild(zoom);
 
@@ -2055,22 +2097,22 @@
         // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
         const content = sym && sym.content && sym.content[key];
         if (content && content.type === 'eval') {
-            openEval(content, sym, btn.querySelector('b').textContent, btn);
+            openEval(content, sym, btn.dataset.title, btn);
             return;
         }
         if (content && content.type === 'faq' && content.items && content.items.length) {
-            openFaq(content, sym, btn.querySelector('b').textContent, btn);
+            openFaq(content, sym, btn.dataset.title, btn);
             return;
         }
         if (content && content.type === 'videos' && content.items && content.items.length) {
-            openList(content, sym, btn.querySelector('b').textContent, btn);
+            openList(content, sym, btn.dataset.title, btn);
             return;
         }
         if (content && content.type === 'video' && content.src) {
-            openVideo(content, sym, btn.querySelector('b').textContent, btn);
+            openVideo(content, sym, btn.dataset.title, btn);
             return;
         }
-        info(btn.querySelector('b').textContent, cat.soon);
+        info(btn.dataset.title, cat.soon);
     }));
 
     /* ===================== VIDÉO D'UNE RUBRIQUE =====================
