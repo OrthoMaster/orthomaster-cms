@@ -912,6 +912,10 @@
         .sy-head h1 { margin: 0; font-size: 2.5rem; line-height: 1.1; font-weight: 700; color: var(--text); }
         .sy-head p { margin: .3rem 0 0; font-size: 1.15rem; color: var(--text-2); }
         .sy-head p:empty { display: none; }
+        /* Fiche : une seule rangée de rubriques, place pour un titre plus bas et plus grand. */
+        #view-symptom .sy-top { padding-top: 5.5rem; }
+        #view-symptom .sy-head h1 { font-size: 3.2rem; }
+        #view-symptom .sy-head p { margin-top: .45rem; font-size: 1.35rem; }
 
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
