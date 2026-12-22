@@ -43,7 +43,10 @@ class PharmaContentService
 
         $symptoms = PharmaSymptom::query()
             ->with(['rubrics.videos', 'rubrics.questions'])
+            // Catégories masquées dans le CMS : absentes de l'écran (migration du 22/12 pas encore passée : toutes).
+            ->when(Schema::hasColumn('pharma_symptoms', 'visible'), fn ($q) => $q->where('visible', true))
             ->orderBy('position')->orderBy('id')
+            ->limit(PharmaSymptom::MAX_VISIBLE)
             ->get();
 
         return $symptoms->map(function (PharmaSymptom $s) {
@@ -62,6 +65,7 @@ class PharmaContentService
                 'title'        => $s->title,
                 'sub'          => $s->subtitle ?? '',
                 'c1'           => $s->color,
+                'icon'         => $s->icon,
                 'media'        => [],
                 'evaluate'     => $cats['eval']['title'],
                 'evaluateSub'  => $cats['eval']['sub'],
@@ -153,12 +157,13 @@ class PharmaContentService
             }
 
             return [
-                'key' => $s['key'], 'title' => $s['title'], 'sub' => $s['subtitle'] ?? '', 'c1' => $s['color'], 'media' => [],
+                'key' => $s['key'], 'title' => $s['title'], 'sub' => $s['subtitle'] ?? '', 'c1' => $s['color'],
+                'icon' => $s['icon'] ?? null, 'media' => [],
                 'evaluate' => $cats['eval']['title'], 'evaluateSub' => $cats['eval']['sub'],
                 'solutions' => $cats['solutions']['title'], 'solutionsSub' => $cats['solutions']['sub'],
                 'cats' => $cats, 'content' => (object) $content,
             ];
-        }, $this->defaults()['symptoms'] ?? []);
+        }, array_slice(array_values(array_filter($this->defaults()['symptoms'] ?? [], fn ($s) => $s['visible'] ?? true)), 0, PharmaSymptom::MAX_VISIBLE));
     }
 
     /* ===================== CONTENU DE DÉPART ===================== */
@@ -188,7 +193,9 @@ class PharmaContentService
                     $symptom = PharmaSymptom::create([
                         'key' => $s['key'], 'position' => $i, 'title' => $s['title'],
                         'subtitle' => $s['subtitle'] ?? null, 'color' => $s['color'],
-                    ]);
+                    ] + (Schema::hasColumn('pharma_symptoms', 'visible')
+                        ? ['icon' => $s['icon'] ?? null, 'visible' => $s['visible'] ?? true]
+                        : []));
                     $done['symptoms']++;
                 }
                 foreach (PharmaRubric::SLOTS as $slot => $type) {

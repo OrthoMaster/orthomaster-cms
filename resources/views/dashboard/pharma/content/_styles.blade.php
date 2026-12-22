@@ -1,5 +1,13 @@
 {{-- Styles communs des pages « Contenu des écrans » (CMS Pharma). --}}
 <style>
+    .pc-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; vertical-align: middle; }
+    .pc-icon img { width: 78%; height: 78%; display: block; }
+    .pc-hidden td { opacity: .55; }
+    .pc-hidden td:nth-child(3) { opacity: 1; }
+    .pc-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+    .pc-icons label { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 6px 2px; border: 2px solid transparent; border-radius: 10px; cursor: pointer; font-size: 10px; font-weight: 500; text-align: center; color: #5B6270; }
+    .pc-icons input { position: absolute; opacity: 0; pointer-events: none; }
+    .pc-icons input:checked + label { border-color: #2563D9; background: #F0F5FF; }
     .pc-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
     .pc-muted { color: #5B6270; }
     .pc-help { color: #5B6270; font-size: 12px; margin-top: 4px; }

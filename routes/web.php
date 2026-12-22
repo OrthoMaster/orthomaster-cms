@@ -235,6 +235,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::post('/questions/{question}/move', 'moveQuestion')->name('.questions.move');
             Route::get('/{symptom}', 'symptom')->name('.symptom');
             Route::put('/{symptom}', 'updateSymptom')->name('.symptom.update');
+            Route::post('/{symptom}/visible', 'toggleSymptom')->name('.symptom.visible');
+            Route::post('/{symptom}/move', 'moveSymptom')->name('.symptom.move');
         });
 
     // Kiosques Pharma : points de vente, accès des membres, écrans rattachés
@@ -247,6 +249,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
             Route::get('/search-companies', 'searchCompanies')->name('.search-companies');
             Route::get('/settings', 'settings')->name('.settings');
             Route::post('/settings', 'saveSettings')->name('.settings.save');
+            Route::post('/settings/banner', 'saveBanner')->name('.settings.banner');
             Route::post('/', 'store')->name('.store');
             Route::get('/{kiosk}/edit', 'edit')->name('.edit');
             Route::put('/{kiosk}', 'update')->name('.update');

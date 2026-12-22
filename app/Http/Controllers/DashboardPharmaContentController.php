@@ -54,12 +54,55 @@ class DashboardPharmaContentController extends Controller
             'title'    => 'required|string|max:120',
             'subtitle' => 'nullable|string|max:200',
             'color'    => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-        ], [], ['title' => 'titre', 'subtitle' => 'sous-titre', 'color' => 'couleur']);
+            'icon'     => ['nullable', \Illuminate\Validation\Rule::in(array_keys(PharmaSymptom::ICONS))],
+        ], [], ['title' => 'titre', 'subtitle' => 'sous-titre', 'color' => 'couleur', 'icon' => 'pictogramme']);
         $data['color'] = strtoupper($data['color']);
+        $data['icon'] = $data['icon'] ?: null;
+        if ($request->has('visible_sent')) {
+            $visible = $request->boolean('visible');
+            if ($visible && !$symptom->visible && $this->visibleCount() >= PharmaSymptom::MAX_VISIBLE) {
+                return back()->withInput()->withErrors(['visible' => 'Dix catégories sont déjà affichées : masquez-en une avant d\'afficher celle-ci.']);
+            }
+            $data['visible'] = $visible;
+        }
         $symptom->update($data);
         $this->content->touch();
 
         return back()->with(['message' => 'Symptôme enregistré.', 'alert-type' => 'success']);
+    }
+
+    /**
+     * Affiche ou masque une catégorie sur l'accueil des écrans.
+     * POST /admin/dashboard/pharma/content/{symptom}/visible
+     */
+    public function toggleSymptom(PharmaSymptom $symptom)
+    {
+        if (!$symptom->visible && $this->visibleCount() >= PharmaSymptom::MAX_VISIBLE) {
+            return back()->with(['message' => 'Dix catégories sont déjà affichées : masquez-en une d\'abord.', 'alert-type' => 'error']);
+        }
+        $symptom->update(['visible' => !$symptom->visible]);
+        $this->content->touch();
+
+        return back()->with([
+            'message'    => $symptom->title . ($symptom->visible ? ' est affichée sur les écrans.' : ' est masquée sur les écrans.'),
+            'alert-type' => 'success',
+        ]);
+    }
+
+    /**
+     * Ordre des catégories sur l'accueil.
+     * POST /admin/dashboard/pharma/content/{symptom}/move  (dir = up | down)
+     */
+    public function moveSymptom(Request $request, PharmaSymptom $symptom)
+    {
+        $this->move(PharmaSymptom::query()->orderBy('position')->orderBy('id')->get(), $symptom->id, $request->input('dir'));
+
+        return back();
+    }
+
+    private function visibleCount(): int
+    {
+        return PharmaSymptom::query()->where('visible', true)->count();
     }
 
     /* ===================== RUBRIQUES ===================== */

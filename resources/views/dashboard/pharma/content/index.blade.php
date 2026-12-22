@@ -20,24 +20,50 @@
         @include('voyager::alerts')
 
         <div class="panel panel-bordered">
-            <div class="panel-heading"><h3 class="panel-title">Symptômes de l'écran public</h3></div>
+            <div class="panel-heading"><h3 class="panel-title">Catégories de l'écran public</h3></div>
             <div class="panel-body">
+                @php($hasVisible = \Illuminate\Support\Facades\Schema::hasColumn('pharma_symptoms', 'visible'))
+                @php($shown = $hasVisible ? $symptoms->where('visible', true)->count() : $symptoms->count())
                 <p class="pc-muted">
-                    Chaque symptôme a quatre rubriques : « J'évalue » (bilan personnel et quiz), deux listes de vidéos et
+                    L'accueil affiche jusqu'à {{ \App\Models\PharmaSymptom::MAX_VISIBLE }} catégories, dans l'ordre ci-dessous
+                    (5 en haut et 5 en bas quand les dix sont affichées). <strong>{{ $shown }}</strong> affichée(s) actuellement.
+                    Chaque catégorie a quatre rubriques : « J'évalue » (bilan personnel et quiz), deux listes de vidéos et
                     « Conseils au quotidien » (questions dont la réponse est une vidéo). Les écrans se mettent à jour d'eux-mêmes
                     après chaque enregistrement, dès qu'ils sont au repos.
                 </p>
                 <table class="table table-hover pc-table">
                     <thead>
-                        <tr><th>Symptôme</th><th>Rubriques</th><th></th></tr>
+                        <tr><th style="width: 90px">Ordre</th><th>Catégorie</th><th>Écrans</th><th>Rubriques</th><th></th></tr>
                     </thead>
                     <tbody>
                         @foreach ($symptoms as $s)
-                            <tr>
+                            <tr @class(['pc-hidden' => $hasVisible && !$s->visible])>
+                                <td class="pc-actions" style="text-align: left">
+                                    @include('dashboard.pharma.content._move', [
+                                        'route' => route('dashboard.pharma.content.symptom.move', $s),
+                                        'first' => $loop->first, 'last' => $loop->last,
+                                    ])
+                                </td>
                                 <td>
-                                    <span class="pc-dot" style="background: {{ $s->color }}"></span>
-                                    <strong>{{ $s->title }}</strong>
-                                    <div class="pc-help" style="margin-left: 22px">{{ $s->subtitle }}</div>
+                                    <div style="display: flex; align-items: center; gap: 12px">
+                                        @include('dashboard.pharma.content._icon', ['s' => $s, 'size' => 44])
+                                        <div>
+                                            <strong>{{ $s->title }}</strong>
+                                            <div class="pc-help">{{ $s->subtitle }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="pc-actions" style="text-align: left">
+                                    @if ($hasVisible)
+                                        <form method="POST" action="{{ route('dashboard.pharma.content.symptom.visible', $s) }}">
+                                            @csrf
+                                            @if ($s->visible)
+                                                <button type="submit" class="btn btn-sm btn-success" title="Masquer sur les écrans"><i class="voyager-eye"></i> Affichée</button>
+                                            @else
+                                                <button type="submit" class="btn btn-sm btn-default" title="Afficher sur les écrans"><i class="voyager-eye"></i> Masquée</button>
+                                            @endif
+                                        </form>
+                                    @endif
                                 </td>
                                 <td>
                                     @foreach (\App\Models\PharmaRubric::SLOTS as $slot => $type)
@@ -66,7 +92,7 @@
                     </tbody>
                 </table>
                 @if ($symptoms->isEmpty())
-                    <div class="alert alert-warning">Aucun symptôme : lancez <code>php artisan migrate</code> pour créer le contenu de départ.</div>
+                    <div class="alert alert-warning">Aucune catégorie : lancez <code>php artisan migrate</code> pour créer le contenu de départ.</div>
                 @endif
             </div>
         </div>

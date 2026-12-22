@@ -299,6 +299,37 @@ class DashboardPharmaController extends Controller
             ->with(['message' => 'Réglages enregistrés.', 'alert-type' => 'success']);
     }
 
+    /**
+     * Bandeau du pied de page des écrans : texte, couleurs, affiché ou non.
+     * POST /admin/dashboard/pharma/settings/banner
+     */
+    public function saveBanner(Request $request)
+    {
+        $color = ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'];
+        $data = $request->validate([
+            'banner_text' => ['nullable', 'string', 'max:200'],
+            'banner_bg'   => $color,
+            'banner_fg'   => $color,
+        ], [
+            'banner_text.max' => 'Le texte du bandeau fait 200 caractères au plus.',
+            'banner_bg.regex' => 'Couleur de fond au format #RRGGBB.',
+            'banner_fg.regex' => 'Couleur du texte au format #RRGGBB.',
+        ]);
+
+        PharmaSetting::current()->fill([
+            'banner_enabled' => $request->boolean('banner_enabled'),
+            'banner_text'    => trim((string) ($data['banner_text'] ?? '')),
+            'banner_bg'      => strtoupper($data['banner_bg']),
+            'banner_fg'      => strtoupper($data['banner_fg']),
+        ])->save();
+
+        // Nouvelle version : les écrans se rechargent et affichent le bandeau à jour.
+        app(\App\Support\Pharma\PharmaContentService::class)->touch();
+
+        return redirect()->route('dashboard.pharma.settings')
+            ->with(['message' => 'Bandeau enregistré.', 'alert-type' => 'success']);
+    }
+
     /* ===================== ACCÈS ===================== */
 
     /**
