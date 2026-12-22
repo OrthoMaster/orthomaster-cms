@@ -250,7 +250,7 @@
 
         /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
         /* Hauteur : petite ligne « version · Proposé par » + bandeau (CMS) s'il est affiché. */
-        :root { --foot-meta-h: calc(1.5rem + env(safe-area-inset-bottom)); --foot-banner-h: 0rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
+        :root { --foot-meta-h: 1.5rem; --foot-banner-h: 0rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
         /* --foot-h est recalculé ici : sur :root, il garderait la valeur sans bandeau. */
         body.has-banner[data-view="home"] { --foot-banner-h: 4rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
         #app-foot {
@@ -265,7 +265,8 @@
         body.has-banner[data-view="home"] #app-foot .app-ver { border-right-color: color-mix(in srgb, var(--bn-fg, #0E2841) 35%, transparent); }
         body.has-banner[data-view="home"] #app-foot .powered img { filter: brightness(0); }
         body[data-view="home"] .foot-meta { padding-right: var(--grid-right, var(--edge)); }
-        .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) env(safe-area-inset-bottom); }
+        /* Pas de marge de sécurité en bas : sur iPad, la bande sous le pied de page (même couleur, voir html:has) en tient lieu. */
+        .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) .2rem; }
         /* Version et signature en petit : discrètes, le bandeau porte le message. */
         #app-foot .powered { gap: .3rem; font-size: .6rem; opacity: .8; }
         #app-foot .powered img { width: 1rem; height: 1rem; }
