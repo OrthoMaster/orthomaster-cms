@@ -877,7 +877,7 @@
         }
         #view-symptom { flex-direction: column; background: var(--bg); }
         /* Retour à gauche, titre et sous-titre centrés sur l'écran, progression (quiz, bilan) à droite. */
-        .sy-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
+        .sy-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: 2.6rem var(--edge) .4rem; }
         .sy-top > .sy-back { justify-self: start; }
         .sy-top > .qz-prog { justify-self: end; }
         .sy-back {
@@ -894,9 +894,11 @@
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
         .sy-grid { display: grid; grid-template-columns: repeat(2, 30rem); grid-auto-rows: 13.5rem; gap: 1.5rem; }
+        /* Cartes claires sur le fond de couleur (contraste fort quelle que soit la catégorie), ombre douce teintée. */
         .sy-cat {
             display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
-            border: 1px solid var(--line); border-radius: 1.6rem; background: var(--card); text-align: left; color: var(--text);
+            border: 0; border-radius: 1.6rem; background: var(--cat-paper, #FFFFFF); text-align: left; color: var(--cat-ink, #0E2841);
+            box-shadow: 0 .15rem .35rem var(--cat-shadow, rgba(0, 0, 0, .18)), 0 .9rem 2rem -.4rem var(--cat-shadow, rgba(0, 0, 0, .18));
         }
 
         /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
@@ -949,8 +951,8 @@
         .sy-illo svg { width: 100%; height: 100%; display: block; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
         .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
-        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 600; color: var(--text); }
-        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--text-2); }
+        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--cat-ink, #0E2841); }
+        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--cat-ink-2, #4A5B70); }
 
 
         /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
@@ -1839,6 +1841,12 @@
             raised: shade(c1, -.52),
             line: mixHex(bg, '#FFFFFF', .8),
             pl: shade(c1, -.22),
+            // Cartes claires : papier à peine teinté, encre navy, fond d'illustration pastel, ombre de la couleur.
+            paper: mixHex(c1, '#FFFFFF', .06),
+            ink: '#0E2841',
+            ink2: mixHex('#0E2841', '#FFFFFF', .72),
+            plLight: mixHex(c1, '#FFFFFF', .2),
+            shadow: 'rgba(' + parseInt(shade(c1, -.8).slice(1, 3), 16) + ',' + parseInt(shade(c1, -.8).slice(3, 5), 16) + ',' + parseInt(shade(c1, -.8).slice(5, 7), 16) + ',.35)',
         };
     }
     function applyCatTheme(c1) {
@@ -1847,6 +1855,10 @@
         root.setProperty('--cat-card', t.card);
         root.setProperty('--cat-raised', t.raised);
         root.setProperty('--cat-line', t.line);
+        root.setProperty('--cat-paper', t.paper);
+        root.setProperty('--cat-ink', t.ink);
+        root.setProperty('--cat-ink-2', t.ink2);
+        root.setProperty('--cat-shadow', t.shadow);
         return t;
     }
 
@@ -1866,8 +1878,9 @@
         detail = { i, from };
 
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', catTheme(sym.c1).pl);
-        view.style.setProperty('--pm', shade(sym.c1, .6));
+        // Sur carte claire : fond pastel léger, disque un ton plus soutenu pour rester visible.
+        view.style.setProperty('--pl', catTheme(sym.c1).plLight);
+        view.style.setProperty('--pm', mixHex(sym.c1, '#FFFFFF', .5));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
         $('sy-title').textContent = sym.title;
         $('sy-sub').textContent = sym.sub;
