@@ -169,11 +169,11 @@
         .kiosk-id .name { font-size: 1.25rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* Conteneur mesuré : la taille des cartes (carrées) se calcule sur la place libre, en largeur comme en hauteur. */
-        .home-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+        .home-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; padding-bottom: 1.8rem; }
         .home-grid {
             --gap: 1.1rem; --head-h: 5.2rem;
             --sz: min(calc((100cqw - 2 * var(--edge) - (var(--cols, 5) - 1) * var(--gap)) / var(--cols, 5)),
-                      calc((100cqh - var(--head-h) - 2.4rem - (var(--rows, 2) - 1) * var(--gap)) / var(--rows, 2)));
+                      calc((100cqh - var(--head-h) - 1.2rem - (var(--rows, 2) - 1) * var(--gap)) / var(--rows, 2)));
             width: calc(var(--cols, 5) * var(--sz) + (var(--cols, 5) - 1) * var(--gap));
             display: flex; flex-direction: column;
         }
@@ -257,6 +257,7 @@
         body.has-banner #app-foot .powered, body.has-banner #app-foot .app-ver, body.has-banner #app-foot .powered b, body.has-banner #app-foot .powered b em { color: var(--bn-fg, #0E2841); }
         body.has-banner #app-foot .app-ver { border-right-color: color-mix(in srgb, var(--bn-fg, #0E2841) 35%, transparent); }
         body.has-banner #app-foot .powered img { filter: brightness(0); }
+        body[data-view="home"] .foot-meta { padding-right: var(--grid-right, var(--edge)); }
         .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) env(safe-area-inset-bottom); }
         /* Version et signature en petit : discrètes, le bandeau porte le message. */
         #app-foot .powered { gap: .3rem; font-size: .6rem; opacity: .8; }
@@ -1688,17 +1689,29 @@
         return media;
     }
 
+    /** La ligne « version · Proposé par » s'aligne sur le bord droit de la grille de l'accueil. */
+    function alignFootToGrid() {
+        const g = document.getElementById('home-grid');
+        if (!g || !g.offsetWidth) return;
+        const r = g.getBoundingClientRect();
+        document.documentElement.style.setProperty('--grid-right', Math.max(0, window.innerWidth - r.right) + 'px');
+    }
+    if (window.ResizeObserver) new ResizeObserver(alignFootToGrid).observe(document.getElementById('home-grid'));
+    window.addEventListener('resize', alignFootToGrid);
+
     function buildMosaic() {
-        // Une rangée jusqu'à 5 cartes ; au-delà, deux rangées (la première prend la carte en plus si le nombre est impair).
+        // Grille toujours de 5 colonnes et de 2 rangées de haut (même taille de carte quel que soit le nombre) :
+        // les 5 premières en haut, les suivantes en bas, centrées.
         const n = Math.min(SYMPTOMS.length, 10);
-        const top = n <= 5 ? n : Math.ceil(n / 2);
-        const cols = Math.max(top, 1);
+        const top = Math.min(n, 5);
+        const cols = 5;
         mosaic.textContent = '';
         const rows = [document.createElement('div')];
         if (n > 5) rows.push(document.createElement('div'));
         rows.forEach((r) => { r.className = 'mosaic-row'; mosaic.appendChild(r); });
         mosaic.parentElement.style.setProperty('--cols', cols);
-        mosaic.parentElement.style.setProperty('--rows', rows.length);
+        mosaic.parentElement.style.setProperty('--rows', 2);
+        alignFootToGrid();
         SYMPTOMS.slice(0, n).forEach((sym, i) => {
             const tile = document.createElement('button');
             tile.type = 'button';
