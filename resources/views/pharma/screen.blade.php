@@ -270,8 +270,9 @@
         body.foot-leave #app-foot { transform: translateY(100%); }
         body.foot-return[data-view="home"] #app-foot { animation: foot-up .7s cubic-bezier(.22, .8, .24, 1) .5s both; }
         @keyframes foot-up { from { transform: translateY(100%); } to { transform: none; } }
-        /* Ailleurs, la petite ligne de version apparaît en fondu. */
-        body:not([data-view="home"]) .foot-meta { animation: view-in .45s ease .3s both; }
+        /* Version et « Proposé par » sur l'accueil seulement : les autres écrans n'ont plus de pied de page. */
+        body:not([data-view="home"]) { --foot-meta-h: 0rem; --foot-h: 0rem; }
+        body:not([data-view="home"]) .foot-meta { display: none; }
         /* Bandeau sur l'accueil seulement : les écrans secondaires gardent le pied de page discret. */
         body:not([data-view="home"]) .foot-banner { display: none; }
         .foot-banner {
