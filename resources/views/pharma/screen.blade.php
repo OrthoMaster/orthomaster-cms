@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" @if (!empty($banner)) style="--bn-bg: {{ $banner['bg'] }}; --bn-fg: {{ $banner['fg'] }}" @endif>
 <head>
     <meta charset="utf-8">
     {{-- Pas de zoom : tout est dimensionné pour le toucher dès la conception. --}}
@@ -80,8 +80,15 @@
         html.standalone #view-video, html.standalone #screensaver { bottom: auto; height: var(--app-h, 100%); }
         /* Filets de sécurité : si un reste de bande subsiste, il est noir (fond de la page) et non bleu,
            et la vidéo d'accueil déborde sous le bas de l'écran plutôt que de s'arrêter avant. */
+        /* Même idée pour les autres écrans : la bande prend la couleur du bas de l'écran affiché —
+           jaune du bandeau sur l'accueil, couleur de la catégorie sur ses écrans — jamais un bleu qui dépasse. */
+        html:has(body.has-banner[data-view="home"]), html:has(body.has-banner[data-view="home"]) body { background: var(--bn-bg, #F5C518); }
+        html:has(#view-symptom.on), html:has(#view-symptom.on) body,
+        html:has(.sub-view.on), html:has(.sub-view.on) body { background: var(--cat-bg, #0E2841); }
+        /* Vidéo et économiseur : tout en noir, bandeau compris (déclaré en dernier : l'emporte sur les règles ci-dessus). */
         html:has(#view-video.on), html:has(#view-video.on) body,
         html:has(#screensaver.on), html:has(#screensaver.on) body { background: #000; }
+        html:has(#screensaver.on) #app-foot, html:has(#view-video.on) #app-foot { visibility: hidden; }
 
         /* --- Boutons --- */
         .btn {
@@ -1303,7 +1310,7 @@
 </section>
 
 {{-- Pied de page commun à l'accueil, à la fiche et au mode Pro. --}}
-<footer id="app-foot" @if (!empty($banner)) style="--bn-bg: {{ $banner['bg'] }}; --bn-fg: {{ $banner['fg'] }}" @endif>
+<footer id="app-foot">
     <div class="foot-meta">
         <div class="powered">
             {{-- Numéro de version de la page (augmente à chaque mise à jour des écrans). --}}
