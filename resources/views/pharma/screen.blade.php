@@ -983,7 +983,7 @@
         /* Entrée : le disque grossit avec un léger rebond, puis le pictogramme se dessine trait par trait ;
            ensuite il flotte doucement, chaque disque à son rythme. */
         #view-symptom .sy-illo { transform: scale(.4); opacity: 0; transition: none; }
-        #view-symptom.open .sy-illo { animation: dot-pop .7s cubic-bezier(.34, 1.56, .64, 1) var(--d, .2s) both, dot-float 4.5s ease-in-out calc(var(--d, .2s) + .9s) infinite; }
+        #view-symptom.open .sy-illo { animation: dot-pop .7s cubic-bezier(.34, 1.56, .64, 1) var(--d, .2s) both, dot-float 4.5s ease-in-out calc(var(--d, .2s) + .7s) infinite; }
         @keyframes dot-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         @keyframes dot-float { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-.45rem); opacity: 1; } }
         #view-symptom .sy-illo.is-icon svg * { stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -1991,7 +1991,6 @@
         });
 
         view.classList.remove('open', 'leaving', 'settled');
-        clearTimeout(view._settle);
         const leavingHome = currentView === 'home';
         if (leavingHome && !reducedMotion()) document.body.classList.add('foot-leave', 'bg-cat');
         const reveal = () => {
@@ -1999,8 +1998,6 @@
             show('symptom');
             // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
             requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
-            // Entrée finie (dernier disque dessiné vers 1,5 s) : plus de rejeu quand on revient d'un écran suivant.
-            view._settle = setTimeout(() => view.classList.add('settled'), 1700);
         };
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
@@ -2055,7 +2052,7 @@
         if (zoom) zoom.remove();
 
         const finish = () => {
-            view.classList.remove('open', 'leaving', 'leaving-all', 'settled'); clearTimeout(view._settle);
+            view.classList.remove('open', 'leaving', 'leaving-all', 'settled');
             show(target);
         };
 
@@ -2229,6 +2226,7 @@
         view.classList.remove('open', 'closing');
         if (reducedMotion() || !fromEl) {
             show('video');
+            settleSymptom();
             view.classList.add('open');
         } else {
             setClip(view, clipTo(fromEl, vd.radius), 0);
@@ -2245,7 +2243,7 @@
             setTimeout(() => {
                 if (seq !== vd.seq) return;
                 vd.anim = false;
-                if (currentView === 'video') $('view-' + vd.under).classList.remove('on');
+                if (currentView === 'video') { $('view-' + vd.under).classList.remove('on'); settleSymptom(); }
                 clearClip(view);
             }, VD_IN_MS + 40);
         }
@@ -2297,6 +2295,15 @@
     // Écrans d'une rubrique (liste des vidéos, questions-réponses) : ouverture depuis la carte de la rubrique et retour.
     const SUB_IN_MS = 600, SUB_OUT_MS = 460;
     // under : l'écran d'où l'on vient et où l'on revient (la fiche symptôme, ou « J'évalue » pour le quiz).
+    /**
+     * La fiche passe en « settled » au moment où elle est cachée par l'écran suivant (jamais pendant qu'on la voit :
+     * changer d'animation en cours ferait sauter les disques). À son retour, l'entrée n'est donc pas rejouée.
+     */
+    function settleSymptom() {
+        const v = $('view-symptom');
+        if (v.classList.contains('open')) v.classList.add('settled');
+    }
+
     function subOpen(name, st, fromEl, under) {
         const view = $('view-' + name);
         st.fromEl = fromEl || null;
@@ -2304,6 +2311,7 @@
         view.classList.remove('open', 'closing', 'from-card');
         if (reducedMotion() || !fromEl) {
             show(name);
+            settleSymptom();
             view.classList.add('open');
             return;
         }
@@ -2327,7 +2335,7 @@
         setTimeout(() => {
             if (seq !== st.seq) return;
             st.anim = false;
-            if (currentView === name) $('view-' + st.under).classList.remove('on');
+            if (currentView === name) { $('view-' + st.under).classList.remove('on'); settleSymptom(); }
             clearClip(view);
         }, SUB_IN_MS + 40);
     }
