@@ -85,6 +85,9 @@
         html:has(body.has-banner[data-view="home"]), html:has(body.has-banner[data-view="home"]) body { background: var(--bn-bg, #F5C518); }
         html:has(#view-symptom.on), html:has(#view-symptom.on) body,
         html:has(.sub-view.on), html:has(.sub-view.on) body { background: var(--cat-bg, #0E2841); }
+        /* Passage accueil ↔ catégorie : la bande change de couleur pendant l'animation, pas après (classe bg-cat). */
+        html:has(body.bg-cat[data-view]), html:has(body.bg-cat[data-view]) body { background: var(--cat-bg, #0E2841); }
+        html, body { transition: background-color .45s ease; }
         /* Vidéo et économiseur : tout en noir, bandeau compris (déclaré en dernier : l'emporte sur les règles ci-dessus). */
         html:has(#view-video.on), html:has(#view-video.on) body,
         html:has(#screensaver.on), html:has(#screensaver.on) body { background: #000; }
@@ -1921,9 +1924,9 @@
 
         view.classList.remove('open', 'leaving');
         const leavingHome = currentView === 'home';
-        if (leavingHome && !reducedMotion()) document.body.classList.add('foot-leave');
+        if (leavingHome && !reducedMotion()) document.body.classList.add('foot-leave', 'bg-cat');
         const reveal = () => {
-            document.body.classList.remove('foot-leave', 'foot-return');
+            document.body.classList.remove('foot-leave', 'foot-return', 'bg-cat');
             show('symptom');
             // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
             requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
@@ -2017,7 +2020,9 @@
         home.classList.remove('returning');
         void home.offsetWidth;
         home.classList.add('returning');
-        document.body.classList.add('foot-return');
+        // La bande garde la couleur de la catégorie jusqu'à ce que le bandeau remonte (0,5 s).
+        document.body.classList.add('foot-return', 'bg-cat');
+        setTimeout(() => document.body.classList.remove('bg-cat'), 500);
 
         const r = tiles[index].getBoundingClientRect();
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
