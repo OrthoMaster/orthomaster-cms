@@ -28,19 +28,24 @@ class PharmaScreenController extends Controller
     ];
 
     /**
-     * Version de la page : PHARMA_VERSION si défini, sinon empreinte du contenu des fichiers de VERSION_SOURCES
+     * Version de la page : PHARMA_VERSION (suivi de l'empreinte du contenu CMS) si défini, sinon empreinte des fichiers de VERSION_SOURCES
      * (contenu pour les fichiers ≤ 1 Mo, taille au-delà). Basée sur le contenu et non sur les dates :
      * identique d'un serveur à l'autre et d'un déploiement à l'autre tant que rien n'a changé. Ex. « p-3f9a2c71d0 ».
      * Gardée une minute : le calcul parcourt quelques centaines de fichiers.
      */
     public static function version(): string
     {
+        // Contenu géré dans le CMS (catégories, vidéos, quiz, bilan) : toute modification change la version et les
+        // écrans se rechargent comme après un déploiement. Relu toutes les 15 s, pour suivre aussi une modification
+        // faite hors du CMS (seeder, SQL) ; une sauvegarde dans le CMS le relit tout de suite (PharmaContentService::touch).
+        $content = Cache::remember('pharma.screen-content', 15, fn () => \App\Support\Pharma\PharmaContentService::stamp());
+
         $fixed = config('pharma.version');
         if (is_string($fixed) && $fixed !== '') {
-            return $fixed;
+            return $fixed . '-' . substr(md5($content), 0, 6);
         }
 
-        return Cache::remember('pharma.screen-version', 60, function () {
+        $files = Cache::remember('pharma.screen-files', 60, function () {
             $root = base_path() . DIRECTORY_SEPARATOR;
             $parts = [];
             foreach (self::VERSION_SOURCES as $rel) {
@@ -58,12 +63,11 @@ class PharmaScreenController extends Controller
                 }
             }
             sort($parts);
-            // Contenu géré dans le CMS (symptômes, vidéos, quiz, bilan) : chaque enregistrement change la version,
-            // les écrans se rechargent comme après un déploiement.
-            $parts[] = 'content:' . \App\Support\Pharma\PharmaContentService::stamp();
 
-            return 'p-' . substr(md5(implode('|', $parts)), 0, 10);
+            return md5(implode('|', $parts));
         });
+
+        return 'p-' . substr(md5($files . '|content:' . $content), 0, 10);
     }
 
     /**

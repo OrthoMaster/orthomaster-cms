@@ -315,15 +315,25 @@ class PharmaContentService
         if (Schema::hasColumn('pharma_settings', 'content_stamp')) {
             PharmaSetting::current()->forceFill(['content_stamp' => now()->format('YmdHis') . '-' . Str::random(6)])->save();
         }
-        Cache::forget('pharma.screen-version');
+        Cache::forget('pharma.screen-content');
     }
 
     public static function stamp(): string
     {
         try {
-            return Schema::hasColumn('pharma_settings', 'content_stamp')
+            $parts = [Schema::hasColumn('pharma_settings', 'content_stamp')
                 ? (string) PharmaSetting::query()->value('content_stamp')
-                : '';
+                : ''];
+            // Empreinte des tables elles-mêmes (nombre de lignes, dernière modification) : une modification faite hors
+            // du CMS (seeder, SQL, autre outil) change aussi la version, même sans passer par touch().
+            foreach (['pharma_symptoms', 'pharma_rubrics', 'pharma_videos', 'pharma_quiz_questions'] as $table) {
+                if (Schema::hasTable($table)) {
+                    $row = DB::table($table)->selectRaw('COUNT(*) AS n, MAX(updated_at) AS u, MAX(id) AS m')->first();
+                    $parts[] = $table . ':' . $row->n . ':' . $row->u . ':' . $row->m;
+                }
+            }
+
+            return implode('|', $parts);
         } catch (\Throwable $e) {
             return '';
         }
