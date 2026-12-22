@@ -117,6 +117,47 @@
             </div>
             <button type="submit" class="btn btn-primary">Enregistrer</button>
         </form>
+
+        {{-- ===================== BANDEAU DU PIED DE PAGE ===================== --}}
+        @php($hasBanner = \Illuminate\Support\Facades\Schema::hasColumn('pharma_settings', 'banner_enabled'))
+        <form method="POST" action="{{ route('dashboard.pharma.settings.banner') }}" style="margin-top: 2rem">
+            @csrf
+            <div class="panel panel-bordered">
+                <div class="panel-heading"><h3 class="panel-title">Bandeau en bas des écrans</h3></div>
+                <div class="panel-body">
+                    @if (!$hasBanner)
+                        <p class="ph-help">Lancez <code>php artisan migrate</code> pour activer le bandeau.</p>
+                    @else
+                        <label style="font-weight: normal; display: block; margin-bottom: 1rem">
+                            <input type="checkbox" name="banner_enabled" value="1" @checked(old('banner_enabled', $settings->banner_enabled))> Afficher le bandeau
+                        </label>
+                        <div class="form-group">
+                            <label for="banner_text">Texte</label>
+                            <input type="text" class="form-control" id="banner_text" name="banner_text" maxlength="200"
+                                value="{{ old('banner_text', $settings->banner_text) }}">
+                            <div class="ph-help">Une ligne, affichée sur l'accueil, les fiches et le mode Pro.</div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-sm-3">
+                                <label for="banner_bg">Couleur de fond</label>
+                                <input type="color" class="form-control" id="banner_bg" name="banner_bg" value="{{ old('banner_bg', $settings->banner_bg ?: '#F5C518') }}">
+                            </div>
+                            <div class="form-group col-sm-3">
+                                <label for="banner_fg">Couleur du texte</label>
+                                <input type="color" class="form-control" id="banner_fg" name="banner_fg" value="{{ old('banner_fg', $settings->banner_fg ?: '#0E2841') }}">
+                            </div>
+                            <div class="form-group col-sm-6">
+                                <label>Aperçu</label>
+                                <div id="banner-preview" style="padding: .7rem 1rem; border-radius: 6px; text-align: center; font-weight: 600;"></div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+            @if ($hasBanner)
+                <button type="submit" class="btn btn-primary">Enregistrer le bandeau</button>
+            @endif
+        </form>
     </div>
 @stop
 
@@ -124,6 +165,18 @@
     <script src="{{ asset('js/congres/qrcode.js') }}"></script>
     <script>
         $(document).ready(function () {
+            /* ---------- Aperçu du bandeau ---------- */
+            const bp = document.getElementById('banner-preview');
+            if (bp) {
+                const paint = () => {
+                    bp.textContent = document.getElementById('banner_text').value || '—';
+                    bp.style.background = document.getElementById('banner_bg').value;
+                    bp.style.color = document.getElementById('banner_fg').value;
+                };
+                ['banner_text', 'banner_bg', 'banner_fg'].forEach((id) => document.getElementById(id).addEventListener('input', paint));
+                paint();
+            }
+
             /* ---------- QR pharmacien ---------- */
             const qr = qrcode(0, 'M');
             qr.addData(@json($settings->qrContent()));

@@ -126,6 +126,8 @@ class PharmaScreenController extends Controller
                 'appLogoWhite' => self::asset(PharmaKioskService::APP_LOGO_WHITE),
                 'version'    => self::version(),
                 'versionLabel' => self::release()['label'],
+                // Bandeau du pied de page (CMS > Réglages), null s'il est masqué.
+                'banner'     => PharmaSetting::current()->banner(),
                 // Symptômes et contenu des rubriques (CMS) : lus par l'écran au chargement.
                 'symptoms'   => app(\App\Support\Pharma\PharmaContentService::class)->screenSymptoms(),
                 // Bouton « passer sans scanner » de la fenêtre du QR pharmacien : en local seulement.

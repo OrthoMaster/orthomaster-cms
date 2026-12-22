@@ -4,9 +4,9 @@
 
 @section('page_header')
     <div class="container-fluid">
-        <h1 class="page-title"><span class="pc-dot" style="background: {{ $symptom->color }}; width: 20px; height: 20px"></span>{{ $symptom->title }}</h1>
+        <h1 class="page-title">@include('dashboard.pharma.content._icon', ['s' => $symptom, 'size' => 36]) <span style="margin-left: 8px">{{ $symptom->title }}</span></h1>
         <a href="{{ route('dashboard.pharma.content') }}" class="btn btn-default">
-            <i class="voyager-angle-left"></i> <span>Tous les symptômes</span>
+            <i class="voyager-angle-left"></i> <span>Toutes les catégories</span>
         </a>
     </div>
 @stop
@@ -43,6 +43,31 @@
                                 </div>
                                 <p class="pc-help">Couleur de la tuile, des boutons et des repères de ce symptôme sur l'écran.</p>
                             </div>
+                            <div class="form-group">
+                                <label>Pictogramme</label>
+                                @php($curIcon = old('icon', $symptom->icon))
+                                <div class="pc-icons">
+                                    @foreach (\App\Models\PharmaSymptom::ICONS as $key => $label)
+                                        <div>
+                                            <input type="radio" name="icon" id="icon-{{ $key }}" value="{{ $key }}" @checked($curIcon === $key)>
+                                            <label for="icon-{{ $key }}">
+                                                <span class="pc-icon pc-icon-live" style="width: 40px; height: 40px; background: {{ old('color', $symptom->color) }}"><img src="{{ asset('pharma-app/categories/' . $key . '.svg') }}" alt=""></span>
+                                                {{ \Illuminate\Support\Str::before($label, ' (') }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <p class="pc-help">Dessin blanc posé sur la couleur de la tuile, sur l'accueil des écrans.</p>
+                            </div>
+                            @if (\Illuminate\Support\Facades\Schema::hasColumn('pharma_symptoms', 'visible'))
+                                <div class="form-group">
+                                    <input type="hidden" name="visible_sent" value="1">
+                                    <label style="font-weight: normal">
+                                        <input type="checkbox" name="visible" value="1" @checked(old('visible', $symptom->visible))> Afficher cette catégorie sur les écrans
+                                    </label>
+                                    <p class="pc-help">Dix catégories au plus sont affichées en même temps.</p>
+                                </div>
+                            @endif
                             <button type="submit" class="btn btn-primary">Enregistrer</button>
                         </form>
                     </div>
@@ -85,8 +110,10 @@
     <script>
         (function () {
             var pick = document.getElementById('color-pick'), txt = document.getElementById('color');
-            pick.addEventListener('input', function () { txt.value = pick.value.toUpperCase(); });
-            txt.addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(txt.value)) pick.value = txt.value; });
+            // Les pastilles des pictogrammes prennent la couleur choisie.
+            var tint = function (c) { document.querySelectorAll('.pc-icon-live').forEach(function (el) { el.style.background = c; }); };
+            pick.addEventListener('input', function () { txt.value = pick.value.toUpperCase(); tint(pick.value); });
+            txt.addEventListener('input', function () { if (/^#[0-9a-fA-F]{6}$/.test(txt.value)) { pick.value = txt.value; tint(txt.value); } });
         })();
     </script>
 @stop
