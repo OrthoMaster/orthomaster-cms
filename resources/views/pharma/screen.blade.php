@@ -512,6 +512,10 @@
         .ev-card { position: relative; width: 100%; height: 21rem; padding: 0; border: 0; border-radius: 2rem; overflow: hidden; background: var(--pl);
             display: flex; align-items: center; justify-content: center; }
         .ev-card svg.ph { width: 88%; height: 88%; overflow: visible; }
+        /* Variante pictogramme : carte à la couleur de la catégorie, ombre douce, disque clair et trait blanc. */
+        .ev-card.is-icon { background: var(--p); box-shadow: 0 .15rem .35rem var(--cat-shadow, rgba(0, 0, 0, .18)), 0 .9rem 2rem -.4rem var(--cat-shadow, rgba(0, 0, 0, .18)); }
+        .ev-card.is-icon .disc { height: 76%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: center; }
+        .ev-card.is-icon svg { width: 64%; height: 64%; fill: none; stroke: #FFFFFF; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
         .ev-tile h2 { margin: 1.3rem 0 0; font-size: 1.9rem; line-height: 1.2; font-weight: 700; color: var(--text); text-align: center; }
         .ev-tile p { margin: .35rem 0 0; max-width: 26rem; font-size: .95rem; color: var(--text-2); text-align: center; }
         .sub-view.open .ev-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
@@ -949,6 +953,10 @@
         /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
         .sy-illo { flex: none; width: 12.5rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
         .sy-illo svg { width: 100%; height: 100%; display: block; }
+        /* Variante pictogramme : carré à la couleur de la catégorie, disque clair, trait blanc. */
+        .sy-illo.is-icon { align-items: center; background: var(--p); }
+        .sy-illo.is-icon .disc { width: 72%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: center; }
+        .sy-illo.is-icon svg { width: 66%; height: 66%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
         .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
         .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 700; color: var(--cat-ink, #0E2841); }
@@ -1894,10 +1902,12 @@
                 slot.innerHTML = '<img alt="" draggable="false">';
                 slot.firstChild.src = cat.img;
             } else {
-                slot.innerHTML = ILLUSTRATIONS[btn.dataset.cat]();
+                // Pictogramme au trait blanc dans un disque clair, comme les tuiles de l'accueil.
+                slot.classList.add('is-icon');
+                slot.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + RUBRIC_ICONS[btn.dataset.cat] + '</svg></div>';
             }
-            btn.querySelector('b').textContent = cat.title(sym);
-            btn.querySelector('span').textContent = cat.sub(sym);
+            btn.querySelector('.sy-txt b').textContent = cat.title(sym);
+            btn.querySelector('.sy-txt span').textContent = cat.sub(sym);
         });
 
         view.classList.remove('open', 'leaving');
@@ -2792,11 +2802,9 @@
             card.type = 'button';
             card.className = 'ev-card sv-item';
             card.style.setProperty('--i', i * 2);
-            card.innerHTML = EV_ILLUSTRATIONS[e.key]();
-            const ph = card.querySelector('svg.ph');
-            ph.style.setProperty('--i1', mixHex('#FFFFFF', sym.c1, .5));
-            ph.style.setProperty('--i2', sym.c1);
-            ph.style.setProperty('--i3', mixHex(sym.c1, '#0E2841', .55));
+            // Pictogramme au trait blanc dans un disque clair, comme les tuiles de l'accueil et les rubriques.
+            card.classList.add('is-icon');
+            card.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + EV_ICONS[e.key] + '</svg></div>';
             const h = document.createElement('h2');
             h.className = 'sv-item';
             h.style.setProperty('--i', 4 + i);
@@ -3746,6 +3754,22 @@
     function svg(body) {
         return '<svg viewBox="14 16 172 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
     }
+
+    /** Pictogrammes des quatre rubriques (fiche d'une catégorie) : trait blanc arrondi, famille des pictogrammes des tuiles. */
+    const RUBRIC_ICONS = {
+        eval: '<rect x="22" y="16" width="56" height="72" rx="9"/><rect x="37" y="9" width="26" height="14" rx="5"/><path d="m34 42 5.5 5.5L50 37"/><path d="M58 43h10"/><path d="m34 66 5.5 5.5L50 61"/><path d="M58 67h10"/>',
+        solutions: '<rect x="12" y="30" width="76" height="54" rx="10"/><path d="M37 30v-6a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v6"/><path d="M50 44v26M37 57h26"/>',
+        what: '<circle cx="42" cy="42" r="27"/><path d="m62 62 22 22"/><path d="M34 35a8.5 8.5 0 1 1 12.5 7.5c-3 1.6-4.5 3.6-4.5 7"/><path d="M42 59.5v.5"/>',
+        daily: '<path d="M35 62c-7-5.5-11-13-11-22a26 26 0 0 1 52 0c0 9-4 16.5-11 22-2.2 1.8-3 4-3 7v3H38v-3c0-3-.8-5.2-3-7z"/><path d="M40 82h20M45 91h10"/><path d="M42 66V52l8 7 8-7v14"/>',
+    };
+
+    /** Pictogrammes des deux entrées de « J'évalue » : bilan (carnet et crayon), quiz (pièce de puzzle). */
+    const EV_ICONS = {
+        // Bilan : carnet et crayon (on note ses réponses).
+        bilan: '<rect x="10" y="12" width="50" height="76" rx="8"/><path d="M22 32h26M22 46h26M22 60h14"/><path d="M88 32 68 74l-3 12 9-8 20-42z"/><path d="m82 44 8 4"/>',
+        // Quiz : pièce de puzzle (assembler les bons réflexes).
+        quiz: '<path d="M18 30h18a8 8 0 1 1 16 0h18v18a8 8 0 1 1 0 16v18H52a8 8 0 1 0-16 0H18V64a8 8 0 1 0 0-16z"/>',
+    };
 
     const ILLUSTRATIONS = {
         // J'évalue : le personnage montre une échelle de douleur.
