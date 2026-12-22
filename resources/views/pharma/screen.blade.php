@@ -334,7 +334,7 @@
            Sortie : tout s'efface vite et d'un bloc, puis l'écran se referme sur la carte. */
         .sub-view { flex-direction: column; background: var(--bg); transition: background-color .4s ease .3s; }
         .sub-view.closing { transition-delay: 0s; }
-        .sub-view.from-card { background: var(--card); }
+        .sub-view.from-card { background: var(--from-bg, var(--card)); }
         .sub-view .sy-top { padding-bottom: 1rem; }
         .sub-view .sy-back, .sub-view .sy-head h1, .sub-view .sy-head p, .sv-item {
             opacity: 0; transition: opacity .45s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
@@ -894,8 +894,9 @@
         /* Fiche : fond navy, cadre de l'écran à la couleur de la catégorie. */
         #view-symptom { flex-direction: column; background: var(--bg); }
         /* Cadre : une ombre pleine autour d'un rectangle aux coins arrondis, posé à .7rem du bord (coins intérieurs ronds). */
+        /* En haut, le cadre passe sous la barre d'état d'iOS (heure, batterie) : il s'épaissit de sa hauteur (--sat). */
         #view-symptom::after {
-            content: ''; position: fixed; inset: .7rem; z-index: 5; pointer-events: none;
+            content: ''; position: fixed; inset: calc(.7rem + var(--sat)) .7rem .7rem; z-index: 5; pointer-events: none;
             border-radius: 1.6rem; box-shadow: 0 0 0 4rem var(--p);
         }
         /* Retour à gauche, titre et sous-titre centrés sur l'écran, progression (quiz, bilan) à droite. */
@@ -913,7 +914,10 @@
         .sy-head p { margin: .3rem 0 0; font-size: 1.15rem; color: var(--text-2); }
         .sy-head p:empty { display: none; }
         /* Fiche : une seule rangée de rubriques, place pour un titre plus bas et plus grand. */
-        #view-symptom .sy-top { padding-top: 5.5rem; }
+        /* Retour à la même hauteur que sur les écrans suivants ; seul le titre descend. */
+        #view-symptom .sy-top { padding-top: 2.6rem; align-items: start; }
+        #view-symptom .sy-back { margin-top: var(--sy-back-y, .78rem); }
+        #view-symptom .sy-head { margin-top: 2.9rem; }
         #view-symptom .sy-head h1 { font-size: 3.2rem; }
         #view-symptom .sy-head p { margin-top: .45rem; font-size: 1.35rem; }
 
@@ -976,6 +980,22 @@
         .sy-illo svg { width: 100%; height: 100%; display: block; }
         /* Variante pictogramme : carré à la couleur de la catégorie, disque clair, trait blanc. */
         #view-symptom .sy-illo { width: 14rem; border-radius: 50%; }
+        /* Entrée : le disque grossit avec un léger rebond, puis le pictogramme se dessine trait par trait ;
+           ensuite il flotte doucement, chaque disque à son rythme. */
+        #view-symptom .sy-illo { transform: scale(.4); opacity: 0; transition: none; }
+        #view-symptom.open .sy-illo { animation: dot-pop .7s cubic-bezier(.34, 1.56, .64, 1) var(--d, .2s) both, dot-float 4.5s ease-in-out calc(var(--d, .2s) + .9s) infinite; }
+        @keyframes dot-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes dot-float { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-.45rem); opacity: 1; } }
+        #view-symptom .sy-illo.is-icon svg * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+        #view-symptom.open .sy-illo.is-icon svg * { animation: icon-draw .8s ease-out calc(var(--d, .2s) + .3s) forwards; }
+        @keyframes icon-draw { to { stroke-dashoffset: 0; } }
+        /* Retour depuis un écran suivant : la fiche réapparaît (display) sans rejouer l'entrée, les disques flottent. */
+        #view-symptom.settled .sy-illo { opacity: 1; transform: none; animation: dot-float 4.5s ease-in-out infinite; animation-delay: calc(var(--d, .2s) * -3); }
+        #view-symptom.settled .sy-illo.is-icon svg * { stroke-dashoffset: 0; animation: none; }
+        @media (prefers-reduced-motion: reduce) {
+            #view-symptom .sy-illo, #view-symptom.open .sy-illo { animation: none; transform: none; opacity: 1; }
+            #view-symptom .sy-illo.is-icon svg * { stroke-dasharray: none; animation: none; }
+        }
         .sy-illo.is-icon { align-items: center; background: var(--p); }
         .sy-illo.is-icon .disc { width: 100%; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
         .sy-illo.is-icon svg { width: 56%; height: 56%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
@@ -1953,6 +1973,8 @@
                 // Pictogramme au trait blanc dans un disque clair, comme les tuiles de l'accueil.
                 slot.classList.add('is-icon');
                 slot.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + RUBRIC_ICONS[btn.dataset.cat] + '</svg></div>';
+                // Longueur de chaque trait ramenée à 1 : le dessin progressif marche quelle que soit la forme.
+                slot.querySelectorAll('svg *').forEach((el) => el.setAttribute('pathLength', '1'));
             }
             // Libellé court (en dur pour l'instant) ; le titre complet reste celui de l'écran ouvert.
             const short = RUBRIC_SHORT[btn.dataset.cat];
@@ -1968,7 +1990,8 @@
             btn.querySelector('.sy-txt span').textContent = cat.sub(sym);
         });
 
-        view.classList.remove('open', 'leaving');
+        view.classList.remove('open', 'leaving', 'settled');
+        clearTimeout(view._settle);
         const leavingHome = currentView === 'home';
         if (leavingHome && !reducedMotion()) document.body.classList.add('foot-leave', 'bg-cat');
         const reveal = () => {
@@ -1976,6 +1999,8 @@
             show('symptom');
             // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
             requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
+            // Entrée finie (dernier disque dessiné vers 1,5 s) : plus de rejeu quand on revient d'un écran suivant.
+            view._settle = setTimeout(() => view.classList.add('settled'), 1700);
         };
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
@@ -2030,7 +2055,7 @@
         if (zoom) zoom.remove();
 
         const finish = () => {
-            view.classList.remove('open', 'leaving', 'leaving-all');
+            view.classList.remove('open', 'leaving', 'leaving-all', 'settled'); clearTimeout(view._settle);
             show(target);
         };
 
@@ -2101,19 +2126,19 @@
         // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
         const content = sym && sym.content && sym.content[key];
         if (content && content.type === 'eval') {
-            openEval(content, sym, btn.dataset.title, btn);
+            openEval(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         if (content && content.type === 'faq' && content.items && content.items.length) {
-            openFaq(content, sym, btn.dataset.title, btn);
+            openFaq(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         if (content && content.type === 'videos' && content.items && content.items.length) {
-            openList(content, sym, btn.dataset.title, btn);
+            openList(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         if (content && content.type === 'video' && content.src) {
-            openVideo(content, sym, btn.dataset.title, btn);
+            openVideo(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         info(btn.dataset.title, cat.soon);
@@ -2146,7 +2171,12 @@
         if (!el) return 'inset(0 round 0)';
         const r = el.getBoundingClientRect();
         const px = (n) => Math.max(0, Math.round(n)) + 'px';
-        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round ' + (radius || '1.6rem') + ')';
+        // Coins de l'élément de départ (un disque reste un disque), 1,6rem par défaut.
+        if (!radius) {
+            const br = getComputedStyle(el).borderTopLeftRadius;
+            radius = br.endsWith('%') ? (r.width * parseFloat(br) / 100) + 'px' : (parseFloat(br) ? br : '1.6rem');
+        }
+        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round ' + radius + ')';
     }
     function setClip(view, value, ms) {
         view.style.transition = ms ? 'clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1), -webkit-clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1)' : 'none';
@@ -2278,6 +2308,9 @@
             return;
         }
         // Départ : la découpe a la taille de la carte, et sa couleur ; les deux s'ouvrent ensemble.
+        const fromBg = getComputedStyle(fromEl).backgroundColor;
+        if (fromBg && fromBg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(fromBg)) view.style.setProperty('--from-bg', fromBg);
+        else view.style.removeProperty('--from-bg');
         view.classList.add('from-card');
         setClip(view, clipTo(fromEl), 0);
         show(name);
