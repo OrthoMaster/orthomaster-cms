@@ -265,6 +265,13 @@
         #app-foot .powered b { font-size: .66rem; }
         #app-foot .app-ver { margin-right: .3rem; padding-right: .6rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .6rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
         /* Bandeau d'information : pleine largeur, collé au bas de l'écran (sous les coins arrondis de l'iPad). */
+        /* Le bandeau glisse vers le bas quand on quitte l'accueil, remonte quand on y revient (foot-leave / foot-return). */
+        #app-foot { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+        body.foot-leave #app-foot { transform: translateY(100%); }
+        body.foot-return[data-view="home"] #app-foot { animation: foot-up .7s cubic-bezier(.22, .8, .24, 1) .5s both; }
+        @keyframes foot-up { from { transform: translateY(100%); } to { transform: none; } }
+        /* Ailleurs, la petite ligne de version apparaît en fondu. */
+        body:not([data-view="home"]) .foot-meta { animation: view-in .45s ease .3s both; }
         /* Bandeau sur l'accueil seulement : les écrans secondaires gardent le pied de page discret. */
         body:not([data-view="home"]) .foot-banner { display: none; }
         .foot-banner {
@@ -860,19 +867,29 @@
             #view-video.open .vd-top, #view-video.open .vd-player > .vd-big, #view-video.open .vd-bar, #view-video.open .vd-handle { animation: none; }
         }
 
+        /*
+         * Fiche d'une catégorie et tous ses écrans : fond à la couleur de la catégorie, assombrie pour garder le
+         * contraste du texte blanc (variables --cat-* posées par applyCatTheme). Les cartes et filets en dérivent.
+         */
+        #view-symptom, .sub-view {
+            --bg: var(--cat-bg, #0E2841); --card: var(--cat-card, #1A3757); --raised: var(--cat-raised, #22405F); --line: var(--cat-line, #2B4A6B);
+            --text-2: rgba(255, 255, 255, .86); --muted: rgba(255, 255, 255, .68);
+        }
         #view-symptom { flex-direction: column; background: var(--bg); }
-        .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
+        /* Retour à gauche, titre et sous-titre centrés sur l'écran, progression (quiz, bilan) à droite. */
+        .sy-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
+        .sy-top > .sy-back { justify-self: start; }
+        .sy-top > .qz-prog { justify-self: end; }
         .sy-back {
             flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem 0 .9rem;
             border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600;
         }
         .sy-back:active { background: var(--raised); }
         .sy-back svg { width: 1.3rem; height: 1.3rem; }
-        .sy-head { min-width: 0; }
-        .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--text); }
-        /* Repère de couleur du symptôme devant le titre (le titre reste blanc). */
-        .sy-head h1::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin: 0 .65rem .18rem 0; border-radius: 50%; background: var(--p); vertical-align: middle; }
-        .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--text-2); }
+        .sy-head { grid-column: 2; min-width: 0; max-width: 46rem; text-align: center; }
+        .sy-head h1 { margin: 0; font-size: 2.5rem; line-height: 1.1; font-weight: 700; color: var(--text); }
+        .sy-head p { margin: .3rem 0 0; font-size: 1.15rem; color: var(--text-2); }
+        .sy-head p:empty { display: none; }
 
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
@@ -1810,6 +1827,29 @@
         return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
     }
 
+    /**
+     * Couleurs des écrans d'une catégorie : sa couleur assombrie vers le noir en fond (un voile navy virerait le
+     * jaune au kaki), cartes un ton plus sombre, filets plus clairs, fond des illustrations entre les deux.
+     */
+    function catTheme(c1) {
+        const bg = shade(c1, -.45);
+        return {
+            bg,
+            card: shade(c1, -.6),
+            raised: shade(c1, -.52),
+            line: mixHex(bg, '#FFFFFF', .8),
+            pl: shade(c1, -.22),
+        };
+    }
+    function applyCatTheme(c1) {
+        const t = catTheme(c1), root = document.documentElement.style;
+        root.setProperty('--cat-bg', t.bg);
+        root.setProperty('--cat-card', t.card);
+        root.setProperty('--cat-raised', t.raised);
+        root.setProperty('--cat-line', t.line);
+        return t;
+    }
+
     /** Teinte d'une couleur hexadécimale vers le blanc (t > 0) ou le noir (t < 0). */
     function shade(hex, t) {
         const n = parseInt(hex.slice(1), 16);
@@ -1826,11 +1866,12 @@
         detail = { i, from };
 
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pm', shade(sym.c1, .6));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
         $('sy-title').textContent = sym.title;
         $('sy-sub').textContent = sym.sub;
+        const theme = applyCatTheme(sym.c1);
 
         view.querySelectorAll('.sy-cat').forEach((btn) => {
             const cat = CATEGORIES[btn.dataset.cat];
@@ -1847,7 +1888,10 @@
         });
 
         view.classList.remove('open', 'leaving');
+        const leavingHome = currentView === 'home';
+        if (leavingHome && !reducedMotion()) document.body.classList.add('foot-leave');
         const reveal = () => {
+            document.body.classList.remove('foot-leave', 'foot-return');
             show('symptom');
             // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
             requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
@@ -1855,7 +1899,7 @@
 
         if (!fromEl || reducedMotion()) { reveal(); return; }
 
-        zoomCover(fromEl, sym.c1, BG, from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
+        zoomCover(fromEl, sym.c1, theme.bg, from === 'home' ? tileMedia(i) : symptomMedia(sym, 0), reveal);
     }
 
     /**
@@ -1939,6 +1983,7 @@
         home.classList.remove('returning');
         void home.offsetWidth;
         home.classList.add('returning');
+        document.body.classList.add('foot-return');
 
         const r = tiles[index].getBoundingClientRect();
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
@@ -1949,7 +1994,7 @@
         zoom.id = 'sy-zoom';
         zoom.className = 'back go';
         zoom.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;'
-            + 'border-radius:0;background-color:' + BG + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+            + 'border-radius:0;background-color:' + catTheme(sym.c1).bg + ';transform:translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
         zoom.appendChild(tileMedia(index));
         document.body.appendChild(zoom);
 
@@ -1960,7 +2005,7 @@
         zoom.style.backgroundColor = sym.c1;
 
         setTimeout(() => zoom.remove(), 1150);
-        setTimeout(() => { home.classList.remove('returning'); tiles[index].classList.remove('back-target'); }, 1600);
+        setTimeout(() => { home.classList.remove('returning'); tiles[index].classList.remove('back-target'); document.body.classList.remove('foot-return'); }, 1600);
     }
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
@@ -2044,7 +2089,7 @@
         vd.under = under || 'symptom';
         vd.radius = vd.under === 'symptom' ? '1.6rem' : '1.2rem';
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
         $('vd-kicker').textContent = sym.title + ' · ' + label;
         $('vd-title').textContent = content.title || label;
@@ -2419,7 +2464,7 @@
         faq.label = label;
         faq.items = content.items;
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pm', shade(sym.c1, .6));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
         view.style.setProperty('--pt', mixHex(sym.c1, '#1A3757', .1));
@@ -2656,7 +2701,7 @@
 
     function symVars(view, sym) {
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pm', shade(sym.c1, .6));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
     }
