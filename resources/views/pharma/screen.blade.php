@@ -177,8 +177,8 @@
             width: calc(var(--cols, 5) * var(--sz) + (var(--cols, 5) - 1) * var(--gap));
             display: flex; flex-direction: column;
         }
-        /* Titre à gauche, consigne à droite, alignés sur les bords de la grille. */
-        .home-head { height: var(--head-h); flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        /* Titre à gauche, consigne à droite, alignés sur les bords de la grille et sur la même ligne de base. */
+        .home-head { height: var(--head-h); flex: none; display: flex; align-items: baseline; padding-top: .9rem; justify-content: space-between; gap: 1rem; }
         .home-head h1 { margin: 0; font-size: 3rem; line-height: 1.1; font-weight: 700; color: var(--text); white-space: nowrap; }
         .home-head p { margin: 0; font-size: 1.3rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
 
@@ -1087,7 +1087,7 @@
         <div class="home-grid" id="home-grid">
             <div class="home-head">
                 <h1>Où avez-vous mal ?</h1>
-                <p>Touchez une pastille</p>
+                <p>Sélectionnez une fenêtre</p>
             </div>
             <div class="mosaic" id="mosaic"></div>
         </div>
