@@ -171,7 +171,7 @@
         /* Conteneur mesuré : la taille des cartes (carrées) se calcule sur la place libre, en largeur comme en hauteur. */
         .home-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
         .home-grid {
-            --gap: 1.1rem; --head-h: 4.2rem;
+            --gap: 1.1rem; --head-h: 5.2rem;
             --sz: min(calc((100cqw - 2 * var(--edge) - (var(--cols, 5) - 1) * var(--gap)) / var(--cols, 5)),
                       calc((100cqh - var(--head-h) - 2.4rem - (var(--rows, 2) - 1) * var(--gap)) / var(--rows, 2)));
             width: calc(var(--cols, 5) * var(--sz) + (var(--cols, 5) - 1) * var(--gap));
@@ -179,8 +179,8 @@
         }
         /* Titre à gauche, consigne à droite, alignés sur les bords de la grille. */
         .home-head { height: var(--head-h); flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-        .home-head h1 { margin: 0; font-size: 2.1rem; line-height: 1.1; font-weight: 700; color: var(--text); white-space: nowrap; }
-        .home-head p { margin: 0; font-size: 1.05rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+        .home-head h1 { margin: 0; font-size: 3rem; line-height: 1.1; font-weight: 700; color: var(--text); white-space: nowrap; }
+        .home-head p { margin: 0; font-size: 1.3rem; font-weight: 500; color: var(--text-2); white-space: nowrap; }
 
         /*
          * --- Accueil : jusqu'à dix symptômes, tous visibles sans geste. Une rangée jusqu'à 5 cartes ; au-delà,
@@ -252,6 +252,11 @@
         }
         #app-foot > * { pointer-events: auto; }
         /* Tout en bas de l'écran, sous le bandeau. */
+        /* Avec le bandeau : même fond, texte et logo à la couleur du texte du bandeau. */
+        body.has-banner .foot-meta { background: var(--bn-bg, #F5C518); }
+        body.has-banner #app-foot .powered, body.has-banner #app-foot .app-ver, body.has-banner #app-foot .powered b, body.has-banner #app-foot .powered b em { color: var(--bn-fg, #0E2841); }
+        body.has-banner #app-foot .app-ver { border-right-color: color-mix(in srgb, var(--bn-fg, #0E2841) 35%, transparent); }
+        body.has-banner #app-foot .powered img { filter: brightness(0); }
         .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) env(safe-area-inset-bottom); }
         /* Version et signature en petit : discrètes, le bandeau porte le message. */
         #app-foot .powered { gap: .3rem; font-size: .6rem; opacity: .8; }
@@ -262,7 +267,7 @@
         .foot-banner {
             order: 1; height: var(--foot-banner-h); flex: none; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge);
             background: var(--bn-bg, #F5C518); color: var(--bn-fg, #0E2841);
-            font-size: 1.3rem; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-size: 1.55rem; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         body[data-view="lock"] #app-foot, body[data-view="video"] #app-foot, body[data-view="vlist"] #app-foot, body[data-view="faq"] #app-foot, body[data-view="ehub"] #app-foot, body[data-view="quiz"] #app-foot, body[data-view="bilan"] #app-foot,
         body:not([data-view]) #app-foot { display: none; }
@@ -1267,7 +1272,7 @@
 </section>
 
 {{-- Pied de page commun à l'accueil, à la fiche et au mode Pro. --}}
-<footer id="app-foot">
+<footer id="app-foot" @if (!empty($banner)) style="--bn-bg: {{ $banner['bg'] }}; --bn-fg: {{ $banner['fg'] }}" @endif>
     <div class="foot-meta">
         <div class="powered">
             {{-- Numéro de version de la page (augmente à chaque mise à jour des écrans). --}}
@@ -1279,7 +1284,7 @@
     </div>
     @if (!empty($banner))
         {{-- Bandeau d'information (CMS > Réglages Pharma). --}}
-        <div class="foot-banner" style="--bn-bg: {{ $banner['bg'] }}; --bn-fg: {{ $banner['fg'] }}">{{ $banner['text'] }}</div>
+        <div class="foot-banner">{{ $banner['text'] }}</div>
     @endif
 </footer>
 
