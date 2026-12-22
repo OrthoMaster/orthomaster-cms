@@ -525,9 +525,18 @@
             display: flex; align-items: center; justify-content: center; }
         .ev-card svg.ph { width: 88%; height: 88%; overflow: visible; }
         /* Variante pictogramme : carte à la couleur de la catégorie, ombre douce, disque clair et trait blanc. */
-        .ev-card.is-icon { background: var(--p); box-shadow: 0 .15rem .35rem var(--cat-shadow, rgba(0, 0, 0, .18)), 0 .9rem 2rem -.4rem var(--cat-shadow, rgba(0, 0, 0, .18)); }
-        .ev-card.is-icon .disc { height: 76%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .16); display: flex; align-items: center; justify-content: center; }
-        .ev-card.is-icon svg { width: 64%; height: 64%; fill: none; stroke: #FFFFFF; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
+        /* Même dessin que les rubriques de la fiche : disque plein à la couleur de la catégorie, pictogramme dessiné puis flottant. */
+        .ev-tile:has(.ev-card.is-icon) { width: 22rem; }
+        .ev-card.is-icon { width: 15rem; height: 15rem; border-radius: 50%; background: var(--p); }
+        .ev-card.is-icon .disc { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        #view-ehub.open .ev-card.is-icon { animation: dot-float 4.5s ease-in-out calc(1.1s + var(--i, 0) * .15s) infinite; }
+        .ev-card.is-icon svg * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+        #view-ehub.open .ev-card.is-icon svg * { animation: icon-draw .8s ease-out calc(.55s + var(--i, 0) * .08s) forwards; }
+        @media (prefers-reduced-motion: reduce) {
+            #view-ehub.open .ev-card.is-icon { animation: none; }
+            .ev-card.is-icon svg * { stroke-dasharray: none; animation: none !important; }
+        }
+        .ev-card.is-icon svg { width: 56%; height: 56%; fill: none; stroke: #FFFFFF; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
         .ev-tile h2 { margin: 1.3rem 0 0; font-size: 1.9rem; line-height: 1.2; font-weight: 700; color: var(--text); text-align: center; }
         .ev-tile p { margin: .35rem 0 0; max-width: 26rem; font-size: .95rem; color: var(--text-2); text-align: center; }
         .sub-view.open .ev-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
@@ -1883,6 +1892,12 @@
         daily: { pre: 'Les', word: 'Conseils' },
     };
 
+    /** Titre de l'écran ouvert depuis la fiche : « Comprendre mon mal de dos », « Les solutions pour ma podologie »… */
+    const RUBRIC_LONG = { what: 'Comprendre', eval: 'Évaluer', solutions: 'Les solutions pour', daily: 'Les conseils pour' };
+    function rubricTitle(key, sym) {
+        return RUBRIC_LONG[key] + ' ' + possessive(sym).toLowerCase() + ' ' + sym.title.toLowerCase();
+    }
+
     /** « Mon » ou « Ma » devant le nom de la catégorie (provisoire) : « Mes » pour un pluriel, « Mon » devant une voyelle. */
     const POSSESSIVES = { 'dos': 'Mon', 'entorses': 'Mes' };
     function possessive(sym) {
@@ -1986,7 +2001,7 @@
             } else {
                 b.textContent = short.word;
             }
-            btn.dataset.title = cat.title(sym);
+            btn.dataset.title = rubricTitle(btn.dataset.cat, sym);
             btn.querySelector('.sy-txt span').textContent = cat.sub(sym);
         });
 
@@ -2194,16 +2209,17 @@
     const VD_IN_MS = 600, VD_OUT_MS = 480;
 
     // under : l'écran d'où l'on vient et où l'on revient (fiche symptôme, ou liste des vidéos de la rubrique).
-    function openVideo(content, sym, label, fromEl, under) {
+    function openVideo(content, sym, label, fromEl, under, autoplay) {
         const view = $('view-video');
         if (vd.anim) return;
         vd.fromEl = fromEl || null;
         vd.under = under || 'symptom';
-        vd.radius = vd.under === 'symptom' ? '1.6rem' : '1.2rem';
+        vd.radius = vd.under === 'symptom' ? null : '1.2rem';
         view.style.setProperty('--p', sym.c1);
         view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
-        $('vd-kicker').textContent = sym.title + ' · ' + label;
+        // Le libellé contient déjà la catégorie (« Comprendre mon mal de dos »).
+        $('vd-kicker').textContent = label;
         $('vd-title').textContent = content.title || label;
 
         vd.chapters = (content.chapters || []).filter((c) => c && (typeof c === 'string' || c.title != null))
@@ -2221,6 +2237,11 @@
 
         vdPlayer.classList.remove('playing', 'ended', 'ui');
         loadVideo(content.src, content.poster || '', true);
+        // Lancée tout de suite, dans le toucher même (iOS n'autorise le son que pendant un geste) ; refus = bouton lecture.
+        if (autoplay) {
+            audioUnlock();
+            vdVideo.play().catch(() => paintVideo());
+        }
         paintVideo();
 
         view.classList.remove('open', 'closing');
@@ -2386,7 +2407,7 @@
         view.style.setProperty('--p', sym.c1);
         $('vl-title').textContent = label;
         const n = content.items.length;
-        $('vl-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' vidéos' : ' vidéo');
+        $('vl-sub').textContent = n + (n > 1 ? ' vidéos' : ' vidéo');
         renderList(content.items);
         subOpen('vlist', vl, fromEl);
         requestAnimationFrame(paintCarousel);
@@ -2433,7 +2454,7 @@
                 if (car.moved) { e.preventDefault(); return; }
                 if (vl.anim || vd.anim || !item.src) return;
                 if (i !== carIndex()) { carouselGo(Math.round(car.pos) + carWrap(i - Math.round(car.pos))); return; }
-                openVideo(item, vl.sym, vl.label, thumb, 'vlist');
+                openVideo(item, vl.sym, vl.label, thumb, 'vlist', true);
             });
             sc.appendChild(card);
         });
@@ -2596,7 +2617,7 @@
         view.style.setProperty('--pt', mixHex(sym.c1, '#1A3757', .1));
         $('fq-title').textContent = label;
         const n = faq.items.length;
-        $('fq-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' questions' : ' question');
+        $('fq-sub').textContent = n + (n > 1 ? ' questions' : ' question');
 
         const list = $('fq-list');
         list.textContent = '';
@@ -2888,7 +2909,7 @@
         ev.content = content;
         symVars($('view-ehub'), sym);
         $('ev-title').textContent = label;
-        $('ev-sub').textContent = sym.title + ' · faites le point en quelques minutes';
+        $('ev-sub').textContent = 'Faites le point en quelques minutes';
         const n = content.quiz && content.quiz.questions ? content.quiz.questions.length : 0;
         const entries = [
             { key: 'bilan', title: 'Mon bilan personnel', sub: 'Quelques questions simples sur votre douleur, pour préparer l\'échange avec le pharmacien.' },
@@ -2906,6 +2927,7 @@
             // Pictogramme au trait blanc dans un disque clair, comme les tuiles de l'accueil et les rubriques.
             card.classList.add('is-icon');
             card.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + EV_ICONS[e.key] + '</svg></div>';
+            card.querySelectorAll('svg *').forEach((el) => el.setAttribute('pathLength', '1'));
             const h = document.createElement('h2');
             h.className = 'sv-item';
             h.style.setProperty('--i', 4 + i);
