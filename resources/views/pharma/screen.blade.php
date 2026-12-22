@@ -902,7 +902,7 @@
         }
 
         /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
-           Délais : retour (0 s) → titre (.12 s) → sous-titre (.22 s) → rubriques (.35 s, puis +.12 s chacune) ;
+           Délais : retour (0 s) → titre (.05 s) → sous-titre (.12 s) → rubriques (.18 s, puis +.08 s chacune) ;
            dans une rubrique, l'illustration puis le texte suivent la carte. */
         .sy-back, .sy-head h1, .sy-head p, .sy-cat, .sy-illo > *, .sy-txt {
             opacity: 0;
@@ -916,14 +916,14 @@
 
         #view-symptom.open .sy-back, #view-symptom.open .sy-head h1, #view-symptom.open .sy-head p,
         #view-symptom.open .sy-cat, #view-symptom.open .sy-illo > *, #view-symptom.open .sy-txt { opacity: 1; transform: none; }
-        #view-symptom.open .sy-head h1 { transition-delay: .12s; }
-        #view-symptom.open .sy-head p { transition-delay: .22s; }
-        #view-symptom.open .sy-cat { --d: .35s; transition-delay: var(--d); }
-        #view-symptom.open .sy-cat:nth-child(2) { --d: .47s; }
-        #view-symptom.open .sy-cat:nth-child(3) { --d: .59s; }
-        #view-symptom.open .sy-cat:nth-child(4) { --d: .71s; }
-        #view-symptom.open .sy-illo > * { transition-delay: calc(var(--d) + .18s); }
-        #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .28s); }
+        #view-symptom.open .sy-head h1 { transition-delay: .05s; }
+        #view-symptom.open .sy-head p { transition-delay: .12s; }
+        #view-symptom.open .sy-cat { --d: .18s; transition-delay: var(--d); }
+        #view-symptom.open .sy-cat:nth-child(2) { --d: .26s; }
+        #view-symptom.open .sy-cat:nth-child(3) { --d: .34s; }
+        #view-symptom.open .sy-cat:nth-child(4) { --d: .42s; }
+        #view-symptom.open .sy-illo > * { transition-delay: calc(var(--d) + .14s); }
+        #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .2s); }
         #view-symptom.open .sy-cat:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
 
         /* Sortie : le contenu de la fiche s'efface vite (le fond reste : la carte va s'en détacher). */
@@ -941,9 +941,9 @@
         /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
         #sy-zoom {
             position: fixed; z-index: 20; border-radius: 2rem; overflow: hidden; transform-origin: center center;
-            transition: transform 1.1s cubic-bezier(.4, 0, .2, 1), border-radius 1.1s ease, background-color 1.1s ease;
+            transition: transform var(--zoom-ms, 700ms) cubic-bezier(.4, 0, .2, 1), border-radius var(--zoom-ms, 700ms) ease, background-color var(--zoom-ms, 700ms) ease;
         }
-        #sy-zoom .art-media { transition: opacity .8s ease; transform: none; }
+        #sy-zoom .art-media { transition: opacity .45s ease; transform: none; }
         #sy-zoom.go .art-media { opacity: 0; }
 
         /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
@@ -1919,6 +1919,8 @@
      * Copie de la carte posée exactement sur elle, puis agrandie jusqu'à couvrir l'écran ; son contenu s'efface
      * et sa couleur glisse vers celle de l'écran suivant, qui apparaît dessous sans rupture (onCovered).
      */
+    /** Durée de l'agrandissement de la carte jusqu'à l'écran suivant (même valeur que --zoom-ms en CSS). */
+    const ZOOM_MS = 700;
     function zoomCover(fromEl, fromColor, toColor, content, onCovered) {
         const r = fromEl.getBoundingClientRect();
         const zoom = document.createElement('div');
@@ -1942,7 +1944,7 @@
             onCovered();
             // L'écran suivant a le même fond : la copie disparaît sans qu'on la voie partir.
             setTimeout(() => zoom.remove(), 60);
-        }, 1100);
+        }, ZOOM_MS);
     }
 
     function reducedMotion() {
