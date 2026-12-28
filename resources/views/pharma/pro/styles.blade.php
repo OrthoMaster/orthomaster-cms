@@ -480,6 +480,20 @@
         .qa-sticky.reco svg { color: #1E6B4B; }
         .qa-sticky.reco:active { transform: rotate(-2deg) scale(.95); }
         @keyframes sticky-in-b { from { opacity: 0; transform: translateY(-.6rem) rotate(-8deg) scale(.85); } to { opacity: 1; transform: rotate(-2deg); } }
+        /* Au repos : chaque post-it se balance doucement depuis son bord haut, comme du papier collé qu'un léger courant
+           d'air soulève ; l'ombre s'allonge quand le bas se décolle. Rythmes décalés pour ne jamais bouger ensemble. */
+        .qa-stickies .qa-sticky { transform-origin: 50% 0; animation: sticky-in .4s cubic-bezier(.34, 1.56, .64, 1), sticky-sway 6s ease-in-out .4s infinite; }
+        .qa-stickies .qa-sticky.reco { animation: sticky-in-b .4s cubic-bezier(.34, 1.56, .64, 1) .08s both, sticky-sway-b 7s ease-in-out .5s infinite; }
+        @keyframes sticky-sway {
+            0%, 100% { transform: rotate(2.5deg); box-shadow: 2px 4px 10px rgba(0, 0, 0, .35); }
+            50% { transform: rotate(1deg) translateY(-1px) skewX(-.6deg); box-shadow: 3px 8px 14px rgba(0, 0, 0, .3); }
+        }
+        @keyframes sticky-sway-b {
+            0%, 100% { transform: rotate(-2deg); box-shadow: 2px 4px 10px rgba(0, 0, 0, .35); }
+            50% { transform: rotate(-.6deg) translateY(-1px) skewX(.6deg); box-shadow: -1px 8px 14px rgba(0, 0, 0, .3); }
+        }
+        .qa-stickies .qa-sticky:active { animation-play-state: paused; filter: brightness(.95); }
+        @media (prefers-reduced-motion: reduce) { .qa-stickies .qa-sticky, .qa-stickies .qa-sticky.reco { animation: none; } }
         .qa-sticky.reco span { font-size: .76rem; letter-spacing: .01em; hyphens: manual; }
         .qa-sticky:active { transform: rotate(2.5deg) scale(.95); }
         @keyframes sticky-in { from { opacity: 0; transform: translateY(-.6rem) rotate(8deg) scale(.85); } to { opacity: 1; transform: rotate(2.5deg); } }
