@@ -2577,7 +2577,7 @@
                 { group: 'À observer', q: 'Demandez au patient de faire quelques pas.\nIl marche…',
                   choices: [['Normale / petite gêne', true], ['Gêne évidente', false], ['Très difficile / ne marche pas', false]],
                   why: 'Une marche possible mais avec une gêne notable rend l\'entorse bénigne peu probable ; impossible ou très difficile, elle l\'exclut.' },
-                { group: 'À palper', q: 'En appuyant doucement, où a-t-il mal ?',
+                { group: 'À palper', q: 'En appuyant doucement ou en le faisant faire au patient, où a-t-il mal ?',
                   choices: [['À un point précis, devant la malléole externe', true], ['Sur une grande partie de la cheville', false], ['À plusieurs endroits, cheville et pied', false]],
                   why: 'Dans l\'entorse bénigne, la zone douloureuse reste ponctuelle ; plus étendue ou multifocale, elle évoque une lésion plus grave.' },
             ],
