@@ -412,8 +412,8 @@
         .qa-body.path .qa-foot-path { display: flex; }
         .qa-canvas.resizing .qa-pins { opacity: 0; transition: none; }
         .qa-canvas.path .qa-up, .qa-canvas.path .qa-credit { opacity: 0; pointer-events: none; }
-        /* Cadre resserré : seul le point de la structure choisie reste (son nom est dans le fil d'Ariane, l'étiquette zoomée déborderait). */
-        .qa-canvas.path .qa-pin, .qa-canvas.path .qa-dot:not(.on), .qa-canvas.path .qa-lines path, .qa-canvas.path .qa-pinrow { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+        /* Cadre resserré : ni point ni étiquette, la surbrillance de la structure suffit (son nom est dans le fil d'Ariane). */
+        .qa-canvas.path .qa-pin, .qa-canvas.path .qa-dot, .qa-canvas.path .qa-lines path, .qa-canvas.path .qa-pinrow { opacity: 0; pointer-events: none; transition: opacity .25s ease; }
         .qa-canvas.path .qa-pin { pointer-events: none; }
         .qa-canvas .qa-scene, .qa-canvas .qa-pins { transform-origin: var(--px, 50%) var(--py, 50%); transition: transform .6s cubic-bezier(.22, .8, .24, 1), opacity .25s ease; }
         .qa-canvas.path.zoomed .qa-scene, .qa-canvas.path.zoomed .qa-pins { transform: scale(var(--pz, 1)); }
