@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" @if (!empty($banner)) style="--bn-bg: {{ $banner['bg'] }}; --bn-fg: {{ $banner['fg'] }}" @endif>
 <head>
     <meta charset="utf-8">
     {{-- Pas de zoom : tout est dimensionné pour le toucher dès la conception. --}}
@@ -80,8 +80,18 @@
         html.standalone #view-video, html.standalone #screensaver { bottom: auto; height: var(--app-h, 100%); }
         /* Filets de sécurité : si un reste de bande subsiste, il est noir (fond de la page) et non bleu,
            et la vidéo d'accueil déborde sous le bas de l'écran plutôt que de s'arrêter avant. */
+        /* Même idée pour les autres écrans : la bande prend la couleur du bas de l'écran affiché —
+           jaune du bandeau sur l'accueil, couleur de la catégorie sur ses écrans — jamais un bleu qui dépasse. */
+        html:has(body.has-banner[data-view="home"]), html:has(body.has-banner[data-view="home"]) body { background: var(--bn-bg, #F5C518); }
+        html:has(#view-symptom.on), html:has(#view-symptom.on) body { background: var(--cat-c1, #0E2841); }
+        html:has(.sub-view.on), html:has(.sub-view.on) body { background: var(--cat-bg, #0E2841); }
+        /* Passage accueil ↔ catégorie : la bande change de couleur pendant l'animation, pas après (classe bg-cat). */
+        html:has(body.bg-cat[data-view]), html:has(body.bg-cat[data-view]) body { background: var(--cat-c1, #0E2841); }
+        html, body { transition: background-color .45s ease; }
+        /* Vidéo et économiseur : tout en noir, bandeau compris (déclaré en dernier : l'emporte sur les règles ci-dessus). */
         html:has(#view-video.on), html:has(#view-video.on) body,
         html:has(#screensaver.on), html:has(#screensaver.on) body { background: #000; }
+        html:has(#screensaver.on) #app-foot, html:has(#view-video.on) #app-foot { visibility: hidden; }
 
         /* --- Boutons --- */
         .btn {
@@ -243,7 +253,7 @@
 
         /* Pied de page unique, fixe : il ne bouge pas quand on change d'écran ; chaque vue lui réserve sa hauteur. */
         /* Hauteur : petite ligne « version · Proposé par » + bandeau (CMS) s'il est affiché. */
-        :root { --foot-meta-h: calc(1.5rem + env(safe-area-inset-bottom)); --foot-banner-h: 0rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
+        :root { --foot-meta-h: 1.5rem; --foot-banner-h: 0rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
         /* --foot-h est recalculé ici : sur :root, il garderait la valeur sans bandeau. */
         body.has-banner[data-view="home"] { --foot-banner-h: 4rem; --foot-h: calc(var(--foot-meta-h) + var(--foot-banner-h)); }
         #app-foot {
@@ -258,13 +268,22 @@
         body.has-banner[data-view="home"] #app-foot .app-ver { border-right-color: color-mix(in srgb, var(--bn-fg, #0E2841) 35%, transparent); }
         body.has-banner[data-view="home"] #app-foot .powered img { filter: brightness(0); }
         body[data-view="home"] .foot-meta { padding-right: var(--grid-right, var(--edge)); }
-        .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) env(safe-area-inset-bottom); }
+        /* Pas de marge de sécurité en bas : sur iPad, la bande sous le pied de page (même couleur, voir html:has) en tient lieu. */
+        .foot-meta { order: 2; height: var(--foot-meta-h); flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--edge) .2rem; }
         /* Version et signature en petit : discrètes, le bandeau porte le message. */
         #app-foot .powered { gap: .3rem; font-size: .6rem; opacity: .8; }
         #app-foot .powered img { width: 1rem; height: 1rem; }
         #app-foot .powered b { font-size: .66rem; }
         #app-foot .app-ver { margin-right: .3rem; padding-right: .6rem; border-right: 1px solid var(--line); color: var(--muted); font-size: .6rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
         /* Bandeau d'information : pleine largeur, collé au bas de l'écran (sous les coins arrondis de l'iPad). */
+        /* Le bandeau glisse vers le bas quand on quitte l'accueil, remonte quand on y revient (foot-leave / foot-return). */
+        #app-foot { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+        body.foot-leave #app-foot { transform: translateY(100%); }
+        body.foot-return[data-view="home"] #app-foot { animation: foot-up .7s cubic-bezier(.22, .8, .24, 1) .5s both; }
+        @keyframes foot-up { from { transform: translateY(100%); } to { transform: none; } }
+        /* Version et « Proposé par » sur l'accueil seulement : les autres écrans n'ont plus de pied de page. */
+        body:not([data-view="home"]) { --foot-meta-h: 0rem; --foot-h: 0rem; }
+        body:not([data-view="home"]) .foot-meta { display: none; }
         /* Bandeau sur l'accueil seulement : les écrans secondaires gardent le pied de page discret. */
         body:not([data-view="home"]) .foot-banner { display: none; }
         .foot-banner {
@@ -315,7 +334,7 @@
            Sortie : tout s'efface vite et d'un bloc, puis l'écran se referme sur la carte. */
         .sub-view { flex-direction: column; background: var(--bg); transition: background-color .4s ease .3s; }
         .sub-view.closing { transition-delay: 0s; }
-        .sub-view.from-card { background: var(--card); }
+        .sub-view.from-card { background: var(--from-bg, var(--card)); }
         .sub-view .sy-top { padding-bottom: 1rem; }
         .sub-view .sy-back, .sub-view .sy-head h1, .sub-view .sy-head p, .sv-item {
             opacity: 0; transition: opacity .45s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
@@ -505,6 +524,19 @@
         .ev-card { position: relative; width: 100%; height: 21rem; padding: 0; border: 0; border-radius: 2rem; overflow: hidden; background: var(--pl);
             display: flex; align-items: center; justify-content: center; }
         .ev-card svg.ph { width: 88%; height: 88%; overflow: visible; }
+        /* Variante pictogramme : carte à la couleur de la catégorie, ombre douce, disque clair et trait blanc. */
+        /* Même dessin que les rubriques de la fiche : disque plein à la couleur de la catégorie, pictogramme dessiné puis flottant. */
+        .ev-tile:has(.ev-card.is-icon) { width: 22rem; }
+        .ev-card.is-icon { width: 15rem; height: 15rem; border-radius: 50%; background: var(--p); }
+        .ev-card.is-icon .disc { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        #view-ehub.open .ev-card.is-icon { animation: dot-float 4.5s ease-in-out calc(1.1s + var(--i, 0) * .15s) infinite; }
+        .ev-card.is-icon svg * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+        #view-ehub.open .ev-card.is-icon svg * { animation: icon-draw .8s ease-out calc(.55s + var(--i, 0) * .08s) forwards; }
+        @media (prefers-reduced-motion: reduce) {
+            #view-ehub.open .ev-card.is-icon { animation: none; }
+            .ev-card.is-icon svg * { stroke-dasharray: none; animation: none !important; }
+        }
+        .ev-card.is-icon svg { width: 56%; height: 56%; fill: none; stroke: #FFFFFF; stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
         .ev-tile h2 { margin: 1.3rem 0 0; font-size: 1.9rem; line-height: 1.2; font-weight: 700; color: var(--text); text-align: center; }
         .ev-tile p { margin: .35rem 0 0; max-width: 26rem; font-size: .95rem; color: var(--text-2); text-align: center; }
         .sub-view.open .ev-card:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
@@ -860,30 +892,55 @@
             #view-video.open .vd-top, #view-video.open .vd-player > .vd-big, #view-video.open .vd-bar, #view-video.open .vd-handle { animation: none; }
         }
 
+        /*
+         * Fiche d'une catégorie et tous ses écrans : fond à la couleur de la catégorie, assombrie pour garder le
+         * contraste du texte blanc (variables --cat-* posées par applyCatTheme). Les cartes et filets en dérivent.
+         */
+        .sub-view {
+            --bg: var(--cat-bg, #0E2841); --card: var(--cat-card, #1A3757); --raised: var(--cat-raised, #22405F); --line: var(--cat-line, #2B4A6B);
+            --text-2: rgba(255, 255, 255, .86); --muted: rgba(255, 255, 255, .68);
+        }
+        /* Fiche : fond navy, cadre de l'écran à la couleur de la catégorie. */
         #view-symptom { flex-direction: column; background: var(--bg); }
-        .sy-top { flex: none; display: flex; align-items: center; gap: 1.25rem; padding: 1.4rem var(--edge) .4rem; }
+        /* Cadre : une ombre pleine autour d'un rectangle aux coins arrondis, posé à .7rem du bord (coins intérieurs ronds). */
+        /* En haut, le cadre passe sous la barre d'état d'iOS (heure, batterie) : il s'épaissit de sa hauteur (--sat). */
+        #view-symptom::after {
+            content: ''; position: fixed; inset: calc(.7rem + var(--sat)) .7rem .7rem; z-index: 5; pointer-events: none;
+            border-radius: 1.6rem; box-shadow: 0 0 0 4rem var(--p);
+        }
+        /* Retour à gauche, titre et sous-titre centrés sur l'écran, progression (quiz, bilan) à droite. */
+        .sy-top { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: 2.6rem var(--edge) .4rem; }
+        .sy-top > .sy-back { justify-self: start; }
+        .sy-top > .qz-prog { justify-self: end; }
         .sy-back {
             flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 3.25rem; padding: 0 1.2rem 0 .9rem;
             border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font-size: .95rem; font-weight: 600;
         }
         .sy-back:active { background: var(--raised); }
         .sy-back svg { width: 1.3rem; height: 1.3rem; }
-        .sy-head { min-width: 0; }
-        .sy-head h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; font-weight: 700; color: var(--text); }
-        /* Repère de couleur du symptôme devant le titre (le titre reste blanc). */
-        .sy-head h1::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin: 0 .65rem .18rem 0; border-radius: 50%; background: var(--p); vertical-align: middle; }
-        .sy-head p { margin: .15rem 0 0; font-size: .9rem; color: var(--text-2); }
+        .sy-head { grid-column: 2; min-width: 0; max-width: 46rem; text-align: center; }
+        .sy-head h1 { margin: 0; font-size: 2.5rem; line-height: 1.1; font-weight: 700; color: var(--text); }
+        .sy-head p { margin: .3rem 0 0; font-size: 1.15rem; color: var(--text-2); }
+        .sy-head p:empty { display: none; }
+        /* Fiche : une seule rangée de rubriques, place pour un titre plus bas et plus grand. */
+        /* Retour à la même hauteur que sur les écrans suivants ; seul le titre descend. */
+        #view-symptom .sy-top { padding-top: 2.6rem; align-items: start; }
+        #view-symptom .sy-back { margin-top: var(--sy-back-y, .78rem); }
+        #view-symptom .sy-head { margin-top: 2.9rem; }
+        #view-symptom .sy-head h1 { font-size: 3.2rem; }
+        #view-symptom .sy-head p { margin-top: .45rem; font-size: 1.35rem; }
 
         /* Les quatre rubriques en grille 2 × 2, au centre de l'écran. */
         .sy-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 var(--edge); }
-        .sy-grid { display: grid; grid-template-columns: repeat(2, 30rem); grid-auto-rows: 13.5rem; gap: 1.5rem; }
+        .sy-grid { display: flex; align-items: flex-start; justify-content: center; gap: 1.2rem; }
+        /* Quatre rubriques côte à côte : pictogramme dans un disque à la couleur de la catégorie, titre et légende dessous. */
         .sy-cat {
-            display: flex; align-items: stretch; gap: 1.25rem; padding: 1rem;
-            border: 1px solid var(--line); border-radius: 1.6rem; background: var(--card); text-align: left; color: var(--text);
+            display: flex; flex-direction: column; align-items: center; gap: .8rem; width: 15.5rem; padding: .25rem;
+            border: 0; border-radius: 1.6rem; background: none; text-align: center; color: var(--text);
         }
 
         /* --- Entrée de la fiche : chaque élément arrive à son tour, rien n'apparaît d'un bloc. ---
-           Délais : retour (0 s) → titre (.12 s) → sous-titre (.22 s) → rubriques (.35 s, puis +.12 s chacune) ;
+           Délais : retour (0 s) → titre (.05 s) → sous-titre (.12 s) → rubriques (.18 s, puis +.08 s chacune) ;
            dans une rubrique, l'illustration puis le texte suivent la carte. */
         .sy-back, .sy-head h1, .sy-head p, .sy-cat, .sy-illo > *, .sy-txt {
             opacity: 0;
@@ -897,14 +954,14 @@
 
         #view-symptom.open .sy-back, #view-symptom.open .sy-head h1, #view-symptom.open .sy-head p,
         #view-symptom.open .sy-cat, #view-symptom.open .sy-illo > *, #view-symptom.open .sy-txt { opacity: 1; transform: none; }
-        #view-symptom.open .sy-head h1 { transition-delay: .12s; }
-        #view-symptom.open .sy-head p { transition-delay: .22s; }
-        #view-symptom.open .sy-cat { --d: .35s; transition-delay: var(--d); }
-        #view-symptom.open .sy-cat:nth-child(2) { --d: .47s; }
-        #view-symptom.open .sy-cat:nth-child(3) { --d: .59s; }
-        #view-symptom.open .sy-cat:nth-child(4) { --d: .71s; }
-        #view-symptom.open .sy-illo > * { transition-delay: calc(var(--d) + .18s); }
-        #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .28s); }
+        #view-symptom.open .sy-head h1 { transition-delay: .05s; }
+        #view-symptom.open .sy-head p { transition-delay: .12s; }
+        #view-symptom.open .sy-cat { --d: .18s; transition-delay: var(--d); }
+        #view-symptom.open .sy-cat:nth-child(2) { --d: .26s; }
+        #view-symptom.open .sy-cat:nth-child(3) { --d: .34s; }
+        #view-symptom.open .sy-cat:nth-child(4) { --d: .42s; }
+        #view-symptom.open .sy-illo > * { transition-delay: calc(var(--d) + .14s); }
+        #view-symptom.open .sy-txt { transition-delay: calc(var(--d) + .2s); }
         #view-symptom.open .sy-cat:active { transform: scale(.97); transition-delay: 0s; transition-duration: .12s; }
 
         /* Sortie : le contenu de la fiche s'efface vite (le fond reste : la carte va s'en détacher). */
@@ -922,18 +979,43 @@
         /* Passage accueil → fiche : la carte grandit jusqu'à couvrir l'écran en prenant la couleur claire de la fiche. */
         #sy-zoom {
             position: fixed; z-index: 20; border-radius: 2rem; overflow: hidden; transform-origin: center center;
-            transition: transform 1.1s cubic-bezier(.4, 0, .2, 1), border-radius 1.1s ease, background-color 1.1s ease;
+            transition: transform var(--zoom-ms, 700ms) cubic-bezier(.4, 0, .2, 1), border-radius var(--zoom-ms, 700ms) ease, background-color var(--zoom-ms, 700ms) ease;
         }
-        #sy-zoom .art-media { transition: opacity .8s ease; transform: none; }
+        #sy-zoom .art-media { transition: opacity .45s ease; transform: none; }
         #sy-zoom.go .art-media { opacity: 0; }
 
         /* Emplacement d'image de la rubrique : illustration par défaut, photo du CMS plus tard. */
-        .sy-illo { flex: none; width: 12.5rem; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
+        .sy-illo { flex: none; width: 12.5rem; aspect-ratio: 1; border-radius: 1.1rem; background: var(--pl); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; }
         .sy-illo svg { width: 100%; height: 100%; display: block; }
+        /* Variante pictogramme : carré à la couleur de la catégorie, disque clair, trait blanc. */
+        #view-symptom .sy-illo { width: 14rem; border-radius: 50%; }
+        /* Entrée : le disque grossit avec un léger rebond, puis le pictogramme se dessine trait par trait ;
+           ensuite il flotte doucement, chaque disque à son rythme. */
+        #view-symptom .sy-illo { transform: scale(.4); opacity: 0; transition: none; }
+        #view-symptom.open .sy-illo { animation: dot-pop .7s cubic-bezier(.34, 1.56, .64, 1) var(--d, .2s) both, dot-float 4.5s ease-in-out calc(var(--d, .2s) + .7s) infinite; }
+        @keyframes dot-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes dot-float { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-.45rem); opacity: 1; } }
+        #view-symptom .sy-illo.is-icon svg * { stroke-dasharray: 1; stroke-dashoffset: 1; }
+        #view-symptom.open .sy-illo.is-icon svg * { animation: icon-draw .8s ease-out calc(var(--d, .2s) + .3s) forwards; }
+        @keyframes icon-draw { to { stroke-dashoffset: 0; } }
+        /* Retour depuis un écran suivant : la fiche réapparaît (display) sans rejouer l'entrée, les disques flottent. */
+        #view-symptom.settled .sy-illo { opacity: 1; transform: none; animation: dot-float 4.5s ease-in-out infinite; animation-delay: calc(var(--d, .2s) * -3); }
+        #view-symptom.settled .sy-illo.is-icon svg * { stroke-dashoffset: 0; animation: none; }
+        @media (prefers-reduced-motion: reduce) {
+            #view-symptom .sy-illo, #view-symptom.open .sy-illo { animation: none; transform: none; opacity: 1; }
+            #view-symptom .sy-illo.is-icon svg * { stroke-dasharray: none; animation: none; }
+        }
+        .sy-illo.is-icon { align-items: center; background: var(--p); }
+        .sy-illo.is-icon .disc { width: 100%; aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .sy-illo.is-icon svg { width: 56%; height: 56%; fill: none; stroke: #FFFFFF; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
         .sy-illo img { width: 100%; height: 100%; object-fit: cover; }
-        .sy-txt { display: flex; flex-direction: column; justify-content: center; gap: .35rem; min-width: 0; padding-right: .4rem; }
-        .sy-txt b { font-size: 1.25rem; line-height: 1.2; font-weight: 600; color: var(--text); }
-        .sy-txt span { font-size: .9rem; line-height: 1.4; color: var(--text-2); }
+        .sy-txt { display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 0; }
+        .sy-txt b { font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: var(--text); }
+        /* « Les » plus fin et plus petit que le mot qui suit. */
+        .sy-txt b small { font-size: .72em; font-weight: 300; }
+        .sy-txt span { font-size: .95rem; line-height: 1.4; color: var(--text-2); }
+        /* Titre de la fiche : « Mon » / « Ma » en maigre. */
+        .sy-head h1 .sy-pre { font-weight: 300; }
 
 
         /* Illustrations : aplats sans contour ; les couleurs du symptôme passent par les variables. */
@@ -1111,9 +1193,9 @@
     </header>
     <main class="sy-stage">
         <div class="sy-grid">
+            <button type="button" class="sy-cat" data-cat="what"></button>
             <button type="button" class="sy-cat" data-cat="eval"></button>
             <button type="button" class="sy-cat" data-cat="solutions"></button>
-            <button type="button" class="sy-cat" data-cat="what"></button>
             <button type="button" class="sy-cat" data-cat="daily"></button>
         </div>
     </main>
@@ -1275,7 +1357,7 @@
 </section>
 
 {{-- Pied de page commun à l'accueil, à la fiche et au mode Pro. --}}
-<footer id="app-foot" @if (!empty($banner)) style="--bn-bg: {{ $banner['bg'] }}; --bn-fg: {{ $banner['fg'] }}" @endif>
+<footer id="app-foot">
     <div class="foot-meta">
         <div class="powered">
             {{-- Numéro de version de la page (augmente à chaque mise à jour des écrans). --}}
@@ -1802,12 +1884,67 @@
 
     let detail = null;
 
+    /** Libellés courts des rubriques sur la fiche (provisoires, en dur) : « Les » est affiché en plus fin. */
+    const RUBRIC_SHORT = {
+        what: { word: 'Comprendre' },
+        eval: { word: 'Évaluer' },
+        solutions: { pre: 'Les', word: 'Solutions' },
+        daily: { pre: 'Les', word: 'Conseils' },
+    };
+
+    /** Titre de l'écran ouvert depuis la fiche : « Comprendre mon mal de dos », « Les solutions pour ma podologie »… */
+    const RUBRIC_LONG = { what: 'Comprendre', eval: 'Évaluer', solutions: 'Les solutions pour', daily: 'Les conseils pour' };
+    function rubricTitle(key, sym) {
+        return RUBRIC_LONG[key] + ' ' + possessive(sym).toLowerCase() + ' ' + sym.title.toLowerCase();
+    }
+
+    /** « Mon » ou « Ma » devant le nom de la catégorie (provisoire) : « Mes » pour un pluriel, « Mon » devant une voyelle. */
+    const POSSESSIVES = { 'dos': 'Mon', 'entorses': 'Mes' };
+    function possessive(sym) {
+        if (POSSESSIVES[sym.key]) return POSSESSIVES[sym.key];
+        return /^[aeiouyàâéèêëîïôûüh]/i.test(sym.title) ? 'Mon' : 'Ma';
+    }
+
     /** Mélange de deux couleurs hexadécimales : t = part de la première (teinte 18 % = mixHex(c, BG, .18)). */
     const BG = '#0E2841';
     function mixHex(a, b, t) {
         const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
         const ch = (sh) => Math.round(((x >> sh) & 255) * t + ((y >> sh) & 255) * (1 - t));
         return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+    }
+
+    /**
+     * Couleurs des écrans d'une catégorie : sa couleur assombrie vers le noir en fond (un voile navy virerait le
+     * jaune au kaki), cartes un ton plus sombre, filets plus clairs, fond des illustrations entre les deux.
+     */
+    function catTheme(c1) {
+        const bg = shade(c1, -.45);
+        return {
+            bg,
+            card: shade(c1, -.6),
+            raised: shade(c1, -.52),
+            line: mixHex(bg, '#FFFFFF', .8),
+            pl: shade(c1, -.22),
+            // Cartes claires : papier à peine teinté, encre navy, fond d'illustration pastel, ombre de la couleur.
+            paper: mixHex(c1, '#FFFFFF', .06),
+            ink: '#0E2841',
+            ink2: mixHex('#0E2841', '#FFFFFF', .72),
+            plLight: mixHex(c1, '#FFFFFF', .2),
+            shadow: 'rgba(' + parseInt(shade(c1, -.8).slice(1, 3), 16) + ',' + parseInt(shade(c1, -.8).slice(3, 5), 16) + ',' + parseInt(shade(c1, -.8).slice(5, 7), 16) + ',.35)',
+        };
+    }
+    function applyCatTheme(c1) {
+        const t = catTheme(c1), root = document.documentElement.style;
+        root.setProperty('--cat-bg', t.bg);
+        root.setProperty('--cat-c1', c1);
+        root.setProperty('--cat-card', t.card);
+        root.setProperty('--cat-raised', t.raised);
+        root.setProperty('--cat-line', t.line);
+        root.setProperty('--cat-paper', t.paper);
+        root.setProperty('--cat-ink', t.ink);
+        root.setProperty('--cat-ink-2', t.ink2);
+        root.setProperty('--cat-shadow', t.shadow);
+        return t;
     }
 
     /** Teinte d'une couleur hexadécimale vers le blanc (t > 0) ou le noir (t < 0). */
@@ -1826,11 +1963,19 @@
         detail = { i, from };
 
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
-        view.style.setProperty('--pm', shade(sym.c1, .6));
+        // Sur carte claire : fond pastel léger, disque un ton plus soutenu pour rester visible.
+        view.style.setProperty('--pl', catTheme(sym.c1).plLight);
+        view.style.setProperty('--pm', mixHex(sym.c1, '#FFFFFF', .5));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
-        $('sy-title').textContent = sym.title;
+        // « Mon mal de dos » : possessif en maigre devant le nom de la catégorie (provisoire, en dur).
+        const h1 = $('sy-title');
+        h1.textContent = '';
+        const pre = document.createElement('span');
+        pre.className = 'sy-pre';
+        pre.textContent = possessive(sym);
+        h1.append(pre, ' ' + sym.title);
         $('sy-sub').textContent = sym.sub;
+        const theme = applyCatTheme(sym.c1);
 
         view.querySelectorAll('.sy-cat').forEach((btn) => {
             const cat = CATEGORIES[btn.dataset.cat];
@@ -1840,14 +1985,31 @@
                 slot.innerHTML = '<img alt="" draggable="false">';
                 slot.firstChild.src = cat.img;
             } else {
-                slot.innerHTML = ILLUSTRATIONS[btn.dataset.cat]();
+                // Pictogramme au trait blanc dans un disque clair, comme les tuiles de l'accueil.
+                slot.classList.add('is-icon');
+                slot.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + RUBRIC_ICONS[btn.dataset.cat] + '</svg></div>';
+                // Longueur de chaque trait ramenée à 1 : le dessin progressif marche quelle que soit la forme.
+                slot.querySelectorAll('svg *').forEach((el) => el.setAttribute('pathLength', '1'));
             }
-            btn.querySelector('b').textContent = cat.title(sym);
-            btn.querySelector('span').textContent = cat.sub(sym);
+            // Libellé court (en dur pour l'instant) ; le titre complet reste celui de l'écran ouvert.
+            const short = RUBRIC_SHORT[btn.dataset.cat];
+            const b = btn.querySelector('.sy-txt b');
+            if (short.pre) {
+                const sm = document.createElement('small');
+                sm.textContent = short.pre;
+                b.append(sm, ' ' + short.word);
+            } else {
+                b.textContent = short.word;
+            }
+            btn.dataset.title = rubricTitle(btn.dataset.cat, sym);
+            btn.querySelector('.sy-txt span').textContent = cat.sub(sym);
         });
 
-        view.classList.remove('open', 'leaving');
+        view.classList.remove('open', 'leaving', 'settled');
+        const leavingHome = currentView === 'home';
+        if (leavingHome && !reducedMotion()) document.body.classList.add('foot-leave', 'bg-cat');
         const reveal = () => {
+            document.body.classList.remove('foot-leave', 'foot-return', 'bg-cat');
             show('symptom');
             // Deux images : l'état de départ (tout masqué) doit être peint avant de lancer la cascade.
             requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
@@ -1862,6 +2024,8 @@
      * Copie de la carte posée exactement sur elle, puis agrandie jusqu'à couvrir l'écran ; son contenu s'efface
      * et sa couleur glisse vers celle de l'écran suivant, qui apparaît dessous sans rupture (onCovered).
      */
+    /** Durée de l'agrandissement de la carte jusqu'à l'écran suivant (même valeur que --zoom-ms en CSS). */
+    const ZOOM_MS = 700;
     function zoomCover(fromEl, fromColor, toColor, content, onCovered) {
         const r = fromEl.getBoundingClientRect();
         const zoom = document.createElement('div');
@@ -1885,7 +2049,7 @@
             onCovered();
             // L'écran suivant a le même fond : la copie disparaît sans qu'on la voie partir.
             setTimeout(() => zoom.remove(), 60);
-        }, 1100);
+        }, ZOOM_MS);
     }
 
     function reducedMotion() {
@@ -1903,7 +2067,7 @@
         if (zoom) zoom.remove();
 
         const finish = () => {
-            view.classList.remove('open', 'leaving', 'leaving-all');
+            view.classList.remove('open', 'leaving', 'leaving-all', 'settled');
             show(target);
         };
 
@@ -1939,6 +2103,9 @@
         home.classList.remove('returning');
         void home.offsetWidth;
         home.classList.add('returning');
+        // La bande garde la couleur de la catégorie jusqu'à ce que le bandeau remonte (0,5 s).
+        document.body.classList.add('foot-return', 'bg-cat');
+        setTimeout(() => document.body.classList.remove('bg-cat'), 500);
 
         const r = tiles[index].getBoundingClientRect();
         const dx = window.innerWidth / 2 - (r.left + r.width / 2);
@@ -1960,7 +2127,7 @@
         zoom.style.backgroundColor = sym.c1;
 
         setTimeout(() => zoom.remove(), 1150);
-        setTimeout(() => { home.classList.remove('returning'); tiles[index].classList.remove('back-target'); }, 1600);
+        setTimeout(() => { home.classList.remove('returning'); tiles[index].classList.remove('back-target'); document.body.classList.remove('foot-return'); }, 1600);
     }
 
     $('sy-back').addEventListener('click', () => closeDetail(false));
@@ -1971,22 +2138,22 @@
         // Contenu de la rubrique (plus tard depuis le CMS) : une vidéo s'ouvre dans son écran ; sinon « bientôt ».
         const content = sym && sym.content && sym.content[key];
         if (content && content.type === 'eval') {
-            openEval(content, sym, btn.querySelector('b').textContent, btn);
+            openEval(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         if (content && content.type === 'faq' && content.items && content.items.length) {
-            openFaq(content, sym, btn.querySelector('b').textContent, btn);
+            openFaq(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         if (content && content.type === 'videos' && content.items && content.items.length) {
-            openList(content, sym, btn.querySelector('b').textContent, btn);
+            openList(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
         if (content && content.type === 'video' && content.src) {
-            openVideo(content, sym, btn.querySelector('b').textContent, btn);
+            openVideo(content, sym, btn.dataset.title, btn.querySelector('.sy-illo') || btn);
             return;
         }
-        info(btn.querySelector('b').textContent, cat.soon);
+        info(btn.dataset.title, cat.soon);
     }));
 
     /* ===================== VIDÉO D'UNE RUBRIQUE =====================
@@ -2016,7 +2183,12 @@
         if (!el) return 'inset(0 round 0)';
         const r = el.getBoundingClientRect();
         const px = (n) => Math.max(0, Math.round(n)) + 'px';
-        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round ' + (radius || '1.6rem') + ')';
+        // Coins de l'élément de départ (un disque reste un disque), 1,6rem par défaut.
+        if (!radius) {
+            const br = getComputedStyle(el).borderTopLeftRadius;
+            radius = br.endsWith('%') ? (r.width * parseFloat(br) / 100) + 'px' : (parseFloat(br) ? br : '1.6rem');
+        }
+        return 'inset(' + px(r.top) + ' ' + px(innerWidth - r.right) + ' ' + px(innerHeight - r.bottom) + ' ' + px(r.left) + ' round ' + radius + ')';
     }
     function setClip(view, value, ms) {
         view.style.transition = ms ? 'clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1), -webkit-clip-path ' + ms + 'ms cubic-bezier(.22, .8, .24, 1)' : 'none';
@@ -2037,16 +2209,17 @@
     const VD_IN_MS = 600, VD_OUT_MS = 480;
 
     // under : l'écran d'où l'on vient et où l'on revient (fiche symptôme, ou liste des vidéos de la rubrique).
-    function openVideo(content, sym, label, fromEl, under) {
+    function openVideo(content, sym, label, fromEl, under, autoplay) {
         const view = $('view-video');
         if (vd.anim) return;
         vd.fromEl = fromEl || null;
         vd.under = under || 'symptom';
-        vd.radius = vd.under === 'symptom' ? '1.6rem' : '1.2rem';
+        vd.radius = vd.under === 'symptom' ? null : '1.2rem';
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pd', mixHex(sym.c1, '#000000', .8));
-        $('vd-kicker').textContent = sym.title + ' · ' + label;
+        // Le libellé contient déjà la catégorie (« Comprendre mon mal de dos »).
+        $('vd-kicker').textContent = label;
         $('vd-title').textContent = content.title || label;
 
         vd.chapters = (content.chapters || []).filter((c) => c && (typeof c === 'string' || c.title != null))
@@ -2064,11 +2237,17 @@
 
         vdPlayer.classList.remove('playing', 'ended', 'ui');
         loadVideo(content.src, content.poster || '', true);
+        // Lancée tout de suite, dans le toucher même (iOS n'autorise le son que pendant un geste) ; refus = bouton lecture.
+        if (autoplay) {
+            audioUnlock();
+            vdVideo.play().catch(() => paintVideo());
+        }
         paintVideo();
 
         view.classList.remove('open', 'closing');
         if (reducedMotion() || !fromEl) {
             show('video');
+            settleSymptom();
             view.classList.add('open');
         } else {
             setClip(view, clipTo(fromEl, vd.radius), 0);
@@ -2085,7 +2264,7 @@
             setTimeout(() => {
                 if (seq !== vd.seq) return;
                 vd.anim = false;
-                if (currentView === 'video') $('view-' + vd.under).classList.remove('on');
+                if (currentView === 'video') { $('view-' + vd.under).classList.remove('on'); settleSymptom(); }
                 clearClip(view);
             }, VD_IN_MS + 40);
         }
@@ -2137,6 +2316,15 @@
     // Écrans d'une rubrique (liste des vidéos, questions-réponses) : ouverture depuis la carte de la rubrique et retour.
     const SUB_IN_MS = 600, SUB_OUT_MS = 460;
     // under : l'écran d'où l'on vient et où l'on revient (la fiche symptôme, ou « J'évalue » pour le quiz).
+    /**
+     * La fiche passe en « settled » au moment où elle est cachée par l'écran suivant (jamais pendant qu'on la voit :
+     * changer d'animation en cours ferait sauter les disques). À son retour, l'entrée n'est donc pas rejouée.
+     */
+    function settleSymptom() {
+        const v = $('view-symptom');
+        if (v.classList.contains('open')) v.classList.add('settled');
+    }
+
     function subOpen(name, st, fromEl, under) {
         const view = $('view-' + name);
         st.fromEl = fromEl || null;
@@ -2144,10 +2332,14 @@
         view.classList.remove('open', 'closing', 'from-card');
         if (reducedMotion() || !fromEl) {
             show(name);
+            settleSymptom();
             view.classList.add('open');
             return;
         }
         // Départ : la découpe a la taille de la carte, et sa couleur ; les deux s'ouvrent ensemble.
+        const fromBg = getComputedStyle(fromEl).backgroundColor;
+        if (fromBg && fromBg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(fromBg)) view.style.setProperty('--from-bg', fromBg);
+        else view.style.removeProperty('--from-bg');
         view.classList.add('from-card');
         setClip(view, clipTo(fromEl), 0);
         show(name);
@@ -2164,7 +2356,7 @@
         setTimeout(() => {
             if (seq !== st.seq) return;
             st.anim = false;
-            if (currentView === name) $('view-' + st.under).classList.remove('on');
+            if (currentView === name) { $('view-' + st.under).classList.remove('on'); settleSymptom(); }
             clearClip(view);
         }, SUB_IN_MS + 40);
     }
@@ -2215,7 +2407,7 @@
         view.style.setProperty('--p', sym.c1);
         $('vl-title').textContent = label;
         const n = content.items.length;
-        $('vl-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' vidéos' : ' vidéo');
+        $('vl-sub').textContent = n + (n > 1 ? ' vidéos' : ' vidéo');
         renderList(content.items);
         subOpen('vlist', vl, fromEl);
         requestAnimationFrame(paintCarousel);
@@ -2262,7 +2454,7 @@
                 if (car.moved) { e.preventDefault(); return; }
                 if (vl.anim || vd.anim || !item.src) return;
                 if (i !== carIndex()) { carouselGo(Math.round(car.pos) + carWrap(i - Math.round(car.pos))); return; }
-                openVideo(item, vl.sym, vl.label, thumb, 'vlist');
+                openVideo(item, vl.sym, vl.label, thumb, 'vlist', true);
             });
             sc.appendChild(card);
         });
@@ -2419,13 +2611,13 @@
         faq.label = label;
         faq.items = content.items;
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pm', shade(sym.c1, .6));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
         view.style.setProperty('--pt', mixHex(sym.c1, '#1A3757', .1));
         $('fq-title').textContent = label;
         const n = faq.items.length;
-        $('fq-sub').textContent = sym.title + ' · ' + n + (n > 1 ? ' questions' : ' question');
+        $('fq-sub').textContent = n + (n > 1 ? ' questions' : ' question');
 
         const list = $('fq-list');
         list.textContent = '';
@@ -2656,7 +2848,7 @@
 
     function symVars(view, sym) {
         view.style.setProperty('--p', sym.c1);
-        view.style.setProperty('--pl', mixHex(sym.c1, BG, .18));
+        view.style.setProperty('--pl', catTheme(sym.c1).pl);
         view.style.setProperty('--pm', shade(sym.c1, .6));
         view.style.setProperty('--pd', shade(sym.c1, -.35));
     }
@@ -2717,7 +2909,7 @@
         ev.content = content;
         symVars($('view-ehub'), sym);
         $('ev-title').textContent = label;
-        $('ev-sub').textContent = sym.title + ' · faites le point en quelques minutes';
+        $('ev-sub').textContent = 'Faites le point en quelques minutes';
         const n = content.quiz && content.quiz.questions ? content.quiz.questions.length : 0;
         const entries = [
             { key: 'bilan', title: 'Mon bilan personnel', sub: 'Quelques questions simples sur votre douleur, pour préparer l\'échange avec le pharmacien.' },
@@ -2732,11 +2924,10 @@
             card.type = 'button';
             card.className = 'ev-card sv-item';
             card.style.setProperty('--i', i * 2);
-            card.innerHTML = EV_ILLUSTRATIONS[e.key]();
-            const ph = card.querySelector('svg.ph');
-            ph.style.setProperty('--i1', mixHex('#FFFFFF', sym.c1, .5));
-            ph.style.setProperty('--i2', sym.c1);
-            ph.style.setProperty('--i3', mixHex(sym.c1, '#0E2841', .55));
+            // Pictogramme au trait blanc dans un disque clair, comme les tuiles de l'accueil et les rubriques.
+            card.classList.add('is-icon');
+            card.innerHTML = '<div class="disc"><svg viewBox="0 0 100 100" aria-hidden="true">' + EV_ICONS[e.key] + '</svg></div>';
+            card.querySelectorAll('svg *').forEach((el) => el.setAttribute('pathLength', '1'));
             const h = document.createElement('h2');
             h.className = 'sv-item';
             h.style.setProperty('--i', 4 + i);
@@ -3686,6 +3877,22 @@
     function svg(body) {
         return '<svg viewBox="14 16 172 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + body + '</svg>';
     }
+
+    /** Pictogrammes des quatre rubriques (fiche d'une catégorie) : trait blanc arrondi, famille des pictogrammes des tuiles. */
+    const RUBRIC_ICONS = {
+        eval: '<rect x="22" y="16" width="56" height="72" rx="9"/><rect x="37" y="9" width="26" height="14" rx="5"/><path d="m34 42 5.5 5.5L50 37"/><path d="M58 43h10"/><path d="m34 66 5.5 5.5L50 61"/><path d="M58 67h10"/>',
+        solutions: '<rect x="12" y="30" width="76" height="54" rx="10"/><path d="M37 30v-6a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v6"/><path d="M50 44v26M37 57h26"/>',
+        what: '<circle cx="42" cy="42" r="27"/><path d="m62 62 22 22"/><path d="M34 35a8.5 8.5 0 1 1 12.5 7.5c-3 1.6-4.5 3.6-4.5 7"/><path d="M42 59.5v.5"/>',
+        daily: '<path d="M35 62c-7-5.5-11-13-11-22a26 26 0 0 1 52 0c0 9-4 16.5-11 22-2.2 1.8-3 4-3 7v3H38v-3c0-3-.8-5.2-3-7z"/><path d="M40 82h20M45 91h10"/><path d="M42 66V52l8 7 8-7v14"/>',
+    };
+
+    /** Pictogrammes des deux entrées de « J'évalue » : bilan (carnet et crayon), quiz (pièce de puzzle). */
+    const EV_ICONS = {
+        // Bilan : carnet et crayon (on note ses réponses).
+        bilan: '<rect x="10" y="12" width="50" height="76" rx="8"/><path d="M22 32h26M22 46h26M22 60h14"/><path d="M88 32 68 74l-3 12 9-8 20-42z"/><path d="m82 44 8 4"/>',
+        // Quiz : pièce de puzzle (assembler les bons réflexes).
+        quiz: '<path d="M18 30h18a8 8 0 1 1 16 0h18v18a8 8 0 1 1 0 16v18H52a8 8 0 1 0-16 0H18V64a8 8 0 1 0 0-16z"/>',
+    };
 
     const ILLUSTRATIONS = {
         // J'évalue : le personnage montre une échelle de douleur.
