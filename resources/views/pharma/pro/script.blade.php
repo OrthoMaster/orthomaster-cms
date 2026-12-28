@@ -2550,6 +2550,7 @@
     const RQ = {
         eebc: {
             title: 'Entorse externe bénigne récente de la cheville',
+            cat: 'entorses',
             patho: 'Entorse du LCL (Talo-Fibulaire Antérieur)',
             intro: [
                 'À faire <b>dans les heures qui suivent le traumatisme</b> : il s\'agit par définition d\'une entorse récente.',
@@ -2603,10 +2604,24 @@
     function openRq(key, onPath) {
         const def = RQ[key];
         rq.key = key; rq.i = -1; rq.answers = []; rq.onPath = onPath;
-        $('rq-kicker').innerHTML = ICON.reco + '<span>Questionnaire d\'évaluation</span>';
+        $('rq-icon').innerHTML = ICON.reco;
         $('rq-title').textContent = def.title;
+        // Couleur de la catégorie du questionnaire (Entorses : orange) ; encre lisible sur cette couleur.
+        const sym = (typeof SYMPTOMS !== 'undefined' ? SYMPTOMS : []).find((x) => x.key === def.cat);
+        const c = sym ? sym.c1 : '#F2853A';
+        const dlg = document.querySelector('#dlg-rq .dialog');
+        dlg.style.setProperty('--rq', c);
+        dlg.style.setProperty('--rq-ink', rqInk(c));
         rqPaint();
         openDialog('dlg-rq');
+    }
+
+    /** Navy ou blanc sur la couleur, selon le contraste. */
+    function rqInk(hex) {
+        const lin = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+        const n = parseInt(hex.slice(1), 16);
+        const L = .2126 * lin(n >> 16) + .7152 * lin((n >> 8) & 255) + .0722 * lin(n & 255);
+        return (L + .05) / .0675 >= 1.05 / (L + .05) ? '#0E2841' : '#FFFFFF';
     }
 
     function rqBody(back) {
@@ -2627,9 +2642,9 @@
     }
 
     function rqPathBtn(actions) {
-        if (!rq.onPath) { actions.appendChild(rqBtn('btn btn-primary', 'Fermer', closeDialogs)); return; }
+        if (!rq.onPath) { actions.appendChild(rqBtn('btn btn-rq', 'Fermer', closeDialogs)); return; }
         const go = rq.onPath;
-        actions.appendChild(rqBtn('btn btn-primary', 'Voir la pathologie', () => { closeDialogs(); go(); }));
+        actions.appendChild(rqBtn('btn btn-rq', 'Voir la pathologie', () => { closeDialogs(); go(); }));
     }
 
     function rqPaint(back) {
@@ -2642,7 +2657,7 @@
             const actions = document.createElement('div');
             actions.className = 'rq-actions';
             actions.style.marginTop = 'auto';
-            actions.appendChild(rqBtn('btn btn-primary', 'Commencer', () => { rq.i = 0; rqPaint(); }));
+            actions.appendChild(rqBtn('btn btn-rq', 'Commencer', () => { rq.i = 0; rqPaint(); }));
             body.append(intro, actions);
             return;
         }

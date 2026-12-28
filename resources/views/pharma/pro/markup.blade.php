@@ -334,8 +334,13 @@
 <div class="backdrop" id="dlg-rq" hidden>
     <div class="dialog rq" role="dialog" aria-modal="true" aria-labelledby="rq-title">
         <button type="button" class="rq-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-        <div class="rq-kicker" id="rq-kicker"></div>
-        <h3 class="rq-title" id="rq-title"></h3>
+        <div class="rq-head">
+            <span class="rq-icon" id="rq-icon"></span>
+            <div style="min-width: 0">
+                <div class="rq-kicker">Questionnaire d'évaluation</div>
+                <h3 class="rq-title" id="rq-title"></h3>
+            </div>
+        </div>
         <div class="rq-body" id="rq-body"></div>
     </div>
 </div>

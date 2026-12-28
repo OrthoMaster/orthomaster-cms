@@ -1112,13 +1112,18 @@
 
 
         /* ===================== QUESTIONNAIRE DE DÉPISTAGE (Recommandations) ===================== */
-        .dialog.rq { position: relative; max-width: 46rem; min-height: 30rem; max-height: calc(100vh - 4rem); display: flex; flex-direction: column; padding: 2rem 2.4rem 1.8rem; }
-        .rq-x { position: absolute; top: 1rem; right: 1rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card); color: var(--text-2); }
+        .dialog.rq { --rq: #F2853A; position: relative; max-width: 48rem; min-height: 32rem; max-height: calc(100vh - 3rem); display: flex; flex-direction: column; padding: 0; overflow: hidden;
+            border-top: .4rem solid var(--rq); }
+        .rq-x { position: absolute; top: 1.4rem; right: 1.4rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card); color: var(--text-2); }
         .rq-x svg { width: 1.1rem; height: 1.1rem; }
-        .rq-kicker { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9FE6C4; }
-        .rq-kicker svg { width: 1.2rem; height: 1.2rem; }
-        .rq-title { margin: .4rem 3rem 1.2rem 0; font-size: 1.45rem; line-height: 1.2; font-weight: 700; color: var(--text); }
-        .rq-body { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: rq-in .35s ease both; }
+        /* En-tête : pastille à la couleur de la catégorie, puis « Questionnaire d'évaluation » et le titre. */
+        .rq-head { display: flex; align-items: center; gap: 1.1rem; padding: 2rem 5rem 1.6rem 2.6rem; border-bottom: 1px solid var(--line);
+            background: linear-gradient(color-mix(in srgb, var(--rq) 12%, transparent), transparent); }
+        .rq-icon { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--rq); color: #FFFFFF; }
+        .rq-icon svg { width: 1.9rem; height: 1.9rem; }
+        .rq-kicker { font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--rq); }
+        .rq-title { margin: .25rem 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); }
+        .rq-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 1.8rem 2.6rem 2rem; animation: rq-in .35s ease both; }
         @keyframes rq-in { from { opacity: 0; transform: translateX(1.2rem); } }
         .rq-body.back { animation-name: rq-in-back; }
         @keyframes rq-in-back { from { opacity: 0; transform: translateX(-1.2rem); } }
@@ -1128,8 +1133,8 @@
         .rq-prog { display: flex; gap: .35rem; margin-bottom: 1.3rem; }
         .rq-prog i { flex: 1; height: .35rem; border-radius: 1rem; background: var(--line); transition: background .3s ease; }
         .rq-prog i.ok { background: #5CCB95; }
-        .rq-prog i.cur { background: var(--text-2); }
-        .rq-group { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+        .rq-prog i.cur { background: var(--rq); }
+        .rq-group { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rq); }
         .rq-q { margin: .5rem 0 .4rem; font-size: 1.6rem; line-height: 1.25; font-weight: 700; color: var(--text); }
         .rq-hint { margin: 0; font-size: 1rem; color: var(--text-2); }
         .rq-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: auto; padding-top: 1.6rem; }
@@ -1153,12 +1158,15 @@
         .rq-why { margin: 1rem 0 0; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--card); font-size: .95rem; line-height: 1.45; color: var(--text-2); }
         .rq-why b { display: block; margin-bottom: .2rem; color: var(--text); }
         .rq-scroll { flex: 1; min-height: 0; overflow-y: auto; margin-top: 1rem; padding-right: .3rem; }
-        .rq-scroll h5 { margin: 1rem 0 .4rem; font-size: .85rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #9FE6C4; }
+        .rq-scroll h5 { margin: 1rem 0 .4rem; font-size: .85rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--rq); }
         .rq-scroll ul { margin: 0; padding-left: 1.2rem; }
         .rq-scroll li { margin: .3rem 0; font-size: .95rem; line-height: 1.45; color: var(--text-2); }
         .rq-scroll li b { color: var(--text); }
         .rq-actions { display: flex; justify-content: flex-end; gap: .8rem; margin-top: 1.2rem; }
         .rq-actions .btn { min-width: 10rem; }
+        /* Bouton principal à la couleur de la catégorie (pas d'aplat blanc). */
+        .rq .btn-rq { background: var(--rq); color: var(--rq-ink, #0E2841); }
+        .rq .btn-rq:active { filter: brightness(.92); }
         /* Pastille de sous-catégorie avec questionnaire : un petit bouclier à la place du point. */
         .pw-sub i.rq-mark { width: 1rem; height: 1rem; background: none; color: var(--c); }
         .pw-sub i.rq-mark svg { width: 100%; height: 100%; display: block; }
