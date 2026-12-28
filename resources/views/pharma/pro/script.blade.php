@@ -2553,41 +2553,37 @@
             cat: 'entorses',
             patho: 'Entorse du LCL (Talo-Fibulaire Antérieur)',
             intro: [
-                'À faire <b>dans les heures qui suivent le traumatisme</b> : il s\'agit par définition d\'une entorse récente.',
-                'Répondez <b>OUI</b> seulement si c\'est sans aucun doute la réponse exacte ; <b>NON</b> si la réponse est différente ou incertaine.',
-                'L\'entorse externe bénigne n\'est (très) probable que si les <b>7 réponses sont OUI</b>.',
+                'Pour un patient qui arrive à la pharmacie après une torsion de la cheville, <b>sans avoir vu de médecin ni passé de radio</b>.',
+                'Sept questions simples, à poser au patient ou à vérifier vous-même, pour savoir si l\'entorse est probablement <b>bénigne</b> et peut être prise en charge ici, ou s\'il faut l\'<b>orienter vers un médecin</b>.',
+                'À faire de préférence dans les heures qui suivent la blessure.',
             ],
+            // Chaque réponse : ok = compatible avec une entorse bénigne. Une seule réponse non compatible suffit à l'écarter.
             questions: [
-                { group: 'Interrogatoire', q: 'Âge du patient compris entre 12 et 55 ans', hint: '',
-                  why: 'Avant 12 ans et après 55 ans, le risque de lésions diverses (fracture-décollement épiphysaire du péroné, fractures) est élevé, même sous l\'aspect rassurant d\'une entorse bénigne : ce questionnaire ne s\'applique pas.' },
-                { group: 'Interrogatoire', q: 'Absence de craquement entendu et/ou de sensation de déchirure', hint: 'Perçue pendant le traumatisme',
-                  why: 'La perception d\'un craquement ou d\'une déchirure exclut l\'hypothèse d\'une entorse externe bénigne.' },
-                { group: 'Interrogatoire', q: 'Douleur faible à modérée, localisée à la zone lésionnelle', hint: 'Ressentie pendant le traumatisme',
-                  why: 'Une douleur moyenne à forte ou étendue au-delà de la zone lésionnelle rend l\'entorse bénigne peu probable ; une douleur très intense, voire syncopale, l\'exclut : elle caractérise les entorses graves.' },
-                { group: 'Interrogatoire', q: 'Reprise d\'appui immédiate ou presque après le traumatisme', hint: 'Douleur modérée, sans appréhension ni sensation d\'instabilité',
+                { group: 'À demander', q: 'Quel âge a le patient ?', choices: [['Moins de 12 ans', false], ['Entre 12 et 55 ans', true], ['Plus de 55 ans', false]],
+                  why: 'Avant 12 ans et après 55 ans, le risque de lésions diverses (fracture-décollement épiphysaire du péroné, fractures) est élevé, même sous l\'aspect rassurant d\'une entorse bénigne.' },
+                { group: 'À demander', q: 'Au moment de la blessure, avez-vous entendu un craquement ou senti quelque chose se déchirer ?',
+                  choices: [['Non, rien de tout ça', true], ['Oui', false], ['Je ne sais pas', false]],
+                  why: 'Un craquement entendu ou une sensation de déchirure exclut l\'entorse bénigne ; un doute ne permet pas de la retenir.' },
+                { group: 'À demander', q: 'Sur le moment, la douleur était comment ?',
+                  choices: [['Légère à modérée, à un seul endroit', true], ['Forte, ou qui s\'étendait autour', false], ['Très intense, au point de se sentir mal', false]],
+                  why: 'Une douleur moyenne à forte ou étendue rend l\'entorse bénigne peu probable ; une douleur très intense, voire un malaise, l\'exclut : elle caractérise les entorses graves.' },
+                { group: 'À demander', q: 'Juste après, avez-vous pu reposer le pied par terre ?',
+                  choices: [['Oui, tout de suite ou presque, sans peur que ça lâche', true], ['Oui, mais difficilement', false], ['Non, impossible', false]],
                   why: 'Une reprise d\'appui difficile rend l\'entorse bénigne peu probable ; un appui impossible l\'exclut.' },
-                { group: 'Inspection', q: 'Gonflement absent ou minime', hint: '',
-                  why: 'Un gonflement franc apparu quelques heures après rend l\'entorse bénigne peu probable ; un gonflement immédiat « en œuf de pigeon » puis étendu au pied et à la jambe l\'exclut (entorse grave).' },
-                { group: 'Inspection', q: 'Appui et marche normaux ou simple inconfort', hint: 'Pendant l\'examen',
-                  why: 'Un appui et une marche possibles mais avec une gêne notable rendent l\'entorse bénigne peu probable ; impossibles ou très difficiles, ils l\'excluent.' },
-                { group: 'Palpation', q: 'Zone douloureuse ponctuelle', hint: 'Par palpation ou autopalpation : partie antéro-externe de la malléole externe, ou ligament calcanéo-cuboïdien dorsal (entorse médio-tarsienne)',
-                  why: 'Dans les cas plus graves, la zone douloureuse est plus étendue à la cheville, voire multifocale (cheville et pied).' },
+                { group: 'À observer', q: 'La cheville est-elle gonflée ?',
+                  choices: [['Non, ou très peu', true], ['Oui, nettement', false], ['Oui, une grosse bosse apparue tout de suite, qui s\'étend', false]],
+                  why: 'Un gonflement franc rend l\'entorse bénigne peu probable ; une bosse immédiate « en œuf de pigeon » qui s\'étend au pied et à la jambe l\'exclut (entorse grave).' },
+                { group: 'À observer', q: 'Demandez au patient de faire quelques pas. Il marche…',
+                  choices: [['Normalement, ou avec une petite gêne', true], ['Avec une gêne nette', false], ['Très difficilement, ou pas du tout', false]],
+                  why: 'Une marche possible mais avec une gêne notable rend l\'entorse bénigne peu probable ; impossible ou très difficile, elle l\'exclut.' },
+                { group: 'À palper', q: 'En appuyant doucement (ou en le faisant faire au patient), où a-t-il mal ?',
+                  choices: [['À un point précis, devant la malléole externe ou sur le dessus du pied côté externe', true], ['Sur une grande partie de la cheville', false], ['À plusieurs endroits, cheville et pied', false]],
+                  why: 'Dans l\'entorse bénigne, la zone douloureuse reste ponctuelle ; plus étendue ou multifocale, elle évoque une lésion plus grave.' },
             ],
             ok: {
                 title: 'Entorse externe bénigne très probable',
-                text: 'Les 7 réponses sont OUI : le questionnaire affirme la nature bénigne de l\'entorse avec une haute spécificité.',
-                sections: [
-                    ['Conseils du pharmacien', [
-                        '<b>Protocole GREC simplifié</b> : glaçage modéré ; pas d\'immobilisation de la cheville, poursuite de la marche sans excès, mobilisation active lente et peu répétitive, dans le respect de la « non-douleur ».',
-                        'Topique anti-inflammatoire, plus éventuellement un antalgique oral de palier 1.',
-                        'Informer de la possible apparition retardée de signes de gravité, qui justifierait une réévaluation sans délai.',
-                        'Mettre en garde contre le « sur-accident » : chaussures inadaptées, imprudence dans les escaliers et sur les trottoirs…',
-                        'Tous les signes et symptômes doivent avoir disparu 5 à 7 jours après le traumatisme.',
-                    ]],
-                    ['Avertissement', [
-                        'L\'absence d\'amélioration dans les 48 heures doit inciter à demander l\'avis du médecin traitant.',
-                    ]],
-                ],
+                text: 'Les réponses du patient sont toutes compatibles avec une entorse externe bénigne : elle peut être prise en charge à la pharmacie.',
+                warn: 'Sans amélioration dans les 48 heures, le patient doit consulter son médecin traitant.',
             },
             alert: {
                 title: 'Entorse bénigne non confirmée',
@@ -2644,7 +2640,7 @@
     function rqPathBtn(actions) {
         if (!rq.onPath) { actions.appendChild(rqBtn('btn btn-rq', 'Fermer', closeDialogs)); return; }
         const go = rq.onPath;
-        actions.appendChild(rqBtn('btn btn-rq', 'Voir la pathologie', () => { closeDialogs(); go(); }));
+        actions.appendChild(rqBtn('btn btn-rq', 'Poursuivre la prise en charge', () => { closeDialogs(); go(); }));
     }
 
     function rqPaint(back) {
@@ -2657,6 +2653,9 @@
             const actions = document.createElement('div');
             actions.className = 'rq-actions';
             actions.style.marginTop = 'auto';
+            // Passer : directement à la pathologie, sans le questionnaire (ou fermer, si on y est déjà).
+            const go = rq.onPath;
+            actions.appendChild(rqBtn('btn btn-ghost', 'Passer', () => { closeDialogs(); if (go) go(); }));
             actions.appendChild(rqBtn('btn btn-rq', 'Commencer', () => { rq.i = 0; rqPaint(); }));
             body.append(intro, actions);
             return;
@@ -2684,23 +2683,24 @@
             p.textContent = q.hint;
             body.appendChild(p);
         }
+        // Réponses en toutes lettres ; une réponse non compatible déclenche l'alerte tout de suite.
         const ch = document.createElement('div');
         ch.className = 'rq-choices';
-        ch.append(
-            rqBtn('rq-choice no', 'NON', () => { rq.answers[rq.i] = false; rqAlert(); }),
-            rqBtn('rq-choice yes', 'OUI', () => {
-                rq.answers[rq.i] = true;
+        q.choices.forEach(([t, ok], k) => {
+            const b = rqBtn('rq-choice', t, () => {
+                rq.answers[rq.i] = k;
+                if (!ok) { rqAlert(); return; }
                 if (rq.i + 1 < n) { rq.i++; rqPaint(); } else rqDone();
-            }),
-        );
+            });
+            if (rq.answers[rq.i] === k) b.classList.add('picked');
+            b.style.setProperty('--k', k);
+            ch.appendChild(b);
+        });
         const foot = document.createElement('div');
         foot.className = 'rq-foot';
         const prev = rqBtn('rq-link', '‹ Question précédente', () => { rq.i--; rqPaint(true); });
         prev.disabled = rq.i === 0;
-        const note = document.createElement('span');
-        note.className = 'rq-note';
-        note.textContent = 'Dans le doute, répondez NON';
-        foot.append(prev, note);
+        foot.appendChild(prev);
         body.append(ch, foot);
     }
 
@@ -2715,7 +2715,7 @@
         const why = document.createElement('div');
         why.className = 'rq-why';
         why.innerHTML = '<b></b><span></span>';
-        why.firstChild.textContent = 'Question ' + (rq.i + 1) + ' : ' + q.q;
+        why.firstChild.textContent = q.q + ' — ' + q.choices[rq.answers[rq.i]][0];
         why.lastChild.textContent = q.why;
         const actions = document.createElement('div');
         actions.className = 'rq-actions';
@@ -2733,11 +2733,14 @@
         box.innerHTML = RQ_OK + '<div><h4></h4><p></p></div>';
         box.querySelector('h4').textContent = def.ok.title;
         box.querySelector('p').textContent = def.ok.text;
+        // Avertissement seul, en encadré discret sous le résultat.
         const sc = document.createElement('div');
-        sc.className = 'rq-scroll';
-        sc.innerHTML = def.ok.sections.map(([t, items]) => '<h5>' + t + '</h5><ul>' + items.map((x) => '<li>' + x + '</li>').join('') + '</ul>').join('');
+        sc.className = 'rq-warn';
+        sc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.01"/></svg><div><b>Avertissement</b><span></span></div>';
+        sc.querySelector('span').textContent = def.ok.warn;
         const actions = document.createElement('div');
         actions.className = 'rq-actions';
+        actions.style.marginTop = 'auto';
         actions.appendChild(rqBtn('btn btn-ghost', 'Recommencer', () => { rq.i = 0; rq.answers = []; rqPaint(true); }));
         rqPathBtn(actions);
         body.append(box, sc, actions);
