@@ -497,13 +497,13 @@
         el.classList.toggle('has-fan', subs.length > 0);
         if (!subs.length) return;
         const rs = g.r + g.d * .62 + 4.6 * g.rem;              // arc un peu au-delà du bord du barillet
-        const slot = Math.min(.16, (2.9 * g.rem) / rs);         // écart angulaire entre deux pastilles
+        const slot = Math.min(.21, (3.8 * g.rem) / rs);         // écart angulaire entre deux pastilles (aéré)
         const a0 = -slot * (subs.length - 1) / 2;
         // Le nom de la catégorie se place au-dessus de la première pastille, aligné sur elle.
         const lab = el.querySelector('.pw-label');
         const topX = g.cx + rs * Math.cos(a0), topY = g.cy + rs * Math.sin(a0);
         el.style.setProperty('--pw-fan-dx', (topX - parseFloat(lab.style.left)) + 'px');
-        el.style.setProperty('--pw-fan-up', (g.cy - topY + 2.7 * g.rem) + 'px');
+        el.style.setProperty('--pw-fan-up', (g.cy - topY + 3.2 * g.rem) + 'px');
         subs.forEach(([label, patho], k) => {
             const th = a0 + k * slot;
             const x = g.cx + rs * Math.cos(th), y = g.cy + rs * Math.sin(th);
