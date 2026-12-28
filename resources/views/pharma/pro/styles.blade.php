@@ -379,7 +379,7 @@
         .qa-crumb { min-height: 2.6rem; padding: .3rem .95rem; border: 1px solid var(--qc-border); border-radius: 999px; background: var(--card); color: var(--qc-text2); font-size: .88rem; font-weight: 500; text-align: left; }
         .qa-crumb.on { border-color: var(--qc-sel); background: var(--qc-sel-tint); color: var(--text); }
         .qa-crumbs .sep { color: var(--qc-muted); }
-        .qa-qrow { display: flex; align-items: center; gap: .7rem; margin: 1.1rem 0 .8rem; }
+        .qa-qrow { position: relative; display: flex; align-items: center; gap: .7rem; margin: 1.1rem 0 .8rem; }
         .qa-q { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--qc-text); }
         .qa-q small { margin-left: .5rem; font-size: .85rem; font-weight: 500; color: var(--muted); }
         .qa-q-up { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--text); }
@@ -471,6 +471,15 @@
             box-shadow: 2px 4px 10px rgba(0, 0, 0, .35); transform: rotate(2.5deg); animation: sticky-in .4s cubic-bezier(.34, 1.56, .64, 1);
         }
         .qa-sticky svg { width: 1.5rem; height: 1.5rem; color: #7A6418; }
+        /* Pile de post-its à droite de « Préciser » : hors du flux, pour ne pas repousser les critères. */
+        .qa-stickies { position: absolute; right: 0; top: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+        .qa-stickies .qa-sticky { margin-left: 0; }
+        /* Recommandations : post-it vert menthe, penché dans l'autre sens. */
+        .qa-sticky.reco { background: #9FE6C4; color: #123D2C; transform: rotate(-2deg); animation-name: sticky-in-b; animation-delay: .08s; animation-fill-mode: both; }
+        .qa-sticky.reco svg { color: #1E6B4B; }
+        .qa-sticky.reco:active { transform: rotate(-2deg) scale(.95); }
+        @keyframes sticky-in-b { from { opacity: 0; transform: translateY(-.6rem) rotate(-8deg) scale(.85); } to { opacity: 1; transform: rotate(-2deg); } }
+        .qa-sticky.reco span { font-size: .8rem; hyphens: manual; overflow-wrap: anywhere; }
         .qa-sticky:active { transform: rotate(2.5deg) scale(.95); }
         @keyframes sticky-in { from { opacity: 0; transform: translateY(-.6rem) rotate(8deg) scale(.85); } to { opacity: 1; transform: rotate(2.5deg); } }
         @media (prefers-reduced-motion: reduce) {
