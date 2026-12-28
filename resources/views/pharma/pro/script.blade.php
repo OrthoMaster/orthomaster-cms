@@ -298,6 +298,7 @@
 
     function buildProHome() {
         const home = $('pro-home');
+        buildProWheel();
         PRO_ENTRIES.forEach((e) => {
             const tile = document.createElement('div');
             tile.className = 'pro-tile';
@@ -309,7 +310,7 @@
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'pro-card';
-            card.innerHTML = '<div class="art-media">' + PRO_ILLUSTRATIONS[e.illo]() + '</div>';
+            card.innerHTML = '<div class="art-media">' + PRO_ILLUSTRATIONS[e.illo]() + '</div><div class="pro-txt"></div>';
             const art = card.querySelector('svg.ph');
             if (art) {
                 art.style.setProperty('--i1', mixHex('#FFFFFF', e.color, .5));
@@ -320,15 +321,275 @@
             h.textContent = e.title;
             const p = document.createElement('p');
             p.textContent = e.sub;
-            tile.append(card, h, p);
+            card.querySelector('.pro-txt').append(h, p);
+            tile.append(card);
             home.appendChild(tile);
 
             card.addEventListener('click', () => openProEntry(e, card));
         });
     }
 
+    /* ---------- Barillet des catégories (essai) ----------
+     * Chambres réparties sur tout le cercle (pas = 360° / nombre) ; seule la moitié droite dépasse du bord gauche.
+     * Position continue pw.pos (indice flottant) : le doigt la fait varier, l'inertie puis un ressort la ramènent
+     * sur une chambre entière. Toucher une autre chambre la fait venir en face du repère. */
+    const pw = { pos: 0, vel: 0, target: null, raf: 0, drag: null, dots: [], geo: null, active: -1, fanFor: -1 };
+
+    /** Sous-catégories de démonstration (à venir du CMS : chacune liée à une pathologie). */
+    const PW_SUBS = {
+        'dos': [['Lombalgie commune', 'Lombalgie commune unilatérale'], ['Sciatique L5', 'Sciatique radiculaire L5'], ['Hernie discale', 'Hernie discale'],
+            ['Torticolis', 'Torticolis aigu'], ['Cervicarthrose', 'Cervicarthrose']],
+        'traumatologie': [['Luxation du coude', 'Luxation du coude'], ['Luxation de la rotule', 'Luxation patellaire'],
+            ['Rupture du tendon d\'Achille', 'Rupture du tendon d\'Achille'], ['Pseudarthrose du scaphoïde', 'Pseudarthrose du scaphoïde']],
+        'entorses': [['Entorse du genou (LCM)', 'Entorse du LCM Grade III'], ['Entorse fémoro-patellaire', 'Entorse fémoro-patellaire'], ['Entorse d\'un doigt', 'Entorse IPP']],
+        'arthrose': [['Gonarthrose', 'Gonarthrose fémoro-tibiale médiale'], ['Coxarthrose', 'Coxarthrose irradiante'], ['Cervicarthrose', 'Cervicarthrose'],
+            ['Arthrose costo-vertébrale', 'Arthrose costo-vertébrale']],
+        'neuro-rhumato': [['Canal carpien', 'Syndrome du canal carpien'], ['Épicondylite', 'Épicondylite latérale'],
+            ['Coiffe des rotateurs', 'Tendinopathie calcifiante de la coiffe'], ['Synovite rhumatismale', 'Synovite rhumatismale du canal carpien']],
+        'pediatrie': [['Osgood-Schlatter', 'Maladie d\'Osgood-Schlatter'], ['Maladie de Sever', 'Maladie de Sever']],
+        'phlebologie': [['Insuffisance veineuse', 'Insuffisance veineuse chronique (Ulcère veineux)'], ['Grande saphène', 'Insuffisance veineuse de la grande saphène']],
+        'podologie': [['Hallux valgus', 'Hallux valgus'], ['Hallux rigidus', 'Hallux rigidus'], ['Fasciite plantaire', 'Fasciite plantaire'], ['Épine calcanéenne', 'Épine calcanéenne']],
+        'maternite': [['Pubalgie de grossesse', 'Pubalgie liée à la grossesse']],
+        'performance': [['Périostite tibiale', 'Périostite tibiale (MTSS)'], ['Pubalgie du sportif', 'Pubalgie du sportif (ostéo-arthropathie pubienne)'],
+            ['Déchirure du mollet', 'Déchirure du gastrocnémien médial']],
+    };
+
+    function buildProWheel() {
+        const el = $('pro-wheel');
+        if (!el || typeof SYMPTOMS === 'undefined' || !SYMPTOMS.length) { if (el) el.remove(); return; }
+        el.innerHTML = '<div class="pw-body"></div><div class="pw-sight"></div><div class="pw-label"><b></b><small></small></div><div class="pw-fan"></div><div class="pw-hint">Faites tourner ↕</div>';
+        pw.dots = SYMPTOMS.slice(0, 10).map((sym, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pw-dot';
+            b.style.setProperty('--c', sym.c1);
+            const ic = typeof SYMPTOM_ICONS !== 'undefined' && SYMPTOM_ICONS[sym.icon];
+            b.innerHTML = ic ? '<svg viewBox="' + ic.vb + '" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="' + ic.d + '"/></svg>' : '';
+            b.setAttribute('aria-label', sym.title);
+            b.addEventListener('click', (e) => {
+                if (pw.moved) return;
+                if (i === pw.active) wheelActivate(i, b);
+                else wheelGo(pw.pos + wheelWrap(i - pw.pos));
+            });
+            el.appendChild(b);
+            return b;
+        });
+        wheelLayout();
+        window.addEventListener('resize', wheelLayout);
+
+        // Doigt : déplacement vertical = rotation ; vitesse gardée pour l'inertie.
+        el.addEventListener('pointerdown', (e) => {
+            cancelAnimationFrame(pw.raf);
+            pw.target = null;
+            pw.moved = false;
+            pw.drag = { y: e.clientY, pos: pw.pos, t: performance.now(), lastY: e.clientY };
+            pw.vel = 0;
+        });
+        el.addEventListener('pointermove', (e) => {
+            if (!pw.drag) return;
+            const g = pw.geo, dy = e.clientY - pw.drag.y;
+            if (Math.abs(dy) > 6 && !pw.moved) { pw.moved = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+            if (!pw.moved) return;
+            const now = performance.now(), dt = Math.max(1, now - pw.drag.t);
+            const dPos = -(e.clientY - pw.drag.lastY) / (g.r * g.step);
+            pw.vel = .8 * (dPos / dt * 16) + .2 * pw.vel;
+            pw.drag.t = now; pw.drag.lastY = e.clientY;
+            pw.pos = pw.drag.pos - dy / (g.r * g.step);
+            wheelPaint();
+        });
+        const end = () => {
+            if (!pw.drag) return;
+            pw.drag = null;
+            if (pw.moved) wheelGlide();
+            setTimeout(() => { pw.moved = false; }, 0);
+        };
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        // Molette / pavé tactile (essais sur ordinateur).
+        el.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            clearTimeout(pw.wheelT);
+            cancelAnimationFrame(pw.raf);
+            pw.pos += e.deltaY / (pw.geo.r * pw.geo.step);
+            wheelPaint();
+            pw.wheelT = setTimeout(() => wheelGo(Math.round(pw.pos)), 120);
+        }, { passive: false });
+    }
+
+    const wheelN = () => pw.dots.length;
+    function wheelWrap(d) { const n = wheelN(); return ((d % n) + n * 1.5) % n - n / 2; }
+
+    function wheelLayout() {
+        const el = $('pro-wheel');
+        if (!el || !pw.dots.length) return;
+        const h = el.clientHeight || 600;
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        const n = wheelN();
+        const step = 2 * Math.PI / Math.max(n, 6);
+        const d = Math.min(h * .2, 9.5 * rem);               // diamètre de la chambre active
+        const r = Math.min(h * .4, Math.max(d * 1.15 / step, h * .3)); // rayon du cercle des chambres
+        const cx = -r * .3, cy = h / 2;
+        const w = cx + r + d * .62 + 5 * rem + 17 * rem;      // largeur : barillet, arc des sous-catégories et leurs noms
+        pw.geo = { h, r, cx, cy, d, step, rem };
+        el.parentElement.style.setProperty('--pw-w', Math.round(w) + 'px');
+        el.style.setProperty('--pw-d', d + 'px');
+        const body = el.querySelector('.pw-body'), R = r + d * .62;
+        Object.assign(body.style, { width: 2 * R + 'px', height: 2 * R + 'px', left: (cx - R) + 'px', top: (cy - R) + 'px' });
+        body.style.setProperty('--pw-step', (360 / Math.max(n, 6)) + 'deg');
+        const sight = el.querySelector('.pw-sight');
+        sight.style.left = (cx + R + .5 * rem) + 'px';
+        sight.style.top = (cy - .7 * rem) + 'px';
+        el.querySelector('.pw-label').style.left = (cx + R + 2 * rem) + 'px';
+        el.querySelector('.pw-label').style.top = cy + 'px';
+        // Nouvelle géométrie : l'éventail est recalculé (positions de l'arc).
+        pw.fanFor = -1;
+        wheelPaint();
+    }
+
+    function wheelPaint() {
+        const g = pw.geo;
+        if (!g) return;
+        const el = $('pro-wheel');
+        pw.dots.forEach((b, i) => {
+            const k = wheelWrap(i - pw.pos), th = k * g.step, c = Math.cos(th);
+            const x = g.cx + g.r * Math.cos(th), y = g.cy + g.r * Math.sin(th);
+            const sc = .55 + .45 * Math.max(0, c) ** 3;
+            b.style.transform = 'translate(' + (x - g.d / 2) + 'px,' + (y - g.d / 2) + 'px) scale(' + sc.toFixed(3) + ')';
+            b.style.opacity = c > -.05 ? Math.min(1, .35 + c * .9).toFixed(3) : '0';
+            b.style.zIndex = Math.round(10 + c * 10);
+            b.style.pointerEvents = c > .3 ? '' : 'none';
+        });
+        // Rainures du barillet : tournent avec les chambres.
+        el.querySelector('.pw-body').style.setProperty('--pw-rot', (-pw.pos * 360 / Math.max(wheelN(), 6) + 90 - 180 / Math.max(wheelN(), 6)) + 'deg');
+        const a = ((Math.round(pw.pos) % wheelN()) + wheelN()) % wheelN();
+        if (a !== pw.active) {
+            if (pw.dots[pw.active]) pw.dots[pw.active].classList.remove('on');
+            pw.active = a;
+            pw.dots[a].classList.add('on');
+            const sym = SYMPTOMS[a], lab = el.querySelector('.pw-label');
+            lab.querySelector('b').textContent = sym.title;
+            lab.querySelector('small').textContent = sym.sub || '';
+            lab.classList.remove('swap'); void lab.offsetWidth; lab.classList.add('swap');
+            el.querySelector('.pw-sight').style.setProperty('--c', sym.c1);
+        }
+        // Le barillet bouge : l'éventail se replie ; il se redéploie à l'arrêt.
+        if (Math.abs(pw.pos - Math.round(pw.pos)) > .04) fanClose();
+        clearTimeout(pw.fanT);
+        pw.fanT = setTimeout(fanOpen, 160);
+    }
+
+    /**
+     * Éventail des sous-catégories : sur un arc concentrique au barillet, autour de la chambre active, comme des
+     * repères gravés sur un cadran. Chaque pastille part du centre de la chambre et glisse jusqu'à sa place.
+     */
+    function fanOpen() {
+        const g = pw.geo, el = $('pro-wheel');
+        if (!g || pw.drag || Math.abs(pw.pos - Math.round(pw.pos)) > .04) return;
+        if (pw.fanFor === pw.active) return;
+        pw.fanFor = pw.active;
+        const sym = SYMPTOMS[pw.active];
+        const subs = (PW_SUBS[sym.key] || []).slice(0, 6);
+        const fan = el.querySelector('.pw-fan');
+        fan.textContent = '';
+        fan.style.setProperty('--c', sym.c1);
+        el.classList.toggle('has-fan', subs.length > 0);
+        if (!subs.length) return;
+        const rs = g.r + g.d * .62 + 4.6 * g.rem;              // arc un peu au-delà du bord du barillet
+        const slot = Math.min(.16, (2.9 * g.rem) / rs);         // écart angulaire entre deux pastilles
+        const a0 = -slot * (subs.length - 1) / 2;
+        // Le nom de la catégorie se place au-dessus de la première pastille, aligné sur elle.
+        const lab = el.querySelector('.pw-label');
+        const topX = g.cx + rs * Math.cos(a0), topY = g.cy + rs * Math.sin(a0);
+        el.style.setProperty('--pw-fan-dx', (topX - parseFloat(lab.style.left)) + 'px');
+        el.style.setProperty('--pw-fan-up', (g.cy - topY + 2.7 * g.rem) + 'px');
+        subs.forEach(([label, patho], k) => {
+            const th = a0 + k * slot;
+            const x = g.cx + rs * Math.cos(th), y = g.cy + rs * Math.sin(th);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pw-sub';
+            b.innerHTML = '<i></i><span></span>';
+            b.lastChild.textContent = label;
+            // Départ : centre de la chambre active ; arrivée : sa place sur l'arc (CSS --x0/--y0 → --x/--y).
+            b.style.setProperty('--x0', (g.cx + g.r) + 'px');
+            b.style.setProperty('--y0', g.cy + 'px');
+            b.style.setProperty('--x', x + 'px');
+            b.style.setProperty('--y', y + 'px');
+            b.style.setProperty('--k', k);
+            b.addEventListener('click', () => { b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); openSubPathology(patho, b); });
+            fan.appendChild(b);
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => fan.classList.add('open')));
+    }
+
+    /**
+     * Sous-catégorie touchée : écran Pathologie de la pathologie liée, déjà choisie avec toute sa localisation
+     * (même enchaînement de filtres que la recherche Mots-clés). Démo : liaison par le libellé exact de rules.json.
+     */
+    function openSubPathology(patho, btn) {
+        if (pw.opening) return;
+        pw.opening = true;
+        btn.classList.add('wait');
+        pro.qc = null;
+        pro.anat = null;
+        initQc().then(() => {
+            searchIndex = searchIndex || buildSearchIndex(pro.rules);
+            const r = searchIndex.all.find((x) => x.label === patho && (stepAccentOf(x.nodeId) || {}).node && stepAccentOf(x.nodeId).node.id === 'path_type');
+            if (!r) { info('Pathologie introuvable', '« ' + patho + ' » n\'existe pas dans les règles actuelles.'); return; }
+            const chain = [];
+            ancestorChain(r.nodeId, r.childId, searchIndex.byId, chain, new Set());
+            chain.push({ nodeId: r.nodeId, childId: r.childId });
+            chain.forEach((st) => {
+                if ((pro.qc.selections[st.nodeId] || []).includes(st.childId)) return;
+                pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, st.nodeId, st.childId);
+            });
+            openAnat('path');
+        }).catch(() => {}).finally(() => { pw.opening = false; btn.classList.remove('wait'); });
+    }
+
+    function fanClose() {
+        if (pw.fanFor === -1) return;
+        pw.fanFor = -1;
+        const el = $('pro-wheel');
+        el.querySelector('.pw-fan').classList.remove('open');
+        el.classList.remove('has-fan');
+    }
+
+    /** Inertie après le lâcher, puis ressort vers la chambre la plus proche dans le sens du mouvement. */
+    function wheelGlide() {
+        cancelAnimationFrame(pw.raf);
+        const tick = () => {
+            pw.vel *= .93;
+            pw.pos += pw.vel;
+            wheelPaint();
+            if (Math.abs(pw.vel) > .02) pw.raf = requestAnimationFrame(tick);
+            else wheelGo(Math.round(pw.pos + pw.vel * 4));
+        };
+        pw.raf = requestAnimationFrame(tick);
+    }
+
+    function wheelGo(target) {
+        cancelAnimationFrame(pw.raf);
+        let v = 0;
+        const tick = () => {
+            const f = (target - pw.pos) * .16;
+            v = v * .62 + f;
+            pw.pos += v;
+            wheelPaint();
+            if (Math.abs(target - pw.pos) > .002 || Math.abs(v) > .002) pw.raf = requestAnimationFrame(tick);
+            else { pw.pos = target; wheelPaint(); }
+        };
+        pw.raf = requestAnimationFrame(tick);
+    }
+
+    /** Chambre active touchée (essai) : rebond ; l'action reste à définir. */
+    function wheelActivate(i, b) {
+        b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
+    }
+
     function proHomeEnter() {
         const view = $('view-private');
+        requestAnimationFrame(wheelLayout);
         view.classList.remove('open');
         requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
     }

@@ -11,7 +11,10 @@
         <div class="grow"></div>
         <button type="button" class="pro-quit" id="pro-quit">Revenir à l'écran client</button>
     </header>
-    <main class="pro-home" id="pro-home"></main>
+    <main class="pro-home" id="pro-home">
+        {{-- Barillet des catégories (essai) : demi-cercle à gauche, à faire tourner du doigt. --}}
+        <aside class="pro-wheel" id="pro-wheel" aria-label="Catégories"></aside>
+    </main>
 </section>
 
 {{-- Que choisir ? — accueil : une sphère par étape racine (Localisation, Pathologie, Patient), à ouvrir dans n'importe quel ordre. --}}
