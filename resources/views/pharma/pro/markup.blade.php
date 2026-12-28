@@ -330,6 +330,16 @@
     </div>
 </div>
 
+{{-- Questionnaire de dépistage d'une pathologie (Recommandations) : une question à la fois, alerte dès une réponse à risque. --}}
+<div class="backdrop" id="dlg-rq" hidden>
+    <div class="dialog rq" role="dialog" aria-modal="true" aria-labelledby="rq-title">
+        <button type="button" class="rq-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="rq-kicker" id="rq-kicker"></div>
+        <h3 class="rq-title" id="rq-title"></h3>
+        <div class="rq-body" id="rq-body"></div>
+    </div>
+</div>
+
 {{-- Fiche mémo d'une pathologie : la même feuille jaune que l'aperçu sous les choix. Se ferme en touchant à côté. --}}
 <div class="backdrop memo-backdrop" id="dlg-memo" hidden>
     <div class="memo-sheet">

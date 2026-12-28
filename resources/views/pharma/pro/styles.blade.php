@@ -1110,3 +1110,55 @@
             .view.pro-page.enter { animation: none; }
         }
 
+
+        /* ===================== QUESTIONNAIRE DE DÉPISTAGE (Recommandations) ===================== */
+        .dialog.rq { position: relative; max-width: 46rem; min-height: 30rem; max-height: calc(100vh - 4rem); display: flex; flex-direction: column; padding: 2rem 2.4rem 1.8rem; }
+        .rq-x { position: absolute; top: 1rem; right: 1rem; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--card); color: var(--text-2); }
+        .rq-x svg { width: 1.1rem; height: 1.1rem; }
+        .rq-kicker { display: flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9FE6C4; }
+        .rq-kicker svg { width: 1.2rem; height: 1.2rem; }
+        .rq-title { margin: .4rem 3rem 1.2rem 0; font-size: 1.45rem; line-height: 1.2; font-weight: 700; color: var(--text); }
+        .rq-body { flex: 1; min-height: 0; display: flex; flex-direction: column; animation: rq-in .35s ease both; }
+        @keyframes rq-in { from { opacity: 0; transform: translateX(1.2rem); } }
+        .rq-body.back { animation-name: rq-in-back; }
+        @keyframes rq-in-back { from { opacity: 0; transform: translateX(-1.2rem); } }
+        .rq-intro p { margin: 0 0 .8rem; font-size: 1rem; line-height: 1.5; color: var(--text-2); }
+        .rq-intro b { color: var(--text); }
+        /* Progression : 7 traits, verts quand la réponse est OUI. */
+        .rq-prog { display: flex; gap: .35rem; margin-bottom: 1.3rem; }
+        .rq-prog i { flex: 1; height: .35rem; border-radius: 1rem; background: var(--line); transition: background .3s ease; }
+        .rq-prog i.ok { background: #5CCB95; }
+        .rq-prog i.cur { background: var(--text-2); }
+        .rq-group { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+        .rq-q { margin: .5rem 0 .4rem; font-size: 1.6rem; line-height: 1.25; font-weight: 700; color: var(--text); }
+        .rq-hint { margin: 0; font-size: 1rem; color: var(--text-2); }
+        .rq-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: auto; padding-top: 1.6rem; }
+        .rq-choice { height: 5rem; border-radius: 1.2rem; border: 2px solid var(--line); background: var(--card); color: var(--text); font-size: 1.4rem; font-weight: 700; letter-spacing: .04em; }
+        .rq-choice.yes { border-color: #5CCB95; background: rgba(92, 203, 149, .14); }
+        .rq-choice:active { transform: scale(.98); }
+        .rq-foot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.2rem; }
+        .rq-link { padding: .5rem 0; border: 0; background: none; color: var(--text-2); font-size: .95rem; font-weight: 500; }
+        .rq-link:disabled { visibility: hidden; }
+        .rq-note { font-size: .85rem; color: var(--muted); }
+        /* Résultats : alerte (rouge) ou entorse bénigne probable (vert). */
+        .rq-res { display: flex; gap: 1rem; align-items: flex-start; padding: 1.1rem 1.2rem; border-radius: 1.2rem; }
+        .rq-res svg { flex: none; width: 2.6rem; height: 2.6rem; }
+        .rq-res h4 { margin: 0 0 .35rem; font-size: 1.3rem; font-weight: 700; }
+        .rq-res p { margin: 0; font-size: 1rem; line-height: 1.45; }
+        .rq-res.alert { background: rgba(255, 107, 107, .14); border: 2px solid #FF6B6B; color: #FFD6D6; animation: rq-alert .6s ease; }
+        .rq-res.alert h4, .rq-res.alert svg { color: #FF8A8A; }
+        @keyframes rq-alert { 0%, 100% { transform: none; } 20% { transform: translateX(-.4rem); } 40% { transform: translateX(.4rem); } 60% { transform: translateX(-.25rem); } 80% { transform: translateX(.2rem); } }
+        .rq-res.ok { background: rgba(92, 203, 149, .14); border: 2px solid #5CCB95; color: #D4F5E5; }
+        .rq-res.ok h4, .rq-res.ok svg { color: #7FE0B0; }
+        .rq-why { margin: 1rem 0 0; padding: .9rem 1.1rem; border-radius: 1rem; background: var(--card); font-size: .95rem; line-height: 1.45; color: var(--text-2); }
+        .rq-why b { display: block; margin-bottom: .2rem; color: var(--text); }
+        .rq-scroll { flex: 1; min-height: 0; overflow-y: auto; margin-top: 1rem; padding-right: .3rem; }
+        .rq-scroll h5 { margin: 1rem 0 .4rem; font-size: .85rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #9FE6C4; }
+        .rq-scroll ul { margin: 0; padding-left: 1.2rem; }
+        .rq-scroll li { margin: .3rem 0; font-size: .95rem; line-height: 1.45; color: var(--text-2); }
+        .rq-scroll li b { color: var(--text); }
+        .rq-actions { display: flex; justify-content: flex-end; gap: .8rem; margin-top: 1.2rem; }
+        .rq-actions .btn { min-width: 10rem; }
+        /* Pastille de sous-catégorie avec questionnaire : un petit bouclier à la place du point. */
+        .pw-sub i.rq-mark { width: 1rem; height: 1rem; background: none; color: var(--c); }
+        .pw-sub i.rq-mark svg { width: 100%; height: 100%; display: block; }
