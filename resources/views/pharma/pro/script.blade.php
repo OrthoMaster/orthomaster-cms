@@ -2549,11 +2549,12 @@
      * Hodaj E. et al., J Traumatol Sport 2014). */
     const RQ = {
         eebc: {
-            title: 'Entorse externe bénigne récente de la cheville',
+            title: 'Entorse externe bénigne récente',
             cat: 'entorses',
             patho: 'Entorse du LCL (Talo-Fibulaire Antérieur)',
+            lead: 'Pour un(e) patient(e) qui arrive <b>sans examen médical ou radiologique</b>.',
+            // Détail, dans la bulle (i) en bas à gauche.
             intro: [
-                'Pour un patient qui arrive à la pharmacie après une torsion de la cheville, <b>sans avoir vu de médecin ni passé de radio</b>.',
                 'Sept questions simples, à poser au patient ou à vérifier vous-même, pour savoir si l\'entorse est probablement <b>bénigne</b> et peut être prise en charge ici, ou s\'il faut l\'<b>orienter vers un médecin</b>.',
                 'À faire de préférence dans les heures qui suivent la blessure.',
             ],
@@ -2561,23 +2562,23 @@
             questions: [
                 { group: 'À demander', q: 'Quel âge a le patient ?', choices: [['Moins de 12 ans', false], ['Entre 12 et 55 ans', true], ['Plus de 55 ans', false]],
                   why: 'Avant 12 ans et après 55 ans, le risque de lésions diverses (fracture-décollement épiphysaire du péroné, fractures) est élevé, même sous l\'aspect rassurant d\'une entorse bénigne.' },
-                { group: 'À demander', q: 'Au moment de la blessure, avez-vous entendu un craquement ou senti quelque chose se déchirer ?',
-                  choices: [['Non, rien de tout ça', true], ['Oui', false], ['Je ne sais pas', false]],
+                { group: 'À demander', q: '« Crac » entendu ou déchirure ressentie ?',
+                  choices: [['Non', true], ['Oui / Je ne sais pas', false]],
                   why: 'Un craquement entendu ou une sensation de déchirure exclut l\'entorse bénigne ; un doute ne permet pas de la retenir.' },
-                { group: 'À demander', q: 'Sur le moment, la douleur était comment ?',
-                  choices: [['Légère à modérée, à un seul endroit', true], ['Forte, ou qui s\'étendait autour', false], ['Très intense, au point de se sentir mal', false]],
+                { group: 'À demander', q: 'Type de douleur au moment de l\'entorse ?',
+                  choices: [['Légère / modérée / localisée', true], ['Forte / étendue', false], ['Très intense', false]],
                   why: 'Une douleur moyenne à forte ou étendue rend l\'entorse bénigne peu probable ; une douleur très intense, voire un malaise, l\'exclut : elle caractérise les entorses graves.' },
-                { group: 'À demander', q: 'Juste après, avez-vous pu reposer le pied par terre ?',
-                  choices: [['Oui, tout de suite ou presque, sans peur que ça lâche', true], ['Oui, mais difficilement', false], ['Non, impossible', false]],
+                { group: 'À demander', q: 'Juste après, pouviez-vous reposer le pied par terre ?',
+                  choices: [['Tout de suite', true], ['Difficilement', false], ['Impossible', false]],
                   why: 'Une reprise d\'appui difficile rend l\'entorse bénigne peu probable ; un appui impossible l\'exclut.' },
                 { group: 'À observer', q: 'La cheville est-elle gonflée ?',
-                  choices: [['Non, ou très peu', true], ['Oui, nettement', false], ['Oui, une grosse bosse apparue tout de suite, qui s\'étend', false]],
+                  choices: [['Non / Très peu', true], ['Oui, nettement', false], ['Oui, une grosse bosse apparue tout de suite, qui s\'étend', false]],
                   why: 'Un gonflement franc rend l\'entorse bénigne peu probable ; une bosse immédiate « en œuf de pigeon » qui s\'étend au pied et à la jambe l\'exclut (entorse grave).' },
-                { group: 'À observer', q: 'Demandez au patient de faire quelques pas. Il marche…',
-                  choices: [['Normalement, ou avec une petite gêne', true], ['Avec une gêne nette', false], ['Très difficilement, ou pas du tout', false]],
+                { group: 'À observer', q: 'Demandez au patient de faire quelques pas.\nIl marche…',
+                  choices: [['Normale / petite gêne', true], ['Gêne évidente', false], ['Très difficile / ne marche pas', false]],
                   why: 'Une marche possible mais avec une gêne notable rend l\'entorse bénigne peu probable ; impossible ou très difficile, elle l\'exclut.' },
-                { group: 'À palper', q: 'En appuyant doucement (ou en le faisant faire au patient), où a-t-il mal ?',
-                  choices: [['À un point précis, devant la malléole externe ou sur le dessus du pied côté externe', true], ['Sur une grande partie de la cheville', false], ['À plusieurs endroits, cheville et pied', false]],
+                { group: 'À palper', q: 'En appuyant doucement, où a-t-il mal ?',
+                  choices: [['À un point précis, devant la malléole externe', true], ['Sur une grande partie de la cheville', false], ['À plusieurs endroits, cheville et pied', false]],
                   why: 'Dans l\'entorse bénigne, la zone douloureuse reste ponctuelle ; plus étendue ou multifocale, elle évoque une lésion plus grave.' },
             ],
             ok: {
@@ -2601,7 +2602,9 @@
         const def = RQ[key];
         rq.key = key; rq.i = -1; rq.answers = []; rq.onPath = onPath;
         $('rq-icon').innerHTML = ICON.reco;
-        $('rq-title').textContent = def.title;
+        $('rq-sub').textContent = def.title;
+        $('rq-confirm').hidden = true;
+        rq.stage = 'intro';
         // Couleur de la catégorie du questionnaire (Entorses : orange) ; encre lisible sur cette couleur.
         const sym = (typeof SYMPTOMS !== 'undefined' ? SYMPTOMS : []).find((x) => x.key === def.cat);
         const c = sym ? sym.c1 : '#F2853A';
@@ -2611,6 +2614,28 @@
         rqPaint();
         openDialog('dlg-rq');
     }
+
+    /** Fermer : pendant les questions, on demande d'abord (annuler, fermer, ou poursuivre la prise en charge). */
+    function rqRequestClose() {
+        if (rq.stage !== 'q') { closeDialogs(); return; }
+        $('rq-c-go').hidden = !rq.onPath;
+        $('rq-confirm').hidden = false;
+    }
+    $('rq-x').addEventListener('click', rqRequestClose);
+    // Toucher le fond pendant les questions : même confirmation (écouteur en capture, avant la fermeture générale).
+    $('dlg-rq').addEventListener('click', (e) => {
+        if (e.target !== $('dlg-rq') || rq.stage !== 'q') return;
+        e.stopImmediatePropagation();
+        rqRequestClose();
+    }, true);
+    $('rq-c-cancel').addEventListener('click', () => { $('rq-confirm').hidden = true; });
+    $('rq-c-close').addEventListener('click', () => { $('rq-confirm').hidden = true; closeDialogs(); });
+    $('rq-c-go').addEventListener('click', () => {
+        $('rq-confirm').hidden = true;
+        const go = rq.onPath;
+        closeDialogs();
+        if (go) go();
+    });
 
     /** Navy ou blanc sur la couleur, selon le contraste. */
     function rqInk(hex) {
@@ -2647,20 +2672,29 @@
         const def = RQ[rq.key], body = rqBody(back);
         // Accueil : mode d'emploi.
         if (rq.i < 0) {
+            rq.stage = 'intro';
             const intro = document.createElement('div');
             intro.className = 'rq-intro';
-            intro.innerHTML = def.intro.map((t) => '<p>' + t + '</p>').join('');
+            intro.innerHTML = '<p>' + def.lead + '</p>';
+            const foot = document.createElement('div');
+            foot.className = 'rq-introfoot';
+            const inf = document.createElement('div');
+            inf.className = 'rq-info';
+            inf.innerHTML = '<button type="button" aria-label="En savoir plus">i</button><div class="rq-tip">' + def.intro.map((t) => '<p>' + t + '</p>').join('') + '</div>';
+            inf.firstChild.addEventListener('click', (e) => { e.stopPropagation(); inf.classList.toggle('open'); });
+            body.addEventListener('click', (e) => { if (!inf.contains(e.target)) inf.classList.remove('open'); });
             const actions = document.createElement('div');
             actions.className = 'rq-actions';
-            actions.style.marginTop = 'auto';
+            foot.append(inf, actions);
             // Passer : directement à la pathologie, sans le questionnaire (ou fermer, si on y est déjà).
             const go = rq.onPath;
             actions.appendChild(rqBtn('btn btn-ghost', 'Passer', () => { closeDialogs(); if (go) go(); }));
             actions.appendChild(rqBtn('btn btn-rq', 'Commencer', () => { rq.i = 0; rqPaint(); }));
-            body.append(intro, actions);
+            body.append(intro, foot);
             return;
         }
         // Une question.
+        rq.stage = 'q';
         const q = def.questions[rq.i], n = def.questions.length;
         const prog = document.createElement('div');
         prog.className = 'rq-prog';
@@ -2672,7 +2706,7 @@
         }
         const g = document.createElement('div');
         g.className = 'rq-group';
-        g.textContent = q.group + ' · ' + (rq.i + 1) + ' / ' + n;
+        g.textContent = (rq.i + 1) + ' / ' + n;
         const h = document.createElement('div');
         h.className = 'rq-q';
         h.textContent = q.q;
@@ -2706,6 +2740,7 @@
 
     /** Réponse à risque : alerte immédiate, avec la raison tirée de la question. */
     function rqAlert() {
+        rq.stage = 'alert';
         const def = RQ[rq.key], q = def.questions[rq.i], body = rqBody();
         const box = document.createElement('div');
         box.className = 'rq-res alert';
@@ -2715,7 +2750,7 @@
         const why = document.createElement('div');
         why.className = 'rq-why';
         why.innerHTML = '<b></b><span></span>';
-        why.firstChild.textContent = q.q + ' — ' + q.choices[rq.answers[rq.i]][0];
+        why.firstChild.textContent = q.q.replace('\n', ' ') + ' — ' + q.choices[rq.answers[rq.i]][0];
         why.lastChild.textContent = q.why;
         const actions = document.createElement('div');
         actions.className = 'rq-actions';
@@ -2727,6 +2762,7 @@
 
     /** Sept OUI : entorse bénigne probable, conseils du pharmacien. */
     function rqDone() {
+        rq.stage = 'done';
         const def = RQ[rq.key], body = rqBody();
         const box = document.createElement('div');
         box.className = 'rq-res ok';

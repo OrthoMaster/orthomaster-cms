@@ -1121,21 +1121,34 @@
             background: linear-gradient(color-mix(in srgb, var(--rq) 12%, transparent), transparent); }
         .rq-icon { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--rq); color: #FFFFFF; }
         .rq-icon svg { width: 1.9rem; height: 1.9rem; }
-        .rq-kicker { font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--rq); }
-        .rq-title { margin: .25rem 0 0; font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--text); }
+        .rq-title { margin: 0; font-size: 1.5rem; line-height: 1.2; font-weight: 500; color: var(--text); }
+        .rq-kicker { margin-top: .25rem; font-size: .95rem; font-weight: 600; color: var(--rq); }
         .rq-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 1.8rem 2.6rem 2rem; animation: rq-in .35s ease both; }
         @keyframes rq-in { from { opacity: 0; transform: translateX(1.2rem); } }
         .rq-body.back { animation-name: rq-in-back; }
         @keyframes rq-in-back { from { opacity: 0; transform: translateX(-1.2rem); } }
-        .rq-intro p { margin: 0 0 .8rem; font-size: 1rem; line-height: 1.5; color: var(--text-2); }
-        .rq-intro b { color: var(--text); }
+        .rq-intro { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem 1.5rem; text-align: center; }
+        .rq-intro p { margin: 0; max-width: 30rem; font-size: 1.35rem; line-height: 1.45; color: var(--text-2); }
+        .rq-intro b { color: var(--text); font-weight: 700; }
+        /* Bouton (i) en bas à gauche : le détail du questionnaire en bulle. */
+        .rq-introfoot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+        .rq-introfoot .rq-actions { margin-top: 0; }
+        .rq-info { position: relative; }
+        .rq-info > button { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 2px solid var(--line); background: transparent; color: var(--text-2); font: italic 700 1.15rem/1 Georgia, serif; }
+        .rq-info.open > button { border-color: var(--rq); color: var(--rq); }
+        .rq-tip { position: absolute; left: 0; bottom: calc(100% + .7rem); width: 25rem; padding: 1rem 1.2rem; border-radius: 1rem; background: var(--bg); border: 1px solid var(--line);
+            box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .45); font-size: .95rem; line-height: 1.45; color: var(--text-2); opacity: 0; transform: translateY(.4rem); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+        .rq-tip p { margin: 0 0 .5rem; } .rq-tip p:last-child { margin: 0; }
+        .rq-tip b { color: var(--text); }
+        .rq-tip::after { content: ''; position: absolute; left: 1rem; top: 100%; border: .45rem solid transparent; border-top-color: var(--bg); }
+        .rq-info.open .rq-tip { opacity: 1; transform: none; pointer-events: auto; }
         /* Progression : 7 traits, verts quand la réponse est OUI. */
         .rq-prog { display: flex; gap: .35rem; margin-bottom: 1.3rem; }
         .rq-prog i { flex: 1; height: .35rem; border-radius: 1rem; background: var(--line); transition: background .3s ease; }
         .rq-prog i.ok { background: #5CCB95; }
         .rq-prog i.cur { background: var(--rq); }
         .rq-group { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rq); }
-        .rq-q { margin: .5rem 0 0; font-size: 1.6rem; line-height: 1.25; font-weight: 700; color: var(--text); }
+        .rq-q { margin: .5rem 0 0; white-space: pre-line; font-size: 1.6rem; line-height: 1.25; font-weight: 700; color: var(--text); }
         .rq-hint { margin: 0; font-size: 1rem; color: var(--text-2); }
         .rq-choices { display: flex; flex-direction: column; gap: .7rem; margin-top: 1.5rem; }
         .rq-choice { min-height: 3.8rem; padding: .7rem 1.3rem; border-radius: 1rem; border: 2px solid var(--line); background: var(--card); color: var(--text);
@@ -1175,3 +1188,13 @@
         /* Pastille de sous-catégorie avec questionnaire : un petit bouclier à la place du point. */
         .pw-sub i.rq-mark { width: 1rem; height: 1rem; background: none; color: var(--c); }
         .pw-sub i.rq-mark svg { width: 100%; height: 100%; display: block; }
+
+        /* Confirmation de fermeture, par-dessus le questionnaire. */
+        .rq-confirm { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 1.5rem; background: rgba(4, 14, 26, .72); animation: rq-fade .2s ease both; }
+        .rq-confirm[hidden] { display: none; }
+        @keyframes rq-fade { from { opacity: 0; } }
+        .rq-confirm-box { width: 100%; max-width: 41rem; padding: 1.8rem 2rem; border-radius: 1.3rem; background: var(--raised); border: 1px solid var(--line); animation: rq-in .3s ease both; }
+        .rq-confirm-box h4 { margin: 0 0 .4rem; font-size: 1.3rem; font-weight: 600; color: var(--text); }
+        .rq-confirm-box p { margin: 0 0 1.4rem; font-size: 1rem; color: var(--text-2); }
+        .rq-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; }
+        .rq-confirm-actions .btn { padding: 0 1.2rem; font-size: 1rem; }

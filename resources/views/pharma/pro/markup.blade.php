@@ -333,15 +333,27 @@
 {{-- Questionnaire de dépistage d'une pathologie (Recommandations) : une question à la fois, alerte dès une réponse à risque. --}}
 <div class="backdrop" id="dlg-rq" hidden>
     <div class="dialog rq" role="dialog" aria-modal="true" aria-labelledby="rq-title">
-        <button type="button" class="rq-x" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="rq-x" id="rq-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <div class="rq-head">
             <span class="rq-icon" id="rq-icon"></span>
             <div style="min-width: 0">
-                <div class="rq-kicker">Questionnaire d'évaluation</div>
-                <h3 class="rq-title" id="rq-title"></h3>
+                <h3 class="rq-title" id="rq-title">Questionnaire d'évaluation</h3>
+                <div class="rq-kicker" id="rq-sub"></div>
             </div>
         </div>
         <div class="rq-body" id="rq-body"></div>
+        {{-- Fermeture en cours de questionnaire : confirmation dans la fenêtre même. --}}
+        <div class="rq-confirm" id="rq-confirm" hidden>
+            <div class="rq-confirm-box">
+                <h4>Arrêter le questionnaire ?</h4>
+                <p>Les réponses déjà données ne seront pas gardées.</p>
+                <div class="rq-confirm-actions">
+                    <button type="button" class="btn btn-ghost" id="rq-c-cancel">Annuler</button>
+                    <button type="button" class="btn btn-ghost" id="rq-c-close">Fermer</button>
+                    <button type="button" class="btn btn-rq" id="rq-c-go">Poursuivre la prise en charge</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
