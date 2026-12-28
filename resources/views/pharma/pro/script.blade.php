@@ -2273,6 +2273,9 @@
                 reco.addEventListener('click', () => info('Recommandations', 'Les recommandations pour cette pathologie arrivent bientôt.'));
                 stack.appendChild(reco);
                 row.appendChild(stack);
+                // Même largeur que le bouton « Mots-clés » du bandeau, au-dessus.
+                const kw = document.querySelector('#view-qc-anat [data-qc-search]');
+                if (kw && kw.offsetWidth) stack.style.setProperty('--sticky-w', kw.offsetWidth + 'px');
                 if (pc.db_id != null) {
                     Promise.resolve(loadMemo(pc.db_id)).then((memo) => {
                         if (!memo || pathLevel() !== 'refine' || pro.anat.mode !== 'path' || !stack.isConnected) return;
