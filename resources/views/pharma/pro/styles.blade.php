@@ -474,7 +474,7 @@
         /* Pile de post-its à droite de « Préciser » : hors du flux, pour ne pas repousser les critères. */
         .qa-stickies { position: absolute; right: 0; top: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: .9rem; }
         .qa-stickies .qa-sticky { margin-left: 0; width: var(--sticky-w, 6.6rem); height: auto; aspect-ratio: 1 / .88; gap: .5rem; }
-        .qa-stickies .qa-sticky svg { width: 1.8rem; height: 1.8rem; }
+        .qa-stickies .qa-sticky svg { width: 2.6rem; height: 2.6rem; }
         /* Recommandations : post-it vert menthe, penché dans l'autre sens. */
         .qa-sticky.reco { background: #9FE6C4; color: #123D2C; transform: rotate(-2deg); animation-name: sticky-in-b; animation-delay: .08s; animation-fill-mode: both; }
         .qa-sticky.reco svg { color: #1E6B4B; }
