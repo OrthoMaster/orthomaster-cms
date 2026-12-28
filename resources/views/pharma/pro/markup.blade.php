@@ -345,12 +345,22 @@
         {{-- Fermeture en cours de questionnaire : confirmation dans la fenêtre même. --}}
         <div class="rq-confirm" id="rq-confirm" hidden>
             <div class="rq-confirm-box">
-                <h4>Arrêter le questionnaire ?</h4>
+                <h4>Interrompre le questionnaire ?</h4>
                 <p>Les réponses déjà données ne seront pas gardées.</p>
-                <div class="rq-confirm-actions">
-                    <button type="button" class="btn btn-ghost" id="rq-c-cancel">Annuler</button>
-                    <button type="button" class="btn btn-ghost" id="rq-c-close">Fermer</button>
-                    <button type="button" class="btn btn-rq" id="rq-c-go">Poursuivre la prise en charge</button>
+                {{-- Trois issues, chacune décrite : reprendre (reste ici), aller à la pathologie, tout fermer. --}}
+                <div class="rq-opts">
+                    <button type="button" class="rq-opt" id="rq-c-cancel">
+                        <span class="rq-opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+                        <span><b>Reprendre le questionnaire</b><small>Revenir à la question en cours</small></span>
+                    </button>
+                    <button type="button" class="rq-opt go" id="rq-c-go">
+                        <span class="rq-opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        <span><b>Poursuivre la prise en charge</b><small>Ouvrir l'écran de la pathologie sans terminer</small></span>
+                    </button>
+                    <button type="button" class="rq-opt quit" id="rq-c-close">
+                        <span class="rq-opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+                        <span><b>Quitter</b><small>Fermer le questionnaire et revenir à l'écran précédent</small></span>
+                    </button>
                 </div>
             </div>
         </div>
