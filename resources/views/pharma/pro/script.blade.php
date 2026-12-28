@@ -1803,6 +1803,15 @@
     const typeColor = (id) => PATH_TYPE_COLORS[id] || { c: '#36B6FF', t: '#154263' };
 
     /** Le nœud des pathologies visible pour la zone choisie (ses choix portent un db_id : une fiche mémo). */
+    /** Libellé de la pathologie choisie, ou chaîne vide. */
+    function pathologyLabel() {
+        if (!pro.qc) return '';
+        const patho = pathologyNode();
+        const id = patho && (pro.qc.selections[patho.id] || [])[0];
+        const c = id && patho.children.find((x) => x.id === id);
+        return c ? c.label : '';
+    }
+
     function pathologyNode() {
         const sel = pro.qc.selections;
         // Règle du nœud seule (la zone) : ses choix dépendent aussi du type, qu'on n'a pas encore à ce stade.
@@ -1851,7 +1860,7 @@
         a.pathKey = null;
         const body = document.querySelector('#view-qc-anat .qa-body');
         const canvas = $('qa-canvas');
-        $('qa-title').textContent = mode === 'path' ? 'Pathologie' : 'Localisation';
+        $('qa-title').textContent = mode === 'path' ? (pathologyLabel() || 'Pathologie') : 'Localisation';
         $('qa-q-up').hidden = mode !== 'path';
         if (instant) body.classList.add('instant');
         // Pendant que le cadre change de largeur, les pastilles sont masquées puis replacées.
@@ -1911,6 +1920,8 @@
         const sel = pro.qc.selections;
         const level = pathLevel();
         const patho = pathologyNode();
+        // Titre de l'écran : la pathologie choisie (« Pathologie » tant qu'aucune n'est choisie).
+        $('qa-title').textContent = pathologyLabel() || 'Pathologie';
         const typeId = (sel.path_type || [])[0];
         const tc = typeColor(typeId);
 
@@ -2244,6 +2255,17 @@
     $('qs-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
     $('qs-clear').addEventListener('click', () => { $('qs-input').value = ''; renderSearch(); $('qs-input').focus({ preventScroll: true }); });
 
+    /** Après un choix de pathologie dans la recherche : écran Pathologie (déjà ouvert : il se met à jour seul). */
+    function openPathFromSearch() {
+        if (pro.anat && pro.anat.mode === 'path' && currentView === 'qc-anat') return;
+        const col = $('qh-stage').querySelector('[data-step="path_type"]');
+        if (currentView === 'qc-home' && col) openSphere(col, 'path_type');
+        else if (anatSel('zone')) {
+            if (currentView === 'qc-anat' && pro.anat) enterPath();
+            else openAnat('path');
+        }
+    }
+
     function renderSearch() {
         const q = $('qs-input').value.trim().toLowerCase();
         $('qs-clear').hidden = $('qs-input').value === '';
@@ -2298,6 +2320,8 @@
                 });
                 closeDialogs();
                 renderQc();
+                // Option de l'étape Pathologie : on ouvre aussi l'écran Pathologie, comme en touchant sa sphère.
+                if (ownerStep && ownerStep.node.id === 'path_type') openPathFromSearch();
             });
             box.appendChild(row);
         });
