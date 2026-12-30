@@ -43,6 +43,8 @@
         chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:1.1rem;height:1.1rem;flex:none;color:#9AA9B7"><path d="m9 6 6 6-6 6"/></svg>',
         cube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
         doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+        // Recommandations : bouclier et point d'exclamation (questions de dépistage, alerte si réponse à risque).
+        reco: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 5.5v5.5c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10V5.5z"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>',
         bulb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-3 18h6v1a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/></svg>',
         paperclip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
         check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
@@ -298,6 +300,7 @@
 
     function buildProHome() {
         const home = $('pro-home');
+        buildProWheel();
         PRO_ENTRIES.forEach((e) => {
             const tile = document.createElement('div');
             tile.className = 'pro-tile';
@@ -309,7 +312,7 @@
             const card = document.createElement('button');
             card.type = 'button';
             card.className = 'pro-card';
-            card.innerHTML = '<div class="art-media">' + PRO_ILLUSTRATIONS[e.illo]() + '</div>';
+            card.innerHTML = '<div class="art-media">' + PRO_ILLUSTRATIONS[e.illo]() + '</div><div class="pro-txt"></div>';
             const art = card.querySelector('svg.ph');
             if (art) {
                 art.style.setProperty('--i1', mixHex('#FFFFFF', e.color, .5));
@@ -320,15 +323,280 @@
             h.textContent = e.title;
             const p = document.createElement('p');
             p.textContent = e.sub;
-            tile.append(card, h, p);
+            card.querySelector('.pro-txt').append(h, p);
+            tile.append(card);
             home.appendChild(tile);
 
             card.addEventListener('click', () => openProEntry(e, card));
         });
     }
 
+    /* ---------- Barillet des catégories (essai) ----------
+     * Chambres réparties sur tout le cercle (pas = 360° / nombre) ; seule la moitié droite dépasse du bord gauche.
+     * Position continue pw.pos (indice flottant) : le doigt la fait varier, l'inertie puis un ressort la ramènent
+     * sur une chambre entière. Toucher une autre chambre la fait venir en face du repère. */
+    const pw = { pos: 0, vel: 0, target: null, raf: 0, drag: null, dots: [], geo: null, active: -1, fanFor: -1 };
+
+    /** Sous-catégories de démonstration (à venir du CMS : chacune liée à une pathologie). */
+    const PW_SUBS = {
+        'dos': [['Lombalgie commune', 'Lombalgie commune unilatérale'], ['Sciatique L5', 'Sciatique radiculaire L5'], ['Hernie discale', 'Hernie discale'],
+            ['Torticolis', 'Torticolis aigu'], ['Cervicarthrose', 'Cervicarthrose']],
+        'traumatologie': [['Luxation du coude', 'Luxation du coude'], ['Luxation de la rotule', 'Luxation patellaire'],
+            ['Rupture du tendon d\'Achille', 'Rupture du tendon d\'Achille'], ['Pseudarthrose du scaphoïde', 'Pseudarthrose du scaphoïde']],
+        'entorses': [['Entorse externe de cheville', 'Entorse du LCL (Talo-Fibulaire Antérieur)', 'eebc'], ['Entorse du genou (LCM)', 'Entorse du LCM Grade III'], ['Entorse fémoro-patellaire', 'Entorse fémoro-patellaire'], ['Entorse d\'un doigt', 'Entorse IPP']],
+        'arthrose': [['Gonarthrose', 'Gonarthrose fémoro-tibiale médiale'], ['Coxarthrose', 'Coxarthrose irradiante'], ['Cervicarthrose', 'Cervicarthrose'],
+            ['Arthrose costo-vertébrale', 'Arthrose costo-vertébrale']],
+        'neuro-rhumato': [['Canal carpien', 'Syndrome du canal carpien'], ['Épicondylite', 'Épicondylite latérale'],
+            ['Coiffe des rotateurs', 'Tendinopathie calcifiante de la coiffe'], ['Synovite rhumatismale', 'Synovite rhumatismale du canal carpien']],
+        'pediatrie': [['Osgood-Schlatter', 'Maladie d\'Osgood-Schlatter'], ['Maladie de Sever', 'Maladie de Sever']],
+        'phlebologie': [['Insuffisance veineuse', 'Insuffisance veineuse chronique (Ulcère veineux)'], ['Grande saphène', 'Insuffisance veineuse de la grande saphène']],
+        'podologie': [['Hallux valgus', 'Hallux valgus'], ['Hallux rigidus', 'Hallux rigidus'], ['Fasciite plantaire', 'Fasciite plantaire'], ['Épine calcanéenne', 'Épine calcanéenne']],
+        'maternite': [['Pubalgie de grossesse', 'Pubalgie liée à la grossesse']],
+        'performance': [['Périostite tibiale', 'Périostite tibiale (MTSS)'], ['Pubalgie du sportif', 'Pubalgie du sportif (ostéo-arthropathie pubienne)'],
+            ['Déchirure du mollet', 'Déchirure du gastrocnémien médial']],
+    };
+
+    function buildProWheel() {
+        const el = $('pro-wheel');
+        if (!el || typeof SYMPTOMS === 'undefined' || !SYMPTOMS.length) { if (el) el.remove(); return; }
+        el.innerHTML = '<div class="pw-body"></div><div class="pw-sight"></div><div class="pw-label"><b></b><small></small></div><div class="pw-fan"></div><div class="pw-hint">Faites tourner ↕</div>';
+        pw.dots = SYMPTOMS.slice(0, 10).map((sym, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pw-dot';
+            b.style.setProperty('--c', sym.c1);
+            const ic = typeof SYMPTOM_ICONS !== 'undefined' && SYMPTOM_ICONS[sym.icon];
+            b.innerHTML = ic ? '<svg viewBox="' + ic.vb + '" aria-hidden="true"><path fill="#FFFFFF" fill-rule="evenodd" d="' + ic.d + '"/></svg>' : '';
+            b.setAttribute('aria-label', sym.title);
+            b.addEventListener('click', (e) => {
+                if (pw.moved) return;
+                if (i === pw.active) wheelActivate(i, b);
+                else wheelGo(pw.pos + wheelWrap(i - pw.pos));
+            });
+            el.appendChild(b);
+            return b;
+        });
+        wheelLayout();
+        window.addEventListener('resize', wheelLayout);
+
+        // Doigt : déplacement vertical = rotation ; vitesse gardée pour l'inertie.
+        el.addEventListener('pointerdown', (e) => {
+            cancelAnimationFrame(pw.raf);
+            pw.target = null;
+            pw.moved = false;
+            pw.drag = { y: e.clientY, pos: pw.pos, t: performance.now(), lastY: e.clientY };
+            pw.vel = 0;
+        });
+        el.addEventListener('pointermove', (e) => {
+            if (!pw.drag) return;
+            const g = pw.geo, dy = e.clientY - pw.drag.y;
+            if (Math.abs(dy) > 6 && !pw.moved) { pw.moved = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} }
+            if (!pw.moved) return;
+            const now = performance.now(), dt = Math.max(1, now - pw.drag.t);
+            const dPos = -(e.clientY - pw.drag.lastY) / (g.r * g.step);
+            pw.vel = .8 * (dPos / dt * 16) + .2 * pw.vel;
+            pw.drag.t = now; pw.drag.lastY = e.clientY;
+            pw.pos = pw.drag.pos - dy / (g.r * g.step);
+            wheelPaint();
+        });
+        const end = () => {
+            if (!pw.drag) return;
+            pw.drag = null;
+            if (pw.moved) wheelGlide();
+            setTimeout(() => { pw.moved = false; }, 0);
+        };
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointercancel', end);
+        // Molette / pavé tactile (essais sur ordinateur).
+        el.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            clearTimeout(pw.wheelT);
+            cancelAnimationFrame(pw.raf);
+            pw.pos += e.deltaY / (pw.geo.r * pw.geo.step);
+            wheelPaint();
+            pw.wheelT = setTimeout(() => wheelGo(Math.round(pw.pos)), 120);
+        }, { passive: false });
+    }
+
+    const wheelN = () => pw.dots.length;
+    function wheelWrap(d) { const n = wheelN(); return ((d % n) + n * 1.5) % n - n / 2; }
+
+    function wheelLayout() {
+        const el = $('pro-wheel');
+        if (!el || !pw.dots.length) return;
+        const h = el.clientHeight || 600;
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        const n = wheelN();
+        const step = 2 * Math.PI / Math.max(n, 6);
+        const d = Math.min(h * .2, 9.5 * rem);               // diamètre de la chambre active
+        const r = Math.min(h * .4, Math.max(d * 1.15 / step, h * .3)); // rayon du cercle des chambres
+        const cx = -r * .3, cy = h / 2;
+        const w = cx + r + d * .62 + 5 * rem + 17 * rem;      // largeur : barillet, arc des sous-catégories et leurs noms
+        pw.geo = { h, r, cx, cy, d, step, rem };
+        el.parentElement.style.setProperty('--pw-w', Math.round(w) + 'px');
+        el.style.setProperty('--pw-d', d + 'px');
+        const body = el.querySelector('.pw-body'), R = r + d * .62;
+        Object.assign(body.style, { width: 2 * R + 'px', height: 2 * R + 'px', left: (cx - R) + 'px', top: (cy - R) + 'px' });
+        body.style.setProperty('--pw-step', (360 / Math.max(n, 6)) + 'deg');
+        const sight = el.querySelector('.pw-sight');
+        sight.style.left = (cx + R + .5 * rem) + 'px';
+        sight.style.top = (cy - .7 * rem) + 'px';
+        el.querySelector('.pw-label').style.left = (cx + R + 2 * rem) + 'px';
+        el.querySelector('.pw-label').style.top = cy + 'px';
+        // Nouvelle géométrie : l'éventail est recalculé (positions de l'arc).
+        pw.fanFor = -1;
+        wheelPaint();
+    }
+
+    function wheelPaint() {
+        const g = pw.geo;
+        if (!g) return;
+        const el = $('pro-wheel');
+        pw.dots.forEach((b, i) => {
+            const k = wheelWrap(i - pw.pos), th = k * g.step, c = Math.cos(th);
+            const x = g.cx + g.r * Math.cos(th), y = g.cy + g.r * Math.sin(th);
+            const sc = .55 + .45 * Math.max(0, c) ** 3;
+            b.style.transform = 'translate(' + (x - g.d / 2) + 'px,' + (y - g.d / 2) + 'px) scale(' + sc.toFixed(3) + ')';
+            b.style.opacity = c > -.05 ? Math.min(1, .35 + c * .9).toFixed(3) : '0';
+            b.style.zIndex = Math.round(10 + c * 10);
+            b.style.pointerEvents = c > .3 ? '' : 'none';
+        });
+        // Rainures du barillet : tournent avec les chambres.
+        el.querySelector('.pw-body').style.setProperty('--pw-rot', (-pw.pos * 360 / Math.max(wheelN(), 6) + 90 - 180 / Math.max(wheelN(), 6)) + 'deg');
+        const a = ((Math.round(pw.pos) % wheelN()) + wheelN()) % wheelN();
+        if (a !== pw.active) {
+            if (pw.dots[pw.active]) pw.dots[pw.active].classList.remove('on');
+            pw.active = a;
+            pw.dots[a].classList.add('on');
+            const sym = SYMPTOMS[a], lab = el.querySelector('.pw-label');
+            lab.querySelector('b').textContent = sym.title;
+            lab.querySelector('small').textContent = sym.sub || '';
+            lab.classList.remove('swap'); void lab.offsetWidth; lab.classList.add('swap');
+            el.querySelector('.pw-sight').style.setProperty('--c', sym.c1);
+        }
+        // Le barillet bouge : l'éventail se replie ; il se redéploie à l'arrêt.
+        if (Math.abs(pw.pos - Math.round(pw.pos)) > .04) fanClose();
+        clearTimeout(pw.fanT);
+        pw.fanT = setTimeout(fanOpen, 160);
+    }
+
+    /**
+     * Éventail des sous-catégories : sur un arc concentrique au barillet, autour de la chambre active, comme des
+     * repères gravés sur un cadran. Chaque pastille part du centre de la chambre et glisse jusqu'à sa place.
+     */
+    function fanOpen() {
+        const g = pw.geo, el = $('pro-wheel');
+        if (!g || pw.drag || Math.abs(pw.pos - Math.round(pw.pos)) > .04) return;
+        if (pw.fanFor === pw.active) return;
+        pw.fanFor = pw.active;
+        const sym = SYMPTOMS[pw.active];
+        const subs = (PW_SUBS[sym.key] || []).slice(0, 6);
+        const fan = el.querySelector('.pw-fan');
+        fan.textContent = '';
+        fan.style.setProperty('--c', sym.c1);
+        el.classList.toggle('has-fan', subs.length > 0);
+        if (!subs.length) return;
+        const rs = g.r + g.d * .62 + 4.6 * g.rem;              // arc un peu au-delà du bord du barillet
+        const slot = Math.min(.21, (3.8 * g.rem) / rs);         // écart angulaire entre deux pastilles (aéré)
+        const a0 = -slot * (subs.length - 1) / 2;
+        // Le nom de la catégorie se place au-dessus de la première pastille, aligné sur elle.
+        const lab = el.querySelector('.pw-label');
+        const topX = g.cx + rs * Math.cos(a0), topY = g.cy + rs * Math.sin(a0);
+        el.style.setProperty('--pw-fan-dx', (topX - parseFloat(lab.style.left)) + 'px');
+        el.style.setProperty('--pw-fan-up', (g.cy - topY + 3.2 * g.rem) + 'px');
+        subs.forEach(([label, patho, rqKey], k) => {
+            const th = a0 + k * slot;
+            const x = g.cx + rs * Math.cos(th), y = g.cy + rs * Math.sin(th);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'pw-sub';
+            b.innerHTML = rqKey ? '<i class="rq-mark">' + ICON.reco + '</i><span></span>' : '<i></i><span></span>';
+            b.lastChild.textContent = label;
+            // Départ : centre de la chambre active ; arrivée : sa place sur l'arc (CSS --x0/--y0 → --x/--y).
+            b.style.setProperty('--x0', (g.cx + g.r) + 'px');
+            b.style.setProperty('--y0', g.cy + 'px');
+            b.style.setProperty('--x', x + 'px');
+            b.style.setProperty('--y', y + 'px');
+            b.style.setProperty('--k', k);
+            b.addEventListener('click', () => {
+                b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
+                // Pathologie avec questionnaire : on évalue d'abord ; « Voir la pathologie » ouvre ensuite l'écran.
+                if (rqKey && RQ[rqKey]) openRq(rqKey, () => openSubPathology(patho, b));
+                else openSubPathology(patho, b);
+            });
+            fan.appendChild(b);
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => fan.classList.add('open')));
+    }
+
+    /**
+     * Sous-catégorie touchée : écran Pathologie de la pathologie liée, déjà choisie avec toute sa localisation
+     * (même enchaînement de filtres que la recherche Mots-clés). Démo : liaison par le libellé exact de rules.json.
+     */
+    function openSubPathology(patho, btn) {
+        if (pw.opening) return;
+        pw.opening = true;
+        btn.classList.add('wait');
+        pro.qc = null;
+        pro.anat = null;
+        initQc().then(() => {
+            searchIndex = searchIndex || buildSearchIndex(pro.rules);
+            const r = searchIndex.all.find((x) => x.label === patho && (stepAccentOf(x.nodeId) || {}).node && stepAccentOf(x.nodeId).node.id === 'path_type');
+            if (!r) { info('Pathologie introuvable', '« ' + patho + ' » n\'existe pas dans les règles actuelles.'); return; }
+            const chain = [];
+            ancestorChain(r.nodeId, r.childId, searchIndex.byId, chain, new Set());
+            chain.push({ nodeId: r.nodeId, childId: r.childId });
+            chain.forEach((st) => {
+                if ((pro.qc.selections[st.nodeId] || []).includes(st.childId)) return;
+                pro.qc.selections = toggleSelection(pro.rules, pro.qc.selections, st.nodeId, st.childId);
+            });
+            openAnat('path');
+        }).catch(() => {}).finally(() => { pw.opening = false; btn.classList.remove('wait'); });
+    }
+
+    function fanClose() {
+        if (pw.fanFor === -1) return;
+        pw.fanFor = -1;
+        const el = $('pro-wheel');
+        el.querySelector('.pw-fan').classList.remove('open');
+        el.classList.remove('has-fan');
+    }
+
+    /** Inertie après le lâcher, puis ressort vers la chambre la plus proche dans le sens du mouvement. */
+    function wheelGlide() {
+        cancelAnimationFrame(pw.raf);
+        const tick = () => {
+            pw.vel *= .93;
+            pw.pos += pw.vel;
+            wheelPaint();
+            if (Math.abs(pw.vel) > .02) pw.raf = requestAnimationFrame(tick);
+            else wheelGo(Math.round(pw.pos + pw.vel * 4));
+        };
+        pw.raf = requestAnimationFrame(tick);
+    }
+
+    function wheelGo(target) {
+        cancelAnimationFrame(pw.raf);
+        let v = 0;
+        const tick = () => {
+            const f = (target - pw.pos) * .16;
+            v = v * .62 + f;
+            pw.pos += v;
+            wheelPaint();
+            if (Math.abs(target - pw.pos) > .002 || Math.abs(v) > .002) pw.raf = requestAnimationFrame(tick);
+            else { pw.pos = target; wheelPaint(); }
+        };
+        pw.raf = requestAnimationFrame(tick);
+    }
+
+    /** Chambre active touchée (essai) : rebond ; l'action reste à définir. */
+    function wheelActivate(i, b) {
+        b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap');
+    }
+
     function proHomeEnter() {
         const view = $('view-private');
+        requestAnimationFrame(wheelLayout);
         view.classList.remove('open');
         requestAnimationFrame(() => requestAnimationFrame(() => view.classList.add('open')));
     }
@@ -1337,7 +1605,7 @@
         if (a.mode === 'path' && !zone) setAnatMode('loc');
         paintScene();
         buildPins();
-        document.querySelectorAll('#view-qc-anat .qa-sticky').forEach((el) => el.remove());
+        document.querySelectorAll('#view-qc-anat .qa-stickies').forEach((el) => el.remove());
         if (a.mode === 'path') renderPathSide(); else renderAnatSide();
         paintPathPhoto();
         a.up.hidden = !zone;
@@ -1803,6 +2071,15 @@
     const typeColor = (id) => PATH_TYPE_COLORS[id] || { c: '#36B6FF', t: '#154263' };
 
     /** Le nœud des pathologies visible pour la zone choisie (ses choix portent un db_id : une fiche mémo). */
+    /** Libellé de la pathologie choisie, ou chaîne vide. */
+    function pathologyLabel() {
+        if (!pro.qc) return '';
+        const patho = pathologyNode();
+        const id = patho && (pro.qc.selections[patho.id] || [])[0];
+        const c = id && patho.children.find((x) => x.id === id);
+        return c ? c.label : '';
+    }
+
     function pathologyNode() {
         const sel = pro.qc.selections;
         // Règle du nœud seule (la zone) : ses choix dépendent aussi du type, qu'on n'a pas encore à ce stade.
@@ -1851,7 +2128,7 @@
         a.pathKey = null;
         const body = document.querySelector('#view-qc-anat .qa-body');
         const canvas = $('qa-canvas');
-        $('qa-title').textContent = mode === 'path' ? 'Pathologie' : 'Localisation';
+        $('qa-title').textContent = mode === 'path' ? (pathologyLabel() || 'Pathologie') : 'Localisation';
         $('qa-q-up').hidden = mode !== 'path';
         if (instant) body.classList.add('instant');
         // Pendant que le cadre change de largeur, les pastilles sont masquées puis replacées.
@@ -1911,6 +2188,8 @@
         const sel = pro.qc.selections;
         const level = pathLevel();
         const patho = pathologyNode();
+        // Titre de l'écran : la pathologie choisie (« Pathologie » tant qu'aucune n'est choisie).
+        $('qa-title').textContent = pathologyLabel() || 'Pathologie';
         const typeId = (sel.path_type || [])[0];
         const tc = typeColor(typeId);
 
@@ -1985,19 +2264,38 @@
                     : 'Précisez la localisation pour voir les pathologies.';
                 list.appendChild(empty);
             }
-            if (pc && pc.db_id != null) {
-                // Petit post-it « Fiche mémo » collé à droite de la question (pas une barre sur toute la largeur).
-                Promise.resolve(loadMemo(pc.db_id)).then((memo) => {
-                    if (!memo || pathLevel() !== 'refine' || pro.anat.mode !== 'path') return;
-                    const row = $('qa-q').parentNode;
-                    row.querySelectorAll('.qa-sticky').forEach((el) => el.remove());
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'qa-sticky';
-                    btn.innerHTML = ICON.bulb + '<span>Fiche mémo</span>';
-                    btn.addEventListener('click', () => showMemo(memo, (memo.title || '').trim() || firstLine(pc.label)));
-                    row.appendChild(btn);
+            if (pc) {
+                // Post-its collés à droite de la question, l'un sous l'autre : « Fiche mémo » (si la pathologie en a une),
+                // puis « Recommandations » (action à définir).
+                const row = $('qa-q').parentNode;
+                row.querySelectorAll('.qa-stickies').forEach((el) => el.remove());
+                const stack = document.createElement('div');
+                stack.className = 'qa-stickies';
+                const reco = document.createElement('button');
+                reco.type = 'button';
+                reco.className = 'qa-sticky reco';
+                reco.innerHTML = ICON.reco + '<span>Recomman&shy;dations</span>';
+                const rqKey = Object.keys(RQ).find((k) => RQ[k].patho === pc.label);
+                reco.addEventListener('click', () => {
+                    if (rqKey) openRq(rqKey, null);
+                    else info('Recommandations', 'Les recommandations pour cette pathologie arrivent bientôt.');
                 });
+                stack.appendChild(reco);
+                row.appendChild(stack);
+                // Même largeur que le bouton « Mots-clés » du bandeau, au-dessus.
+                const kw = document.querySelector('#view-qc-anat [data-qc-search]');
+                if (kw && kw.offsetWidth) stack.style.setProperty('--sticky-w', kw.offsetWidth + 'px');
+                if (pc.db_id != null) {
+                    Promise.resolve(loadMemo(pc.db_id)).then((memo) => {
+                        if (!memo || pathLevel() !== 'refine' || pro.anat.mode !== 'path' || !stack.isConnected) return;
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'qa-sticky';
+                        btn.innerHTML = ICON.bulb + '<span>Fiche mémo</span>';
+                        btn.addEventListener('click', () => showMemo(memo, (memo.title || '').trim() || firstLine(pc.label)));
+                        stack.prepend(btn);
+                    });
+                }
             }
             const acc = ACCENTS[1];
             refineNodes().forEach((n) => {
@@ -2244,6 +2542,257 @@
     $('qs-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
     $('qs-clear').addEventListener('click', () => { $('qs-input').value = ''; renderSearch(); $('qs-input').focus({ preventScroll: true }); });
 
+    /* ---------- Questionnaires de dépistage (Recommandations) ----------
+     * Démo en dur, en attendant le CMS. Réponse OUI seulement si c'est sans aucun doute exact ; un NON arrête le
+     * questionnaire et affiche aussitôt l'alerte, avec l'explication de la question. Sept OUI : conseils du pharmacien.
+     * Source : « Questionnaire d'évaluation des entorses externes bénignes récentes de la cheville » (UTIP, Fondation SOPHIA ;
+     * Hodaj E. et al., J Traumatol Sport 2014). */
+    const RQ = {
+        eebc: {
+            title: 'Entorse externe bénigne récente',
+            cat: 'entorses',
+            patho: 'Entorse du LCL (Talo-Fibulaire Antérieur)',
+            lead: 'Pour un(e) patient(e) qui arrive <b>sans examen médical ou radiologique</b>.',
+            // Détail, dans la bulle (i) en bas à gauche.
+            intro: [
+                'Sept questions simples, à poser au patient ou à vérifier vous-même, pour savoir si l\'entorse est probablement <b>bénigne</b> et peut être prise en charge ici, ou s\'il faut l\'<b>orienter vers un médecin</b>.',
+                'À faire de préférence dans les heures qui suivent la blessure.',
+            ],
+            // Chaque réponse : ok = compatible avec une entorse bénigne. Une seule réponse non compatible suffit à l'écarter.
+            questions: [
+                { group: 'À demander', q: 'Quel âge a le patient ?', choices: [['Moins de 12 ans', false], ['Entre 12 et 55 ans', true], ['Plus de 55 ans', false]],
+                  why: 'Avant 12 ans et après 55 ans, le risque de lésions diverses (fracture-décollement épiphysaire du péroné, fractures) est élevé, même sous l\'aspect rassurant d\'une entorse bénigne.' },
+                { group: 'À demander', q: '« Crac » entendu ou déchirure ressentie ?',
+                  choices: [['Non', true], ['Oui / Je ne sais pas', false]],
+                  why: 'Un craquement entendu ou une sensation de déchirure exclut l\'entorse bénigne ; un doute ne permet pas de la retenir.' },
+                { group: 'À demander', q: 'Type de douleur au moment de l\'entorse ?',
+                  choices: [['Légère / modérée / localisée', true], ['Forte / étendue', false], ['Très intense', false]],
+                  why: 'Une douleur moyenne à forte ou étendue rend l\'entorse bénigne peu probable ; une douleur très intense, voire un malaise, l\'exclut : elle caractérise les entorses graves.' },
+                { group: 'À demander', q: 'Juste après, pouviez-vous reposer le pied par terre ?',
+                  choices: [['Tout de suite', true], ['Difficilement', false], ['Impossible', false]],
+                  why: 'Une reprise d\'appui difficile rend l\'entorse bénigne peu probable ; un appui impossible l\'exclut.' },
+                { group: 'À observer', q: 'La cheville est-elle gonflée ?',
+                  choices: [['Non / Très peu', true], ['Oui, nettement', false], ['Oui, une grosse bosse apparue tout de suite, qui s\'étend', false]],
+                  why: 'Un gonflement franc rend l\'entorse bénigne peu probable ; une bosse immédiate « en œuf de pigeon » qui s\'étend au pied et à la jambe l\'exclut (entorse grave).' },
+                { group: 'À observer', q: 'Demandez au patient de faire quelques pas.\nIl marche…',
+                  choices: [['Normale / petite gêne', true], ['Gêne évidente', false], ['Très difficile / ne marche pas', false]],
+                  why: 'Une marche possible mais avec une gêne notable rend l\'entorse bénigne peu probable ; impossible ou très difficile, elle l\'exclut.' },
+                { group: 'À palper', q: 'En appuyant doucement ou en le faisant faire au patient, où a-t-il mal ?',
+                  choices: [['À un point précis, devant la malléole externe', true], ['Sur une grande partie de la cheville', false], ['À plusieurs endroits, cheville et pied', false]],
+                  why: 'Dans l\'entorse bénigne, la zone douloureuse reste ponctuelle ; plus étendue ou multifocale, elle évoque une lésion plus grave.' },
+            ],
+            ok: {
+                title: 'Entorse externe bénigne très probable',
+                text: 'Les réponses du patient sont toutes compatibles avec une entorse externe bénigne : elle peut être prise en charge à la pharmacie.',
+                warn: 'Sans amélioration dans les 48 heures, le patient doit consulter son médecin traitant.',
+            },
+            alert: {
+                title: 'Entorse bénigne non confirmée',
+                text: 'Cette réponse ne permet pas de retenir une entorse externe bénigne. Orientez le patient vers un médecin pour un examen.',
+            },
+        },
+    };
+
+    const rq = { key: null, i: 0, answers: [], onPath: null };
+    const RQ_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2v.01"/></svg>';
+    const RQ_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12.3 2.8 2.8 5.6-5.9"/></svg>';
+
+    /** Ouvre le questionnaire ; onPath : action du bouton « Voir la pathologie » (absent si on y est déjà). */
+    function openRq(key, onPath) {
+        const def = RQ[key];
+        rq.key = key; rq.i = -1; rq.answers = []; rq.onPath = onPath;
+        $('rq-icon').innerHTML = ICON.reco;
+        $('rq-sub').textContent = def.title;
+        $('rq-confirm').hidden = true;
+        rq.stage = 'intro';
+        // Couleur de la catégorie du questionnaire (Entorses : orange) ; encre lisible sur cette couleur.
+        const sym = (typeof SYMPTOMS !== 'undefined' ? SYMPTOMS : []).find((x) => x.key === def.cat);
+        const c = sym ? sym.c1 : '#F2853A';
+        const dlg = document.querySelector('#dlg-rq .dialog');
+        dlg.style.setProperty('--rq', c);
+        dlg.style.setProperty('--rq-ink', rqInk(c));
+        rqPaint();
+        openDialog('dlg-rq');
+    }
+
+    /** Fermer : pendant les questions, on demande d'abord (annuler, fermer, ou poursuivre la prise en charge). */
+    function rqRequestClose() {
+        if (rq.stage !== 'q') { closeDialogs(); return; }
+        $('rq-c-go').hidden = !rq.onPath;
+        $('rq-confirm').hidden = false;
+    }
+    $('rq-x').addEventListener('click', rqRequestClose);
+    // Toucher le fond pendant les questions : même confirmation (écouteur en capture, avant la fermeture générale).
+    $('dlg-rq').addEventListener('click', (e) => {
+        if (e.target !== $('dlg-rq') || rq.stage !== 'q') return;
+        e.stopImmediatePropagation();
+        rqRequestClose();
+    }, true);
+    $('rq-c-cancel').addEventListener('click', () => { $('rq-confirm').hidden = true; });
+    $('rq-c-close').addEventListener('click', () => { $('rq-confirm').hidden = true; closeDialogs(); });
+    $('rq-c-go').addEventListener('click', () => {
+        $('rq-confirm').hidden = true;
+        const go = rq.onPath;
+        closeDialogs();
+        if (go) go();
+    });
+
+    /** Navy ou blanc sur la couleur, selon le contraste. */
+    function rqInk(hex) {
+        const lin = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+        const n = parseInt(hex.slice(1), 16);
+        const L = .2126 * lin(n >> 16) + .7152 * lin((n >> 8) & 255) + .0722 * lin(n & 255);
+        return (L + .05) / .0675 >= 1.05 / (L + .05) ? '#0E2841' : '#FFFFFF';
+    }
+
+    function rqBody(back) {
+        const body = $('rq-body');
+        body.textContent = '';
+        body.className = 'rq-body' + (back ? ' back' : '');
+        void body.offsetWidth;
+        return body;
+    }
+
+    function rqBtn(cls, text, fn) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = cls;
+        b.textContent = text;
+        b.addEventListener('click', fn);
+        return b;
+    }
+
+    function rqPathBtn(actions) {
+        if (!rq.onPath) { actions.appendChild(rqBtn('btn btn-rq', 'Fermer', closeDialogs)); return; }
+        const go = rq.onPath;
+        actions.appendChild(rqBtn('btn btn-rq', 'Poursuivre la prise en charge', () => { closeDialogs(); go(); }));
+    }
+
+    function rqPaint(back) {
+        const def = RQ[rq.key], body = rqBody(back);
+        // Accueil : mode d'emploi.
+        if (rq.i < 0) {
+            rq.stage = 'intro';
+            const intro = document.createElement('div');
+            intro.className = 'rq-intro';
+            intro.innerHTML = '<p>' + def.lead + '</p>';
+            const foot = document.createElement('div');
+            foot.className = 'rq-introfoot';
+            const inf = document.createElement('div');
+            inf.className = 'rq-info';
+            inf.innerHTML = '<button type="button" aria-label="En savoir plus">i</button><div class="rq-tip">' + def.intro.map((t) => '<p>' + t + '</p>').join('') + '</div>';
+            inf.firstChild.addEventListener('click', (e) => { e.stopPropagation(); inf.classList.toggle('open'); });
+            body.addEventListener('click', (e) => { if (!inf.contains(e.target)) inf.classList.remove('open'); });
+            const actions = document.createElement('div');
+            actions.className = 'rq-actions';
+            foot.append(inf, actions);
+            // Passer : directement à la pathologie, sans le questionnaire (ou fermer, si on y est déjà).
+            const go = rq.onPath;
+            actions.appendChild(rqBtn('btn btn-ghost', 'Passer', () => { closeDialogs(); if (go) go(); }));
+            actions.appendChild(rqBtn('btn btn-rq', 'Commencer', () => { rq.i = 0; rqPaint(); }));
+            body.append(intro, foot);
+            return;
+        }
+        // Une question.
+        rq.stage = 'q';
+        const q = def.questions[rq.i], n = def.questions.length;
+        const prog = document.createElement('div');
+        prog.className = 'rq-prog';
+        for (let k = 0; k < n; k++) {
+            const t = document.createElement('i');
+            if (k < rq.i) t.className = 'ok';
+            else if (k === rq.i) t.className = 'cur';
+            prog.appendChild(t);
+        }
+        const g = document.createElement('div');
+        g.className = 'rq-group';
+        g.textContent = (rq.i + 1) + ' / ' + n;
+        const h = document.createElement('div');
+        h.className = 'rq-q';
+        h.textContent = q.q;
+        body.append(prog, g, h);
+        if (q.hint) {
+            const p = document.createElement('p');
+            p.className = 'rq-hint';
+            p.textContent = q.hint;
+            body.appendChild(p);
+        }
+        // Réponses en toutes lettres ; une réponse non compatible déclenche l'alerte tout de suite.
+        const ch = document.createElement('div');
+        ch.className = 'rq-choices';
+        q.choices.forEach(([t, ok], k) => {
+            const b = rqBtn('rq-choice', t, () => {
+                rq.answers[rq.i] = k;
+                if (!ok) { rqAlert(); return; }
+                if (rq.i + 1 < n) { rq.i++; rqPaint(); } else rqDone();
+            });
+            if (rq.answers[rq.i] === k) b.classList.add('picked');
+            b.style.setProperty('--k', k);
+            ch.appendChild(b);
+        });
+        const foot = document.createElement('div');
+        foot.className = 'rq-foot';
+        const prev = rqBtn('rq-link', '‹ Question précédente', () => { rq.i--; rqPaint(true); });
+        prev.disabled = rq.i === 0;
+        foot.appendChild(prev);
+        body.append(ch, foot);
+    }
+
+    /** Réponse à risque : alerte immédiate, avec la raison tirée de la question. */
+    function rqAlert() {
+        rq.stage = 'alert';
+        const def = RQ[rq.key], q = def.questions[rq.i], body = rqBody();
+        const box = document.createElement('div');
+        box.className = 'rq-res alert';
+        box.innerHTML = RQ_WARN + '<div><h4></h4><p></p></div>';
+        box.querySelector('h4').textContent = def.alert.title;
+        box.querySelector('p').textContent = def.alert.text;
+        const why = document.createElement('div');
+        why.className = 'rq-why';
+        why.innerHTML = '<b></b><span></span>';
+        why.firstChild.textContent = q.q.replace('\n', ' ') + ' — ' + q.choices[rq.answers[rq.i]][0];
+        why.lastChild.textContent = q.why;
+        const actions = document.createElement('div');
+        actions.className = 'rq-actions';
+        actions.style.marginTop = 'auto';
+        actions.appendChild(rqBtn('btn btn-ghost', 'Modifier la réponse', () => rqPaint(true)));
+        rqPathBtn(actions);
+        body.append(box, why, actions);
+    }
+
+    /** Sept OUI : entorse bénigne probable, conseils du pharmacien. */
+    function rqDone() {
+        rq.stage = 'done';
+        const def = RQ[rq.key], body = rqBody();
+        const box = document.createElement('div');
+        box.className = 'rq-res ok';
+        box.innerHTML = RQ_OK + '<div><h4></h4><p></p></div>';
+        box.querySelector('h4').textContent = def.ok.title;
+        box.querySelector('p').textContent = def.ok.text;
+        // Avertissement seul, en encadré discret sous le résultat.
+        const sc = document.createElement('div');
+        sc.className = 'rq-warn';
+        sc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.6v.01"/></svg><div><b>Avertissement</b><span></span></div>';
+        sc.querySelector('span').textContent = def.ok.warn;
+        const actions = document.createElement('div');
+        actions.className = 'rq-actions';
+        actions.style.marginTop = 'auto';
+        actions.appendChild(rqBtn('btn btn-ghost', 'Recommencer', () => { rq.i = 0; rq.answers = []; rqPaint(true); }));
+        rqPathBtn(actions);
+        body.append(box, sc, actions);
+    }
+
+    /** Après un choix de pathologie dans la recherche : écran Pathologie (déjà ouvert : il se met à jour seul). */
+    function openPathFromSearch() {
+        if (pro.anat && pro.anat.mode === 'path' && currentView === 'qc-anat') return;
+        const col = $('qh-stage').querySelector('[data-step="path_type"]');
+        if (currentView === 'qc-home' && col) openSphere(col, 'path_type');
+        else if (anatSel('zone')) {
+            if (currentView === 'qc-anat' && pro.anat) enterPath();
+            else openAnat('path');
+        }
+    }
+
     function renderSearch() {
         const q = $('qs-input').value.trim().toLowerCase();
         $('qs-clear').hidden = $('qs-input').value === '';
@@ -2298,6 +2847,8 @@
                 });
                 closeDialogs();
                 renderQc();
+                // Option de l'étape Pathologie : on ouvre aussi l'écran Pathologie, comme en touchant sa sphère.
+                if (ownerStep && ownerStep.node.id === 'path_type') openPathFromSearch();
             });
             box.appendChild(row);
         });

@@ -11,7 +11,10 @@
         <div class="grow"></div>
         <button type="button" class="pro-quit" id="pro-quit">Revenir à l'écran client</button>
     </header>
-    <main class="pro-home" id="pro-home"></main>
+    <main class="pro-home" id="pro-home">
+        {{-- Barillet des catégories (essai) : demi-cercle à gauche, à faire tourner du doigt. --}}
+        <aside class="pro-wheel" id="pro-wheel" aria-label="Catégories"></aside>
+    </main>
 </section>
 
 {{-- Que choisir ? — accueil : une sphère par étape racine (Localisation, Pathologie, Patient), à ouvrir dans n'importe quel ordre. --}}
@@ -323,6 +326,43 @@
         <div class="dlg-actions">
             <button type="button" class="btn btn-ghost" data-close>Annuler</button>
             <button type="button" class="btn btn-dark" id="lab-apply">Appliquer</button>
+        </div>
+    </div>
+</div>
+
+{{-- Questionnaire de dépistage d'une pathologie (Recommandations) : une question à la fois, alerte dès une réponse à risque. --}}
+<div class="backdrop" id="dlg-rq" hidden>
+    <div class="dialog rq" role="dialog" aria-modal="true" aria-labelledby="rq-title">
+        <button type="button" class="rq-x" id="rq-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="rq-head">
+            <span class="rq-icon" id="rq-icon"></span>
+            <div style="min-width: 0">
+                <h3 class="rq-title" id="rq-title">Questionnaire d'évaluation</h3>
+                <div class="rq-kicker" id="rq-sub"></div>
+            </div>
+        </div>
+        <div class="rq-body" id="rq-body"></div>
+        {{-- Fermeture en cours de questionnaire : confirmation dans la fenêtre même. --}}
+        <div class="rq-confirm" id="rq-confirm" hidden>
+            <div class="rq-confirm-box">
+                <h4>Interrompre le questionnaire ?</h4>
+                <p>Les réponses déjà données ne seront pas gardées.</p>
+                {{-- Trois issues, chacune décrite : reprendre (reste ici), aller à la pathologie, tout fermer. --}}
+                <div class="rq-opts">
+                    <button type="button" class="rq-opt" id="rq-c-cancel">
+                        <span class="rq-opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+                        <span><b>Reprendre le questionnaire</b><small>Revenir à la question en cours</small></span>
+                    </button>
+                    <button type="button" class="rq-opt go" id="rq-c-go">
+                        <span class="rq-opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                        <span><b>Poursuivre la prise en charge</b><small>Ouvrir l'écran de la pathologie sans terminer</small></span>
+                    </button>
+                    <button type="button" class="rq-opt quit" id="rq-c-close">
+                        <span class="rq-opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+                        <span><b>Quitter</b><small>Fermer le questionnaire et revenir à l'écran précédent</small></span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
