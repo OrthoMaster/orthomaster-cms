@@ -18,7 +18,8 @@ class RestrictShopDomain
         if (ShopUrl::onShopDomain($request)) {
             $name = (string) $request->route()?->getName();
 
-            abort_unless(str_starts_with($name, 'shop.') && !str_starts_with($name, 'shop.local.'), 404);
+            // « shop.admin. » = CMS, « shop.local. » = même boutique sous /shop : jamais par ce domaine.
+            abort_unless(str_starts_with($name, 'shop.') && !str_starts_with($name, 'shop.local.') && !str_starts_with($name, 'shop.admin.'), 404);
         }
 
         return $next($request);

@@ -1,0 +1,2 @@
+Images d'exemple de la boutique (php artisan shop:demo).
+Vues anatomiques : Z-Anatomy / BodyParts3D, licence CC BY-SA. Citer la source si elles sont affichées.

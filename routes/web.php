@@ -414,6 +414,16 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
     Route::post('/accounts/{id}/delete', [AccountController::class, 'destroy'])->name('account.delete');
     Route::get('/accounts/{id}/resend', [AccountController::class, 'resend'])->name('account.resend');
 
+    // Boutique : produits, rayons, stock
+    Route::prefix('shop')->name('shop.admin.')->group(function () {
+        Route::get('/', fn () => redirect()->route('shop.admin.products.index'))->name('index');
+        Route::resource('products', \App\Http\Controllers\Shop\Admin\ProductController::class)->except('show');
+        Route::resource('categories', \App\Http\Controllers\Shop\Admin\CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('stock', [\App\Http\Controllers\Shop\Admin\StockController::class, 'index'])->name('stock.index');
+        Route::get('stock/{variant}', [\App\Http\Controllers\Shop\Admin\StockController::class, 'show'])->name('stock.show');
+        Route::post('stock/{variant}', [\App\Http\Controllers\Shop\Admin\StockController::class, 'move'])->name('stock.move');
+    });
+
     // Accès à la boutique (carte « Shop »)
     Route::put('/accounts/{user}/shop-access', [\App\Http\Controllers\Shop\Admin\AccessController::class, 'update'])->name('account.shop-access');
 

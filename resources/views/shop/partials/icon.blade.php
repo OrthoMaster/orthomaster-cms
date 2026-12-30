@@ -2,6 +2,8 @@
     $paths = [
         'home'   => '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
         'user'   => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+        'search' => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+        'list'   => '<path d="M4 6h16M4 12h16M4 18h16"/>',
         'logout' => '<path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/>',
     ];
 @endphp

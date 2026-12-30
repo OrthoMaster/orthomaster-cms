@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Shop\AuthController;
+use App\Http\Controllers\Shop\CatalogController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Middleware\EnsureShopAccess;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,8 @@ $shop = function () {
 
     Route::middleware(EnsureShopAccess::class)->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
+        Route::get('/produits', [CatalogController::class, 'index'])->name('catalog');
+        Route::get('/produits/{product:slug}', [CatalogController::class, 'show'])->name('product');
     });
 };
 
