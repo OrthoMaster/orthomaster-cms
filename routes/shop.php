@@ -10,7 +10,7 @@ use App\Http\Middleware\EnsureShopAccess;
 use Illuminate\Support\Facades\Route;
 
 /*
- * OrthoMaster Shop : à la racine du sous-domaine, sous /shop ailleurs (local, cms.).
+ * OrthoShop : à la racine du sous-domaine, sous /shop ailleurs (local, cms.).
  * Chargé par routes/web.php avant la route générique « / ».
  * Les liens passent par App\Support\Shop\ShopUrl, qui garde l'adresse en cours.
  */

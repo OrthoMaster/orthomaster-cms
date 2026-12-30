@@ -14,7 +14,7 @@
                         <div id="card"><p class="muted">Chargement du paiement…</p></div>
                         <p class="alert" id="pay-error" role="alert" hidden></p>
                         <button class="btn btn-wide" type="submit" disabled>Payer {{ Money::format($order->total_ttc) }}</button>
-                        <p class="muted">Paiement sécurisé par Stripe. OrthoMaster ne voit pas votre numéro de carte.</p>
+                        <p class="muted">Paiement sécurisé par Stripe. OrthoShop ne voit pas votre numéro de carte.</p>
                     </form>
                 @else
                     <p class="alert" role="alert">{{ $down }}</p>

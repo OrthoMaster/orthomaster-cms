@@ -5,7 +5,7 @@
 @section('body')
     <main class="gate">
         <div class="gate-box">
-            <span class="logo"><img src="{{ ShopUrl::asset('logo-orange.png') }}" alt="">OrthoMaster Shop</span>
+            <span class="logo"><img src="{{ ShopUrl::asset('logo-orange.png') }}" alt="">OrthoShop</span>
             @yield('content')
         </div>
     </main>

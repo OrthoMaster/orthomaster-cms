@@ -13,7 +13,7 @@
     <header class="top">
         <div class="wrap">
             <a class="logo" href="{{ ShopUrl::to('home') }}">
-                <img src="{{ ShopUrl::asset('logo-brun.png') }}" alt="">OrthoMaster Shop
+                <img src="{{ ShopUrl::asset('logo-brun.png') }}" alt="">OrthoShop
             </a>
             <form class="search" method="get" action="{{ ShopUrl::to('catalog') }}" role="search">
                 <label class="sr" for="q">Rechercher un produit</label>
@@ -40,7 +40,7 @@
 
     <footer class="foot">
         <div class="wrap">
-            <span>OrthoMaster Shop</span>
+            <span>OrthoShop</span>
             @if (\App\Models\Shop\Setting::read('shipping_page'))<a href="{{ ShopUrl::to('page.shipping') }}">Livraison et retours</a>@endif
             @if (\App\Models\Shop\Setting::read('terms_page'))<a href="{{ ShopUrl::to('page.terms') }}">Conditions de vente</a>@endif
             <a href="mailto:{{ config('shop.contact_email') }}">{{ config('shop.contact_email') }}</a>

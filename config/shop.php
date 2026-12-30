@@ -1,7 +1,7 @@
 <?php
 
 /*
- * OrthoMaster Shop (boutique à accès réservé).
+ * OrthoShop (boutique à accès réservé).
  *
  *  - domain        : sous-domaine dédié. La boutique y est à la racine et seules ses routes répondent
  *                    (voir RestrictShopDomain). Sur les autres domaines (local, cms.), elle est sous /shop.

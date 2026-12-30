@@ -8,7 +8,7 @@
     {{-- Boutique à accès réservé : rien à montrer aux moteurs de recherche --}}
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#FF9600">
-    <title>@hasSection('title')@yield('title') · @endif OrthoMaster Shop</title>
+    <title>@hasSection('title')@yield('title') · @endif OrthoShop</title>
     <link rel="icon" href="{{ ShopUrl::asset('logo-orange.png') }}">
     <link rel="stylesheet" href="{{ ShopUrl::asset('shop.css') }}">
     @yield('head')

@@ -1,4 +1,4 @@
-/* OrthoMaster Shop : une seule feuille, servie avec sa date (ShopUrl::asset). */
+/* OrthoShop : une seule feuille, servie avec sa date (ShopUrl::asset). */
 
 @font-face { font-family: Poppins; font-weight: 500; font-display: swap; src: url(fonts/poppins-500.woff2) format("woff2"); }
 @font-face { font-family: Poppins; font-weight: 600; font-display: swap; src: url(fonts/poppins-600.woff2) format("woff2"); }

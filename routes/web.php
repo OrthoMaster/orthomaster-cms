@@ -77,7 +77,7 @@ $pharmaScreen = function () {
 Route::domain(config('pharma.domain'))->name('pharma.')->group($pharmaScreen);
 Route::prefix('pharma')->name('pharma.local.')->group($pharmaScreen);
 
-// Boutique OrthoMaster Shop (avant la route générique « / »).
+// Boutique OrthoShop (avant la route générique « / »).
 require __DIR__ . '/shop.php';
 
 Route::get('/', function () {
