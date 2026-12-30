@@ -364,11 +364,21 @@
                                 <button type="submit" class="btn btn-warning">{{ __('voyager::generic.edit') }}</button>
                             </div>
                         </div>
+
+                        @include('shop.admin.partials.access-card')
                     @endif
                 </div>
             </div>
         </form>
     </div>
+
+    @if ($edit && !$user->isShopAdmin())
+        {{-- Hors du formulaire principal : ouvrir l'accès n'enregistre pas les autres champs --}}
+        <form id="shop-access-form" method="post" action="{{ route('account.shop-access', $user->id) }}">
+            @csrf
+            @method('PUT')
+        </form>
+    @endif
 
     @if ($edit && $user->status == 2)
         <form id="confirm-form" method="post" action="{{ route('account.confirm', $user->id) }}">@csrf</form>

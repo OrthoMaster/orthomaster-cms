@@ -28,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [\App\Http\Middleware\RestrictPharmaDomain::class]);
         $middleware->api(append: [\App\Http\Middleware\RestrictPharmaDomain::class]);
 
+        // Sous-domaine de la boutique : idem.
+        $middleware->web(append: [\App\Http\Middleware\RestrictShopDomain::class]);
+        $middleware->api(append: [\App\Http\Middleware\RestrictShopDomain::class]);
+
         // Except csrf with Stripe webhook
         $middleware->validateCsrfTokens(except: [
             'api/webhooks/stripe',

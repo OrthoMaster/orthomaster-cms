@@ -38,6 +38,7 @@ class User extends \TCG\Voyager\Models\User
             'password' => 'hashed',
             'expires_at' => 'datetime',
             'notification_flg' => 'boolean',
+            'shop_access_flg' => 'boolean',
             'selected_product_brands' => 'array',
         ];
     }
@@ -270,6 +271,18 @@ class User extends \TCG\Voyager\Models\User
     /**
      * Get all admins
      */
+    /** Rôle administrateur : accès d'office à la boutique. */
+    public function isShopAdmin(): bool
+    {
+        return (int) $this->role_id === 1;
+    }
+
+    /** Boutique : administrateur, ou accès ouvert dans le CMS (fiche compte, carte « Shop »). */
+    public function canAccessShop(): bool
+    {
+        return $this->isShopAdmin() || (bool) $this->shop_access_flg;
+    }
+
     public static function getAdmins()
     {
         return User::whereIn('role_id', function ($query) {

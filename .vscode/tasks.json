@@ -1,0 +1,11 @@
+{
+    // Raccourcis de la boutique (menu Terminal > Run Task).
+    // Jamais de migrate:fresh ni de schedule:run ici : la base locale contient de vraies données.
+    "version": "2.0.0",
+    "tasks": [
+        { "label": "Shop: verifier l'environnement", "type": "shell", "command": "php artisan shop:doctor", "problemMatcher": [] },
+        { "label": "Shop: migrations en attente", "type": "shell", "command": "php artisan migrate:status --pending", "problemMatcher": [] },
+        { "label": "Shop: migrer la boutique", "type": "shell", "command": "php artisan shop:migrate", "problemMatcher": [] },
+        { "label": "Shop: serveur", "type": "shell", "command": "php artisan serve", "isBackground": true, "problemMatcher": [] }
+    ]
+}

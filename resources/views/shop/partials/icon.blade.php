@@ -1,0 +1,8 @@
+@php
+    $paths = [
+        'home'   => '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+        'user'   => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
+        'logout' => '<path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/>',
+    ];
+@endphp
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $paths[$name] !!}</svg>

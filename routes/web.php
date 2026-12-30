@@ -77,6 +77,9 @@ $pharmaScreen = function () {
 Route::domain(config('pharma.domain'))->name('pharma.')->group($pharmaScreen);
 Route::prefix('pharma')->name('pharma.local.')->group($pharmaScreen);
 
+// Boutique OrthoMaster Shop (avant la route générique « / »).
+require __DIR__ . '/shop.php';
+
 Route::get('/', function () {
     $domain = request()->getHost();
 
@@ -410,6 +413,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
     Route::post('/accounts/{id}/confirm', [AccountController::class, 'confirm'])->name('account.confirm');
     Route::post('/accounts/{id}/delete', [AccountController::class, 'destroy'])->name('account.delete');
     Route::get('/accounts/{id}/resend', [AccountController::class, 'resend'])->name('account.resend');
+
+    // Accès à la boutique (carte « Shop »)
+    Route::put('/accounts/{user}/shop-access', [\App\Http\Controllers\Shop\Admin\AccessController::class, 'update'])->name('account.shop-access');
 
     Route::get('/accounts/{id}/sync', [AccountController::class, 'sync'])->name('account.sync');
 

@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Support\Shop\ShopUrl;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,11 @@ class CustomExceptionHandler
         // API request - no customize
         if ($request->expectsJson() || $request->is('api/*')) {
             return null;
+        }
+
+        // With Shop (avant le reste : en local, la boutique est sous /shop du même domaine)
+        if (ShopUrl::isShopRequest($request)) {
+            return self::handleShopException($statusCode);
         }
 
         $host = $request->getHost();
@@ -35,6 +41,20 @@ class CustomExceptionHandler
 
         // With Auth
         return self::handleAuthPageException($statusCode, $message);
+    }
+
+    private static function handleShopException($statusCode)
+    {
+        // Formulaire resté ouvert trop longtemps : on recommence au lieu d'afficher une erreur.
+        if ($statusCode === 419) {
+            return redirect(ShopUrl::to('login'))
+                ->withErrors(['email' => 'La page avait expiré. Veuillez recommencer.']);
+        }
+
+        return response()->view('shop.error', [
+            'statusCode' => $statusCode,
+            'message'    => self::getDefaultMessage($statusCode),
+        ], $statusCode);
     }
 
     private static function handleAuthPageException($statusCode, $message)
