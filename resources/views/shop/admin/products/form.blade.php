@@ -1,8 +1,15 @@
 @extends('shop.admin.layout', ['title' => $product->exists ? $product->name : 'Nouveau produit'])
 @php
     use App\Models\Shop\Product;
-    $rows = old('variants', $product->variants->where('active_flg', true)->map->only(['id', 'name', 'sku', 'price_ht', 'cost_ht', 'stock', 'stock_alert'])->values()->all());
-    if (!$rows) { $rows = [['stock_alert' => 3]]; }
+    use App\Support\Shop\ProductOptions;
+    $options = old('options') !== null ? (json_decode((string) old('options'), true) ?: []) : ($product->options ?? []);
+    // Toutes les variantes connues, désactivées comprises : les recocher retrouve leur stock.
+    $rows = $product->variants->map(fn ($v) => ['keys' => implode('|', $v->option_keys ?? []), 'active' => $v->active_flg] + $v->only(['id', 'sku', 'price_ht', 'cost_ht', 'stock', 'stock_alert']))->all();
+    if (is_array(old('variants'))) {
+        $typed = collect(old('variants'))->map(fn ($v) => ['active' => true] + $v)->values();
+        $rows = array_merge($typed->all(), collect($rows)->map(fn ($v) => ['active' => false] + $v)->whereNotIn('id', $typed->pluck('id')->filter()->map(fn ($id) => (int) $id))->values()->all());
+    }
+    $editor = ['options' => $options, 'rows' => $rows, 'isNew' => !$rows, 'displays' => ProductOptions::DISPLAYS, 'maxOptions' => ProductOptions::MAX_OPTIONS, 'stockUrl' => route('shop.admin.stock.show', 0)];
     $zones = old('body_zones', $product->body_zones ?? []);
 @endphp
 
@@ -48,21 +55,27 @@
                 </div>
 
                 <div class="panel panel-bordered">
-                    <div class="panel-heading"><h4 class="panel-title">Versions, prix et stock</h4></div>
+                    <div class="panel-heading"><h4 class="panel-title">Choix du client</h4></div>
                     <div class="panel-body">
-                        <p>Une seule ligne si le produit existe en une version. Prix hors taxes ; le prix d'achat n'est jamais montré aux clients.</p>
+                        <p>Couleur, taille, matière… Laissez vide si le produit existe en un seul modèle.</p>
+                        <input type="hidden" name="options" id="options-json">
+                        <div id="options"></div>
+                        <button type="button" class="btn btn-default" id="add-option">Ajouter un choix</button>
+                        <datalist id="option-names">@foreach (['Couleur', 'Taille', 'Matière', 'Côté', 'Format', 'Modèle'] as $name)<option value="{{ $name }}">@endforeach</datalist>
+                    </div>
+                </div>
+
+                <div class="panel panel-bordered">
+                    <div class="panel-heading"><h4 class="panel-title">Prix et stock</h4></div>
+                    <div class="panel-body">
+                        <p>Prix hors taxes. Le prix d'achat n'est jamais montré aux clients. <span id="combo-help">Décochez une combinaison que vous ne vendez pas.</span></p>
                         <div class="table-responsive">
                             <table class="table" id="variants">
-                                <thead><tr><th>Nom</th><th>Référence</th><th>Prix HT (€)</th><th>Achat HT (€)</th><th>Stock</th><th>Alerte à</th><th></th></tr></thead>
-                                <tbody>
-                                    @foreach ($rows as $i => $row)
-                                        @include('shop.admin.products.variant-row', ['i' => $i, 'row' => $row])
-                                    @endforeach
-                                </tbody>
+                                <thead><tr><th class="combo">Vendu</th><th class="combo">Version</th><th>Référence</th><th>Prix HT (€)</th><th>Achat HT (€)</th><th>Stock</th><th>Alerte à</th></tr></thead>
+                                <tbody></tbody>
                             </table>
                         </div>
-                        <button type="button" class="btn btn-default" id="add-variant">Ajouter une version</button>
-                        <template id="variant-template">@include('shop.admin.products.variant-row', ['i' => '__i__', 'row' => ['stock_alert' => 3]])</template>
+                        <button type="button" class="btn btn-default combo" id="copy-price">Mettre le premier prix partout</button>
                     </div>
                 </div>
 
@@ -71,17 +84,19 @@
                     <div class="panel-body">
                         @if ($product->images->isNotEmpty())
                             <table class="table">
-                                <thead><tr><th></th><th>Ordre</th><th>Version</th><th>Supprimer</th></tr></thead>
+                                <thead><tr><th></th><th>Ordre</th><th>Montre</th><th>Supprimer</th></tr></thead>
                                 <tbody>
                                     @foreach ($product->images as $image)
                                         <tr>
                                             <td><img class="shop-thumb" style="width: 90px; height: 90px" src="{{ $image->url() }}" alt=""></td>
                                             <td><input class="form-control" style="width: 80px" type="number" min="0" name="current[{{ $image->id }}][position]" value="{{ $image->position }}" aria-label="Ordre"></td>
                                             <td>
-                                                <select class="form-control" name="current[{{ $image->id }}][variant]" aria-label="Version montrée">
-                                                    <option value="">Toutes</option>
-                                                    @foreach ($product->variants->where('active_flg', true)->whereNotNull('name') as $variant)
-                                                        <option value="{{ $variant->id }}" @selected($image->shop_product_variant_id === $variant->id)>{{ $variant->name }}</option>
+                                                <select class="form-control" name="current[{{ $image->id }}][option]" aria-label="Choix montré">
+                                                    <option value="">Tous</option>
+                                                    @foreach ($product->options ?? [] as $option)
+                                                        @foreach ($option['values'] as $value)
+                                                            <option value="{{ $value['key'] }}" @selected($image->option_key === $value['key'])>{{ $option['name'] }} : {{ $value['label'] }}</option>
+                                                        @endforeach
                                                     @endforeach
                                                 </select>
                                             </td>
@@ -159,20 +174,22 @@
 
 @section('javascript')
     <script>
-        (function () {
-            var body = document.querySelector('#variants tbody');
-            var next = {{ count($rows) + 1000 }};
-            document.getElementById('add-variant').addEventListener('click', function () {
-                var html = document.getElementById('variant-template').innerHTML.replace(/__i__/g, next++);
-                body.insertAdjacentHTML('beforeend', html);
-                body.lastElementChild.querySelector('input:not([type=hidden])').focus();
-            });
-            body.addEventListener('click', function (e) {
-                var button = e.target.closest('.remove-variant');
-                if (!button) return;
-                if (body.children.length === 1) { alert('Le produit doit garder au moins une version.'); return; }
-                button.closest('tr').remove();
-            });
-        })();
+        window.shopProduct = @json($editor);
     </script>
+    <script src="{{ \App\Support\Shop\ShopUrl::asset('admin-product.js') }}"></script>
+@stop
+
+@section('shop_css')
+    <style>
+        .option-box { margin-bottom: 14px; padding: 14px; border: 1px solid #e4eaec; border-radius: 4px; }
+        .option-head, .option-values { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .option-head { margin-bottom: 12px; }
+        .option-head .form-control { width: 200px; }
+        .option-value { display: flex; align-items: center; gap: 4px; }
+        .option-value input[type=text] { width: 130px; }
+        .option-value input[type=color] { width: 38px; height: 34px; padding: 2px; border: 1px solid #e4eaec; border-radius: 3px; background: #fff; }
+        .option-value button { border: 0; background: none; font-size: 20px; line-height: 1; color: #888; }
+        #variants .off td:not(:first-child) { opacity: .4; }
+        .simple .combo, #add-option[hidden] { display: none; }
+    </style>
 @stop

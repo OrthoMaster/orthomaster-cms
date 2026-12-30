@@ -17,15 +17,20 @@
                         <li>
                             <a class="photo" href="{{ ShopUrl::to('product', ['product' => $product, 'v' => $variant->id]) }}" tabindex="-1" aria-hidden="true">@if ($image)<img src="{{ $image->url() }}" alt="">@endif</a>
                             <div class="line-name">
-                                <a href="{{ ShopUrl::to('product', ['product' => $product, 'v' => $variant->id]) }}">{{ $variant->fullName() }}</a>
+                                <a href="{{ ShopUrl::to('product', ['product' => $product, 'v' => $variant->id]) }}">{{ $product->name }}</a>
+                                @foreach ($variant->chosen() as [$name, $value])<small>{{ $name }} : {{ $value }}</small>@endforeach
                                 <small>{{ Money::format($variant->price_ht) }} HT l’unité</small>
                                 @if ($problem)<p class="field-error">{{ $problem }}</p>@endif
                                 <div class="line-tools">
                                     @if ($variant->isSellable() && $variant->inStock())
                                         <form method="post" action="{{ ShopUrl::to('cart.update', $item->id) }}" class="quantity">
                                             @csrf @method('PATCH')
-                                            <label for="q-{{ $item->id }}">Quantité</label>
-                                            <input id="q-{{ $item->id }}" name="quantity" type="number" inputmode="numeric" min="0" max="{{ min(99, $variant->stock) }}" value="{{ $item->quantity }}" required>
+                                            <label class="sr" for="q-{{ $item->id }}">Quantité de {{ $variant->fullName() }}</label>
+                                            <div class="stepper">
+                                                <button type="button" data-step="-1" aria-label="{{ $item->quantity > 1 ? 'Un de moins' : 'Retirer du panier' }}" hidden>@include('shop.partials.icon', ['name' => $item->quantity > 1 ? 'minus' : 'trash'])</button>
+                                                <input id="q-{{ $item->id }}" name="quantity" type="number" inputmode="numeric" min="0" max="{{ min(99, $variant->stock) }}" value="{{ $item->quantity }}" required>
+                                                <button type="button" data-step="1" aria-label="Un de plus" @disabled($item->quantity >= min(99, $variant->stock)) hidden>@include('shop.partials.icon', ['name' => 'plus'])</button>
+                                            </div>
                                             <button type="submit">Mettre à jour</button>
                                         </form>
                                     @endif
@@ -65,11 +70,5 @@
 @endsection
 
 @section('scripts')
-    <script>
-        // Une quantité changée part toute seule ; le bouton reste pour qui n'a pas JavaScript.
-        document.querySelectorAll('.quantity').forEach(function (form) {
-            form.classList.add('auto');
-            form.quantity.addEventListener('change', function () { if (form.reportValidity()) form.submit(); });
-        });
-    </script>
+    <script src="{{ ShopUrl::asset('shop.js') }}"></script>
 @endsection

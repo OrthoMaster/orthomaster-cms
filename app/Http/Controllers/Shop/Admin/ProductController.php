@@ -9,6 +9,7 @@ use App\Models\Shop\ProductImage;
 use App\Models\Shop\ProductVariant;
 use App\Services\Shop\ProductImageService;
 use App\Services\Shop\StockService;
+use App\Support\Shop\ProductOptions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -95,7 +96,8 @@ class ProductController extends Controller
     private function save(Request $request, Product $product)
     {
         // « 12,50 » est la saisie naturelle ici.
-        $request->merge(['variants' => collect($request->input('variants', []))->map(fn ($v) => array_merge((array) $v, [
+        // Les combinaisons décochées ne sont pas en vente : leurs champs vides ne comptent pas.
+        $request->merge(['variants' => collect($request->input('variants', []))->filter(fn ($v) => !empty($v['active']))->map(fn ($v) => array_merge((array) $v, [
             'price_ht' => self::decimal($v['price_ht'] ?? null),
             'cost_ht'  => self::decimal($v['cost_ht'] ?? null),
         ]))->all()]);
@@ -112,9 +114,9 @@ class ProductController extends Controller
             'vat_rate'               => ['required', Rule::in(['20', '10', '5.5', '2.1', '0'])],
             'status'                 => ['required', Rule::in([Product::STATUS_DRAFT, Product::STATUS_ONLINE])],
             'position'               => 'nullable|integer|min:0|max:9999',
-            'variants'               => 'required|array|min:1|max:30',
+            'variants'               => 'required|array|min:1|max:100',
             'variants.*.id'          => 'nullable|integer',
-            'variants.*.name'        => 'nullable|string|max:80',
+            'variants.*.keys'        => 'nullable|string|max:60',
             'variants.*.sku'         => 'nullable|string|max:60|distinct:ignore_case',
             'variants.*.price_ht'    => 'required|numeric|min:0.01|max:99999',
             'variants.*.cost_ht'     => 'nullable|numeric|min:0|max:99999',
@@ -126,7 +128,8 @@ class ProductController extends Controller
         ], [
             'name.required'                => 'Indiquez le nom du produit.',
             'shop_category_id.required'    => 'Choisissez un rayon.',
-            'variants.required'            => 'Le produit doit avoir au moins une version.',
+            'variants.required'            => 'Le produit doit avoir au moins une version en vente.',
+            'variants.max'                 => 'Trop de combinaisons : 100 au maximum.',
             'variants.*.price_ht.required' => 'Indiquez le prix HT de chaque version.',
             'variants.*.price_ht.numeric'  => 'Le prix HT doit être un nombre.',
             'variants.*.price_ht.min'      => 'Le prix HT doit être supérieur à 0.',
@@ -137,17 +140,15 @@ class ProductController extends Controller
             'images.*.uploaded'            => 'Une image n’a pas pu être envoyée (trop lourde pour le serveur ?).',
         ]);
 
-        if (count($data['variants']) > 1 && collect($data['variants'])->contains(fn ($v) => trim((string) ($v['name'] ?? '')) === '')) {
-            throw ValidationException::withMessages(['variants' => 'Donnez un nom à chaque version quand il y en a plusieurs.']);
-        }
-
+        $options = ProductOptions::fromJson($request->input('options'));
+        $data['variants'] = $this->combine($options, $data['variants']);
         $this->checkSkus($data['variants']);
 
         // Les fichiers partent avant la transaction : un envoi lent ne doit pas garder la base verrouillée.
         $paths = array_map(fn ($file) => $this->images->store($file, 'produits'), $request->file('images', []));
         $removed = [];
 
-        DB::transaction(function () use ($request, $product, $data, $paths, &$removed) {
+        DB::transaction(function () use ($request, $product, $data, $options, $paths, &$removed) {
             $product->fill([
                 'shop_category_id' => $data['shop_category_id'],
                 'name'             => trim($data['name']),
@@ -156,6 +157,7 @@ class ProductController extends Controller
                 'box_items'        => self::lines($data['box_items'] ?? null),
                 'specs'            => self::specs($data['specs'] ?? null),
                 'body_zones'       => array_values($data['body_zones'] ?? []),
+                'options'          => $options,
                 'vat_rate'         => $data['vat_rate'],
                 'status'           => $data['status'],
                 'featured_flg'     => $request->boolean('featured_flg'),
@@ -166,12 +168,29 @@ class ProductController extends Controller
             $product->save();
 
             $this->saveVariants($product, array_values($data['variants']));
-            $removed = $this->saveImages($product, $request->input('current', []), $paths);
+            $removed = $this->saveImages($product, $request->input('current', []), $paths, $options);
         });
 
         array_map([ProductImage::class, 'deleteFile'], $removed);
 
         return redirect()->route('shop.admin.products.edit', $product)->with(['message' => 'Produit enregistré.', 'alert-type' => 'success']);
+    }
+
+    /** Rattache chaque ligne à sa combinaison (« Blanc, M ») et refuse les doublons. */
+    private function combine(array $options, array $rows): array
+    {
+        $seen = [];
+
+        return array_values(array_map(function ($row) use ($options, &$seen) {
+            $keys = array_values(array_filter(explode('|', (string) ($row['keys'] ?? ''))));
+            $labels = ProductOptions::labels($options, $keys);
+            if ($labels === null || isset($seen[implode('|', $keys)])) {
+                throw ValidationException::withMessages(['variants' => 'Les versions ne correspondent plus aux choix. Rechargez la page et recommencez.']);
+            }
+            $seen[implode('|', $keys)] = true;
+
+            return ['option_keys' => $keys, 'name' => implode(', ', $labels) ?: null] + $row;
+        }, $rows));
     }
 
     private function checkSkus(array $variants): void
@@ -195,7 +214,8 @@ class ProductController extends Controller
             $variant ??= new ProductVariant(['shop_product_id' => $product->id]);
 
             $variant->fill([
-                'name'        => trim((string) ($row['name'] ?? '')) ?: null,
+                'name'        => $row['name'],
+                'option_keys' => $row['option_keys'],
                 'sku'         => trim((string) ($row['sku'] ?? '')) ?: null,
                 'price_ht'    => $row['price_ht'],
                 'cost_ht'     => $row['cost_ht'] ?? null,
@@ -213,15 +233,21 @@ class ProductController extends Controller
 
         // Une version retirée est désactivée, pas supprimée : son journal de stock et ses ventes restent lisibles.
         foreach ($product->variants()->whereNotIn('id', $kept)->get() as $variant) {
-            $variant->movements()->exists() ? $variant->update(['active_flg' => false]) : $variant->delete();
+            if (!$variant->movements()->exists()) {
+                $variant->delete();
+                continue;
+            }
+            // Combinaison qui n'existe plus : sa référence redevient libre.
+            $gone = ProductOptions::labels($product->options ?? [], $variant->option_keys ?? []) === null;
+            $variant->update(['active_flg' => false] + ($gone ? ['sku' => null] : []));
         }
     }
 
     /** @return string[] fichiers à supprimer après l'enregistrement */
-    private function saveImages(Product $product, array $current, array $paths): array
+    private function saveImages(Product $product, array $current, array $paths, array $options): array
     {
         $removed = [];
-        $variantIds = $product->variants()->pluck('id')->all();
+        $keys = collect($options)->pluck('values')->collapse()->pluck('key')->all();
 
         foreach ($product->images()->get() as $image) {
             $row = $current[$image->id] ?? null;
@@ -235,10 +261,9 @@ class ProductController extends Controller
                 continue;
             }
 
-            $variantId = (int) ($row['variant'] ?? 0);
             $image->update([
-                'position'                => max(0, (int) ($row['position'] ?? 0)),
-                'shop_product_variant_id' => in_array($variantId, $variantIds, true) ? $variantId : null,
+                'position'   => max(0, (int) ($row['position'] ?? 0)),
+                'option_key' => in_array($row['option'] ?? '', $keys, true) ? $row['option'] : null,
             ]);
         }
 

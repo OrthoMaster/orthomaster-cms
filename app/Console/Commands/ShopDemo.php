@@ -11,7 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * php artisan shop:demo            crée les 6 rayons et 12 produits d'exemple (références DEMO-…)
+ * php artisan shop:demo            crée les 6 rayons et 13 produits d'exemple (références DEMO-…)
  * php artisan shop:demo --remove   les retire
  * En local seulement. Prix et produits sont inventés.
  */
@@ -31,20 +31,25 @@ class ShopDemo extends Command
         'Kits OrthoMaster'      => 'kit',
     ];
 
-    /** [rayon, nom, présentation, zones, images, versions [nom, prix, achat, stock, image]] */
+    /** [rayon, nom, présentation, zones, images (nom => valeur montrée), versions [valeurs, prix, achat, stock], choix (nom => [affichage, valeurs (libellé => couleur)])] */
     private const PRODUCTS = [
-        ['Présentoirs', 'Présentoir de comptoir à 3 niveaux', 'Trois niveaux pour exposer orthèses, boîtes et échantillons à hauteur de regard, au comptoir ou en vitrine.', [], ['presentoir', 'presentoir-vide', 'presentoir-bois', 'presentoir-bois-vide'], [['Blanc', 65, 28, 12, 'presentoir'], ['Bois', 79, 36, 2, 'presentoir-bois']]],
-        ['Affiches et fiches', 'Affiche anatomique du genou', 'Os, ligaments et ménisques légendés, à accrocher dans l’espace conseil.', ['genou'], ['affiche'], [['40 × 60 cm', 12.50, 3.20, 40, null], ['60 × 80 cm', 19, 5.10, 15, null]]],
-        ['Modèles anatomiques', 'Modèle de genou avec muscles et ligaments', 'Muscles, os et ligaments sur une même pièce, pour montrer au patient l’origine de sa douleur.', ['genou'], ['genou', 'gen-lat', 'gen-med'], [[null, 89, 34, 8, null]]],
-        ['Outils de formation', 'Jeu de cartes quiz pour l’équipe', 'Des questions courtes sur l’orthopédie, pour réviser en équipe pendant une pause.', [], ['cartes'], [[null, 19, 6, 25, null]]],
-        ['Présentoirs', 'Jambe d’exposition pour orthèses', 'Présente une genouillère ou une chevillère en volume, telle que le patient la portera.', ['genou', 'cheville'], ['jambe-expo'], [[null, 95, 41, 5, null]]],
-        ['Affiches et fiches', 'Lot de fiches conseil plastifiées', 'Des fiches solides à garder au comptoir : rachis, main, pied.', ['rachis', 'main', 'pied'], ['fiches'], [[null, 24, 7.50, 30, null]]],
-        ['Présentoirs', 'Support de tablette pour comptoir', 'Tient une tablette face au patient pour lancer une vidéo pendant le conseil.', [], ['tablette'], [[null, 48, 19, 0, null]]],
-        ['Kits OrthoMaster', 'Kit genou : modèle, fiche et vidéo', 'Un modèle de genou, sa fiche explicative et un QR code vers la vidéo OrthoMaster.', ['genou'], ['kit'], [[null, 149, 58, 6, null]]],
-        ['Présentoirs', 'Porte-brochures à 3 cases', 'Trois formats de brochures, visibles et faciles à prendre.', [], ['brochures'], [[null, 22, 8, 18, null]]],
-        ['Vitrine et décoration', 'Sticker de vitrine Conseil orthopédie', 'Annonce le conseil en orthopédie dès l’entrée de la pharmacie.', [], ['vitro'], [[null, 9, 2.10, 60, null]]],
-        ['Modèles anatomiques', 'Modèle osseux du pied', 'Tous les os du pied et de la cheville, assemblés.', ['pied', 'cheville'], ['pied'], [[null, 49, 17, 10, null]]],
-        ['Modèles anatomiques', 'Modèle de rachis cervical', 'Vertèbres, muscles et nerfs du cou.', ['rachis'], ['cervical'], [[null, 75, 29, 3, null]]],
+        ['Présentoirs', 'Présentoir de comptoir à 3 niveaux', 'Trois niveaux pour exposer orthèses, boîtes et échantillons à hauteur de regard, au comptoir ou en vitrine.', [], ['presentoir' => 'Blanc', 'presentoir-vide' => 'Blanc', 'presentoir-bois' => 'Bois', 'presentoir-bois-vide' => 'Bois'], [['Blanc', 65, 28, 12], ['Bois', 79, 36, 2]], ['Finition' => ['photo', ['Blanc' => null, 'Bois' => null]]]],
+        ['Affiches et fiches', 'Affiche anatomique du genou', 'Os, ligaments et ménisques légendés, à accrocher dans l’espace conseil.', ['genou'], ['affiche'], [['40 × 60 cm', 12.50, 3.20, 40], ['60 × 80 cm', 19, 5.10, 15]], ['Format' => ['button', ['40 × 60 cm' => null, '60 × 80 cm' => null]]]],
+        ['Modèles anatomiques', 'Modèle de genou avec muscles et ligaments', 'Muscles, os et ligaments sur une même pièce, pour montrer au patient l’origine de sa douleur.', ['genou'], ['genou', 'gen-lat', 'gen-med'], [['', 89, 34, 8]]],
+        ['Outils de formation', 'Jeu de cartes quiz pour l’équipe', 'Des questions courtes sur l’orthopédie, pour réviser en équipe pendant une pause.', [], ['cartes'], [['', 19, 6, 25]]],
+        ['Présentoirs', 'Jambe d’exposition pour orthèses', 'Présente une genouillère ou une chevillère en volume, telle que le patient la portera.', ['genou', 'cheville'], ['jambe-expo'], [['', 95, 41, 5]]],
+        ['Affiches et fiches', 'Lot de fiches conseil plastifiées', 'Des fiches solides à garder au comptoir : rachis, main, pied.', ['rachis', 'main', 'pied'], ['fiches'], [['', 24, 7.50, 30]]],
+        ['Présentoirs', 'Support de tablette pour comptoir', 'Tient une tablette face au patient pour lancer une vidéo pendant le conseil.', [], ['tablette'], [['', 48, 19, 0]]],
+        ['Kits OrthoMaster', 'Kit genou : modèle, fiche et vidéo', 'Un modèle de genou, sa fiche explicative et un QR code vers la vidéo OrthoMaster.', ['genou'], ['kit'], [['', 149, 58, 6]]],
+        ['Présentoirs', 'Porte-brochures à 3 cases', 'Trois formats de brochures, visibles et faciles à prendre.', [], ['brochures'], [['', 22, 8, 18]]],
+        ['Vitrine et décoration', 'Sticker de vitrine Conseil orthopédie', 'Annonce le conseil en orthopédie dès l’entrée de la pharmacie.', [], ['vitro'], [['', 9, 2.10, 60]]],
+        ['Modèles anatomiques', 'Modèle osseux du pied', 'Tous les os du pied et de la cheville, assemblés.', ['pied', 'cheville'], ['pied'], [['', 49, 17, 10]]],
+        ['Modèles anatomiques', 'Modèle de rachis cervical', 'Vertèbres, muscles et nerfs du cou.', ['rachis'], ['cervical'], [['', 75, 29, 3]]],
+        ['Présentoirs', 'Bac de rangement empilable', 'Range les petites orthèses sous le comptoir. Les bacs d’une même taille s’empilent.', [], ['bac-blanc' => 'Blanc', 'bac-petrole' => 'Pétrole', 'bac-orange' => 'Orange'], [
+            ['Blanc|Petit', 9, 3.10, 30], ['Blanc|Moyen', 14, 4.90, 24], ['Blanc|Grand', 19, 6.80, 12],
+            ['Pétrole|Petit', 9, 3.10, 18], ['Pétrole|Moyen', 14, 4.90, 0], ['Pétrole|Grand', 19, 6.80, 3],
+            ['Orange|Petit', 9, 3.10, 20], ['Orange|Moyen', 14, 4.90, 9],
+        ], ['Couleur' => ['color', ['Blanc' => '#F4F1EA', 'Pétrole' => '#24606F', 'Orange' => '#FF9600']], 'Taille' => ['button', ['Petit' => null, 'Moyen' => null, 'Grand' => null]]]],
     ];
 
     public function handle(StockService $stock): int
@@ -67,13 +72,15 @@ class ShopDemo extends Command
             return self::SUCCESS;
         }
 
-        if ($existing->isNotEmpty()) {
+        // Relancée après une mise à jour, la commande n'ajoute que les produits d'exemple qui manquent.
+        $missing = array_filter(self::PRODUCTS, fn ($i) => !ProductVariant::where('sku', 'like', sprintf('DEMO-%02d-%%', $i + 1))->exists(), ARRAY_FILTER_USE_KEY);
+        if (!$missing) {
             $this->info('Les produits d’exemple existent déjà.');
 
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($stock) {
+        DB::transaction(function () use ($stock, $missing) {
             $categories = [];
             $position = 0;
             foreach (self::CATEGORIES as $name => $image) {
@@ -82,7 +89,21 @@ class ShopDemo extends Command
                 ]);
             }
 
-            foreach (self::PRODUCTS as $i => [$category, $name, $summary, $zones, $images, $variants]) {
+            foreach ($missing as $i => $row) {
+                [$category, $name, $summary, $zones, $images, $variants] = $row;
+
+                $options = [];
+                $keys = []; // « rang du choix : libellé » => clé
+                foreach ($row[6] ?? [] as $label => [$display, $values]) {
+                    $n = count($options);
+                    $options[] = ['key' => "o{$n}", 'name' => $label, 'display' => $display, 'values' => array_map(function ($value) use ($n, $values, &$keys) {
+                        $key = 'v' . $n . count($keys);
+                        $keys["{$n}:{$value}"] = $key;
+
+                        return ['key' => $key, 'label' => $value, 'color' => $values[$value]];
+                    }, array_keys($values))];
+                }
+
                 $product = Product::create([
                     'shop_category_id' => $categories[$category]->id,
                     'name'         => $name,
@@ -90,31 +111,32 @@ class ShopDemo extends Command
                     'summary'      => $summary,
                     'specs'        => [['name' => 'Dimensions', 'value' => 'à compléter'], ['name' => 'Matière', 'value' => 'à compléter']],
                     'body_zones'   => $zones,
+                    'options'      => $options,
                     'vat_rate'     => 20,
                     'status'       => Product::STATUS_ONLINE,
-                    'featured_flg' => $i < 8,
-                    'position'     => $i + 1,
+                    'featured_flg' => $i < 7 || $i === 12,
+                    'position'     => $i === 12 ? 2 : $i + 1,
                 ]);
 
-                $byImage = [];
-                foreach ($variants as $j => [$label, $price, $cost, $quantity, $image]) {
+                foreach ($variants as $j => [$labels, $price, $cost, $quantity]) {
+                    $labels = $labels === '' ? [] : explode('|', $labels);
                     $variant = ProductVariant::create([
-                        'shop_product_id' => $product->id, 'name' => $label, 'sku' => sprintf('DEMO-%02d-%d', $i + 1, $j + 1),
+                        'shop_product_id' => $product->id, 'name' => implode(', ', $labels) ?: null, 'sku' => sprintf('DEMO-%02d-%d', $i + 1, $j + 1),
+                        'option_keys' => array_map(fn ($n, $label) => $keys["{$n}:{$label}"], array_keys($labels), $labels),
                         'price_ht' => $price, 'cost_ht' => $cost, 'position' => $j,
                     ]);
                     $stock->move($variant->id, $quantity, 'initial', 'Produit d’exemple');
-                    if ($image) {
-                        $byImage[$image] = $variant->id;
-                    }
                 }
 
-                foreach ($images as $j => $image) {
-                    ProductImage::create(['shop_product_id' => $product->id, 'shop_product_variant_id' => $byImage[$image] ?? null, 'path' => $this->image($image), 'position' => $j + 1]);
+                $position = 0;
+                foreach ($images as $image => $label) {
+                    [$image, $key] = is_int($image) ? [$label, null] : [$image, $keys["0:{$label}"]];
+                    ProductImage::create(['shop_product_id' => $product->id, 'option_key' => $key, 'path' => $this->image($image), 'position' => ++$position]);
                 }
             }
         });
 
-        $this->info(count(self::PRODUCTS) . ' produits d’exemple créés.');
+        $this->info(count($missing) . ' produits d’exemple créés.');
 
         return self::SUCCESS;
     }

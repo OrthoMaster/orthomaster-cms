@@ -134,12 +134,23 @@ main { flex: 1; }
 .thumbs [aria-pressed="true"] { border-color: var(--teal); }
 .product-info { grid-area: info; display: flex; flex-direction: column; gap: 18px; }
 .lead { font-size: 18px; }
-.versions { display: flex; flex-direction: column; gap: 10px; }
-.versions > div { display: flex; flex-wrap: wrap; gap: 10px; }
-.versions a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border: 1px solid var(--field); border-radius: 8px; color: var(--ink); font-weight: 500; text-decoration: none; }
-.versions a:hover { background: var(--pale); }
-.versions [aria-current] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
-.versions .out { color: var(--muted); text-decoration: line-through; }
+.choice-row { display: flex; flex-direction: column; gap: 10px; }
+.choice-values { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice-values a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 48px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--field); border-radius: 8px; background: #fff; color: var(--ink); font-weight: 500; line-height: 1.25; text-align: center; text-decoration: none; }
+.choice-values a:hover { background: var(--pale); }
+.choice-values [aria-current] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.choice-values small { color: var(--muted); font-size: 14px; font-weight: 400; white-space: nowrap; }
+.choice-values .out { border-style: dashed; color: var(--muted); }
+.choice-values .out:not([aria-current]) .choice-label { text-decoration: line-through; }
+.choice-values .out img, .choice-values .out .dot { opacity: .4; }
+.choice-color a { padding: 7px; }
+.choice-photo a { width: 104px; padding: 8px; font-size: 15px; overflow-wrap: anywhere; }
+.choice-photo img { width: 80px; height: 72px; object-fit: contain; }
+.dot { display: inline-block; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(43, 38, 32, .35); }
+.dots { display: flex; gap: 6px; margin-top: 8px; }
+.dots .dot { width: 18px; height: 18px; }
+.versions-count { margin-top: 6px; font-size: 15px; }
+.product[aria-busy] { opacity: .6; }
 .buy { grid-area: buy; padding: 24px; border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 14px; }
 .buy .stock { margin: 0; font-size: 17px; }
 .buy .muted { font-size: 15px; line-height: 1.45; }
@@ -202,8 +213,20 @@ main { flex: 1; }
 .lines-small .line-price { font-size: 16px; }
 .quantity { display: flex; align-items: center; gap: 10px; font-size: 16px; }
 .quantity input { width: 76px; height: 44px; padding: 0 10px; border: 1px solid var(--field); border-radius: 8px; background: #fff; }
-.quantity.auto button { display: none; }
-.add { display: flex; flex-direction: column; gap: 14px; }
+.quantity.auto > button { display: none; }
+.add { display: flex; flex-direction: column; gap: 12px; }
+.pick { position: relative; display: flex; align-items: center; height: 46px; border: 1px solid var(--field); border-radius: 8px; background: var(--photo); cursor: pointer; }
+.pick span { position: absolute; left: 14px; pointer-events: none; }
+.pick select { width: 100%; height: 100%; padding: 0 40px 0 94px; border: 0; border-radius: 8px; appearance: none; font-weight: 500; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%233A2408' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 14px center no-repeat; }
+.delivery { font-size: 16px; }
+.stepper { display: inline-flex; align-items: center; height: 46px; border: 2px solid var(--orange); border-radius: 23px; background: #fff; overflow: hidden; }
+.stepper button { display: grid; place-items: center; width: 46px; height: 100%; padding: 0; border: 0; background: none; color: var(--brown); cursor: pointer; }
+.stepper button:hover { background: var(--pale); }
+.stepper button:disabled { opacity: .3; cursor: default; }
+.stepper button:focus-visible, .stepper input:focus-visible { outline-offset: -4px; border-radius: 23px; }
+.stepper svg { width: 20px; height: 20px; }
+.quantity .stepper input { width: 48px; height: 100%; padding: 0; border: 0; border-radius: 0; text-align: center; font-weight: 600; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .summary { padding: 24px; border: 1px solid var(--line); border-radius: 12px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .summary h2 { font-size: 20px; }
 .summary h3 { font-size: 16px; margin-bottom: 6px; }

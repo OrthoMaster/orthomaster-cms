@@ -3,7 +3,9 @@
     use App\Support\Shop\Money;
     use App\Support\Shop\ShopUrl;
     $main = $product->mainImage($variant);
-    $named = $product->activeVariants->whereNotNull('name');
+    $images = $product->imagesFor($variant);
+    $shipping = \App\Models\Shop\Setting::read('shipping_ht');
+    $freeFrom = \App\Models\Shop\Setting::read('free_shipping_from');
 @endphp
 
 @section('title', $product->name)
@@ -18,9 +20,9 @@
         <div class="product">
             <div class="gallery">
                 <div class="photo photo-main">@if ($main)<img id="photo" src="{{ $main->url() }}" alt="{{ $product->name }}">@endif</div>
-                @if ($product->images->count() > 1)
+                @if ($images->count() > 1)
                     <div class="thumbs">
-                        @foreach ($product->images as $image)
+                        @foreach ($images as $image)
                             <button type="button" class="photo" data-src="{{ $image->url() }}" aria-label="Photo {{ $loop->iteration }}" aria-pressed="{{ $image->is($main) ? 'true' : 'false' }}"><img src="{{ $image->url() }}" alt=""></button>
                         @endforeach
                     </div>
@@ -31,16 +33,25 @@
                 <h1>{{ $product->name }}</h1>
                 @if ($product->summary)<p class="lead">{{ $product->summary }}</p>@endif
 
-                @if ($named->count() > 1)
-                    <div class="versions" role="group" aria-label="Version">
-                        <p><strong>Version :</strong> {{ $variant->name }}</p>
-                        <div>
-                            @foreach ($named as $option)
-                                <a href="{{ ShopUrl::to('product', ['product' => $product, 'v' => $option->id]) }}" @if ($option->is($variant)) aria-current="true" @endif class="{{ $option->inStock() ? '' : 'out' }}">{{ $option->name }}</a>
-                            @endforeach
-                        </div>
+                @foreach ($product->choicesFor($variant) as $n => $choice)
+                    <div class="choice-row" role="group" aria-label="{{ $choice['name'] }}">
+                        <p>{{ $choice['name'] }} : <strong>{{ $choice['selected']['label'] ?? '' }}</strong></p>
+                        @if ($choice['values']->count() > 1)
+                            <div class="choice-values choice-{{ $choice['display'] }}">
+                                @foreach ($choice['values'] as $value)
+                                    <a href="{{ ShopUrl::to('product', ['product' => $product, 'v' => $value['variant']->id]) }}" data-choice="{{ $n }}-{{ $value['key'] }}" @if ($value['selected']) aria-current="true" @endif
+                                       class="{{ $value['available'] ? '' : 'out' }}" title="{{ $value['label'] }}{{ $value['available'] ? '' : ', indisponible avec les autres choix' }}">
+                                        @if ($choice['display'] === 'color')<span class="dot" style="background: {{ $value['color'] ?? '#ffffff' }}"></span>
+                                        @elseif ($choice['display'] === 'photo' && $value['image'])<img src="{{ $value['image']->url() }}" alt="">@endif
+                                        <span class="{{ $choice['display'] === 'color' ? 'sr' : 'choice-label' }}">{{ $value['label'] }}</span>
+                                        @if (!$value['available'])<span class="sr">, indisponible avec les autres choix</span>@endif
+                                        @if ($choice['prices'])<small>{{ Money::format($value['variant']->price_ht) }}</small>@endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
-                @endif
+                @endforeach
             </div>
 
             <aside class="buy" aria-label="Prix et disponibilité">
@@ -48,6 +59,7 @@
                     <p class="price price-big">{{ Money::format($variant->price_ht) }} <small>HT</small></p>
                     <p class="price-ttc">{{ Money::format($product->priceTtc($variant->price_ht)) }} TTC</p>
                 </div>
+                <p class="delivery">{{ (float) $shipping > 0 ? 'Livraison ' . Money::format($shipping) . ' HT' : 'Livraison offerte' }}@if ((float) $shipping > 0 && $freeFrom !== null), offerte dès {{ Money::format($freeFrom) }} HT d’achat @endif</p>
                 <p class="stock {{ $variant->inStock() ? '' : 'stock-out' }}">
                     @if (!$variant->inStock()) Rupture de stock
                     @elseif ($variant->isLow()) Plus que {{ $variant->stock }} en stock
@@ -57,8 +69,10 @@
                     <form class="add" method="post" action="{{ ShopUrl::to('cart.add') }}">
                         @csrf
                         <input type="hidden" name="variant" value="{{ $variant->id }}">
-                        <div class="quantity auto"><label for="quantity">Quantité</label><input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="{{ min(99, $variant->stock) }}" value="1" required></div>
+                        <label class="pick"><span>Quantité :</span>
+                            <select id="quantity" name="quantity">@for ($q = 1; $q <= min(\App\Models\Shop\CartItem::MAX_QUANTITY, $variant->stock); $q++)<option value="{{ $q }}">{{ $q }}</option>@endfor</select></label>
                         <button class="btn btn-wide" type="submit">Ajouter au panier</button>
+                        <button class="btn btn-second btn-wide" type="submit" name="buy" value="1">Acheter maintenant</button>
                     </form>
                 @endif
                 @error('quantity')<p class="field-error" role="alert">{{ $message }}</p>@enderror
@@ -88,12 +102,5 @@
 @endsection
 
 @section('scripts')
-    <script>
-        document.querySelectorAll('.thumbs button').forEach(function (button, i, all) {
-            button.addEventListener('click', function () {
-                document.getElementById('photo').src = button.dataset.src;
-                all.forEach(function (b) { b.setAttribute('aria-pressed', b === button); });
-            });
-        });
-    </script>
+    <script src="{{ ShopUrl::asset('shop.js') }}"></script>
 @endsection

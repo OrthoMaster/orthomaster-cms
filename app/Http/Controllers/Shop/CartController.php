@@ -44,6 +44,11 @@ class CartController extends Controller
             return back()->withErrors(['quantity' => $e->getMessage()]);
         }
 
+        // « Acheter maintenant » : droit à la livraison, sauf si la quantité a dû être réduite.
+        if ($request->boolean('buy') && $added === (int) $data['quantity']) {
+            return redirect(ShopUrl::to('checkout'));
+        }
+
         return redirect(ShopUrl::to('cart'))->with('notice', match (true) {
             $added === 0                 => 'Tout le stock disponible est déjà dans votre panier.',
             $added < $data['quantity']   => "Il n’en restait que {$added} à ajouter : quantité ajustée.",

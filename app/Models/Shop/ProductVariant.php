@@ -2,6 +2,7 @@
 
 namespace App\Models\Shop;
 
+use App\Support\Shop\ProductOptions;
 use Illuminate\Database\Eloquent\Model;
 
 /** Version vendable d'un produit : prix, référence, stock. Le stock ne change que par StockService. */
@@ -12,6 +13,7 @@ class ProductVariant extends Model
     protected $guarded = ['id', 'stock'];
 
     protected $casts = [
+        'option_keys' => 'array',
         'price_ht'   => 'decimal:2',
         'cost_ht'    => 'decimal:2',
         'stock'      => 'integer',
@@ -32,6 +34,15 @@ class ProductVariant extends Model
     public function fullName(): string
     {
         return $this->product->name . ($this->name ? ', ' . $this->name : '');
+    }
+
+    /** Choix faits, ex. [['Couleur', 'Blanc'], ['Taille', 'M']]. */
+    public function chosen(): array
+    {
+        $options = $this->product->options ?? [];
+        $labels = ProductOptions::labels($options, $this->option_keys ?? []) ?? [];
+
+        return array_map(null, array_slice(array_column($options, 'name'), 0, count($labels)), $labels);
     }
 
     /** Encore vendable : version active d'un produit en ligne, dans un rayon ouvert. */
