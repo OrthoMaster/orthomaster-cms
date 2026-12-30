@@ -30,6 +30,12 @@ class ShopUrl
         return route((self::onShopDomain() ? 'shop.' : 'shop.local.') . $name, $parameters);
     }
 
+    /** Lien pour un e-mail : il peut partir d'une commande ou d'un webhook, hors de la boutique. */
+    public static function external(string $name, mixed $parameters = []): string
+    {
+        return route((app()->environment('local') ? 'shop.local.' : 'shop.') . $name, $parameters);
+    }
+
     /** La page en cours porte-t-elle un de ces noms ? */
     public static function is(string ...$names): bool
     {

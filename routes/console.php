@@ -91,3 +91,6 @@ Schedule::command('booking:meet-sweep')->everyTenMinutes()->withoutOverlapping()
 Schedule::command('booking:send-reminders')->everyTenMinutes()->withoutOverlapping();
 // Écrans Pharma : droits des utilisateurs sortis de l'entreprise (déjà sans effet, voir PharmaKioskService).
 Schedule::command('pharma:prune-access')->hourly()->withoutOverlapping();
+
+// Boutique : rend le stock des commandes non payées à temps.
+Schedule::command('shop:expire-orders')->everyFiveMinutes()->withoutOverlapping();

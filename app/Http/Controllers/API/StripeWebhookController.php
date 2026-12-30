@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Stripe\Webhook;
 use Stripe\Exception\SignatureVerificationException;
 use App\Services\Booking\BookingStripeWebhookService;
+use App\Services\Shop\StripeWebhook as ShopStripeWebhook;
 
 class StripeWebhookController extends Controller
 {
@@ -23,6 +24,11 @@ class StripeWebhookController extends Controller
 
         try {
             $event = Webhook::constructEvent($payload, $sigHeader, $webhookSecret);
+
+            // Boutique : reconnue à ses métadonnées, les autres paiements continuent plus bas.
+            if (app(ShopStripeWebhook::class)->handle($event)) {
+                return response()->json(['received' => true]);
+            }
 
             if (app(BookingStripeWebhookService::class)->handle($event)) {
                 return response()->json(['received' => true]); // giữ kiểu response anh đang dùng

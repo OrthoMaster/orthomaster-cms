@@ -414,14 +414,30 @@ Route::group(['prefix' => 'admin', 'middleware' => ['cmsAdmin']], function () {
     Route::post('/accounts/{id}/delete', [AccountController::class, 'destroy'])->name('account.delete');
     Route::get('/accounts/{id}/resend', [AccountController::class, 'resend'])->name('account.resend');
 
-    // Boutique : produits, rayons, stock
+    // Boutique : produits, rayons, stock, commandes, codes promo, réglages
     Route::prefix('shop')->name('shop.admin.')->group(function () {
-        Route::get('/', fn () => redirect()->route('shop.admin.products.index'))->name('index');
+        Route::get('/', fn () => redirect()->route('shop.admin.orders.index'))->name('index');
         Route::resource('products', \App\Http\Controllers\Shop\Admin\ProductController::class)->except('show');
         Route::resource('categories', \App\Http\Controllers\Shop\Admin\CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::get('stock', [\App\Http\Controllers\Shop\Admin\StockController::class, 'index'])->name('stock.index');
         Route::get('stock/{variant}', [\App\Http\Controllers\Shop\Admin\StockController::class, 'show'])->name('stock.show');
         Route::post('stock/{variant}', [\App\Http\Controllers\Shop\Admin\StockController::class, 'move'])->name('stock.move');
+
+        Route::controller(\App\Http\Controllers\Shop\Admin\OrderController::class)->group(function () {
+            Route::get('orders', 'index')->name('orders.index');
+            Route::get('orders/{order}', 'show')->name('orders.show');
+            Route::post('orders/{order}/prepare', 'prepare')->name('orders.prepare');
+            Route::post('orders/{order}/ship', 'ship')->name('orders.ship');
+            Route::post('orders/{order}/deliver', 'deliver')->name('orders.deliver');
+            Route::post('orders/{order}/cancel', 'cancel')->name('orders.cancel');
+            Route::post('orders/{order}/refund', 'refund')->name('orders.refund');
+            Route::post('refunds/{refund}/retry', 'retryRefund')->name('orders.refund.retry');
+            Route::get('invoices', 'invoices')->name('invoices.index');
+            Route::get('invoices/{invoice}', 'invoice')->name('invoices.show');
+        });
+        Route::resource('promos', \App\Http\Controllers\Shop\Admin\PromoCodeController::class)->except('show');
+        Route::get('settings', [\App\Http\Controllers\Shop\Admin\SettingController::class, 'edit'])->name('settings.index');
+        Route::put('settings', [\App\Http\Controllers\Shop\Admin\SettingController::class, 'update'])->name('settings.update');
     });
 
     // Accès à la boutique (carte « Shop »)

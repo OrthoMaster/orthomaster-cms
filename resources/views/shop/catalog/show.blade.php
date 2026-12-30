@@ -53,6 +53,15 @@
                     @elseif ($variant->isLow()) Plus que {{ $variant->stock }} en stock
                     @else En stock @endif
                 </p>
+                @if ($variant->inStock())
+                    <form class="add" method="post" action="{{ ShopUrl::to('cart.add') }}">
+                        @csrf
+                        <input type="hidden" name="variant" value="{{ $variant->id }}">
+                        <div class="quantity auto"><label for="quantity">Quantité</label><input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="{{ min(99, $variant->stock) }}" value="1" required></div>
+                        <button class="btn btn-wide" type="submit">Ajouter au panier</button>
+                    </form>
+                @endif
+                @error('quantity')<p class="field-error" role="alert">{{ $message }}</p>@enderror
                 <p class="muted">Paiement par carte bancaire. Facture disponible dans votre compte.</p>
             </aside>
 

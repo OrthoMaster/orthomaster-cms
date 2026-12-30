@@ -4,6 +4,7 @@
         'user'   => '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
         'list'   => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        'cart'   => '<path d="M3 4h2.5l2.2 11h10.6l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
         'logout' => '<path d="M14 4H5v16h9M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/>',
     ];
 @endphp

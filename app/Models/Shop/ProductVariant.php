@@ -34,6 +34,14 @@ class ProductVariant extends Model
         return $this->product->name . ($this->name ? ', ' . $this->name : '');
     }
 
+    /** Encore vendable : version active d'un produit en ligne, dans un rayon ouvert. */
+    public function isSellable(): bool
+    {
+        $product = $this->product;
+
+        return $this->active_flg && $product && !$product->trashed() && $product->isOnline() && $product->category->active_flg;
+    }
+
     public function inStock(): bool
     {
         return $this->stock > 0;

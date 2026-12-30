@@ -1,0 +1,1 @@
+<span class="label label-{{ ['awaiting_payment' => 'default', 'paid' => 'warning', 'preparing' => 'info', 'shipped' => 'primary', 'delivered' => 'success', 'cancelled' => 'danger'][$order->status] }}">{{ $order->statusLabel() }}</span>

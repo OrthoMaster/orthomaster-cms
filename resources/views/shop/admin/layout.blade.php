@@ -13,9 +13,13 @@
         @include('voyager::alerts')
         <ul class="nav nav-tabs shop-tabs">
             @foreach ([
+                'orders'     => 'Commandes',
                 'products'   => 'Produits',
                 'categories' => 'Rayons',
                 'stock'      => 'Stock',
+                'promos'     => 'Codes promo',
+                'invoices'   => 'Factures',
+                'settings'   => 'Réglages',
             ] as $key => $label)
                 <li class="{{ request()->routeIs("shop.admin.$key.*") ? 'active' : '' }}"><a href="{{ route("shop.admin.$key.index") }}">{{ $label }}</a></li>
             @endforeach
